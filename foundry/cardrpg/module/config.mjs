@@ -1001,7 +1001,10 @@ CARDRPG.slateRules = {
   refusesHelp: "Accepts no help from allies",
   firstMiracleTaints: "The first miracle each fight Taints",
   cloister: "Approach cards are cloistered each morning",
-  solidarity: "Miracles on fellow believers stay prepared"
+  solidarity: "Miracles on fellow believers stay prepared",
+  miracleBurn: "Every miracle costs Burn 1 more",
+  miracleHealth: "Every miracle costs at least 1 Health",
+  oneCastPerFight: "Each miracle once a fight"
 };
 
 /* -------------------------------------------- */
@@ -1350,8 +1353,9 @@ CARDRPG.groundEffects = {
   /*
    * **[2026-11-16] Added because two Tactics had been naming it since before this vocabulary
    * existed.** Brendan's *Roots* makes a square you have held *high ground for you*, and
-   * Spiritualism's *Something Is Always Listening* tells you whether a square is *shadowed, high
-   * ground or difficult ground* -- a list of three, of which this set held two.
+   * Spiritualism's *Something Is Always Listening* once told you whether a square was *shadowed,
+   * high ground or difficult ground* -- a list of three, of which this set held two. (Ruled
+   * 2026-12-27: the GM marks all three for everyone to see, so that Tactic finds the Invisible now.)
    *
    * Nothing enforces it and nothing should yet: what high ground does to an attack is a rules
    * question this project has not answered. What it buys today is that a GM can mark the hill and

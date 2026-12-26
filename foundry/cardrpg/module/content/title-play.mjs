@@ -103,8 +103,8 @@ export const TITLE_PLAY = [
       + "that round. It spends **a slot kept free**, and it needs somebody to make the opening." },
   { title: "Scout",
     text: "**Information bought with exposure.** Foresee reads what the enemy intends, one extra "
-      + "type while you are furthest forward, and *Furthest Forward* gives you cover from every "
-      + "figure on the field while you are the one out in front. It spends **being alone**: the "
+      + "type while you are furthest forward, and *Furthest Forward* puts you in cover from "
+      + "figures while you are the one out in front. It spends **being alone**: the "
       + "moment an ally gets ahead of you, both halves of the build switch off." },
   { title: "Duellist",
     text: "**One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against "
@@ -177,7 +177,7 @@ export const TITLE_PLAY = [
   { title: "Spiritualism",
     text: "**Asks for help with the thing no card covers.** *The Bargain* has a minor god act once "
       + "and the GM decides how, which is the point rather than a hole, and *Something Is Always "
-      + "Listening* tells you what every square within six is before anyone steps on it. It spends "
+      + "Listening* finds every Invisible enemy within six. It spends "
       + "**a pact**, and what arrives is the GM's answer and not your plan." },
   { title: "Necromancy",
     text: "**A second body, out of a dead one.** *Call the Unquiet* raises a corpse that fights "
@@ -245,7 +245,7 @@ export const TITLE_PLAY = [
   { title: "Vax",
     text: "**A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with "
       + "the weapon already in your hand -- no free hand needed, because the club is the holy "
-      + "symbol -- and *The Line of Vax* makes a group of three immovable and immune to cover. It "
+      + "symbol -- and *The Line of Vax* makes a group of three immovable and in cover. It "
       + "spends **Health**, and it wants friends beside it: alone, half the title is off." },
   { title: "The First",
     text: "**Lives off other people.** *The Long Night* drains three Health from an adjacent "
@@ -284,8 +284,8 @@ export const TITLE_PLAY = [
       + "every part of the title happens at one square, which is where the danger is." },
   { title: "The Purple",
     text: "**Rot, and you taste it first.** *The First Taste* puts Tainting 2 into one adjacent "
-      + "enemy's own deck, and *The Cup Passes* means an enemy that ends its own movement "
-      + "beside you loses a half. It spends **Taint**: Body Taint into you on the first miracle of "
+      + "enemy's own deck, and *The Cup Passes* Dazes an enemy that ends its own movement "
+      + "beside you. It spends **Taint**: Body Taint into you on the first miracle of "
       + "every fight, and enough of it shows as Signs of Corruption." },
   { title: "The Yellow",
     text: "**A lie, maintained.** *The Rumour* names something untrue before the fight and one "

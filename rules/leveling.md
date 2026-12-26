@@ -713,14 +713,17 @@ body.
 > **[RULED 2026-12-12] A prohibition is warned of, never blocked.** Where the engine can see the
 > act, it lets it happen and the chat names the Obedience broken; the GM rules what it costs. The
 > ones it can see are the Eternal Spirit's armour and burden (announced once, when the breach
-> begins) and Vulpet's refusal of help (announced when an ally Heals, takes a hit for them or
-> Shakes). The rest, *you may not give ground* among them, stay text obligations on their slate.
+> begins), Vulpet's refusal of help (announced when an ally Heals, takes a hit for them or
+> Shakes) and Fagar's trick that works once (announced when a second copy of a miracle is cast in
+> one fight). The rest, *you may not give ground* among them, stay text obligations on their slate.
 >
 > **[RULED 2026-12-26] A price is paid, not warned of.** An obedience that is a cost rather than a
 > ban is charged by the engine: the Eternal God's deck is pruned to twelve as the vow is sworn and
 > after every new action card, Sessyfyn's Miss and Critical and the Flagellant's Wild go into the
 > fate deck for good as the vow is sworn, The Purple's first miracle of each fight deals its Body
-> Taint, and the Anchorite's cloister sets approach cards aside at every long rest. Blocking was rejected because a refused
+> Taint, the Anchorite's cloister sets approach cards aside at every long rest, and every miracle
+> costs a priest of Valtor one more Burn than it prints and a priest of Vax at least 1 Health
+> (ruled 2026-12-27; the price names the vow). Blocking was rejected because a refused
 > equip or a refused heal takes the decision away from the table, and an ally's card would already
 > be spent. (`module/obediences.mjs`.) The question as it was put: how a prohibition is actually
 > blocked — "you may not wear armour" needs the HUD or the rules to stop it, or it is a text

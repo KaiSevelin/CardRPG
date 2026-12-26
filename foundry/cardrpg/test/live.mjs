@@ -3113,7 +3113,8 @@ async function probes(page) {
   await probe("the vows that are prices are paid", async () => {
     return page.evaluate(async () => {
       const graph = await import("/systems/cardrpg/module/graph.mjs");
-      const { purpleTaste, solidarity } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { purpleTaste, solidarity, spellPrice } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { noteRecast } = await import("/systems/cardrpg/module/obediences.mjs");
       const { cloister, rest } = await import("/systems/cardrpg/module/decks/play.mjs");
       const hero = await LIVE.copyActor(LIVE.hero, "Vow hero");
       const friend = await LIVE.copyActor(LIVE.hero, "Vow friend");
@@ -3141,6 +3142,28 @@ async function probes(page) {
         const second = await purpleTaste(hero, miracle);
         const body = LIVE.allStacks(hero).flatMap(s => s.cards.contents)
           .filter(c => c.type === "taint" && c.system.source === "The Purple's Obedience").length;
+        /* [RULED 2026-12-27] Fagar's trick works once: the second cast in one fight is announced. */
+        const [fagar] = await hero.createEmbeddedDocuments("Item", [{ type: "feature",
+          name: "Probe Trick", system: { rule: "oneCastPerFight" } }]);
+        const [trick] = await hero.createEmbeddedDocuments("Item", [{ type: "spell",
+          name: "Probe Miracle", system: { kind: "miracle" } }]);
+        const said = game.messages.size;
+        const once = await noteRecast(hero, trick);
+        const twice = await noteRecast(hero, trick);
+        const recastLine = game.messages.contents.slice(said)
+          .some(m => /casts Probe Miracle a second time this fight: that breaks/.test(m.content ?? ""));
+        await fagar.delete();
+        /* Valtor's Burn and Vax's Health, paid on every miracle and named on the price. */
+        const [valtor, vax] = await hero.createEmbeddedDocuments("Item", [
+          { type: "feature", name: "Probe Drum", system: { rule: "miracleBurn" } },
+          { type: "feature", name: "Probe Club", system: { rule: "miracleHealth" } }]);
+        const priced = spellPrice(hero, trick);
+        const vowPrice = [priced.strain, priced.health, priced.vows.join(" + ")].join(" ");
+        const formula = spellPrice(hero, { system: { kind: "formula", cost: {} } });
+        const unvowed = [formula.strain, formula.health].join(" ");
+        await valtor.delete();
+        await vax.delete();
+        await trick.delete();
         await combat.delete();
         combat = null;
         /* The Eternal God's gift: a fellow believer keeps the caster's preparation. */
@@ -3177,6 +3200,10 @@ async function probes(page) {
           ["Sessyfyn is sworn", !!took, true],
           ["and a permanent Miss and Critical go into the fate deck", sessyfyn, "1 1"],
           ["The Purple charges the first miracle of the fight, not the second", [first, second, body].join(" "), "true false 1"],
+          ["Fagar's vow: the first cast is no breach, the second is announced", [once, twice, recastLine].join(" "), "false true true"],
+          ["Valtor and Vax: a miracle costs Burn 1 more and at least 1 Health, and the price names both",
+            vowPrice, "1 1 Probe Drum + Probe Club"],
+          ["and a formula pays neither", unvowed, "0 0"],
           ["the Eternal God's gift needs a fellow believer, and names Solidarity", [before, after].join(" "), "false Solidarity"],
           ["the Tactic is one feature slate, the deepest title's", tacticSlates, tactic],
           ["the cloister sets three approach cards aside", morning, 3],

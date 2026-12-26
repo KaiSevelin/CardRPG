@@ -89,6 +89,23 @@ export async function noteHelp(helper, target, what) {
   await say(target, { god: vow.name, text: `accepts ${what} from ${helper.name}` });
 }
 
+/**
+ * **Fagar's trick works once.**  **[RULED 2026-12-27]** A priest who prepared a miracle twice may
+ * cast the second copy, and the table hears it breaks the Obedience. The slate remembers the fight
+ * it was last cast in, so a second copy in a later fight is no breach.
+ */
+export async function noteRecast(actor, slate) {
+  const vow = ruleSlate(actor, "oneCastPerFight");
+  const fight = globalThis.game?.combat;
+  if (!vow || !fight?.started || slate?.system?.kind !== "miracle") return false;
+  if (slate.getFlag?.("cardrpg", "castInFight") !== fight.id) {
+    await slate.setFlag?.("cardrpg", "castInFight", fight.id);
+    return false;
+  }
+  await say(actor, { god: vow.name, text: `casts ${slate.name} a second time this fight` });
+  return true;
+}
+
 export function registerObedienceHooks() {
   const fromItem = item => item?.parent instanceof Actor ? item.parent : null;
   for (const hook of ["createItem", "updateItem", "deleteItem"]) {

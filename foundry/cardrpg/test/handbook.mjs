@@ -1217,6 +1217,34 @@ export function spliceConditionSources(doc) {
   return doc.slice(0, at) + open + "\n\n" + conditionSources().join("\n") + "\n\n" + doc.slice(end);
 }
 
+/*
+ * **way-cards 2.5's Tactic tables, generated from the content they describe.**  **[RULED 2026-12-27]**
+ * Typed by hand they drifted: two Tactics renamed in the content kept their old names in the
+ * table, and six texts said what the game no longer does. One table per Way, and the Faith
+ * orders apart from the gods, in the order the content lists them.
+ */
+const TACTIC_GROUPS = {
+  "tactics-strength": n => n.id.startsWith("strength."),
+  "tactics-shade": n => n.id.startsWith("shade."),
+  "tactics-mind": n => n.id.startsWith("mind."),
+  "tactics-faith": n => n.id.startsWith("faith.") && n.exclusive !== "order",
+  "tactics-orders": n => n.exclusive === "order"
+};
+export function tacticTable(key) {
+  const rows = CONTENT.NODES.filter(n => n.title && n.tactic && TACTIC_GROUPS[key](n))
+    .map(n => `| **${n.title}** | **${n.tactic}** | ${ALL_TACTICS[n.tactic] ?? ""} |`);
+  return ["| Node | Tactic | |", "|---|---|---|", ...rows];
+}
+export function spliceTacticTables(doc) {
+  for (const key of Object.keys(TACTIC_GROUPS)) {
+    const open = `<!-- generated: ${key} -->`, close = `<!-- /generated: ${key} -->`;
+    const at = doc.indexOf(open), end = doc.indexOf(close);
+    if (at < 0 || end < 0) continue;
+    doc = doc.slice(0, at) + open + "\n\n" + tacticTable(key).join("\n") + "\n\n" + doc.slice(end);
+  }
+  return doc;
+}
+
 // The narrative handbook is edited by hand. Only the type-specific catalogues
 // are derived from game content. Never route a GM catalogue into player navigation.
 export function references() {
@@ -1248,6 +1276,11 @@ if (process.argv[1] && process.argv[1].endsWith("handbook.mjs")) {
   const conditionsDoc = fs.readFileSync(conditionsFile, "utf8");
   const spliced = spliceConditionSources(conditionsDoc);
   if (spliced !== conditionsDoc) fs.writeFileSync(conditionsFile, spliced, "utf8");
+  /* way-cards 2.5's Tactic tables, spliced the same way. */
+  const wayFile = path.join(path.dirname(OUT), "way-cards.md");
+  const wayDoc = fs.readFileSync(wayFile, "utf8");
+  const wayTables = spliceTacticTables(wayDoc);
+  if (wayTables !== wayDoc) fs.writeFileSync(wayFile, wayTables, "utf8");
   /* Counted off what was WRITTEN, not off the content: the item chapter leaves the magical gear
    * out, and a summary reading `ITEMS.length` would have claimed 150 rows while printing 57. */
   const rows = name => CHAPTERS[name]().filter(l => l.startsWith("| **")).length;

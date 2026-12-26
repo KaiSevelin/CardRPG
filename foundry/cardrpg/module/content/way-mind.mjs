@@ -1657,9 +1657,9 @@ export const MIND_TACTICS = {
   "At Home in the Dark":
     "While you stand in a shadowed square, enemies more than 2 squares away cannot target you "
     + "at all.",
+  /* [RULED 2026-12-27] The ground is on the map for everyone; what listens finds the hidden. */
   "Something Is Always Listening":
-    "You know whether any square within 6 is shadowed, high ground or difficult ground before "
-    + "anyone steps on it.",
+    "An enemy within 6 of you is never Invisible to you.",
   "The House Helps":
     "Indoors you ignore difficult ground, and you know where every door is before you see it.",
   "The Standing Guard":

@@ -813,6 +813,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.castsSilenced = fromNodes.castsSilenced;
     /* [RULED 2026-12-27] The Firing Step: ranged attacks with no ranged-in-melee penalty. */
     this.pointBlank = !!fromNodes.pointBlank;
+    /* [RULED 2026-12-27] Something Is Always Listening: an Invisible enemy this near is targeted. */
+    this.seesInvisible = fromNodes.seesInvisible ?? 0;
     /*
      * **The ground this character does not feel.**  [2026-11-16] Ground phase 4. Read by
      * `groundFor` in ground.mjs, which is the one place that answers what a square is doing to

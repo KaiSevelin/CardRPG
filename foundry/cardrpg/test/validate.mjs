@@ -7766,12 +7766,13 @@ check("a condition that names where it helps does not help on an attack",
  * makes sense for a condition you are hiding behind.
  */
 check("Invisible refuses a single target",
-  /const unseen = targets\.find\(t => carries\(t, "invisible"\)\);/.test(resolveSource)
+  /* [RULED 2026-12-27] Unless Spiritualism's Tactic hears them, within its reach. */
+  /const unseen = targets\.find\(t => carries\(t, "invisible"\) && !heard\(t\)\);/.test(resolveSource)
     ? "yes" : "no", "yes");
 /* And an area still reaches them, which is the rule's own exception (core-rules 7): *Invisible
  * needs an area, not a target, because there is no other way to reach it.* */
 check("and an area still reaches them",
-  /if \(!area && !seesInvisible\) \{[\s\S]{0,400}?const unseen = targets\.find/
+  /if \(!area && !seesInvisible\) \{[\s\S]{0,700}?const unseen = targets\.find/
     .test(resolveSource) ? "yes" : "no", "yes");
 /* Before the draw and before anything is paid, which is where every refusal in this file sits. */
 check("and it refuses before the fate draw",
@@ -9254,6 +9255,8 @@ const rewardKeys = {
   immovable: "A rule set aside (being moved)",
   /* 2026-12-27: The Firing Step and The Empty Cell. */
   pointBlank: "A rule set aside (shooting in melee)",
+  /* 2026-12-27: Something Is Always Listening. */
+  seesInvisible: "A rule set aside (the Invisible)",
   immune: "A rule set aside (a condition)",
   /* 2026-12-13: a reaction a Tactic hands over (the Archer's Overwatch), paid like any reaction. */
   reaction: "A reaction granted",
@@ -9337,7 +9340,8 @@ check("the rewards only one or two nodes grant",
   /* 2026-12-13: and the Archer's Overwatch, the one reaction a Tactic grants. */
   /* 2026-12-13: and the skill hand at two, the Way of Mind and Way of Faith nodes -- two on
    * purpose, since the cap is six and a character in both Ways is the one who reaches it. */
-  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the ground) 2, Hand size 1, Skill hand size 2, Stamina 1");
+  /* 2026-12-27: Something Is Always Listening hears the Invisible, on one Tactic. */
+  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the ground) 2, Hand size 1, Skill hand size 2, Stamina 1");
 /*
  * The character grants that no reward row offers and no node grants, each for a stated reason.
  * **handSize** is measured: specializations.md puts a card of hand size at 6 to 10 points of win
@@ -13608,7 +13612,8 @@ check("and tactics that promise Silenced does not stop you",
 check("the tactics whose rule the engine sets aside",
   nodes.filter(n => n.tacticGrants).map(n => n.title).sort().join(", "),
   /* 2026-12-13: and the Archer, whose Tactic grants the Overwatch reaction. */
-  "Anchorite, Archer, Burglar, Half-mage, Ironclad, Musketeer, Tattoo Magic");
+  /* 2026-12-27: and Spiritualism, whose Tactic hears the Invisible. */
+  "Anchorite, Archer, Burglar, Half-mage, Ironclad, Musketeer, Spiritualism, Tattoo Magic");
 check("an Ironclad alone cannot be moved",
   graph.grantsOf(["strength.ironclad"]).immovable, true);
 check("and an Ironclad who went on to Berserker can",
@@ -17440,6 +17445,44 @@ check("the ritual bonus is read off the Ritual Magic slate alone",
 check("a kept slate says on the sheet what keeps it",
   /\{\{#if entry\.doc\.system\.grantedBy\}\} data-tooltip="Kept by your nodes/.test(charTemplate) ? "yes" : "no", "yes");
 
+/*
+ * **[RULED 2026-12-27] The twentieth sweep: vows the engine can see are kept, and Tactics say a
+ * rule.** Valtor's Burn and Vax's Health are prices and are paid; Fagar's second cast is
+ * announced; four Tactics were rewritten into rules a table can run, one of them built; and
+ * way-cards 2.5's Tactic tables are generated from the content.
+ */
+section("twentieth sweep: vows that are kept and Tactics that are rules");
+check("Valtor's and Vax's prices are read off their slates by the cast price",
+  /const burnVow = miracle \? ruleSlate\(actor, "miracleBurn"\) : null;/.test(resolveSource)
+    && /health: bloodVow \? Math\.max\(1, of\(cost\.health\)\) : of\(cost\.health\)/.test(resolveSource)
+    && /strain: of\(cost\.strain\) \+ \(burnVow \? 1 : 0\)/.test(resolveSource) ? "yes" : "no", "yes");
+check("and the price names the vow",
+  /as <em>\$\{price\.vows\.join\("<\/em> and <em>"\)\}<\/em> asks/.test(resolveSource) ? "yes" : "no", "yes");
+check("Valtor's Obedience says what it adds to",
+  byId.get("faith.valtor")?.obedience, "Every miracle you cast costs Burn 1 more than it prints.");
+check("Fagar's second cast in a fight is announced",
+  /await purpleTaste\(actor, slate\);\s*\n\s*await noteRecast\(actor, slate\);/.test(resolveSource)
+    ? "yes" : "no", "yes");
+check("the vows the engine keeps",
+  nodes.filter(n => n.obedienceRule).map(n => `${n.title}=${n.obedienceRule}`).join(", "),
+  "The Eternal God=deckVow, The Eternal Spirit=unburdenedVow, Vax=miracleHealth, Valtor=miracleBurn, "
+    + "Fagar=oneCastPerFight, Vulpet=refusesHelp, The Purple=firstMiracleTaints, Anchorite=cloister");
+check("Something Is Always Listening hears the Invisible within 6",
+  graph.grantsOf(new Set([graph.ROOT, ...(graph.REACH.get("mind.spiritualism") ?? []), "mind.spiritualism"]))
+    .seesInvisible, 6);
+check("Tactics no longer lean on words the rules do not define",
+  ["The Cup Passes", "The Line of Vax", "Furthest Forward", "Nobody Knows Where You Are",
+    "Something Is Always Listening"]
+    .filter(t => /loses a half|blocked by cover|every figure on the field|treat you as standing|before anyone steps/
+      .test(graph.ALL_TACTICS[t] ?? "")).join(", ") || "none", "none");
+{
+  const { spliceTacticTables } = await import("./handbook.mjs");
+  const wayCards = fs.readFileSync(path.join(root, "..", "..", "rules", "way-cards.md"), "utf8");
+  check("way-cards 2.5's Tactic tables are the content's",
+    spliceTacticTables(wayCards) === wayCards && /<!-- generated: tactics-orders -->/.test(wayCards)
+      ? "yes" : "no", "yes");
+}
+
 /* ---- how a card and the graph look ---- */
 
 /*
@@ -20110,7 +20153,7 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 29**: `refuses`, the kinds of item a node will not use. */
 /* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
 /* **[2026-12-25] 30**: `immunities`, what an item in use keeps off you (the Immune condition). */
-check("derived values on the character", assigned.length, 30); /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
+check("derived values on the character", assigned.length, 31); /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -23126,7 +23169,7 @@ const grantKeys = Object.keys(graph.grantsOf(new Set([graph.ROOT])));
 /* **23 on 2026-12-12**: `slotLimit`, the ceiling every casting title raises by one. */
 /* **24 on 2026-12-13**: `reactions`, the Archer's Overwatch off the Tactic. */
 /* **25 the same day**: `skillHandSize`, the skill hand that levelling can raise. */
-check("keys the grants accumulator carries", grantKeys.length, 30); /* +2 on 2026-12-27: immune, pointBlank. */
+check("keys the grants accumulator carries", grantKeys.length, 31); /* +2 on 2026-12-27: immune, pointBlank. +1 the same day: seesInvisible. */
 /* And the two that were added for it, which is the half of skill-rules 8 that a node can express:
  * an expertise asks the player which card to raise, a mastery is a number read off the owned set. */
 check("the two the skill side gained",

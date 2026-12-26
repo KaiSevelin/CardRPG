@@ -1108,13 +1108,14 @@ export const FAITH_TACTICS = {
   "Close Enough to Touch":
     "Moving into a square adjacent to an enemy ignores difficult ground and never sets off a "
     + "reaction.",
+  /* [RULED 2026-12-27] A creature has no halves; Dazed is what losing one is (core-rules 3). */
   "The Cup Passes":
-    "An enemy that ends its own movement adjacent to you loses a half.",
+    "An enemy that ends its own movement adjacent to you is Dazed until the end of its turn.",
   "Nobody Knows Where You Are":
-    "Enemies treat you as standing where you were at the start of the round.",
+    "Ranged attacks and Casts against you have disadvantage if you have moved since the round began.",
   "The Line of Vax":
-    "While two or more allies are adjacent to you, none of you can be moved and none of you is "
-    + "blocked by cover.",
+    "While two or more allies are adjacent to you, none of you can be moved, and each of you is in "
+    + "cover against ranged attacks.",
   "What Is Left":
     "At 0 Health you keep acting as though at 1 until the end of the round in which you fell.",
 

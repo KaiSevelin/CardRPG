@@ -1651,6 +1651,8 @@ export const NODES = [
     axis: "Preparation", resource: "a pact",
     signature: "The Bargain", tactic: "Something Is Always Listening",
     grants: { slotLimit: 1, skill: ["Owed and Owing"], spell: "The Bargain" },
+    /* [RULED 2026-12-27] The listening is what finds the Invisible: within 6, never hidden from you. */
+    tacticGrants: { seesInvisible: 6 },
     lore:
       "Asking something. Spiritualism is not a technique but a negotiation, and the thing on the "
       + "other end has its own reasons.\n\n**A pact** is the resource: you are spending an agreement, "
@@ -2103,6 +2105,8 @@ export const NODES = [
     axis: "Position", resource: "Health",
     signature: "The Club and the Line", tactic: "The Line of Vax",
     obedience: "Every miracle costs at least 1 Health, and the card may ask more.",
+    /* [RULED 2026-12-27] Paid by the engine: a miracle's Health cost is at least 1 (`spellPrice`). */
+    obedienceRule: "miracleHealth",
     /* The second sentence used to carry the design argument for this gift, which the sheet and
      * the handbook both print to a player: nothing else in the game sets aside the free-hand
      * rule, and that is what makes a cleric-fighter possible. True, and not a player's business. */
@@ -2230,7 +2234,9 @@ export const NODES = [
     exclusive: "faith", creed: "five",
     axis: "Tempo", resource: "Burn",
     signature: "The Drum", tactic: "The Drum Does Not Stop",
-    obedience: "Every miracle costs Burn 1 on top of its slots.",
+    /* [RULED 2026-12-27] Paid by the engine: one more Burn than the miracle prints (`spellPrice`). */
+    obedience: "Every miracle you cast costs Burn 1 more than it prints.",
+    obedienceRule: "miracleBurn",
     grants: { slotLimit: 1, spell: "The Drum" },
     lore:
       "The drum. Valtor is the Five's war god and the only one whose worship is audible from the "
@@ -2248,6 +2254,8 @@ export const NODES = [
     axis: "Control", resource: "Spent",
     signature: "The Borrowed Face", tactic: "Nobody Remembers Your Face",
     obedience: "Each miracle may be cast once per fight. A trick works once.",
+    /* [RULED 2026-12-27] Warned of, never blocked: a second cast in one fight is announced. */
+    obedienceRule: "oneCastPerFight",
     grants: { slotLimit: 1, spell: "The Borrowed Face" },
     lore:
       "The borrowed face. Fagar is the Five's god of the ones who are not noticed, and the "

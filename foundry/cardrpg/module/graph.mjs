@@ -676,6 +676,9 @@ export function grantsOf(owned) {
     immune: [],
     /* **The Firing Step** (ruled 2026-12-27): ranged attacks with no ranged-in-melee penalty. */
     pointBlank: false,
+    /* **Something Is Always Listening** (ruled 2026-12-27): how near an Invisible enemy may be and
+     * still be targeted, in squares. 0 is not at all. */
+    seesInvisible: 0,
     /*
      * **And whether forced movement moves them at all.**  [2026-11-16] The other half of the
      * Ironclad's *Immovable*, and the half that waited on a primitive: *forced movement never
@@ -757,6 +760,7 @@ function setAside(out, g) {
   if (g.castsSilenced) out.castsSilenced = true;
   if (g.immovable) out.immovable = true;
   if (g.pointBlank) out.pointBlank = true;
+  if (g.seesInvisible) out.seesInvisible = Math.max(out.seesInvisible, g.seesInvisible);
   for (const key of [g.immune ?? []].flat()) {
     if (!out.immune.includes(key)) out.immune.push(key);
   }

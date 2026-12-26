@@ -10394,7 +10394,7 @@ Draw what the vow costs or gives and never the god or the priest -- one object, 
 File: `features/vows/valtors-obedience.webp`
 
 ```text
-SUBJECT. "Valtor's Obedience" — Every miracle costs Burn 1 on top of its slots. · A taper burning at both ends on an iron stand, the wax dripping from each end into a dish below.
+SUBJECT. "Valtor's Obedience" — Every miracle you cast costs Burn 1 more than it prints. · A taper burning at both ends on an iron stand, the wax dripping from each end into a dish below.
 
 Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
 ```
@@ -10596,7 +10596,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Ger
 File: `features/tactics/furthest-forward.webp`
 
 ```text
-SUBJECT. "Furthest Forward" — While no ally is nearer the enemy than you, you have cover from every figure on the field, not only those in the line. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
+SUBJECT. "Furthest Forward" — While no ally is nearer the enemy than you, you are in cover from figures whether or not anyone stands in the line. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10716,7 +10716,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of W
 File: `features/tactics/nobody-knows-where-you-are.webp`
 
 ```text
-SUBJECT. "Nobody Knows Where You Are" — Enemies treat you as standing where you were at the start of the round. · The Tactic of The Yellow. A yellow-scarfed figure already elsewhere, the blade of an enemy striking an empty patch of ground where they stood a moment ago.
+SUBJECT. "Nobody Knows Where You Are" — Ranged attacks and Casts against you have disadvantage if you have moved since the round began. · The Tactic of The Yellow. A yellow-scarfed figure already elsewhere, the blade of an enemy striking an empty patch of ground where they stood a moment ago.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10848,7 +10848,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of P
 File: `features/tactics/something-is-always-listening.webp`
 
 ```text
-SUBJECT. "Something Is Always Listening" — You know whether any square within 6 is shadowed, high ground or difficult ground before anyone steps on it. · The Tactic of Spiritualism. A spiritualist with eyes closed and head tilted, faint pale wisps tracing the shapes of the ground around them.
+SUBJECT. "Something Is Always Listening" — An enemy within 6 of you is never Invisible to you. · The Tactic of Spiritualism. A spiritualist with eyes closed and head tilted, faint pale wisps tracing the shapes of the ground around them.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10908,7 +10908,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/the-cup-passes.webp`
 
 ```text
-SUBJECT. "The Cup Passes" — An enemy that ends its own movement adjacent to you loses a half. · The Tactic of The Purple. A priest offering a dark cup toward an enemy who has just stepped close, the enemy faltering mid-step.
+SUBJECT. "The Cup Passes" — An enemy that ends its own movement adjacent to you is Dazed until the end of its turn. · The Tactic of The Purple. A priest offering a dark cup toward an enemy who has just stepped close, the enemy faltering mid-step.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11016,7 +11016,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `features/tactics/the-line-of-vax.webp`
 
 ```text
-SUBJECT. "The Line of Vax" — While two or more allies are adjacent to you, none of you can be moved and none of you is blocked by cover. · The Tactic of Vax. Three warriors back to back around a priest with a spiked club, a solid knot nothing can push.
+SUBJECT. "The Line of Vax" — While two or more allies are adjacent to you, none of you can be moved, and each of you is in cover against ranged attacks. · The Tactic of Vax. Three warriors back to back around a priest with a spiked club, a solid knot nothing can push.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 

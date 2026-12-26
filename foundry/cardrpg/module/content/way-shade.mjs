@@ -467,8 +467,8 @@ export const TACTICS = {
   "Never Where You Looked":
     "An enemy that attacks you and misses may not attack you again this round.",
   "Furthest Forward":
-    "While no ally is nearer the enemy than you, you have cover from every figure on the field, "
-    + "not only those in the line.",
+    "While no ally is nearer the enemy than you, you are in cover from figures whether or not "
+    + "anyone stands in the line.",
   "One at a Time":
     "While exactly one enemy is adjacent to you, it has disadvantage against you and you have "
     + "advantage against it.",

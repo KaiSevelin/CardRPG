@@ -147,7 +147,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | Title | Leans on | Spends | Signature | Tactic |
 |---|---|---|---|---|
 | **Thief** | Control | a slot kept free | The Opening | **Never Where You Looked.** An enemy that attacks you and misses may not attack you again this round. |
-| **Scout** | Support | being alone | Point Man | **Furthest Forward.** While no ally is nearer the enemy than you, you have cover from every figure on the field, not only those in the line. |
+| **Scout** | Support | being alone | Point Man | **Furthest Forward.** While no ally is nearer the enemy than you, you are in cover from figures whether or not anyone stands in the line. |
 | **Duellist** | Reactions | halves | Named | **One at a Time.** While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against any enemy that is adjacent to one of your allies. |
 | **Cutpurse** | Deck shape | deck size | Up the Sleeve | **Light Fingers.** The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
@@ -167,7 +167,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Scout** -- ***Point Man*** (card): Foresee · Move 1 · ⚡ Sidestep. While you are the furthest forward of your party, Foresee one extra type.
 
-**Information bought with exposure.** Foresee reads what the enemy intends, one extra type while you are furthest forward, and *Furthest Forward* gives you cover from every figure on the field while you are the one out in front. It spends **being alone**: the moment an ally gets ahead of you, both halves of the build switch off.
+**Information bought with exposure.** Foresee reads what the enemy intends, one extra type while you are furthest forward, and *Furthest Forward* puts you in cover from figures while you are the one out in front. It spends **being alone**: the moment an ally gets ahead of you, both halves of the build switch off.
 
 **Duellist** -- ***Named*** (card): Strike · Applies Marked (1) · ⚡ Parry. Name one enemy. Against it, your Parry also Strikes for 1.
 
@@ -244,7 +244,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Engineer** | Support | weight | Shim and Wedge | **Nothing Is Scrap.** Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no kit. |
 | **Blood Magic** | Tempo | your own Health | Blood Price | **Your Own Blood Is Nearest.** You may always Cast on yourself whatever the spell's range, and never take disadvantage for it. |
 | **Elemental Magic** | Position | reagents | Wall of the Sphere | **The Sphere Holds.** Your own Blast spares you alone, whatever the card says. |
-| **Spiritualism** | Preparation | a pact | The Bargain | **Something Is Always Listening.** You know whether any square within 6 is shadowed, high ground or difficult ground before anyone steps on it. |
+| **Spiritualism** | Preparation | a pact | The Bargain | **Something Is Always Listening.** An enemy within 6 of you is never Invisible to you. |
 | **Necromancy** | Preparation | a bound Taint | Call the Unquiet | **The Dead Are Furniture.** Corpses are cover for you and difficult ground for your enemies. |
 | **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you did not Move this turn, you cannot be moved and attacks against you have disadvantage. |
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
@@ -272,7 +272,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Spiritualism** -- ***The Bargain*** (spell): strength 3 · (yourself) · a minor god acts once, and the GM decides how. From wherever it is. That the GM decides is not a hole in the spell, it is the spell.
 
-**Asks for help with the thing no card covers.** *The Bargain* has a minor god act once and the GM decides how, which is the point rather than a hole, and *Something Is Always Listening* tells you what every square within six is before anyone steps on it. It spends **a pact**, and what arrives is the GM's answer and not your plan.
+**Asks for help with the thing no card covers.** *The Bargain* has a minor god act once and the GM decides how, which is the point rather than a hole, and *Something Is Always Listening* finds every Invisible enemy within six. It spends **a pact**, and what arrives is the GM's answer and not your plan.
 
 **Necromancy** -- ***Call the Unquiet*** (spell): strength 3 · Conjure at range 2 · a corpse rises and fights for you. It does not know it died. It will stop when the fight does.
 
@@ -340,7 +340,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 |---|---|---|---|---|
 | **The Eternal God** | Control | deck size | The Clean Hand | **No Shelter for the Guilty.** Enemies get no cover from figures against you. |
 | **The Eternal Spirit** | Reactions | weight | Breath of the Spirit | **Where the Air Goes.** You may reach any ally you can see, ignoring cover and range, for anything that heals or helps. |
-| **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, none of you can be moved and none of you is blocked by cover. |
+| **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, none of you can be moved, and each of you is in cover against ranged attacks. |
 | **The First** | Deck shape | spell slots | The Long Night | **What Is Left.** At 0 Health you keep acting as though at 1 until the end of the round in which you fell. |
 | **Sessyfyn** | Support | the fate deck | The Tide Knows | **The Tide Comes In.** At the start of each round, move any one willing ally 1 square. |
 | **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. |
@@ -348,8 +348,8 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Vulpet** | Preparation | an ally | The Outcast's Due | **Alone and Unafraid.** While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | Support | a turn spent early | Out of Barren Ground | **Roots.** A square you have stood in for a whole round is high ground for you and difficult ground for your enemies. |
 | **The Grey** | Reactions | range | The Silent Hour | **Close Enough to Touch.** Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. |
-| **The Purple** | Control | Taint | The First Taste | **The Cup Passes.** An enemy that ends its own movement adjacent to you loses a half. |
-| **The Yellow** | Preparation | halves | The Rumour | **Nobody Knows Where You Are.** Enemies treat you as standing where you were at the start of the round. |
+| **The Purple** | Control | Taint | The First Taste | **The Cup Passes.** An enemy that ends its own movement adjacent to you is Dazed until the end of its turn. |
+| **The Yellow** | Preparation | halves | The Rumour | **Nobody Knows Where You Are.** Ranged attacks and Casts against you have disadvantage if you have moved since the round began. |
 | **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. |
 | **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. |
@@ -367,7 +367,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Vax** -- ***The Club and the Line*** (spell): strength 2 · Cast in Blast 1 · with the weapon in hand · 2 Health. Strike every adjacent enemy. No free hand needed, because the club is the holy symbol, which is the gift on the node, not on the card.
 
-**A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with the weapon already in your hand -- no free hand needed, because the club is the holy symbol -- and *The Line of Vax* makes a group of three immovable and immune to cover. It spends **Health**, and it wants friends beside it: alone, half the title is off.
+**A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with the weapon already in your hand -- no free hand needed, because the club is the holy symbol -- and *The Line of Vax* makes a group of three immovable and in cover. It spends **Health**, and it wants friends beside it: alone, half the title is off.
 
 **The First** -- ***The Long Night*** (spell): strength 3 · Cast 3 base damage at range 1 · you gain the Health you take. Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.
 
@@ -399,7 +399,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The Purple** -- ***The First Taste*** (spell): strength 2 · Tainting 2 at range 1 · 1 body Taint. Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to taste it, always.
 
-**Rot, and you taste it first.** *The First Taste* puts Tainting 2 into one adjacent enemy's own deck, and *The Cup Passes* means an enemy that ends its own movement beside you loses a half. It spends **Taint**: Body Taint into you on the first miracle of every fight, and enough of it shows as Signs of Corruption.
+**Rot, and you taste it first.** *The First Taste* puts Tainting 2 into one adjacent enemy's own deck, and *The Cup Passes* Dazes an enemy that ends its own movement beside you. It spends **Taint**: Body Taint into you on the first miracle of every fight, and enough of it shows as Signs of Corruption.
 
 **The Yellow** -- ***The Rumour*** (spell): strength 2 · one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it. Name the lie before the fight.
 

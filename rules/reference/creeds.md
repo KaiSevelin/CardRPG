@@ -9,7 +9,7 @@ Swear to one of these and the rest of this pantheon stays open to you. Take two 
 | God | Obedience |
 |---|---|
 | **Sessyfyn** | A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. |
-| **Valtor** | Every miracle costs Burn 1 on top of its slots. |
+| **Valtor** | Every miracle you cast costs Burn 1 more than it prints. |
 | **Fagar** | Each miracle may be cast once per fight. A trick works once. |
 | **Vulpet** | You may not accept help: no ally may Heal you, take a hit for you, or Shake a condition off you. |
 | **Brendan** | Nothing he gives arrives on the turn you ask for it: every miracle resolves at the start of your next turn at the earliest. |

@@ -1066,37 +1066,45 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 
 #### Way of Strength
 
+<!-- generated: tactics-strength -->
+
 | Node | Tactic | |
 |---|---|---|
 | **Infantry** | **The Line** | While an ally is adjacent to you, neither of you can be moved against your will. |
-| **Guardian** | **The Door** | An enemy adjacent to you that would move to another square adjacent to you must **stop** instead. You do not pin them; you stop them getting past. |
-| **Ironclad** | **Immovable** | Forced movement never moves you, and difficult ground costs you nothing. |
-| **Artillerist** | **Ranging** | If you did not Move this turn, your ranged attacks **ignore cover**. |
-| **Tactician** | **The Call** | At the start of a round, name a square. The first ally to end movement there draws fate with **advantage** on their next action. |
-| **Executioner** | **No Second Thought** | When an enemy drops to 0 Health from your Strike, **Move 1** at once. |
-| **Knight** | **The Charge** | If you moved 3 or more squares in a straight line this turn, your Strike **cannot be answered by a reaction**. |
-| **Berserker** | **Forward Only** | You may never move away from the nearest enemy — and while two or more enemies are adjacent to you, you cannot be **Dazed** or **Compelled**. |
-| **Musketeer** | **The Firing Step** | You may not Strike an adjacent enemy at all — and your ranged attacks **never** take the ranged-in-melee penalty. |
-| **Gladiator** | **The Crowd Wants Blood** | While you are the nearest target to the enemy, your reactions fire **even when the hit is not serious** (core-rules §3). |
+| **Executioner** | **No Second Thought** | When an enemy drops to 0 Health from your Strike, Move 1 at once. |
+| **Gladiator** | **The Crowd Wants Blood** | While you are the nearest target to the enemy, your reactions fire even when the hit is not serious. |
+| **Guardian** | **The Door** | An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. |
+| **Ironclad** | **Immovable** | Forced movement never moves you, and you ignore difficult ground. |
+| **Artillerist** | **Ranging** | If you did not Move this turn, your ranged attacks ignore cover. |
+| **Tactician** | **The Call** | At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. |
+| **Knight** | **The Charge** | If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. |
+| **Berserker** | **Forward Only** | You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. |
+| **Musketeer** | **The Firing Step** | You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | **The Alley** | While both your hands are empty, an enemy adjacent to you may not Move away except by forced movement. |
-| **Bodyguard** | **Never Leave Them** | When an ally moves, you may **Move 1** as a reaction to follow — and figures never block that move. |
+| **Bodyguard** | **Never Leave Them** | When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. |
+
+<!-- /generated: tactics-strength -->
 
 #### Way of Shade
+
+<!-- generated: tactics-shade -->
 
 | Node | Tactic | |
 |---|---|---|
 | **Thief** | **Never Where You Looked** | An enemy that attacks you and misses may not attack you again this round. |
-| **Scout** | **Furthest Forward** | While no ally is nearer the enemy than you, you have **cover from every figure** on the field, not only those in the line. |
-| **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, it has **disadvantage** against you and you have **advantage** against it. |
-| **Assassin** | **From Behind** | You have **advantage** against any enemy that is adjacent to one of your allies. |
+| **Scout** | **Furthest Forward** | While no ally is nearer the enemy than you, you are in cover from figures whether or not anyone stands in the line. |
+| **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
+| **Assassin** | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. |
 | **Cutpurse** | **Light Fingers** | The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
-| **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, **paid like any reaction**: one upright card from your hand. |
-| **Trapmaker** | **The Ground You Chose** | Every square you have occupied this fight is **difficult ground** for your enemies. |
-| **Acrobat** | **Never Cornered** | When you are attacked, you may **Move 1** as a reaction before damage is worked out. |
-| **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw fate with **advantage** draws normally instead. |
-| **Gambler** | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with **advantage**. |
-| **Half-mage** | **One Hand Free** | You may ✦ Cast with a weapon in your other hand. Casting never needs a hand free. |
+| **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
+| **Trapmaker** | **The Ground You Chose** | Every square you have occupied this fight is difficult ground for your enemies. |
+| **Acrobat** | **Never Cornered** | When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack lands on the square you left. |
+| **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. |
+| **Gambler** | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. |
+| **Half-mage** | **One Hand Free** | Casting never needs a hand free. |
+
+<!-- /generated: tactics-shade -->
 
 **The Assassin and the Archer are the two this section was asked for**, and they are worth comparing
 because they answer the same question from opposite ends. *From Behind* rewards standing where the
@@ -1109,22 +1117,26 @@ extends core-rules §11's *arriving is answered* past the square you are standin
 A caster's hard problem is not what to cast, it is **where to stand** — ranged-in-melee, line of
 sight, and their own Blast. Every tactic here is about that.
 
+<!-- generated: tactics-mind -->
+
 | Node | Tactic | |
 |---|---|---|
+| **Engineer** | **Nothing Is Scrap** | Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no kit. |
 | **Blood Magic** | **Your Own Blood Is Nearest** | You may always Cast on yourself whatever the spell's range, and never take disadvantage for it. |
-| **Necromancy** | **The Dead Are Furniture** | Corpses are **cover** for you and **difficult ground** for your enemies. |
-| **Elemental Magic** | **The Sphere Holds** | Your own ✸ Blast spares **you** alone, whatever the card says. |
-| **Poison** | **The Patient Hand** | An enemy you have put a condition on this fight has **disadvantage** against you. |
-| **Glamour** | **Never Quite There** | Ranged attacks against you from more than 3 squares always have **disadvantage**. |
-| **Tattoo Magic** | **Nothing to Prepare** | You may ✦ Cast with both hands full, and **Silenced does not stop you** — your spells are on your skin, not in your mouth. |
-| **Asceticism** | **The Still Point** | If you did not Move this turn, you cannot be moved and attacks against you have **disadvantage**. |
-| **Shadow Magic** | **At Home in the Dark** | While you stand in a **shadowed** square, enemies more than 2 squares away cannot target you at all. |
-| **Spiritualism** | **Something Is Always Listening** | You know whether any square within 6 is shadowed, high ground or difficult ground before anyone steps on it. |
+| **Elemental Magic** | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. |
+| **Spiritualism** | **Something Is Always Listening** | An enemy within 6 of you is never Invisible to you. |
+| **Necromancy** | **The Dead Are Furniture** | Corpses are cover for you and difficult ground for your enemies. |
+| **Asceticism** | **The Still Point** | If you did not Move this turn, you cannot be moved and attacks against you have disadvantage. |
+| **Demonology** | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. |
+| **Poison** | **The Patient Hand** | An enemy you have put a condition on this fight has disadvantage against you. |
+| **Shadow Magic** | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
+| **Ward Magic** | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. |
 | **Household Magic** | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. |
-| **Ward Magic** | **The Standing Guard** | Once a round, a ward that answers a ✦ Cast costs **no card and no stamina**. It still spends its preparation. **[RULED 2026-12-25]** |
-| **Divination** | **Already Seen** | You are never surprised, and at the start of any round you may **swap your place in the initiative order** with a willing ally's. |
-| **Demonology** | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by **that enemy's own action**. |
-| **Engineer** | **Nothing Is Scrap** | **Corrode** on your armour and **Blunt** on your weapons, and on those of an adjacent ally, are repaired at the end of a fight with **no check and no kit**. |
+| **Glamour** | **Never Quite There** | Ranged attacks against you from more than 3 squares always have disadvantage. |
+| **Tattoo Magic** | **Nothing to Prepare** | You may Cast with both hands full, and Silenced does not stop you -- your spells are on your skin, not in your mouth. |
+| **Divination** | **Already Seen** | You are never surprised, and at the start of any round you may swap your place in the initiative order with a willing ally's. |
+
+<!-- /generated: tactics-mind -->
 
 **Tattoo Magic's is the only player answer to Silenced in the game.** [conditions.md](conditions.md)
 §8 records that Silenced is the one condition that can empty a turn and that it does so only to
@@ -1135,30 +1147,38 @@ rather than words should buy.
 
 Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics are not theirs.
 
+<!-- generated: tactics-faith -->
+
 | Node | Tactic | |
 |---|---|---|
-| **The Eternal God** | **No Shelter for the Guilty** | Enemies get no **cover from figures** against you. |
+| **The Eternal God** | **No Shelter for the Guilty** | Enemies get no cover from figures against you. |
 | **The Eternal Spirit** | **Where the Air Goes** | You may reach any ally you can see, ignoring cover and range, for anything that heals or helps. |
-| **Sessyfyn** | **The Tide Comes In** | At the start of each round, move any one willing ally **1 square**. |
-| **Valtor** | **The Drum Does Not Stop** | You may never 🛡 Defend — and if you moved toward an enemy this turn, your Strike **cannot be answered by a reaction**. |
-| **Fagar** | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with **disadvantage**. |
-| **Vulpet** | **Alone and Unafraid** | While no ally is within 2, you cannot be **Compelled** and enemies have **disadvantage** against you. |
-| **Brendan** | **Roots** | A square you have stood in for a whole round is **high ground** for you and **difficult ground** for your enemies. |
+| **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, none of you can be moved, and each of you is in cover against ranged attacks. |
+| **The First** | **What Is Left** | At 0 Health you keep acting as though at 1 until the end of the round in which you fell. |
+| **Sessyfyn** | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. |
+| **Valtor** | **The Drum Does Not Stop** | You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. |
+| **Fagar** | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. |
+| **Vulpet** | **Alone and Unafraid** | While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
+| **Brendan** | **Roots** | A square you have stood in for a whole round is high ground for you and difficult ground for your enemies. |
 | **The Grey** | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. |
-| **The Purple** | **The Cup Passes** | An enemy will not willingly **end its movement** adjacent to you; doing so costs it a half. |
-| **The Yellow** | **Nobody Knows Where You Are** | Enemies treat you as standing where you were at the **start of the round**. |
-| **Vax** | **The Line** | While two or more allies are adjacent to you, none of you can be moved and none of you is blocked by cover. |
-| **The First** | **What Does Not Die** | At 0 Health you keep acting as though at 1 until the end of the round in which you fell. |
+| **The Purple** | **The Cup Passes** | An enemy that ends its own movement adjacent to you is Dazed until the end of its turn. |
+| **The Yellow** | **Nobody Knows Where You Are** | Ranged attacks and Casts against you have disadvantage if you have moved since the round began. |
+
+<!-- /generated: tactics-faith -->
 
 And the four orders, shaped by the order's **rule** rather than by a god's Obedience, which is the
 same bargain one layer down.
 
+<!-- generated: tactics-orders -->
+
 | Node | Tactic | |
 |---|---|---|
-| **Inquisitor** | **Nobody Lies Twice** | An enemy carrying an **opening you put there** may not take a reaction against you. |
-| **Shieldsworn** | **Nobody Falls Beside You** | An ally adjacent to you may not be **moved against their will**, and cover between the two of you does not exist. |
-| **Anchorite** | **The Empty Cell** | You cannot be **Burdened** or **Overloaded**, and no card may be taken or lifted from any deck of yours. |
-| **Flagellant** | **Past Caring** | While your Health is **half or less** you cannot be **Compelled** or **Heckled**, and leaving a square adjacent to an enemy never sets off a reaction. |
+| **Inquisitor** | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. |
+| **Shieldsworn** | **Nobody Falls Beside You** | An ally adjacent to you may not be moved against their will, and cover between the two of you does not exist. |
+| **Anchorite** | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. |
+| **Flagellant** | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
+
+<!-- /generated: tactics-orders -->
 
 **The Yellow's is the strangest and the most Yellow.** *Nobody Knows Where You Are* means the enemy
 aims at a lie: you moved, and they did not notice. It costs nothing and changes every enemy's targeting
@@ -1166,8 +1186,8 @@ decision, which is the god of the rumour doing on the battlefield exactly what s
 
 #### Open
 
-- **None of the 48 is simulated.** The simulator has one hero, so the four that most obviously need a
-  party — *Shoulder to Shoulder*, *From Behind*, *The Line*, *Never Leave Them* — cannot be measured at
+- **None of them is simulated.** The simulator has one hero, so the ones that most obviously need a
+  party — *The Line*, *From Behind*, *Never Leave Them*, *The Line of Vax* — cannot be measured at
   all yet.
 - **Three lean on terrain the simulator does not model**: *The Ground You Chose*, *At Home in the Dark*
   and *Roots*. The rules for difficult ground, shadow and high ground are new (§11) and the map in
@@ -2109,7 +2129,8 @@ reshuffle cards are hers by standing order.
 
 #### Valtor — Tempo, and the body made a weapon
 
-> **Obedience: every miracle costs Burn 1** on top of its slots. His strength comes out of your
+> **Obedience: every miracle you cast costs Burn 1 more than it prints**, and the engine charges
+> it (ruled 2026-12-27). His strength comes out of your
 > hand, every time you ask.
 
 | Miracle | Str | Effect |
@@ -2127,7 +2148,8 @@ whole party out of turn is the largest tempo swing in the Way.
 #### Fagar — Control, and the trick that works once
 
 > **Obedience: each miracle may be cast once per fight.** A trick works once. There is no second
-> borrowed face.
+> borrowed face. A priest who prepared one twice may still cast the second copy, and the chat says
+> it breaks the Obedience (ruled 2026-12-27).
 
 | Miracle | Str | Effect |
 |---|---|---|
@@ -2235,7 +2257,7 @@ next month.
 #### Vax — Position, and war plainly
 
 > **Obedience: every miracle costs at least 1 Health**, and the card may ask more. War is paid in
-> blood and he counts yours first.
+> blood and he counts yours first. The engine charges the floor (ruled 2026-12-27).
 
 | Miracle | Str | Effect |
 |---|---|---|

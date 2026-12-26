@@ -4294,7 +4294,9 @@ both stay the table's.
 
 **`high` was added because two Tactics had been naming it all along.** Brendan's *Roots* makes a
 square you have held *high ground for you*, and Spiritualism's *Something Is Always Listening*
-reads *shadowed, high ground or difficult ground* -- a list of three of which this set held two.
+read *shadowed, high ground or difficult ground* -- a list of three of which this set held two.
+(**[RULED 2026-12-27]** The GM marks all three where everyone sees them, so knowing them was
+worth nothing: that Tactic now finds an Invisible enemy within 6 instead.)
 No card makes high ground and none should: a hill is something a map has, not something a spell
 leaves behind. A GM ticks it, and whoever stands there sees it.
 

@@ -57,7 +57,7 @@ import { slateCounts, steeledAgainst } from "./grants.mjs";
  */
 import { runMoment, runTriggers } from "./triggers.mjs";
 import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing } from "./board.mjs";
-import { noteHelp } from "./obediences.mjs";
+import { noteHelp, noteRecast } from "./obediences.mjs";
 import { ruleSlate } from "./rule-slates.mjs";
 import { isMounted } from "./mount-link.mjs";
 import { slateData } from "./setup.mjs";
@@ -491,12 +491,21 @@ export function spellPrice(actor, slate) {
   const step = slate?.system?.effect ?? {};
   const scale = cost.scale || "";
   const of = base => scaledCost(base, { scale, actor, step });
+  /*
+   * **A god's price on every miracle, read off the vow's slate.**  **[RULED 2026-12-27]** Valtor's
+   * Obedience adds Burn 1 to what a miracle prints, and Vax's makes a miracle cost at least 1
+   * Health. Both are prices, so they are paid rather than warned of, and the price names them.
+   */
+  const miracle = slate?.system?.kind === "miracle";
+  const burnVow = miracle ? ruleSlate(actor, "miracleBurn") : null;
+  const bloodVow = miracle ? ruleSlate(actor, "miracleHealth") : null;
   return {
     scale,
     flavour: taintFlavour(slate),
-    health: of(cost.health),
+    health: bloodVow ? Math.max(1, of(cost.health)) : of(cost.health),
     taint: of(cost.taint),
-    strain: of(cost.strain),
+    strain: of(cost.strain) + (burnVow ? 1 : 0),
+    vows: [burnVow, bloodVow].filter(Boolean).map(vow => vow.name),
     wilds: Math.max(0, Math.trunc(slate?.system?.wilds ?? 0)),
     /* Until you sleep, except where the formula says for good (core-rules 6). */
     wildsStay: !!slate?.system?.wildsStay,
@@ -759,6 +768,7 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
      */
     await runMoment(actor, "cast", { targets: [actor] });
     await purpleTaste(actor, slate);
+    await noteRecast(actor, slate);
   };
 
   const price = spellPrice(actor, slate);
@@ -841,7 +851,8 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> pays ${paid} `
-      + `for <em>${slate.name}</em>.</p>`
+      + `for <em>${slate.name}</em>`
+      + (price.vows?.length ? `, as <em>${price.vows.join("</em> and <em>")}</em> asks` : "") + ".</p>"
       + (names.length ? `<p>Out of the hand: <em>${names.join("</em>, <em>")}</em>.</p>` : "")
       + `<p class="cr-note">The preparation is spent: <em>${slate.name}</em> is in your head `
       + "and used up until a long rest.</p></div>"
@@ -4898,7 +4909,10 @@ export async function resolveAttack(actor, {
     /* `carries` and not a local reader: `conditionsOf` is scoped inside `advantageFor`, and
      * reaching for it here would have been a ReferenceError that only fires on a real attack --
      * which `node --check` cannot see and a live probe can. */
-    const unseen = targets.find(t => carries(t, "invisible"));
+    /* [RULED 2026-12-27] Spiritualism's Tactic: within its reach, an Invisible enemy is not. */
+    const listening = actor?.system?.seesInvisible ?? 0;
+    const heard = t => listening > 0 && (squaresBetween(actor, t) ?? Infinity) <= listening;
+    const unseen = targets.find(t => carries(t, "invisible") && !heard(t));
     if (unseen) {
       ui.notifications?.warn(`${unseen.name} is Invisible and cannot be targeted. `
         + "An area reaches them; a single target does not.");
