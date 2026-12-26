@@ -10809,6 +10809,147 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **[RULED 2026-12-29] The thirtieth sweep, off the board.** A feature and an item of one group
+   * give the better, not both; Steady takes the next Dazed, the one a poison carries included; and
+   * a priest of Valtor keeps no guard: no Defend or Block half, no Block, no Parry.
+   */
+  await probe("one bonus a group on a check, Steady takes a poison's Dazed, Valtor keeps no guard", async () => {
+    return page.evaluate(async () => {
+      const { contribute } = await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const { resolveCondition } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const hero = await LIVE.copyActor(LIVE.hero, "Station probe");
+      const priest = await Actor.create({ name: "Valtor probe", type: "character", system: { nodes: reach("faith.valtor") } });
+      try {
+        await hero.update({ "system.focus.value": 5 });
+        const [ring] = await hero.createEmbeddedDocuments("Item", [contentDocument(contentEntry("item", "Signet Ring"),
+          { equipped: true, equippedTo: "fingers" })]);
+        const half = { approach: "presence", value: 1, side: "primary", card: "probe" };
+        const ringAlone = contribute(hero, [half], { items: [ring.id] })[0].bonus;
+        const [name] = await hero.createEmbeddedDocuments("Item", [contentDocument(contentEntry("feature", "Good Name"))]);
+        const nameAlone = contribute(hero, [half], {})[0].bonus;
+        const both = contribute(hero, [half], { items: [ring.id] })[0].bonus;
+        await name.delete();
+
+        const [steady] = await hero.createEmbeddedDocuments("Item", [contentDocument(contentEntry("feature", "Steady"))]);
+        const before = game.messages.size;
+        await resolveCondition(hero, { step: { condition: "poisoned", intensity: 1, duration: 2 }, target: hero });
+        const poisoned = hero.system.conditions.some(c => c.key === "poisoned");
+        const keepsSecondary = !hero.system.noSecondary;
+        const said = game.messages.contents.slice(before).some(m => /Steady<\/em> holds: it does not Daze them/.test(m.content ?? ""));
+        const drained = !!hero.items.get(steady.id)?.system.drained;
+        await resolveCondition(hero, { step: { condition: "dazed", duration: 1 }, target: hero });
+        const nextDazes = hero.system.noSecondary;
+
+        await new Promise(r => setTimeout(r, 300));
+        const icons = priest.system.blockedIcons;
+        const reactions = priest.system.blockedReactions;
+        return [
+          ["the Signet Ring alone adds 1", ringAlone, 1],
+          ["Good Name alone adds 1", nameAlone, 1],
+          ["both are Station, so together they still add 1", both, 1],
+          ["Steady lets the poison land", poisoned, true],
+          ["and takes its Dazed: the secondary stays", keepsSecondary, true],
+          ["chat says Steady held", said, true],
+          ["and Steady is spent for the fight", drained, true],
+          ["the next Dazed lands", nextDazes, true],
+          ["Valtor's priest carries no guard", priest.system.noGuard, true],
+          ["a Defend or Block half is blocked", icons.has(CONFIG.CARDRPG?.verbs?.defend?.icon ?? "shield-reflect"), true],
+          ["and Block and Parry are taken", ["block", "parry"].every(k => reactions.has(k)), true]
+        ];
+      } finally {
+        for (const who of [hero, priest]) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-29] The Gladiator's scratch and the Thief's opening, on the board.** An
+   * adjacent enemy's small hit spends a Gladiator's Parry and nobody else's, and a blow that does a
+   * Thief no damage leaves its attacker Off-Balance on the Thief's clock.
+   */
+  await probe("a Gladiator parries a scratch, and a Thief's nothing is an opening", async () => {
+    return page.evaluate(async () => {
+      const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const api = foundry.applications.api.DialogV2;
+      const wait = api.wait;
+      api.wait = async () => null;
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const glad = await LIVE.copyActor(LIVE.hero, "Crowd probe");
+      const plain = await LIVE.copyActor(LIVE.hero, "Plain probe");
+      const thief = await LIVE.copyActor(LIVE.hero, "Thief probe");
+      const rival = await LIVE.copyActor(LIVE.hero, "Scratching rival");
+      /* An enemy is the other side: a Thief's opening is made by a creature's blow, not a friend's. */
+      const brute = await Actor.create({ name: "Thief's brute", type: "npc" });
+      await glad.update({ "system.nodes": reach("strength.gladiator") });
+      await thief.update({ "system.nodes": reach("shade.thief") });
+      const at = (who, x, y) => who.getTokenDocument({ x: x * size, y: y * size, actorLink: true }).then(t => t.toObject());
+      const tokens = await LIVE.createInOrder("actorId", scene, "Token",
+        [await at(glad, 20, 10), await at(plain, 20, 12), await at(thief, 24, 10), await at(rival, 21, 11),
+          await at(brute, 25, 10)]);
+      try {
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const kit = async (who, name) => {
+          const d = pack.find(i => i.name === name).toObject();
+          delete d._id;
+          const [made] = await who.createEmbeddedDocuments("Item", [d]);
+          await made.update({ "system.equipped": true, "system.equippedTo": "hands" });
+          return made;
+        };
+        const sword = await kit(rival, "Dagger");
+        for (const who of [glad, plain]) {
+          await kit(who, "Longsword");
+          await LIVE.deckOf(who, "actionHand").createEmbeddedDocuments("Card", [{ name: "Probe Parry",
+            type: "action", system: { reaction: "parry" } }]);
+          await who.update({ "system.stamina.value": 5, "system.health.value": who.system.health.max });
+        }
+        await new Promise(r => setTimeout(r, 300));
+        /* Read off the hit's own line, which names the reaction that answered it. */
+        const hits = game.messages.size;
+        const parried = who => game.messages.contents.slice(hits)
+          .map(m => (m.content ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "))
+          .some(line => line.includes(`damage to ${who.name}`) && line.includes("Probe Parry spent"));
+        await LIVE.plainFateFirst(rival);
+        await resolveAttack(rival, { verb: "strike", item: rival.items.get(sword.id), targets: [glad] });
+        await LIVE.plainFateFirst(rival);
+        await resolveAttack(rival, { verb: "strike", item: rival.items.get(sword.id), targets: [plain] });
+
+        const knife = await kit(brute, "Dagger");
+        await thief.update({ "system.block": 20 });
+        const before = game.messages.size;
+        await resolveAttack(brute, { verb: "strike", item: brute.items.get(knife.id), targets: [thief] });
+        const open = brute.system.conditions.find(c => c.key === "offBalance");
+        const told = game.messages.contents.slice(before).some(m => /was never where/.test(m.content ?? ""));
+        return [
+          ["the Gladiator carries the rule", glad.system.anyHitReacts, true],
+          ["a scratch from an adjacent enemy spends the Gladiator's Parry", parried(glad), true],
+          ["and nobody else's", parried(plain), false],
+          ["the Thief carries the rule", thief.system.missOpens, true],
+          ["a blow that does the Thief nothing leaves the attacker Off-Balance",
+            `${open?.duration} ${open?.creatorId === thief.id}`, "1 true"],
+          ["and chat says why", told, true]
+        ];
+      } finally {
+        api.wait = wait;
+        const gone = tokens.filter(t => scene.tokens.has(t.id)).map(t => t.id);
+        if (gone.length) await scene.deleteEmbeddedDocuments("Token", gone);
+        for (const who of [glad, plain, thief, rival, brute]) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
   /* [RENAMED 2026-12-27] Palm It and All at Once, as the packs ship them and as an old world keeps them. */
   await probe("Palm It and All at Once replace the names the Tactics keep", async () => {
     return page.evaluate(async () => {

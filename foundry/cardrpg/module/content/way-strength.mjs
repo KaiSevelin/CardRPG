@@ -507,8 +507,8 @@ export const STRENGTH_TACTICS = {
     "You may not Strike an adjacent enemy at all -- and your ranged attacks never take the "
     + "ranged-in-melee penalty.",
   "The Crowd Wants Blood":
-    "While you are the nearest target to the enemy, your reactions fire even when the hit is not "
-    + "serious.",
+    /* [RULED 2026-12-29] Crisp: an adjacent attacker, and the two reactions that reduce. */
+    "Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not.",
   "The Alley":
     "While both your hands are empty, an enemy adjacent to you may not Move away except by forced "
     + "movement.",

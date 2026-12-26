@@ -100,8 +100,8 @@ export const TITLE_PLAY = [
   { title: "Thief",
     text: "**Cashes other people's setups.** *The Opening* gives you advantage against anything "
       + "carrying an opening **whoever set it**, which makes every condition your party lands "
-      + "into your own bonus, and *Never Where You Looked* stops an enemy that missed you "
-      + "trying again that round. It spends **a slot kept free**, and it needs somebody to make "
+      + "into your own bonus, and *Never Where You Looked* leaves Off-Balance an enemy whose "
+      + "attack on you missed or did nothing, which is an opening of your own to cash. It spends **a slot kept free**, and it needs somebody to make "
       + "the opening." },
   { title: "Scout",
     text: "**Information bought with exposure.** Foresee reads what the enemy intends, an extra "

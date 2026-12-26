@@ -470,7 +470,9 @@ export const SHADE_SIGNATURES = [
  */
 export const TACTICS = {
   "Never Where You Looked":
-    "An enemy that attacks you and misses may not attack you again this round.",
+    /* [RULED 2026-12-29] A miss is an opening, and The Opening cashes it. */
+    "When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance "
+    + "until the end of your next turn.",
   "Furthest Forward":
     "While no ally is nearer the enemy than you, you are in cover from figures whether or not "
     + "anyone stands in the line.",

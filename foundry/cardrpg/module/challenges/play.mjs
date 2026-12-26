@@ -55,7 +55,7 @@ export function combine(parts, { ritual = 0, mode = 0, edge = 0, edgeWhy = "" } 
   /*
    * **[RULED 2026-12-24] Steadfast removes every disadvantage, and says so.** It is the default
    * rather than a suggestion, and `steadied` names what it removed so the result can tell the GM
-   * that disadvantage is unexpected on this play.
+   * that this play has none.
    */
   let steadied = [];
   if (benefits.has("steadfast") && disadvantage) {
@@ -68,7 +68,7 @@ export function combine(parts, { ritual = 0, mode = 0, edge = 0, edgeWhy = "" } 
 /** The GM's hint when Steadfast removed a disadvantage, or "". */
 export function steadfastNote(play) {
   if (!play?.steadied?.length) return "";
-  return "Steadfast removed disadvantage (" + play.steadied.join(", ") + "). Disadvantage is unexpected here.";
+  return "Steadfast removed disadvantage (" + play.steadied.join(", ") + "): this play has none.";
 }
 
 export function routes(play, targets, swing = 0) {

@@ -987,7 +987,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Shadow Mastery** | +1 on Shadow checks and saves. Slowly is quietly, and you have the patience for it. | `features/quiet-worker.webp` |
 | ✓ | **Sharp Ears** | +1 on Wits checks and saves. You heard it through a door, and you were not listening. | `features/sharp-ears.webp` |
 | ✓ | **Small Hands** | +1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed. | `features/small-hands.webp` |
-| ✓ | **Steady** | Once per fight, when you would become Dazed, you don't. · Drains by itself when it refuses a Dazed. | `features/steady.webp` |
+| ✓ | **Steady** | Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes with Poisoned, which still lands and still hurts. · Dr... | `features/steady.webp` |
 | ✓ | **Strong** | +1 damage on Strike with Heavy items. | `features/strong.webp` |
 | ✓ | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
 | ✓ | **Tough** | +4 max Health. | `features/tough.webp` |
@@ -1042,10 +1042,10 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Never Cornered** | When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that t... | `features/tactics/never-cornered.webp` |
 | ✓ | **Never Leave Them** | When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move.... | `features/tactics/never-leave-them.webp` |
 | ✓ | **Never Quite There** | Ranged attacks against you from more than 3 squares always have disadvantage. · The Tactic of Glamour. A glamoured figure blurring into three faint... | `features/tactics/never-quite-there.webp` |
-| ✓ | **Never Where You Looked** | An enemy that attacks you and misses may not attack you again this round. · The Tactic of Thief. A blade passing through a swirl of cloak where a b... | `features/tactics/never-where-you-looked.webp` |
+| ✓ | **Never Where You Looked** | When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. · The Tactic of Thief... | `features/tactics/never-where-you-looked.webp` |
 | ✓ | **No Second Thought** | When an enemy drops to 0 Health from your Strike, Move 1 at once. · The Tactic of Executioner. An executioner already stepping over a fallen foe, a... | `features/tactics/no-second-thought.webp` |
 | ✓ | **No Shelter for the Guilty** | Enemies get no cover from figures against you. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling str... | `features/tactics/no-shelter-for-the-guilty.webp` |
-| ✓ | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and cover between the two of you does not exist. · The Tactic of Shieldsworn. A shieldsworn's ... | `features/tactics/nobody-falls-beside-you.webp` |
+| ✓ | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes. · The Tactic of Shieldsworn. A... | `features/tactics/nobody-falls-beside-you.webp` |
 | ✓ | **Nobody Knows Where You Are** | Ranged attacks and Casts against you have disadvantage if you have moved since the round began. · The Tactic of The Yellow. A yellow-scarfed figure... | `features/tactics/nobody-knows-where-you-are.webp` |
 | ✓ | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. · The Tactic of Inquisitor. An inquisitor's level stare across a ta... | `features/tactics/nobody-lies-twice.webp` |
 | ✓ | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd... | `features/tactics/nobody-remembers-your-face.webp` |
@@ -1061,11 +1061,11 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **The Alley** | While both your hands are empty, an enemy adjacent to you may not Move away except by forced movement. · The Tactic of Street Fighter. A street fig... | `features/tactics/the-alley.webp` |
 | ✓ | **The Call** | At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. · The Tactic of Tactic... | `features/tactics/the-call.webp` |
 | ✓ | **The Charge** | If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. · The Tactic of Knight. A knight on foot... | `features/tactics/the-charge.webp` |
-| ✓ | **The Crowd Wants Blood** | While you are the nearest target to the enemy, your reactions fire even when the hit is not serious. · The Tactic of Gladiator. A gladiator in the ... | `features/tactics/the-crowd-wants-blood.webp` |
+| ✓ | **The Crowd Wants Blood** | Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. · The Tactic of Gladiator. A gladiator in the sand with arms... | `features/tactics/the-crowd-wants-blood.webp` |
 | ✓ | **The Cup Passes** | An enemy that ends its own movement adjacent to you is Dazed until the end of its turn. · The Tactic of The Purple. A priest offering a dark cup to... | `features/tactics/the-cup-passes.webp` |
 | ✓ | **The Dead Are Furniture** | Corpses are cover for you and difficult ground for your enemies. · The Tactic of Necromancy. A necromancer crouched behind a heap of fallen bodies ... | `features/tactics/the-dead-are-furniture.webp` |
 | ✓ | **The Door** | An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. · Th... | `features/tactics/the-door.webp` |
-| ✓ | **The Drum Does Not Stop** | You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. · The Tactic of Valtor. A priest ... | `features/tactics/the-drum-does-not-stop.webp` |
+| ✓ | **The Drum Does Not Stop** | You may never play a Defend or Block half, nor a Block or Parry reaction -- and if you moved toward an enemy this turn, your Strike cannot be answe... | `features/tactics/the-drum-does-not-stop.webp` |
 | ✓ | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you g... | `features/tactics/the-empty-cell.webp` |
 | ✓ | **The Firing Step** | You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A muskete... | `features/tactics/the-firing-step.webp` |
 | ✓ | **The Ground You Chose** | Every square you have occupied this fight is difficult ground for your enemies. · The Tactic of Trapmaker. A trapmaker's boot stepping back off a p... | `features/tactics/the-ground-you-chose.webp` |

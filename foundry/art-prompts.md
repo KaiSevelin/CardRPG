@@ -10094,7 +10094,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/steady.webp`
 
 ```text
-SUBJECT. "Steady" — Once per fight, when you would become Dazed, you don't. · Drains by itself when it refuses a Dazed.
+SUBJECT. "Steady" — Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes with Poisoned, which still lands and still hurts. · Drains by itself when it refuses a Dazed.
 
 Draw a face taking a hard blow without the eyes losing their focus. The head moves; the look does not.
 
@@ -10678,7 +10678,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `features/tactics/never-where-you-looked.webp`
 
 ```text
-SUBJECT. "Never Where You Looked" — An enemy that attacks you and misses may not attack you again this round. · The Tactic of Thief. A blade passing through a swirl of cloak where a body was a heartbeat ago, the thief already half a step to the side, eyes on the attacker.
+SUBJECT. "Never Where You Looked" — When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. · The Tactic of Thief. A blade passing through a swirl of cloak where a body was a heartbeat ago, the thief already half a step to the side, eyes on the attacker.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10714,7 +10714,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Wes
 File: `features/tactics/nobody-falls-beside-you.webp`
 
 ```text
-SUBJECT. "Nobody Falls Beside You" — Forced movement never moves an ally adjacent to you, and cover between the two of you does not exist. · The Tactic of Shieldsworn. A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.
+SUBJECT. "Nobody Falls Beside You" — Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes. · The Tactic of Shieldsworn. A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10906,7 +10906,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 File: `features/tactics/the-crowd-wants-blood.webp`
 
 ```text
-SUBJECT. "The Crowd Wants Blood" — While you are the nearest target to the enemy, your reactions fire even when the hit is not serious. · The Tactic of Gladiator. A gladiator in the sand with arms spread wide, inviting the blow, the arena wall a blur of raised fists behind.
+SUBJECT. "The Crowd Wants Blood" — Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. · The Tactic of Gladiator. A gladiator in the sand with arms spread wide, inviting the blow, the arena wall a blur of raised fists behind.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10954,7 +10954,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/the-drum-does-not-stop.webp`
 
 ```text
-SUBJECT. "The Drum Does Not Stop" — You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
+SUBJECT. "The Drum Does Not Stop" — You may never play a Defend or Block half, nor a Block or Parry reaction -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 

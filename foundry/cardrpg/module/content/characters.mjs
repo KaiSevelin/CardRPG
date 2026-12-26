@@ -286,7 +286,8 @@ export const FEATURES = [
   },
   {
     name: "Steady",
-    text: "Once per fight, when you would become Dazed, you don't.",
+    text: "Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes "
+      + "with Poisoned, which still lands and still hurts.",
     active: { text: "Drains by itself when it refuses a Dazed.", boundary: "combat" }
   },
   {

@@ -2,7 +2,7 @@
 
 <!-- generated: features -->
 
-Features that share a group do not add together: on any one play only the best of them counts. A feature marked – is in no group and stacks with everything.
+Features that share a group do not add together, and nor does a feature with an item of its group: on any one play only the best of them counts. A feature marked – is in no group and stacks with everything.
 
 | Feature | Group | What it does |
 |---|---|---|
@@ -25,7 +25,7 @@ Features that share a group do not add together: on any one play only the best o
 | **Quick** | – | Action hand size +1, max Stamina -1. |
 | **Tough** | – | +4 max Health. |
 | **Arcane Focus** | Power | +1 to all Cast values. |
-| **Steady** | – | Once per fight, when you would become Dazed, you don't. |
+| **Steady** | – | Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes with Poisoned, which still lands and still hurts. |
 | **Alert** | – | You draw with advantage on initiative. |
 | **Packhorse** | – | +20 kg carry allowance. |
 | **Seen Worse** | – | You take one less Fear card. Whatever this is, you have stood in front of worse. |

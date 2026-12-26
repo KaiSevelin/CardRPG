@@ -1072,7 +1072,7 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 |---|---|---|
 | **Infantry** | **The Line** | While an ally is adjacent to you, forced movement never moves either of you. |
 | **Executioner** | **No Second Thought** | When an enemy drops to 0 Health from your Strike, Move 1 at once. |
-| **Gladiator** | **The Crowd Wants Blood** | While you are the nearest target to the enemy, your reactions fire even when the hit is not serious. |
+| **Gladiator** | **The Crowd Wants Blood** | Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. |
 | **Guardian** | **The Door** | An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. |
 | **Ironclad** | **Immovable** | Forced movement never moves you, and you ignore difficult ground. |
 | **Artillerist** | **Ranging** | If you did not Move this turn, your ranged attacks ignore cover. |
@@ -1091,7 +1091,7 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 
 | Node | Tactic | |
 |---|---|---|
-| **Thief** | **Never Where You Looked** | An enemy that attacks you and misses may not attack you again this round. |
+| **Thief** | **Never Where You Looked** | When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. |
 | **Scout** | **Furthest Forward** | While no ally is nearer the enemy than you, you are in cover from figures whether or not anyone stands in the line. |
 | **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. |
@@ -1156,7 +1156,7 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 | **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
 | **The First** | **What Is Left** | At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
 | **Sessyfyn** | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. |
-| **Valtor** | **The Drum Does Not Stop** | You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. |
+| **Valtor** | **The Drum Does Not Stop** | You may never play a Defend or Block half, nor a Block or Parry reaction -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. |
 | **Fagar** | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. |
 | **Vulpet** | **Alone and Unafraid** | While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | **Roots** | A square you have stood in for a whole round is high ground for you and difficult ground for your enemies. |
@@ -1174,7 +1174,7 @@ same bargain one layer down.
 | Node | Tactic | |
 |---|---|---|
 | **Inquisitor** | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. |
-| **Shieldsworn** | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and cover between the two of you does not exist. |
+| **Shieldsworn** | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes. |
 | **Anchorite** | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. |
 | **Flagellant** | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
 

@@ -3414,10 +3414,11 @@ export function seriousHit({ incoming = 0, health = 0, floor = 0 } = {}) {
  * Wound or drop you, and a scratch spends nothing. A **Use** is not a reduction -- it is drunk after
  * the blow -- so it keeps its own test, and one fires at most, since one belt item is drunk once.
  */
-export function chooseReactions(options, { incoming = 0, health = 0, floor = 0 } = {}) {
+export function chooseReactions(options, { incoming = 0, health = 0, floor = 0, anyHit = false } = {}) {
   if (!options?.length || incoming <= 0) return [];
   const chosen = [];
-  const because = seriousHit({ incoming, health, floor });
+  /* [RULED 2026-12-29] *The Crowd Wants Blood*: an adjacent attacker's every hit is answered. */
+  const because = seriousHit({ incoming, health, floor }) || (anyHit ? "the crowd wants blood" : "");
   if (because) {
     for (const option of options) {
       if (option.key === "use" || CARDRPG.reactions[option.key]?.kind !== "reduce") continue;
@@ -5234,7 +5235,8 @@ export async function resolveAttack(actor, {
     const chosen = (missed || guard?.actor)
       ? []
       : chooseReactions(answers,
-        { incoming, health: taker.system.health.value, floor: healthFloor(taker) });
+        { incoming, health: taker.system.health.value, floor: healthFloor(taker),
+          anyHit: !!taker.system.anyHitReacts && !!actor && isAdjacent(actor, taker) });
     const spent = [];
     for (const option of chosen) {
       const paid = await spendReaction(taker, option);
@@ -5324,6 +5326,20 @@ export async function resolveAttack(actor, {
      * Crowd* Blocks and Compels whoever hit you, with no save: the blow has landed, so there is
      * nothing left to dodge. The attacker, not a bodyguard's, and only while it is standing.
      */
+    /*
+     * **[RULED 2026-12-29] *Never Where You Looked*: a miss is an opening.** An enemy whose attack
+     * on the Thief drew a Miss or dealt nothing is Off-Balance until the end of the Thief's next
+     * turn, which is the Thief's own clock and what *The Opening* cashes.
+     */
+    if (taker.system.missOpens && (missed || dealt === 0) && actor && actor.type !== taker.type
+        && (actor.system.health?.value ?? 0) > 0) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: taker }),
+        content: `<div class="cardrpg"><p><strong>${taker.name}</strong> was never where `
+          + `${actor.name} looked: <em>Never Where You Looked</em>.</p></div>`
+      });
+      await resolveCondition(taker, { step: { condition: "offBalance", duration: 1 }, target: actor, creatorId: taker.id });
+    }
     for (const reaction of spent) {
       if (!reaction.inflicts?.condition || !actor || (actor.system.health?.value ?? 0) <= 0) continue;
       await resolveCondition(taker, { step: { condition: reaction.inflicts.condition,
@@ -6749,6 +6765,20 @@ export async function resolveCondition(actor, {
 
   if (landed) {
     const stored = target.system.toObject?.().conditions ?? target.system.conditions ?? [];
+    /*
+     * **[RULED 2026-12-29] Steady takes the next Dazed, the one Poisoned carries too.** A fresh
+     * poison still lands and still hurts; only its Dazed half is refused, once a fight. A poison
+     * renewed on top of one already dazing you is not a new Dazed, so Steady keeps its turn.
+     */
+    const carriesDazed = (CARDRPG.conditions[landed.key]?.carries ?? []).includes("dazed");
+    const alreadyDazing = stored.some(c => c.key === landed.key && !c.steadied);
+    const holds = carriesDazed && !alreadyDazing && !target.system.immuneTo?.(landed.key)
+      ? target.items?.find?.(i => i.type === "feature" && i.name === "Steady" && !i.system.drained) : null;
+    if (holds) {
+      await holds.update({ "system.drained": true });
+      landed = { ...landed, steadied: true };
+      line += " &mdash; <em>Steady</em> holds: it does not Daze them, once this fight";
+    }
     const { conditions, cancelled } = applyCondition(stored, landed, {
       creatorId: creatorId ?? actor.id,
       round: game.combat?.round ?? null

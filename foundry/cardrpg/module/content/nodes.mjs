@@ -692,6 +692,8 @@ export const NODES = [
     axis: "Control", resource: "a slot kept free",
     signature: "The Opening", tactic: "Never Where You Looked",
     grants: { skill: ["Pockets"], feature: "The Opening" },
+    /* [RULED 2026-12-29] A miss on you leaves the attacker Off-Balance. */
+    tacticGrants: { missOpens: true },
     lore:
       "Not a burglar and not a cutpurse -- the one who is in the room and should not be, and whose "
       + "whole art is that nobody looks where the thing actually is.\n\nYou pay for it in a **slot "
@@ -1153,6 +1155,8 @@ export const NODES = [
     axis: "Reactions", resource: "Health",
     signature: "Play to the Crowd", tactic: "The Crowd Wants Blood",
     grants: { skill: ["Feet Under You"], card: "Play to the Crowd" },
+    /* [RULED 2026-12-29] Parry and Block answer every hit from an adjacent enemy. */
+    tacticGrants: { anyHitReacts: true },
     lore:
       "A fighter whose job is to be watched. The Gladiator plays to a crowd that may be an actual "
       + "crowd or may be two people in a tavern, and the showmanship is load-bearing.\n\n**Health** "
@@ -2250,6 +2254,8 @@ export const NODES = [
     obedience: "Every miracle you cast costs Burn 1 more than it prints.",
     obedienceRule: "miracleBurn",
     grants: { slotLimit: 1, spell: "The Drum" },
+    /* [RULED 2026-12-29] No Defend half, no Block, no Parry. */
+    tacticGrants: { noGuard: true },
     lore:
       "The drum. Valtor is the Five's war god and the only one whose worship is audible from the "
       + "next valley.\n\nThe resource is **Burn**, spent in a rhythm rather than a burst, and the "

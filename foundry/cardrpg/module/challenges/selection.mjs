@@ -78,8 +78,12 @@ export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0,
   const parts = halves.map(h=>{
     const sway = conditionSway(actor,{approach:h.approach,save:!!save});
     const drawbacks = actor.items.filter(i=>i.system.approachDrawback===h.approach && usableEquipment(i));
-    return {...h, owner:actor.uuid ?? actor.id, bonus:collectSkillBonuses(actor,h.approach).total
-      + bonus(h.approach) + (save ? actor.system.saveBonus ?? 0 : 0),
+    /* [RULED 2026-12-29] The groups the features fill, so an item of the same group competes
+     * with the feature rather than adding to it: one bonus per group on a check, as on a Strike. */
+    const features = collectSkillBonuses(actor,h.approach);
+    const featureGroups = Object.fromEntries(features.applied.filter(f=>f.group).map(f=>[f.group,f.value]));
+    return {...h, owner:actor.uuid ?? actor.id, bonus:features.total
+      + bonus(h.approach) + (save ? actor.system.saveBonus ?? 0 : 0), featureGroups,
       advantage:!!sway.advantage, disadvantage:!!sway.disadvantage || drawbacks.length>0,
       reasons:[...(sway.labels ?? []),...drawbacks.map(i=>i.name)]};
   });
@@ -94,7 +98,12 @@ export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0,
     const widened = fits.includes(b.approach);
     const match = parts.find(p=>p.approach===b.approach || b.approach==="any"
       || (widened && fits.includes(p.approach)));
-    if (match) match.bonus += b.value ?? 0;
+    /* The better of the item and a feature in its group counts, never both. */
+    if (match) {
+      const had = match.featureGroups?.[g] ?? 0;
+      match.bonus += Math.max(0, (b.value ?? 0) - had);
+      if (had) match.featureGroups[g] = Math.max(had, b.value ?? 0);
+    }
   }
   return parts;
 }

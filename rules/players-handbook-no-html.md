@@ -38,7 +38,7 @@ These tokens are counters on your sheet. When Foundry asks you to select a token
 Start with a question. Who taught you to earn a living, and what made you leave?
 
 1. Open the advancement graph from the **Level up** button on your sheet. Pick an **origin**. It tells you where you grew up and gives you a little money, equipment and knowledge.
-2. Choose an **occupation** connected to your origin. It adds two approach cards, a skill tag and the tools of your trade. Both choices are free.
+2. Choose an **occupation** connected to your origin. It adds a second copy of two shared approach cards, a skill tag and the tools of your trade. Both choices are free.
 3. Spend your first level on one of the [four Ways](#9-the-four-ways-and-the-way-of-oblivion). Any occupation can lead into any Way. Strength gives the Warrior starter deck, Shade the Shade deck, and Mind and Faith the Caster deck.
 4. Check your sheet for your decks and equipment. Put the items you want to use in their equipment slots. What stays in your pack counts towards your load. If you know magic, [prepare a spell](#8-magic-and-rituals).
 
@@ -59,7 +59,7 @@ Dropping things is never an action, so you can shed a load at any time. Body arm
 
 ### Three decks to recognise
 
-Your **action deck** gives you options in battle. Your **approach deck** starts with the 13 shared cards. Your occupation adds two and your first Way one as you take them on the advancement graph. It holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
+Your **action deck** gives you options in battle. Your **approach deck** starts with the 13 shared cards. Your occupation adds a second copy of two of them and your first Way one more as you take them on the advancement graph. It holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
 
 Your hand is the set of cards you can use now. Played cards usually go into a discard pile. A card marked **Spent** stays out until a rest.
 
@@ -84,7 +84,7 @@ There are six approaches: **Might**, **Agility**, **Shadow**, **Wits**, **Lore**
 
 Each copy of **Mastery** adds one to the matching approach you play. With Might Mastery, your Might 3 becomes Might 4. You add the bonus once even when both cards show Might. Only what is on the table counts: a feature or an item adds to an approach only when a card played in this attempt shows it, and only a played approach can meet a difficulty. If neither matches, you still draw Fate and a Critical can save the attempt.
 
-A benefit belongs to the half you play. **Versatile** lets you name its approach. **Advantage** improves your Fate draw. **Steadfast** removes every disadvantage, so any advantage stands. When it does, Foundry tells the GM that disadvantage is unexpected on that play. **Decisive** turns a Partial into a full success after you pay its cost. On a save, this avoids the effect entirely.
+A benefit belongs to the half you play. **Versatile** lets you name its approach. **Advantage** improves your Fate draw. **Steadfast** removes every disadvantage, so any advantage stands. When it does, chat says what it removed. **Decisive** turns a Partial into a full success after you pay its cost. On a save, this avoids the effect entirely.
 
 Explain how your **skill tag**, a Secret or your preparations help. Claim **Advantage** on your tray and say why; the GM decides whether it stands.
 
@@ -236,7 +236,7 @@ When the GM awards a level, open the graph on your sheet. The available choices 
 
 You can own **many specializations**, including ones from different Ways. Your deepest title supplies the active Tactic. You retain the other rewards you earned. A school of magic is a specialization in its own Way. You can follow a different branch next time unless an exclusive choice closed it.
 
-Look for nodes that increase **Focus** or **tokens**, grow a hand, teach a skill or grant a feature. Features stack unless they share a named group. Only one bonus in a group applies. Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery have no group. Each copy adds one to that approach.
+Look for nodes that increase **Focus** or **tokens**, grow a hand, teach a skill or grant a feature. Features stack unless they share a named group. Only one bonus in a group applies, and that holds between a feature and an item too: Good Name and a Signet Ring are both Station, so only the better counts. Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery have no group. Each copy adds one to that approach.
 
 ### Way of Strength
 

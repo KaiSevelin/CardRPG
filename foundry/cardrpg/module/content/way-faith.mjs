@@ -1108,8 +1108,9 @@ export const FAITH_TACTICS = {
   "The Tide Comes In":
     "At the start of each round, move any one willing ally 1 square.",
   "The Drum Does Not Stop":
-    "You may never Defend -- and if you moved toward an enemy this turn, your Strike cannot be "
-    + "answered by a reaction.",
+    /* [RULED 2026-12-29] No guard at all, and the engine enforces it (`noGuard`). */
+    "You may never play a Defend or Block half, nor a Block or Parry reaction -- and if you moved "
+    + "toward an enemy this turn, your Strike cannot be answered by a reaction.",
   "Nobody Remembers Your Face":
     "The first enemy to attack you each fight draws fate with disadvantage.",
   "Alone and Unafraid":
@@ -1144,8 +1145,8 @@ export const FAITH_TACTICS = {
   "Nobody Lies Twice":
     "An enemy carrying an opening you put there may not take a reaction against you.",
   "Nobody Falls Beside You":
-    "Forced movement never moves an ally adjacent to you, and cover between the two of "
-    + "you does not exist.",
+    "Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an "
+    + "attack the other makes.",
   "The Empty Cell":
     "You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks "
     + "against your will. What your own cloister keeps, you gave.",

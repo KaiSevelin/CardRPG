@@ -286,8 +286,9 @@ function itemChapter() {
  * page said which ones do. A dash is a feature in no group, which stacks with everything.
  */
 function featureChapter() {
-  const out = ["Features that share a group do not add together: on any one play only the best of "
-    + "them counts. A feature marked – is in no group and stacks with everything.", "",
+  const out = ["Features that share a group do not add together, and nor does a feature with an "
+    + "item of its group: on any one play only the best of them counts. A feature marked – is in "
+    + "no group and stacks with everything.", "",
     "| Feature | Group | What it does |", "|---|---|---|"];
   for (const f of FEATURES) {
     const group = CARDRPG.bonusGroups[f.group] ? say(CARDRPG.bonusGroups[f.group].label) : "–";
@@ -906,7 +907,7 @@ function statsChapter() {
  * was nowhere in it -- so the one question a check always raises, *what else could I be holding*,
  * had no answer in the book it should be answered in.
  *
- * Split the way the deck is built: the fifteen everybody starts with, then what each Way deals in
+ * Split the way the deck is built: the thirteen everybody starts with, then what each Way deals in
  * on top. The value and the edge are both printed because they are the choice -- a 1 with a
  * clause and a 3 without it are the two ends of the same ladder, and a table that showed only the
  * number would hide the whole decision.
@@ -921,7 +922,7 @@ function skillChapter() {
     return out;
   };
   const out = ["### The deck everybody starts with", ""];
-  out.push("Thirteen cards, plus two from your occupation and one from your first Way. Play one half or pair a primary and a secondary from different cards.", "");
+  out.push("Thirteen cards, plus a second copy of two of them from your occupation and one from your first Way. Play one half or pair a primary and a secondary from different cards.", "");
   out.push(...rows(CONTENT.WARRIOR_SKILLS));
   for (const [title, list] of [
     ["Way of Shade", CONTENT.SHADE_SKILLS],

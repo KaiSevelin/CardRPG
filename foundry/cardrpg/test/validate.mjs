@@ -9277,6 +9277,11 @@ const rewardKeys = {
   /* 2026-12-27: Something Is Always Listening. */
   seesInvisible: "A rule set aside (the Invisible)",
   immune: "A rule set aside (a condition)",
+  /* 2026-12-29: The Crowd Wants Blood, Never Where You Looked, and The Drum Does Not Stop, which
+   * is a rule taken on rather than set aside and sits in the same row because a Tactic is both. */
+  anyHitReacts: "A rule set aside (the serious hit)",
+  missOpens: "A rule set aside (a miss is only a miss)",
+  noGuard: "A rule set aside (your guard)",
   /* 2026-12-13: a reaction a Tactic hands over (the Archer's Overwatch), paid like any reaction. */
   reaction: "A reaction granted",
   /* Section 4's longest-open row, closed 2026-11-13. It deals into the SKILL deck, which is why
@@ -9360,7 +9365,7 @@ check("the rewards only one or two nodes grant",
   /* 2026-12-13: and the skill hand at two, the Way of Mind and Way of Faith nodes -- two on
    * purpose, since the cap is six and a character in both Ways is the one who reaches it. */
   /* 2026-12-27: Something Is Always Listening hears the Invisible, on one Tactic. */
-  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the ground) 2, Hand size 1, Skill hand size 2, Stamina 1");
+  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (a miss is only a miss) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the ground) 2, A rule set aside (the serious hit) 1, A rule set aside (your guard) 1, Hand size 1, Skill hand size 2, Stamina 1");
 /*
  * The character grants that no reward row offers and no node grants, each for a stated reason.
  * **handSize** is measured: specializations.md puts a card of hand size at 6 to 10 points of win
@@ -13647,7 +13652,8 @@ check("the tactics whose rule the engine sets aside",
   nodes.filter(n => n.tacticGrants).map(n => n.title).sort().join(", "),
   /* 2026-12-13: and the Archer, whose Tactic grants the Overwatch reaction. */
   /* 2026-12-27: and Spiritualism, whose Tactic hears the Invisible. */
-  "Anchorite, Archer, Burglar, Half-mage, Ironclad, Musketeer, Spiritualism, Tattoo Magic");
+  /* 2026-12-29: Gladiator, Thief and Valtor, whose Tactics the engine now plays. */
+  "Anchorite, Archer, Burglar, Gladiator, Half-mage, Ironclad, Musketeer, Spiritualism, Tattoo Magic, Thief, Valtor");
 check("an Ironclad alone cannot be moved",
   graph.grantsOf(["strength.ironclad"]).immovable, true);
 check("and an Ironclad who went on to Berserker can",
@@ -16436,7 +16442,9 @@ check("Steady is read where Dazed lands",
   /const steady = key === "dazed"[\s\S]{0,300}await steady\.update\(\{ "system\.drained": true \}\);/.test(resolveSource)
     ? "yes" : "no", "yes");
 check("and its text says once per fight",
-  content.FEATURES.find(f => f.name === "Steady")?.text, "Once per fight, when you would become Dazed, you don't.");
+  /* 2026-12-29: the next Dazed, the one Poisoned carries included. */
+  content.FEATURES.find(f => f.name === "Steady")?.text,
+  "Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes with Poisoned, which still lands and still hurts.");
 check("anything but a feature granting a bonus with no group",
   [...new Set(ungrouped.filter(d => !["item", "feature"].includes(d.type))
     .map(d => `${d.type} ${d.name}`))].join(", ") || "none", "none");
@@ -18104,6 +18112,65 @@ section("twenty-ninth sweep: a trigger says how far, and a heal says how long");
       .includes("| **Wet** | `wet` | droplets | Nothing by itself. **Cancels with Burning** (§6). |") ? "yes" : "no", "yes");
   check("and the facings comment agrees with the arc",
     /`watchArc` is sixty degrees, thirty either side of it/.test(fs.readFileSync(path.join(root, "module/config.mjs"), "utf8")) ? "yes" : "no", "yes");
+}
+
+/*
+ * **[RULED 2026-12-29] The thirtieth sweep: one bonus a group, and three Tactics the engine plays.**
+ *
+ * A check caps a feature and an item of one group the way a Strike already did. Steady takes the
+ * next Dazed, the one Poisoned carries included. Steadfast's line says what it removed. The
+ * Gladiator's Parry and Block answer any hit from an adjacent enemy, a blow that misses the Thief
+ * or does nothing leaves the attacker Off-Balance, and a priest of Valtor keeps no guard. The
+ * Shieldsworn's second half says who is not cover, and an occupation's cards are second copies.
+ */
+section("thirtieth sweep: one bonus a group, and three Tactics the engine plays");
+{
+  const selectionCode = fs.readFileSync(path.join(root, "module/challenges/selection.mjs"), "utf8");
+  check("a check caps an item against a feature of its group",
+    inOrder(selectionCode, ["const featureGroups = Object.fromEntries(features.applied.filter(f=>f.group)",
+      "const had = match.featureGroups?.[g] ?? 0;", "match.bonus += Math.max(0, (b.value ?? 0) - had);"]), "in order");
+  check("and both readers say features and items share a group",
+    [handbook.includes("that holds between a feature and an item too"),
+      fs.readFileSync(path.join(root, "../../rules/reference/features.md"), "utf8").includes("and nor does a feature with an item of its group")].join(","),
+    "true,true");
+
+  check("Steady takes the Dazed a poison carries, once a fight",
+    inOrder(resolveSource, ['const carriesDazed = (CARDRPG.conditions[landed.key]?.carries ?? []).includes("dazed");',
+      "const alreadyDazing = stored.some(c => c.key === landed.key && !c.steadied);",
+      'await holds.update({ "system.drained": true });', "landed = { ...landed, steadied: true };"]), "in order");
+  check("and a steadied poison costs no secondary",
+    /&& !c\.steadied\);/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")) ? "yes" : "no", "yes");
+  check("Steadfast's line says what it removed",
+    fs.readFileSync(path.join(root, "module/challenges/play.mjs"), "utf8")
+      .includes('play.steadied.join(", ") + "): this play has none."') ? "yes" : "no", "yes");
+
+  const tacticOf = id => nodes.find(n => n.id === id)?.tacticGrants ?? {};
+  check("three Tactics the engine plays, each off its own title",
+    [tacticOf("strength.gladiator").anyHitReacts, tacticOf("shade.thief").missOpens, tacticOf("faith.valtor").noGuard].join(","),
+    "true,true,true");
+  check("the Gladiator's Parry and Block answer an adjacent enemy's every hit",
+    [content.TACTICS?.["The Crowd Wants Blood"] ?? content.STRENGTH_TACTICS["The Crowd Wants Blood"],
+      /anyHit: !!taker\.system\.anyHitReacts && !!actor && isAdjacent\(actor, taker\)/.test(resolveSource)].join(" / "),
+    "Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. / true");
+  const { chooseReactions } = await import("../module/resolve.mjs");
+  const parry = [{ key: "parry", reduce: 1 }];
+  check("and a scratch is answered only when the crowd wants blood",
+    [chooseReactions(parry, { incoming: 2, health: 12 }).length,
+      chooseReactions(parry, { incoming: 2, health: 12, anyHit: true }).length].join(","), "0,1");
+  check("a miss on the Thief, or nothing dealt, leaves the attacker Off-Balance",
+    /if \(taker\.system\.missOpens && \(missed \|\| dealt === 0\) && actor && actor\.type !== taker\.type/.test(resolveSource)
+      ? "yes" : "no", "yes");
+  check("a priest of Valtor keeps no guard",
+    [/if \(system\.noGuard\) for \(const key of \["block", "parry"\]\) blocked\.add\(key\);/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")),
+      /if \(this\.noGuard\) blocked\.add\(CARDRPG\.verbs\.defend\.icon\);/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")),
+      CARDRPG.verbs.defend.icon === CARDRPG.effects.block.icon].join(","), "true,true,true");
+
+  check("the Shieldsworn's second half says who is not cover",
+    content.FAITH_TACTICS["Nobody Falls Beside You"],
+    "Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes.");
+  check("an occupation's cards are second copies of shared ones",
+    [handbook.includes("It adds a second copy of two shared approach cards"),
+      handbook.includes("Your occupation adds a second copy of two of them")].join(","), "true,true");
 }
 
 
@@ -20779,7 +20846,8 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 29**: `refuses`, the kinds of item a node will not use. */
 /* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
 /* **[2026-12-25] 30**: `immunities`, what an item in use keeps off you (the Immune condition). */
-check("derived values on the character", assigned.length, 31); /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
+/* 34 on 2026-12-29: anyHitReacts, missOpens and noGuard. */
+check("derived values on the character", assigned.length, 34); /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -22762,7 +22830,7 @@ check("ordinary checks have no training requirement",approachGear.filter(i=>i.bo
 check("only the Burglar's Kit exceeds one",approachGear.filter(i=>i.bonus.value>1).map(i=>i.name).join(", "),"The Kit");
 /* [RULED 2026-12-25] One item per bonus group, no tool or worn kind, and no cap but the group. */
 check("one item per group",selectionSource.includes('requireRule(!filled.has(g),"One item per group: "')
-  && selectionSource.includes("if (match) match.bonus += b.value ?? 0;")
+  && selectionSource.includes("match.bonus += Math.max(0, (b.value ?? 0) - had);")
   && !/Math\.min\(1,\s*b\.value\)/.test(selectionSource),true);
 check("occupations supply twelve named tags",new Set(nodes.map(n=>n.grants?.skillTag).filter(Boolean)).size,12);
 /*
@@ -23795,7 +23863,8 @@ const grantKeys = Object.keys(graph.grantsOf(new Set([graph.ROOT])));
 /* **23 on 2026-12-12**: `slotLimit`, the ceiling every casting title raises by one. */
 /* **24 on 2026-12-13**: `reactions`, the Archer's Overwatch off the Tactic. */
 /* **25 the same day**: `skillHandSize`, the skill hand that levelling can raise. */
-check("keys the grants accumulator carries", grantKeys.length, 31); /* +2 on 2026-12-27: immune, pointBlank. +1 the same day: seesInvisible. */
+/* 34 on 2026-12-29: anyHitReacts, missOpens and noGuard. */
+check("keys the grants accumulator carries", grantKeys.length, 34); /* +2 on 2026-12-27: immune, pointBlank. +1 the same day: seesInvisible. */
 /* And the two that were added for it, which is the half of skill-rules 8 that a node can express:
  * an expertise asks the player which card to raise, a mastery is a number read off the owned set. */
 check("the two the skill side gained",
@@ -25283,7 +25352,8 @@ check("chat messages the action and harm resolvers create",
   /* 2026-12-27: 51, the line Solidarity says when it keeps a miracle prepared. */
   /* And 52 the same day: what *Up the Sleeve* takes, or that there was nothing to take. */
   /* And 53 the same day: the Block a card with no reach raises on its own player (raiseOwnBlock). */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "53, 3");
+  /* 54 on 2026-12-29: the line Never Where You Looked says when a miss leaves the attacker open. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "54, 3");
 
 /* -------------------------------------------- */
 
@@ -29552,7 +29622,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 121 on 2026-12-27: the twenty-seventh sweep's `dyingSource` and `featuresRef`. */
 /* 124 on 2026-12-28: the twenty-eighth sweep's `obedienceSource`, `wayCards` and `itemsRef`. */
 /* 126 on 2026-12-29: the twenty-ninth sweep's `repeatsSource` and `pairDoc`. */
-check("files this suite greps by name", readFiles.size, 126); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+/* 127 on 2026-12-29: the thirtieth sweep's `selectionCode`. */
+check("files this suite greps by name", readFiles.size, 127); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
