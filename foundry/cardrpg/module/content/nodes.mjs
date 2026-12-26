@@ -649,8 +649,9 @@ export const NODES = [
   /*
    * A card AND a prune, which section 4 says is how a branch keeps a deck from drifting upward
    * every level without spending a whole level on pruning. It sits on the trunk rather than on the
-   * Cutpurse run on purpose: Cutpurse PAYS in deck size, and handing its own branch a prune would
-   * refund the price.
+   * Cutpurse run on purpose: Cutpurse paid in deck size when this was placed, and handing its own
+   * branch a prune would have refunded the price. It pays in a slot kept free since 2026-12-27,
+   * and the trunk is still the right place: every Shade character gets the one chance.
    */
   {
     id: "shade.footwork", name: "Footwork", after: ["shade"],
@@ -769,20 +770,25 @@ export const NODES = [
   },
   {
     id: "shade.cutpurse", name: "Cutpurse", after: ["shade.thief.fence"], title: "Cutpurse",
-    axis: "Deck shape", resource: "deck size",
+    /* [RULED 2026-12-27] It paid in deck size while Up the Sleeve took a card into your deck. It
+     * takes an item now, so the price is the room to put it in -- Thief's own price, deepened,
+     * which keeps Assassin, Cutpurse and Burglar apart on both halves (specializations.md). */
+    axis: "Deck shape", resource: "a slot kept free",
     signature: "Up the Sleeve", tactic: "Light Fingers",
     grants: { card: "Up the Sleeve" },
     lore:
       "A crowd specialist. The Cutpurse works in markets, processions and the press at a "
       + "city gate, and the whole trade is to be the least interesting person "
-      + "present.\n\n**Deck size** is the resource: this is where a deck gets cut down, and a "
-      + "lean deck draws what it needs. The cost is that a pruned deck has no answer to the "
-      + "thing it pruned, and a Cutpurse meets that eventually."
+      + "present.\n\n**A slot kept free** is the resource: what you lift has to go somewhere, so "
+      + "the hand or the belt you leave empty is the pocket you steal into. The cost is that an "
+      + "empty slot is a weapon or a tool you are not carrying, and a Cutpurse meets that "
+      + "eventually."
   },
 
   { id: "shade.thief.ropework", name: "Ropework", after: ["shade.thief"], grants: { item: "Climbing Rope", training: "rope and climbing" } },
   { id: "shade.thief.night", name: "Night Work", after: ["shade.thief.ropework"],
-    grants: { carry: 1, mastery: "shadow" } },
+    /* [RULED 2026-12-27] Carry is kilograms against a 40 kg base: +1 was a slot's worth of number. */
+    grants: { carry: 5, mastery: "shadow" } },
   {
     id: "shade.burglar", name: "Burglar", after: ["shade.thief.night"], title: "Burglar",
     axis: "Preparation", resource: "weight",
@@ -1007,7 +1013,7 @@ export const NODES = [
     grants: { knowHow: "where a house is weakest from the inside" }
   },
 
-  { id: "shade.cross.ledges1", name: "Ledges", after: ["shade.burglar"], grants: { carry: 1 } },
+  { id: "shade.cross.ledges1", name: "Ledges", after: ["shade.burglar"], grants: { carry: 5 } },
   {
     id: "shade.cross.ledges", name: "Rooftops", after: ["shade.cross.ledges1"], bespoke: true,
     grants: { knowHow: "rooftops, and what carries weight up there" }
@@ -1604,8 +1610,8 @@ export const NODES = [
   },
   {
     /*
-     * A prune, and the reasoning is the exact mirror of Shade's. Cutpurse pays in deck size, so a
-     * prune on its branch would refund the price; thinning a caster's deck costs this Way little
+     * A prune, and the reasoning is the exact mirror of Shade's. Cutpurse paid in deck size, so a
+     * prune on its branch would have refunded the price; thinning a caster's deck costs this Way little
      * and is close to pure gain. The same reward reads as a refund in one Way and as a gift in
      * another, which is what it means for a price to be real.
      *
@@ -2087,7 +2093,7 @@ export const NODES = [
   },
   { id: "faith.es.breath", name: "Breath", after: ["faith.eternalspirit"], grants: { spell: "Lay On" } },
   { id: "faith.es.word", name: "The Given Word", after: ["faith.es.breath"], grants: { spell: "A Word for You" } },
-  { id: "faith.es.air", name: "The Open Air", after: ["faith.es.word"], grants: { carry: 1 } },
+  { id: "faith.es.air", name: "The Open Air", after: ["faith.es.word"], grants: { carry: 5 } },
   { id: "faith.es.unseen", name: "The Unseen", after: ["faith.es.air"], grants: { card: "Dig In", restTokens: 1 } },
   { id: "faith.es.hand", name: "The Open Hand", after: ["faith.es.unseen"],
     grants: { spellSlots: 1, spell: "The Air Between" } },

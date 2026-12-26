@@ -1,6 +1,6 @@
 # Art list
 
-**1021 pieces**, of which **1021** are drawn (**1** of them marked for a reshoot, ↻ below) and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1021 pieces**, of which **1021** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -403,7 +403,7 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Deeper** | The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test. | `cards/ritual/deeper.webp` |
 | ✓ | **It Answers** | An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call, and on a failed ... | `cards/ritual/it-answers.webp` |
 | ✓ | **It Sets** | The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand. | `cards/ritual/it-sets.webp` |
-| ✓ | **Not Alone** | Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound. | `cards/ritual/not-alone.webp` |
+| ✓ | **Not Alone** | Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound, bes... | `cards/ritual/not-alone.webp` |
 | ✓ | **Residue** | The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it. | `cards/ritual/residue.webp` |
 | ✓ | **Spoiled** | Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or witho... | `cards/ritual/spoiled.webp` |
 | ✓ | **The Long Way** | Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any... | `cards/ritual/the-long-way.webp` |
@@ -538,7 +538,7 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Bodyguard** | Bodyguard · Reactions / ground — A person, not a door. The Bodyguard's entire subject is somebody else's body being between them and the thing comi... | `nodes/title/bodyguard.webp` |
 | ✓ | **Brendan** | Brendan · Support / a turn spent early — Growing things, in the least promising ground available. Brendan is the Five's quiet one and the only god ... | `nodes/title/brendan.webp` |
 | ✓ | **Burglar** | Burglar · Preparation / weight — Doors, locks, windows, roofs and the half-hour before any of it that nobody sees. A burglar's skill is logistics; ... | `nodes/title/burglar.webp` |
-| ✓ | **Cutpurse** | Cutpurse · Deck shape / deck size — A crowd specialist. The Cutpurse works in markets, processions and the press at a city gate, and the whole trad... | `nodes/title/cutpurse.webp` |
+| ✓ | **Cutpurse** | Cutpurse · Deck shape / a slot kept free — A crowd specialist. The Cutpurse works in markets, processions and the press at a city gate, and the who... | `nodes/title/cutpurse.webp` |
 | ✓ | **Demonology** | Demonology · Control / a compounding debt — The Third Side had no school, which is the strangest gap in the Way: Glamour answers the Second and Spi... | `nodes/title/demonology.webp` |
 | ✓ | **Divination** | Divination · Support / someone else's turn — Reading. A diviner's work is other people's turns -- what is about to happen, said just early enough t... | `nodes/title/divination.webp` |
 | ✓ | **Duellist** | Duellist · Reactions / halves — A formal fighter in a Way full of informal ones. The Duellist names an opponent and fights that opponent, and the c... | `nodes/title/duellist.webp` |
@@ -899,7 +899,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ↻ | **Anchored** | A ship's anchor sunk to its crown in a flagstone floor, the stones heaved and cracked in a ring around it and a severed rope lying slack beside it.... | `conditions/anchored.webp` |
+| ✓ | **Anchored** | A ship's anchor sunk to its crown in a flagstone floor, the stones heaved and cracked in a ring around it and a severed rope lying slack beside it.... | `conditions/anchored.webp` |
 | ✓ | **Blessed** | A thin shaft of outside light falling across a worn stone floor: one bright edge, and no source anywhere in the frame. | `conditions/blessed.webp` |
 | ✓ | **Burdened** | A pack strap biting into a dropped shoulder, the cloth bunched where it has pulled. No face and no pack -- strap, shoulder, and the dent. | `conditions/burdened.webp` |
 | ✓ | **Burning** | Heavy cloth catching: one corner curling black, the flame eating inward along a line. No figure, no torch, no pyre -- fabric and the edge of the burn. | `conditions/burning.webp` |

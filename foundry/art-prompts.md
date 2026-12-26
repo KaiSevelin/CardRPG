@@ -5055,7 +5055,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `nodes/title/cutpurse.webp`
 
 ```text
-SUBJECT. "Cutpurse" — Cutpurse · Deck shape / deck size — A crowd specialist. The Cutpurse works in markets, processions and the press at a city gate, and the whole trade is to be the least interesting person present.
+SUBJECT. "Cutpurse" — Cutpurse · Deck shape / a slot kept free — A crowd specialist. The Cutpurse works in markets, processions and the press at a city gate, and the whole trade is to be the least interesting person present.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6356,7 +6356,7 @@ File: `signatures/mind/blood-price.webp`
 ```text
 SUBJECT. "Blood Price" — strength 2 · Cast +4 range 3 ignores armour · costs 2 Health
 
-Four damage at three squares, and nothing between you and it matters. The two Health are not a drawback; they are the school.
+Damage at a distance, and nothing between you and it matters. The Health it costs is not a drawback; it is the school.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back, landing 3 squares from the one who threw it, going through whatever it is wearing as if it were not there.
 
@@ -6480,7 +6480,7 @@ File: `signatures/mind/the-true-name.webp`
 ```text
 SUBJECT. "The True Name" — strength 3 · range 4 Compelled (3)
 
-The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles.
+The name it carried before it was ever on the Third Side. The creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles.
 
 Draw pulled toward something against the will.
 
@@ -6641,7 +6641,7 @@ File: `signatures/faith/out-of-barren-ground.webp`
 ```text
 SUBJECT. "Out of Barren Ground" — strength 3 · Heal 4 range 2
 
-Plant it. At the start of your second turn after, every ally within 2 heals 4. Nothing he gives arrives when you ask for it.
+Plant it. At the start of a later turn of yours, every ally around you heals. Nothing he gives arrives when you ask for it.
 
 Draw breath coming back, landing 2 squares from the one who threw it.
 
@@ -6723,7 +6723,7 @@ File: `signatures/faith/the-long-night.webp`
 ```text
 SUBJECT. "The Long Night" — strength 3 · Cast +3 range 1 you gain the Health you take
 
-Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.
+Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back, landing 1 square from the one who threw it.
 
@@ -6965,7 +6965,7 @@ File: `spells/elemental/rain.webp`
 ```text
 SUBJECT. "Rain" — strength 2 · range 4 blast 3 Wet (1) no damage
 
-A squall out of nothing, over three squares, and the water does not care who it lands on. It is not an attack and nothing resists it.
+A squall out of nothing, over a stretch of ground, and the water does not care who it lands on. It is not an attack and nothing resists it.
 
 Draw soaked through.
 ```
@@ -6977,7 +6977,7 @@ File: `spells/elemental/scorch.webp`
 ```text
 SUBJECT. "Scorch" — strength 1 · Cast range 4 Burning 1 (1)
 
-Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning.
+The target is Burning, and burns hotter if it was already. Wet and Frozen cancel the new Burning.
 
 Draw the shape forming between the hands, landing 4 squares from the one who threw it; fire taking hold.
 ```
@@ -6989,7 +6989,7 @@ File: `spells/elemental/smoke-in-the-lungs.webp`
 ```text
 SUBJECT. "Smoke in the Lungs" — strength 1 · range 3 Dazed (1)
 
-One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. On a failure, it is Dazed for one round and loses its secondary.
+Smoke where the breath should be. On a failed save the target is Dazed and loses its secondary, and a target already Burning finds the save harder.
 
 Draw sight swimming.
 ```
@@ -7001,7 +7001,7 @@ File: `spells/elemental/steam-veil.webp`
 ```text
 SUBJECT. "Steam Veil" — strength 1 · range 3 Wet (1)
 
-Choose one figure within 3 squares. Apply Wet for one round. If it cancels Burning, the target's square provides cover to anyone standing there until the start of your next turn.
+One figure is Wet. If that puts out its Burning, the steam makes its square cover for anyone standing there until the start of your next turn.
 
 Draw soaked through.
 ```
@@ -7116,7 +7116,7 @@ File: `spells/shadow/trade-places.webp`
 ```text
 SUBJECT. "Trade Places" — strength 2 · SwapPlaces range 4
 
-Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.
+Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep.
 
 Draw two figures exchanging places, landing 4 squares from the one who threw it, against a target already Marked -- singled out of a crowd.
 ```
@@ -10642,7 +10642,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/tactics/never-cornered.webp`
 
 ```text
-SUBJECT. "Never Cornered" — When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack lands on the square you left. · The Tactic of Acrobat. An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.
+SUBJECT. "Never Cornered" — When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. · The Tactic of Acrobat. An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 

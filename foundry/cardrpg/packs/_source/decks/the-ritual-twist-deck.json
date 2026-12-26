@@ -363,7 +363,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound.",
+        "cost": "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound, beside the intended one if It Answers was drawn too.",
         "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false,
@@ -383,7 +383,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound.",
+        "cost": "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound, beside the intended one if It Answers was drawn too.",
         "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false,
@@ -403,7 +403,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound.",
+        "cost": "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound, beside the intended one if It Answers was drawn too.",
         "ward": "The Hushed Bell",
         "pressure": 0,
         "gives": false,

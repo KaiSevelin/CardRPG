@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "fire",
-    "description": "<p>One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. On a failure, it is Dazed for one round and loses its secondary.</p>",
+    "description": "<p>Smoke where the breath should be. On a failed save the target is Dazed and loses its secondary, and a target already Burning finds the save harder.</p>",
     "effect": {
       "range": 3,
       "condition": "dazed",

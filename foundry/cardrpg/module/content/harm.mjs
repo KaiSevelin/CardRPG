@@ -81,7 +81,7 @@ export const INJURIES = [
   {
     name: "Lost Hand", category: "maiming",
     text: "One hand slot instead of two. You may carry less.",
-    takes: { handSlots: 1 }, grants: { carry: -2 },
+    takes: { handSlots: 1 }, grants: { carry: -10 },  /* [RULED 2026-12-27] a quarter of the base, not 2 kg */
     description: "<p>A shield or a sword, and never the pair. A hook helps with the second "
       + "problem and not the first.</p>"
   },
@@ -270,7 +270,7 @@ export const RITUAL_TWISTS = [
   { name: "Spoiled", copies: 3, ward: "The Silver Sieve",
     cost: "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead." },
   { name: "Not Alone", copies: 3, ward: "The Hushed Bell",
-    cost: "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound." },
+    cost: "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound, beside the intended one if It Answers was drawn too." },
   { name: "The Long Way", copies: 3, ward: "The Last Knot",
     cost: "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty." },
   { name: "It Sets", copies: 1, ward: "The Last Knot",

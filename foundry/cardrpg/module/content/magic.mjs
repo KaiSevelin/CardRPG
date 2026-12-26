@@ -148,8 +148,8 @@ export const RITUALS = [
 export const FORMULAS = [
   {
     name: "Rain", strength: 2, kind: "formula", source: "Elemental Magic", element: "water",
-    description: "<p>A squall out of nothing, over three squares, and the water does not care who "
-      + "it lands on. It is not an attack and nothing resists it.</p>",
+    description: "<p>A squall out of nothing, over a stretch of ground, and the water does not "
+      + "care who it lands on. It is not an attack and nothing resists it.</p>",
     // No verb: a step with a condition and no verb IS the condition, and an opening never saves.
     effect: {
       range: 4, area: 3, areaKind: "blast",
@@ -159,9 +159,8 @@ export const FORMULAS = [
   },
   {
     name: "Steam Veil", strength: 1, kind: "formula", source: "Elemental Magic", element: "water",
-    description: "<p>Choose one figure within 3 squares. Apply Wet for one round. If it cancels "
-      + "Burning, the target's square provides cover to anyone standing there until the start "
-      + "of your next turn.</p>",
+    description: "<p>One figure is Wet. If that puts out its Burning, the steam makes its square "
+      + "cover for anyone standing there until the start of your next turn.</p>",
     effect: {
       range: 3, condition: "wet", duration: 1,
       ground: { shape: "underfoot", effects: ["cover"], onCancel: "burning" }
@@ -200,15 +199,15 @@ export const FORMULAS = [
   },
   {
     name: "Scorch", strength: 1, kind: "formula", source: "Elemental Magic", element: "fire",
-    description: "<p>Apply Burning 1 for one round, or Burning 2 if the target is "
-      + "already Burning. Wet and Frozen cancel the new Burning.</p>",
+    description: "<p>The target is Burning, and burns hotter if it was already. Wet and Frozen "
+      + "cancel the new Burning.</p>",
     effect: { verb: "cast", range: 4, condition: "burning", intensity: 1, duration: 1, doubleWhen: "burning",
       saves: { agility: 3, shadow: 4 } }
   },
   {
     name: "Smoke in the Lungs", strength: 1, kind: "formula", source: "Elemental Magic", element: "fire",
-    description: "<p>One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. "
-      + "On a failure, it is Dazed for one round and loses its secondary.</p>",
+    description: "<p>Smoke where the breath should be. On a failed save the target is Dazed and "
+      + "loses its secondary, and a target already Burning finds the save harder.</p>",
     effect: {
       range: 3, condition: "dazed", duration: 1, saves: { might: 3, agility: 4 },
       when: { needs: "burning", saves: { might: 5, agility: 6 } }
@@ -241,10 +240,10 @@ export const SHADOW_FORMULAS = [
   {
     name: "Trade Places", strength: 2, kind: "formula", source: "Shadow Magic", wilds: 1,
     needs: [],
-    description: "<p>Choose one visible figure within 4 squares on your level. Swap positions "
-      + "with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while "
-      + "Marked. Both figures must fit and either figure's Immovable prevents the swap. Each "
-      + "arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.</p>",
+    description: "<p>Swap places with a figure you can see on your own level. A willing ally "
+      + "simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save "
+      + "harder. Both figures must fit, and either one being immovable prevents the swap. Each "
+      + "arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep.</p>",
     effect: { verb: "swapPlaces", range: 4, saves: { might: 3, agility: 4 }, when: { needs: "marked", saves: { might: 5, agility: 6 } } }
   }
 ];

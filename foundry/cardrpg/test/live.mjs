@@ -10559,6 +10559,31 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-27] Carry is kilograms against a 40 kg base; Lost Hand takes a quarter of it. */
+  await probe("Lost Hand takes a real share of what you carry", async () => {
+    return page.evaluate(async () => {
+      const me = await LIVE.copyActor(LIVE.hero, "Probe Lost Hand");
+      try {
+        const before = me.system.carry.max;
+        const pack = await game.packs.get("cardrpg.injuries").getDocuments();
+        const hand = pack.find(d => d.name === "Lost Hand").toObject();
+        delete hand._id;
+        const [made] = await me.createEmbeddedDocuments("Item", [hand]);
+        await LIVE.until(() => me.system.carry.max !== before);
+        const after = me.system.carry.max;
+        await made.delete();
+        await LIVE.until(() => me.system.carry.max === before);
+        return [
+          ["the pack's Lost Hand carries the new figure", hand.system?.grants?.carry, -10],
+          ["and a character who loses the hand carries ten kilograms less", before - after, 10],
+          ["and gets it back when the injury is lifted", me.system.carry.max, before]
+        ];
+      } finally {
+        await me.delete();
+      }
+    });
+  });
+
   await probe("the Surveyor's Chain reveals a stage's difficulties", async () => {
     return page.evaluate(async () => {
       const api = game.cardrpg.challenges;

@@ -30,7 +30,7 @@ Twenty-four cards for ritual mishaps. A matching ward can block a Twist.
 | **Residue** | 3 | The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it. |
 | **Deeper** | 3 | The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test. |
 | **Spoiled** | 3 | Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead. |
-| **Not Alone** | 3 | Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound. |
+| **Not Alone** | 3 | Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound, beside the intended one if It Answers was drawn too. |
 | **The Long Way** | 3 | Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty. |
 | **It Sets** | 1 | The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand. |
 

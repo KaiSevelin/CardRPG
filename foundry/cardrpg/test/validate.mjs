@@ -9002,7 +9002,8 @@ check("what a tier-2 title in Way of Strength is reached with", pathGrants("stre
   "hp 1.1 carry 6.1 cards 4.2 hand 0.1 stamina 0.9");
 /* [2026-12-13] The Duellist hands over Off-Hand Blow beside Named, and every Shade title past the Duellist inherits it. */
 /* [2026-12-13] cards 3.6 to 3.8: Roll With It and Blade and Word on the Duellist line. */
-check("and in Way of Shade", pathGrants("shade"), "hp 1.2 carry 0.1 cards 3.8 hand 0.0 stamina 0.0");
+/* [2026-12-27] carry 0.1 to 0.6: Night Work and Ledges grant 5 kg rather than 1. */
+check("and in Way of Shade", pathGrants("shade"), "hp 1.2 carry 0.6 cards 3.8 hand 0.0 stamina 0.0");
 check("and in Way of Mind", pathGrants("mind"), "hp 0.1 carry 0.0 cards 1.0 hand 0.0 stamina 0.0");
 /*
  * And Way of Faith, which had no tier-2 title to compare until the orders were built. It is the
@@ -9139,7 +9140,8 @@ check("a level-8 Way of Strength title is reached with",
   profileOf("strength"), "hp 1.1 carry 6.1 slots 0.0 cards 4.2 spells 0.0");
 /* [2026-12-13] The Duellist hands over Off-Hand Blow beside Named, and every Shade title past the Duellist inherits it. */
 /* [2026-12-13] cards 3.5 to 3.8: the Duellist line's two new cards. */
-check("Way of Shade", profileOf("shade"), "hp 1.3 carry 0.1 slots 0.4 cards 3.8 spells 0.4");
+/* [2026-12-27] carry 0.1 to 0.6: Night Work and Ledges grant 5 kg rather than 1. */
+check("Way of Shade", profileOf("shade"), "hp 1.3 carry 0.6 slots 0.4 cards 3.8 spells 0.4");
 check("Way of Mind", profileOf("mind"), "hp 0.1 carry 0.0 slots 5.1 cards 1.0 spells 3.2");
 check("Way of Faith", profileOf("faith"), "hp 0.0 carry 0.0 slots 5.0 cards 2.0 spells 1.0");
 
@@ -17727,9 +17729,11 @@ section("twenty-fourth sweep: spells that say what they do");
   check("The Line Holds lays Anchored on the allies beside you",
     ["condition", "duration", "targets", "range"].map(k => spell("The Line Holds")?.effect?.[k]).join(","),
     "anchored,1,adjacentAllies,1");
-  check("Anchored's picture is a stand-in marked for drawing",
-    JSON.parse(fs.readFileSync(path.join(root, "test/art-reshoot.json"), "utf8")).marks?.["conditions/anchored"] ? "marked" : "unmarked",
-    "marked");
+  /* [2026-12-27] Drawn: the stand-in copy of Unbowed is replaced, and its reshoot mark lapsed with it. */
+  check("Anchored's picture is drawn rather than a stand-in",
+    [JSON.parse(fs.readFileSync(path.join(root, "test/art-reshoot.json"), "utf8")).marks?.["conditions/anchored"] ? "marked" : "unmarked",
+      fs.readFileSync(path.join(root, "art/conditions/anchored.webp")).equals(fs.readFileSync(path.join(root, "art/conditions/unbowed.webp"))) ? "copy" : "own"].join(","),
+    "unmarked,own");
   check("no description claims what no rule backs",
     [said(spell("Alone on the Road")).includes("The only healing"), said(spell("Shake It Off")).includes("Three is enough")].join(","),
     "false,false");
@@ -17756,6 +17760,76 @@ section("twenty-fourth sweep: spells that say what they do");
     /slowed|nothing comes through/.test(said(spell("The Open Door"))) ? "promises" : "the ground", "the ground");
   check("The Shield Line's Block lasts until each ally's own turn",
     said(spell("The Shield Line")).includes("until their own next turn") ? "yes" : "no", "yes");
+}
+
+/*
+ * **[RULED 2026-12-27] The twenty-fifth sweep: the title notes say what the cards do.**
+ *
+ * `TITLE_PLAY` is authored prose, and nine of its notes had gone on describing a Signature or a
+ * Tactic after the card changed under them -- a Cutpurse stealing deck cards, an Executioner whose
+ * Wounds came sooner, a Yellow that moved where enemies thought it stood. They are rewritten to
+ * the cards, and they say it without the card's numbers, without a superlative and without a
+ * date, because the card prints the number and a note that repeats it is a second copy to drift.
+ *
+ * The Cutpurse pays in a slot kept free: what it lifts is an item now, and weight was Burglar's,
+ * its sibling's. Carry is kilograms against a 40 kg base, so a node's +1 was a number nobody would
+ * feel; three nodes grant 5 and Lost Hand takes 10. Never Cornered's step makes a blow miss, and a
+ * failed invocation with both It Answers and Not Alone brings both visitors, which the engine
+ * already did.
+ */
+section("twenty-fifth sweep: title notes that say what the cards do");
+{
+  const play = title => content.TITLE_PLAY.find(p => p.title === title)?.text ?? "";
+  check("the title notes print no number",
+    content.TITLE_PLAY.filter(p => /\d/.test(p.text)).map(p => p.title).join(", ") || "none", "none");
+  check("and claim no superlative",
+    content.TITLE_PLAY.filter(p => /\b(largest|longest|harshest|cheapest|the only)\b|the one (build|Mind title|caster|problem)/.test(p.text))
+      .map(p => p.title).join(", ") || "none", "none");
+  check("the Executioner's note names the Confusion its Signature deals",
+    /Confusion/.test(play("Executioner")) && !/sooner/.test(play("Executioner")) ? "yes" : "no", "yes");
+  check("the Cutpurse's note has it take items, not cards",
+    /takes an item/.test(play("Cutpurse")) && !/deck/.test(play("Cutpurse")) ? "yes" : "no", "yes");
+  check("the Yellow's Tactic gives disadvantage once you have moved",
+    /disadvantage once you have moved/.test(play("The Yellow")) ? "yes" : "no", "yes");
+  check("the Patient Hand gives a conditioned enemy disadvantage",
+    /disadvantage against you/.test(play("Poison")) && !/proofing/.test(play("Poison")) ? "yes" : "no", "yes");
+  check("the Silent Hour cancels a secondary, and allows a save",
+    /cancels its secondary unless it saves/.test(play("The Grey")) ? "yes" : "no", "yes");
+  check("Not Here ends when you act, not when you are attacked",
+    /Strike or Cast at someone/.test(play("Glamour")) && !/or are attacked/.test(play("Glamour")) ? "yes" : "no", "yes");
+  check("From Behind reads adjacency to an ally",
+    /next to one of your allies/.test(play("Assassin")) && !/holding/.test(play("Assassin")) ? "yes" : "no", "yes");
+  check("the Bard's note neither waits for an arrival nor reaches allies",
+    !/arriving/.test(play("Bard")) && /every enemy near you/.test(play("Bard")) ? "yes" : "no", "yes");
+  check("Ranging Shot is Aimed for standing still, not a Blast for it",
+    /Blast is Aimed/.test(play("Artillerist")) && !/becomes a Blast/.test(play("Artillerist")) ? "yes" : "no", "yes");
+
+  const cutpurse = nodes.find(n => n.id === "shade.cutpurse");
+  check("the Cutpurse pays in a slot kept free",
+    [cutpurse?.resource, /deck/i.test(cutpurse?.lore ?? "")].join(","), "a slot kept free,false");
+  check("and the design tree says the same",
+    specDoc.includes("CUTPURSE   (Deck shape  / a slot kept free)") ? "yes" : "no", "yes");
+  check("and Up the Sleeve's design row takes an item",
+    fs.readFileSync(path.join(root, "../../rules/way-cards.md"), "utf8")
+      .includes("take **one item the target carries and is not wearing**") ? "yes" : "no", "yes");
+
+  check("no node grants a carry too small to feel",
+    nodes.filter(n => (n.grants?.carry ?? 5) > 0 && (n.grants?.carry ?? 5) < 5).map(n => n.name).join(", ") || "none", "none");
+  check("Night Work, Ledges and The Open Air grant 5 kg each",
+    ["Night Work", "Ledges", "The Open Air"].map(n => nodes.find(x => x.name === n)?.grants?.carry).join(","), "5,5,5");
+  check("and Lost Hand takes a quarter of the base",
+    content.INJURIES.find(i => i.name === "Lost Hand")?.grants?.carry, -10);
+
+  check("Never Cornered says the blow misses",
+    /the attack misses you\.$/.test(content.TACTICS["Never Cornered"]) ? "yes" : "no", "yes");
+  check("Not Alone says both visitors come when both are drawn",
+    /beside the intended one if It Answers was drawn too/.test(content.RITUAL_TWISTS.find(t => t.name === "Not Alone")?.cost ?? "") ? "yes" : "no", "yes");
+
+  const described = [...graph.SPELLS.values(), ...content.FORMULAS, ...content.SHADOW_FORMULAS];
+  check("the reworded spell and formula descriptions print no number",
+    ["Rain", "Steam Veil", "Scorch", "Smoke in the Lungs", "Trade Places", "Blood Price",
+      "The True Name", "Out of Barren Ground", "The First Taste", "The Long Night"]
+      .filter(n => /\d/.test(described.find(s => s.name === n)?.description ?? "0")).join(", ") || "none", "none");
 }
 
 
@@ -23629,7 +23703,8 @@ check("and to the action deck and the body",
   `cards ${mean8(g => g.cards.length)} slots ${mean8(g => g.spellSlots)}`
   + ` carry ${mean8(g => g.carry)} health ${mean8(g => g.health)}`,
   /* [2026-12-13] cards 2.3 to 2.4: the Duellist's second card. 2.8 the same day: six placed. */
-  "cards 2.8 slots 2.3 carry 1.9 health 0.7");
+  /* [2026-12-27] carry 1.9 to 2.0: three nodes grant 5 kg rather than 1. */
+  "cards 2.8 slots 2.3 carry 2.0 health 0.7");
 
 /*
  * What advantage is worth, since a know-how grants it and nothing had ever priced it. Draw two,
@@ -23780,7 +23855,8 @@ check("and sets the two halves of a career against each other",
   `${routeMean(g => g.cards.length)} action cards, ${routeMean(g => g.spellSlots)} spell slots, `
   + `${routeMean(g => g.carry)} carry and ${routeMean(g => g.health)} Health`,
   /* [2026-12-13] 2.4 to 2.5 action cards: the Duellist's second card. 2.9 the same day: six placed. */
-  "2.9 action cards, 2.2 spell slots, 1.8 carry and 0.7 Health");
+  /* [2026-12-27] carry 1.8 to 1.9: three nodes grant 5 kg rather than 1. */
+  "2.9 action cards, 2.2 spell slots, 1.9 carry and 0.7 Health");
 check("and the document says the same",
   skillDoc.includes(`against **${routeMean(g => g.cards.length)} action cards, `
     + `${routeMean(g => g.spellSlots)} spell slots, ${routeMean(g => g.carry)} carry and `

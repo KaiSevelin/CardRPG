@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "Demonology",
-    "description": "<p>The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles.</p>",
+    "description": "<p>The name it carried before it was ever on the Third Side. The creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles.</p>",
     "effect": {
       "range": 4,
       "condition": "compelled",

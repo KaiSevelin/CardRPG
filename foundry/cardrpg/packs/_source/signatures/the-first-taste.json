@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "The Purple",
-    "description": "<p>Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to taste it, always.</p>",
+    "description": "<p>Tainting on one adjacent enemy, and Taint for you. You are the first to taste it, always.</p>",
     "cost": {
       "taint": 1
     },

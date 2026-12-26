@@ -15,7 +15,7 @@
     "cost": {
       "health": 2
     },
-    "description": "<p>Four damage at three squares, and nothing between you and it matters. The two Health are not a drawback; they are the school.</p>",
+    "description": "<p>Damage at a distance, and nothing between you and it matters. The Health it costs is not a drawback; it is the school.</p>",
     "effect": {
       "verb": "cast",
       "range": 3,

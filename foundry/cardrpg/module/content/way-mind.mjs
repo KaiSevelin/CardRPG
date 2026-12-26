@@ -1431,8 +1431,8 @@ export const MIND_SIGNATURES = [
     /* Both halves are built now: the Health always was, and the armour is `ignoresArmour`. */
     needs: [],
     cost: { health: 2 },
-    description: "<p>Four damage at three squares, and nothing between you and it matters. The "
-      + "two Health are not a drawback; they are the school.</p>",
+    description: "<p>Damage at a distance, and nothing between you and it matters. The Health "
+      + "it costs is not a drawback; it is the school.</p>",
     effect: { verb: "cast", range: 3, mod: 4, ignoresArmour: true }
   },
   {
@@ -1459,8 +1459,8 @@ export const MIND_SIGNATURES = [
     name: "The True Name", kind: "spell", node: "mind.demonology", strength: 3,
     source: "Demonology",
     needs: ["a debt that doubles, which no cost field holds"],
-    description: "<p>The name it carried before it was ever on the Third Side. For three rounds "
-      + "the creature you name is Compelled: it can spend its primary on nobody but you, and then "
+    description: "<p>The name it carried before it was ever on the Third Side. The creature you "
+      + "name is Compelled: it can spend its primary on nobody but you, and then "
       + "it remembers that you know. The debt doubles.</p>",
     effect: { range: 4, condition: "compelled", duration: 3, ignoresCover: true, saves: { presence: 5, wits: 6 } }
   },

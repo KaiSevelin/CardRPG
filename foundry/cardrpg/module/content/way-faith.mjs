@@ -101,8 +101,8 @@ export const FAITH_SIGNATURES = [
     name: "Out of Barren Ground", kind: "spell", node: "faith.brendan", strength: 3,
     source: "Brendan",
     needs: [],
-    description: "<p>Plant it. At the start of your second turn after, every ally within 2 heals "
-      + "4. Nothing he gives arrives when you ask for it.</p>",
+    description: "<p>Plant it. At the start of a later turn of yours, every ally around you "
+      + "heals. Nothing he gives arrives when you ask for it.</p>",
     effect: {
       verb: "heal", param: 4, range: 2, targets: "alliesInRange", delay: 2
     }
@@ -124,7 +124,7 @@ export const FAITH_SIGNATURES = [
     name: "The First Taste", kind: "spell", node: "faith.purple", strength: 2,
     source: "The Purple",
     needs: [],
-    description: "<p>Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to "
+    description: "<p>Tainting on one adjacent enemy, and Taint for you. You are the first to "
       + "taste it, always.</p>",
     cost: { taint: 1 },
     effect: { verb: "tainting", param: 2, range: 1 }
@@ -163,7 +163,7 @@ export const FAITH_SIGNATURES = [
   {
     name: "The Long Night", kind: "spell", node: "faith.first", strength: 3, source: "The First",
     needs: ["damage that heals the caster"],
-    description: "<p>Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.</p>",
+    description: "<p>Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.</p>",
     effect: { verb: "cast", range: 1, mod: 3, text: "you gain the Health you take" }
   },
 

@@ -266,9 +266,9 @@ A cross edge onto a title is justified when the destination shares the source's 
 | **neither half matches** | the jump is arbitrary — the player arrives knowing nothing they learned on the way |
 | **one half matches** | the edge says something: you carry one half of how you fought into a build that spends it differently |
 
-**Cutpurse → Gambler passes on the axis.** Cutpurse is *(Deck shape / deck size)* and Gambler is
-*(Deck shape / the fate deck)*: both are builds about cards in a deck you did not choose, one the
-action deck and one the fate deck. That is a good reason rather than a shrug, and it is a reason the
+**Cutpurse → Gambler passes on the axis.** Cutpurse is *(Deck shape / a slot kept free)* and Gambler is
+*(Deck shape / the fate deck)*: both take from a pile somebody else stacked, one an enemy's pockets
+and one the fate deck. That is a good reason rather than a shrug, and it is a reason the
 validator can check.
 
 **Sideways, not up.** A cross edge joins nodes of the **same depth**. An edge that reaches a tier-2
@@ -658,8 +658,9 @@ how a branch keeps a deck from drifting upward every level without spending a wh
 > **[BUILT 2026-11-01] Way of Shade's prune sits on the trunk, not on the Cutpurse run.** *Footwork*
 > grants a card and a prune, so every Shade character gets one chance to drop a dead starter card.
 > Putting it on the Cutpurse branch would have been the obvious place and the wrong one: Cutpurse
-> **pays in deck size**, and handing its own run a prune refunds the price the node is built on.
-> Where a prune sits is a balance decision, not a convenience.
+> **paid in deck size**, and handing its own run a prune refunds the price the node is built on.
+> Where a prune sits is a balance decision, not a convenience. *(Cutpurse pays in a slot kept free
+> since 2026-12-27; the prune stays on the trunk, where every Shade character gets it.)*
 
 **Gold is not a reward.** A level is a permanent change to who you are; coin is something you find
 and then spend, so a level spent on it is a level you can lose. Money comes from play — loot, work,

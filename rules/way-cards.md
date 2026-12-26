@@ -655,7 +655,7 @@ it.
 | **Scout** | **Point Man** | Primary: **Foresee**. While you are the furthest forward of your party, Foresee **one extra type**. |
 | **Duellist** | **Named** | Secondary: name one enemy. Against it, your **Parry also Strikes for 1**. Carries **no shield, ever**, and one card of its deck carries ⚔ Strike on the **secondary** ([specializations.md](specializations.md), *the exchange-rate table*). |
 | **Assassin** | **One Opening** | Primary — **Spent**: Strike. Against a target that is unaware or carrying an **opening**, the damage is **doubled**. |
-| **Cutpurse** | **Up the Sleeve** | Primary: Strike. On a hit, take **one card from the target's own deck**. It is yours now, and it is in your deck for good. |
+| **Cutpurse** | **Up the Sleeve** | Primary: Strike. On a hit, take **one item the target carries and is not wearing**. It is yours now. |
 | **Burglar** | **The Kit** | Item slate, weight 3, which you may never put down: **+2 Shadow** on physical obstacles, whose difficulties stay the same. |
 | **Archer** | **Loose and Step** | Primary: ranged **Strike, then Move 1**. |
 | **Trapmaker** | **Set** | Secondary: place a trap on an adjacent square. The first enemy to enter is **Slowed (2)** and takes your Strike value. |
@@ -1099,7 +1099,7 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
 | **Trapmaker** | **The Ground You Chose** | Every square you have occupied this fight is difficult ground for your enemies. |
-| **Acrobat** | **Never Cornered** | When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack lands on the square you left. |
+| **Acrobat** | **Never Cornered** | When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
 | **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. |
 | **Half-mage** | **One Hand Free** | Casting never needs a hand free. |

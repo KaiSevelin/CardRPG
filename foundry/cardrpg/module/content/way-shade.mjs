@@ -500,7 +500,7 @@ export const TACTICS = {
   "Never Cornered":
     "When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like "
     + "any reaction: one upright card from your hand. If that takes you out of the attacker's "
-    + "reach, the attack lands on the square you left.",
+    + "reach, the attack misses you.",
   "The Running Commentary":
     "An enemy within 3 of you that would draw fate with advantage draws normally instead.",
   "The Long Odds":

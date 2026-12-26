@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "Brendan",
-    "description": "<p>Plant it. At the start of your second turn after, every ally within 2 heals 4. Nothing he gives arrives when you ask for it.</p>",
+    "description": "<p>Plant it. At the start of a later turn of yours, every ally around you heals. Nothing he gives arrives when you ask for it.</p>",
     "effect": {
       "verb": "heal",
       "param": 4,

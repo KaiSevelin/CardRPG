@@ -401,7 +401,7 @@ anything about yet.
 | **Scout** ✱ | **Support** | **Being alone** — ahead of the party, where nobody can reach you | Shade |
 | **Duellist** | Reactions | **A hand** — no shield, ever | Shade |
 | **Assassin** | Tempo | **Spent** — the opening is a card gone for the whole fight | Thief |
-| **Cutpurse** ✱ | Deck shape | **Deck size** — what you lift goes into your deck, and you did not choose it | Thief |
+| **Cutpurse** ✱ | Deck shape | **A slot kept free** — what you lift has to go somewhere, so a hand or a belt stays empty for it | Thief |
 | **Burglar** ✱ | Preparation | **Weight** — the kit, the rope, the bar, the lantern | Thief |
 | **Archer** | Position | **Range** — hands full, and ruined by anything adjacent | Scout |
 | **Trapmaker** | Preparation | **A turn spent early**, on a guess about where the fight happens | Scout |
@@ -423,7 +423,7 @@ uniqueness is a sibling property and a flat list cannot be checked at all:
   SHADE            (Position    / halves)
   ├─ THIEF         (Control     / a slot kept free)
   │  ├─ ASSASSIN   (Tempo       / Spent)
-  │  ├─ CUTPURSE   (Deck shape  / deck size)
+  │  ├─ CUTPURSE   (Deck shape  / a slot kept free)
   │  └─ BURGLAR    (Preparation / weight)
   ├─ SCOUT         (Support     / being alone)
   │  ├─ ARCHER     (Position    / range)
@@ -441,7 +441,7 @@ original strict form of the writing rule and not only the relaxed one:
 | Siblings | Axes | Resources |
 |---|---|---|
 | Thief, Scout, Duellist | Control, Support, Reactions | a slot, being alone, halves |
-| Assassin, Cutpurse, Burglar | Tempo, Deck shape, Preparation | Spent, deck size, weight |
+| Assassin, Cutpurse, Burglar | Tempo, Deck shape, Preparation | Spent, a slot kept free, weight |
 | Archer, Trapmaker | Position, Preparation | range, a turn spent early |
 | Acrobat, Bard, Gambler, Half-mage | Position, Reactions, Deck shape, Preparation | weight, someone else's turn, the fate deck, spell slots |
 
@@ -451,6 +451,10 @@ Two repeats are left in, deliberately, and both are instructive:
   axis**, Reactions. Neither is a fault: the cell rule governs *siblings*, and a child free to
   deepen its parent is what a branch is **for**. Bard is the Duellist's reactions pointed at somebody
   else.
+- **Cutpurse follows Thief on the same resource**, a slot kept free **[RULED 2026-12-27]**. It
+  paid in deck size while *Up the Sleeve* took a card into your deck; it takes an item now, and the
+  price is the room to put it in. Weight was the first answer and Burglar, its sibling, already
+  pays in weight, so it is the parent's price deepened instead — the same move as Duellist's.
 - **Acrobat and Burglar both pay in weight**, in opposite directions — one carries nothing, one
   carries a kit. They sit in different branches and read as a contrast rather than a collision.
 
@@ -462,7 +466,7 @@ worth having:
 
 | Edge | Matches on | Reads as |
 |---|---|---|
-| **Cutpurse → Gambler** | axis, *Deck shape* | both are builds about cards in a deck you did not choose — one the action deck, one the fate deck |
+| **Cutpurse → Gambler** | axis, *Deck shape* | both take from a pile somebody else stacked — one an enemy's pockets, one the fate deck |
 | **Burglar → Trapmaker** | axis, *Preparation* | the kit put down in advance instead of carried in |
 | **Burglar → Acrobat** | resource, *weight* | the same cost paid in the opposite direction — the contrast noted above, made into a route |
 

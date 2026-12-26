@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "fire",
-    "description": "<p>Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning.</p>",
+    "description": "<p>The target is Burning, and burns hotter if it was already. Wet and Frozen cancel the new Burning.</p>",
     "effect": {
       "verb": "cast",
       "range": 4,

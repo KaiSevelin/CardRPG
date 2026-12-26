@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "water",
-    "description": "<p>Choose one figure within 3 squares. Apply Wet for one round. If it cancels Burning, the target's square provides cover to anyone standing there until the start of your next turn.</p>",
+    "description": "<p>One figure is Wet. If that puts out its Burning, the steam makes its square cover for anyone standing there until the start of your next turn.</p>",
     "effect": {
       "range": 3,
       "condition": "wet",

@@ -16,7 +16,7 @@
     },
     "description": "<p>A shield or a sword, and never the pair. A hook helps with the second problem and not the first.</p>",
     "grants": {
-      "carry": -2
+      "carry": -10
     },
     "text": "One hand slot instead of two. You may carry less."
   }

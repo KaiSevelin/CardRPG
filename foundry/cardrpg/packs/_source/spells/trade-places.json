@@ -13,7 +13,7 @@
     "strength": 2,
     "source": "Shadow Magic",
     "wilds": 1,
-    "description": "<p>Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep.</p>",
+    "description": "<p>Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep.</p>",
     "effect": {
       "verb": "swapPlaces",
       "range": 4,

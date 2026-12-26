@@ -12,7 +12,7 @@
 | **The Borrowed Hand** | 2 | 1 mind Taint | **Cast 4 base damage (ignores Block) at range 4.** Something reaches through for exactly as long as a blow takes. Four damage at four squares, round a shield rather than through it, and the hand is not yours, which is the entire legal defence and has never once worked. |
 | **The Binding Circle** | 2 | – | **At range 3 applies Grappled (2) (save with Lore 5 or Presence 6).** Chalk, salt and a name. What is inside it is Grappled and does not leave it. A hold is a contract, and a contract wants attending. |
 | **Sever the Bond** | 3 | – | **At range 4.** Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent. |
-| **The True Name** | 3 | – | **(ignores cover) at range 4 applies Compelled (3) (save with Wits 6 or Presence 5).** The name it carried before it was ever on the Third Side. For three rounds the creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles. |
+| **The True Name** | 3 | – | **(ignores cover) at range 4 applies Compelled (3) (save with Wits 6 or Presence 5).** The name it carried before it was ever on the Third Side. The creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles. |
 | **Banish** | 4 | – | **At range 4.** Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty. |
 | **The Open Door** | 4 | – | **Cast in an area of 2 at range 2.** A hand's width of the Third Side, here, for a while. Lava under the flagstones: the ground is hard going, and it burns whoever stands in it. |
 | **Control Demon** | 5 | – | **At range 3.** A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6. |
@@ -51,13 +51,13 @@
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **Slippery** | 1 | – | **Shake Off 1 at range 2 (reduce Grappled duration).** Until your next turn they cannot be Grappled again. Not enough water to drown in. Exactly enough to be impossible to hold. |
-| **Steam Veil** | 1 | – | **At range 3 applies Wet (1).** Choose one figure within 3 squares. Apply Wet for one round. If it cancels Burning, the target's square provides cover to anyone standing there until the start of your next turn. |
+| **Steam Veil** | 1 | – | **At range 3 applies Wet (1).** One figure is Wet. If that puts out its Burning, the steam makes its square cover for anyone standing there until the start of your next turn. |
 | **Frost** | 1 | – | **At range 3 applies Frozen 1 (1) (save with Agility 3 or Shadow 4) (on a Partial, Wet) (double the condition intensity against Frozen targets) (save with Agility 7 or Shadow 8 against Wet targets).** Cold that finds the water first: a target already Wet is far harder to keep out of it. |
 | **Gust** | 1 | – | **Cast (no damage) (on contact, push 1) at range 3 (double the shove distance against Frozen targets).** Air with a shoulder behind it. Ice gives it twice the purchase. |
-| **Scorch** | 1 | – | **Cast at range 4 → Burning 1 (1) (save with Agility 3 or Shadow 4) (double the condition intensity against Burning targets).** Apply Burning 1 for one round, or Burning 2 if the target is already Burning. Wet and Frozen cancel the new Burning. |
-| **Smoke in the Lungs** | 1 | – | **At range 3 applies Dazed (1) (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Burning targets).** One target within 3 squares makes a save with Might 3 or Agility 4, rising to Might 5 or Agility 6 if already Burning. On a failure, it is Dazed for one round and loses its secondary. |
+| **Scorch** | 1 | – | **Cast at range 4 → Burning 1 (1) (save with Agility 3 or Shadow 4) (double the condition intensity against Burning targets).** The target is Burning, and burns hotter if it was already. Wet and Frozen cancel the new Burning. |
+| **Smoke in the Lungs** | 1 | – | **At range 3 applies Dazed (1) (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Burning targets).** Smoke where the breath should be. On a failed save the target is Dazed and loses its secondary, and a target already Burning finds the save harder. |
 | **Flesh of the Earth** | 2 | – | **Cast at range 3 → Burning 1 (2) (save with Agility 3 or Shadow 4).** And Corrode 1: it eats the armour as well as the man. Acid, out of the earth, and the man notices second. |
-| **Rain** | 2 | – | **In Blast 3 at range 4 applies Wet (1).** No damage. A squall out of nothing, over three squares, and the water does not care who it lands on. It is not an attack and nothing resists it. |
+| **Rain** | 2 | – | **In Blast 3 at range 4 applies Wet (1).** No damage. A squall out of nothing, over a stretch of ground, and the water does not care who it lands on. It is not an attack and nothing resists it. |
 | **Lightning** | 2 | – | **Cast at range 4 → Stunned (1) (save with Lore 5 or Presence 6) (on a Partial, Off-Balance) (save with Lore 7 or Presence 8 against Wet targets) (against Wet targets, +4 damage).** Reads a Wet target two ways at once: harder to shrug off, and it hurts more. Against a dry one it is still a Cast that tries to stun, which is the point, the opening sharpens the card, it does not switch it on. |
 | **Wall of the Sphere** | 2 | – | **In an area of 3 at range 3.** Of your element: whoever enters it or starts a turn in it takes your element's condition. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's. |
 | **Animate Object** | 3 | – | **At range 3.** An unattended object within 3 unfolds into a walking figure under your control until the fight ends. |
@@ -86,7 +86,7 @@
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **Open the Vein** | 1 | 1 Health | **Cast 3 base damage (ignores Block) at range 2.** Your own blood, thrown. It goes round a shield rather than through it. |
-| **Blood Price** | 2 | 2 Health | **Cast 4 base damage (ignores armour) at range 3.** Four damage at three squares, and nothing between you and it matters. The two Health are not a drawback; they are the school. |
+| **Blood Price** | 2 | 2 Health | **Cast 4 base damage (ignores armour) at range 3.** Damage at a distance, and nothing between you and it matters. The Health it costs is not a drawback; it is the school. |
 | **Boil** | 3 | 2 Health | **Cast → Burning 3 (2) (save with Might 5 or Agility 6).** Not your blood this time. Theirs, and it does not stop. |
 | **The Second Heartbeat** | 3 | 4 Health | Spent: play a second primary this turn. Two hearts for one turn. The second one is paid for. |
 | **The Red Hour** | 4 | 1 Health per ally affected | **At range 2 (every ally in range).** Every ally within 2 may play a second secondary on their next turn. You open a vein for each of them, and for a round nobody is tired. |
@@ -144,7 +144,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Long Step** | 1 | 1 Wild card into your Fate deck | **Move +4.** Through anything, if you begin and end in shadow. Four squares, through whatever is in between, so long as both ends are dark. The shadow you leave and the shadow you arrive in are the same shadow. |
 | **Cast No Shadow** | 2 | 1 Wild card into your Fate deck | Until your next turn nothing further than 1 square away can target you. For one round you are only there if they are standing next to you. Archers and casters are simply out of the conversation. |
 | **Step Through** | 2 | 1 Wild card into your Fate deck | Teleport to any shadowed square you can see. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept. |
-| **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Marked targets).** Choose one visible figure within 4 squares on your level. Swap positions with a willing ally. An enemy swaps only on a failed save with Might 3 or Agility 4, raised to Might 5 or Agility 6 while Marked. Both figures must fit and either figure's Immovable prevents the swap. Each arrival can spring a trap. Casting adds one Wild to your Fate deck until you sleep. |
+| **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Marked targets).** Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep. |
 | **The Borrowed Dark** | 3 | 1 Wild card into your Fate deck | Every square on the map, dark at once, for your allies as much as for you, and for anyone else who knows what to do with it. |
 | **The Shadow Road** | 4 | 1 Wild card into your Fate deck | **In an area of 1 (you and allies in range).** You and every ally within 1 teleport to any shadowed square on the map. You take them with you. The whole front rank arrives behind the enemy line at once, and that can win a fight outright. |
 | **Become the Shadow** | 5 | 5 Wild cards into your Fate deck | Until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you. Not in a shadow: in all of them. You can reach anything standing in the dark. |
@@ -264,7 +264,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Blessed Furrow** | 1 night (ritual) | – | One barren field carries one crop. A night in a field nobody can farm. By morning it will carry one crop, and everyone within a day's walk will know who stood in it. |
 | **Full Belly** | 1 | Out of combat | Out of combat: the party's next rest returns one extra token. |
 | **The Slow Mercy** | 2 | – | **At range 3 (one ally).** Healed to full. Name them now. At the start of your third turn they are whole, which is either too late or exactly right. |
-| **Out of Barren Ground** | 3 | – | **Heal 4 at range 2 (every ally in range).** Plant it. At the start of your second turn after, every ally within 2 heals 4. Nothing he gives arrives when you ask for it. |
+| **Out of Barren Ground** | 3 | – | **Heal 4 at range 2 (every ally in range).** Plant it. At the start of a later turn of yours, every ally around you heals. Nothing he gives arrives when you ask for it. |
 | **The Orchard** | 4 | – | **Heal 4 (every ally).** And sheds one condition. Two turns from now the whole party heals four and sheds something. Planting is the god's only verb. |
 | **What Grows Out of Us** | 5 | – | **(every ally).** Every ally including the dead stands at full Health. Four turns. Then everybody stands up, including the ones who had stopped being people and started being ground. |
 
@@ -287,7 +287,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Second Dose** | 1 | – | **At range 1 applies Poisoned 1 (2) (save with Might 3 or Agility 4) (double the condition intensity against Poisoned targets).** The second dose is the one that was meant. |
 | **Taste of the Rot** | 1 | 1 body Taint | **Cast 1 base damage at range 1 → Off-Balance (1).** One adjacent enemy, hurt and thrown off balance, no save. The god is paid whether or not it worked. |
 | **The Brewer's Tithe** | 2 | – | **Tainting 2.** Slow: a disease, not a poison. Still there next week, which is the distinction the whole cult is built on. |
-| **The First Taste** | 2 | 1 body Taint | **Tainting 2 at range 1.** Tainting 2 on one adjacent enemy, and 1 Taint for you. You are the first to taste it, always. |
+| **The First Taste** | 2 | 1 body Taint | **Tainting 2 at range 1.** Tainting on one adjacent enemy, and Taint for you. You are the first to taste it, always. |
 | **The Poisoned Well** | 4 | – | **Tainting 1 in Blast 3.** Three squares of it, fast. Everything standing in the water carries it away. |
 | **The Slow Failure** | 5 | 2 body Taint | **Tainting 3.** Tainting on them and Taint on you, enough, with the first taste, to bring Signs of Corruption. |
 
@@ -317,6 +317,6 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **Measure of the Debt** | 2 | – | A Judged enemy that dies this round: you gain 3 Health. The debt is collected whether or not you were the one who called it in. |
 | **What Does Not Die** | 3 | – | Drop to 1 instead of 0, and lose a spell slot for good. The slot is gone for good. |
-| **The Long Night** | 3 | – | **Cast 3 base damage at range 1.** You gain the Health you take. Three Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it. |
+| **The Long Night** | 3 | – | **Cast 3 base damage at range 1.** You gain the Health you take. Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it. |
 
 <!-- /generated: spells -->
