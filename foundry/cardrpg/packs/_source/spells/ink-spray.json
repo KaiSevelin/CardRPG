@@ -12,7 +12,7 @@
   "system": {
     "strength": 1,
     "source": "Glamour",
-    "description": "<p>Two squares of ink in the air. Nobody in it is invisible, and nobody in it is going to be.</p>",
+    "description": "<p>Ink in the air. Nobody in it is invisible, and nobody in it is going to be.</p>",
     "effect": {
       "verb": "blast",
       "area": 2,

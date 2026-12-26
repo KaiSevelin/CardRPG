@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Glamour",
-    "description": "<p>A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds.</p>",
+    "description": "<p>A pale duplicate steps out of your shadow. A touch ends it, and it does not stay long.</p>",
     "effect": {
       "range": 2,
       "text": "A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds."

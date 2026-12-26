@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Valtor",
-    "description": "<p>Every ally within 2 gains Block 2 until your next turn. Valtor's answer to being outnumbered is that nobody moves.</p>",
+    "description": "<p>Every ally around you gains Block until your next turn. Valtor's answer to being outnumbered is that nobody moves.</p>",
     "effect": {
       "verb": "block",
       "param": 2,

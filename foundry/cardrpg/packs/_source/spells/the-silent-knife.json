@@ -14,7 +14,12 @@
     "source": "The Grey",
     "description": "<p>That is what a god of the silent approach has instead of a spell.</p>",
     "effect": {
-      "text": "adjacent: one enemy is dead. No save, no fate draw, no roll of any kind"
+      "range": 1,
+      "saves": {
+        "wits": 7,
+        "agility": 8
+      },
+      "text": "an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw"
     },
     "kind": "miracle",
     "prepared": false

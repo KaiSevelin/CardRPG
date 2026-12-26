@@ -1797,8 +1797,8 @@ export const ITEMS = [
   {
     name: "Vagrant's Charm", slot: "neck", weight: 0, value: 950,
     kind: "Wonder", group: "wonder",
-    // Exhausted is the one state that is nobody's fault: it comes from an empty draw pile and
-    // cannot be resisted, and until now nothing answered it but a Catch Breath.
+    // Exhausted is the one state that is nobody's fault: it comes at 1 Stamina and cannot be
+    // resisted, and until now nothing answered it but a Catch Breath.
     blurb: "A knot of road-dust and hair. Its owner never sat down.",
     text: "You are never Exhausted."
   },

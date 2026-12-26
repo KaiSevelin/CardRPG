@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "The Eternal Spirit",
-    "description": "<p>For one round everybody answers twice: one blow, and two answers to it.</p>",
+    "description": "<p>For a round everybody answers more than once: one blow, and more than one answer to it.</p>",
     "effect": {
       "targets": "everyAlly",
       "text": "until your next turn every ally may take one extra reaction per trigger"

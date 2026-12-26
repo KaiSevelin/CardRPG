@@ -12,7 +12,7 @@
   "system": {
     "strength": 1,
     "source": "The Grey",
-    "description": "<p>Adjacent only. A hand on the shoulder in passing, and the enemy is Marked for two rounds. No save: nobody feels it until the knives arrive.</p>",
+    "description": "<p>Adjacent only. A hand on the shoulder in passing, and the enemy is Marked. No save: nobody feels it until the knives arrive.</p>",
     "effect": {
       "range": 1,
       "condition": "marked",

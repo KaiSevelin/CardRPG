@@ -168,9 +168,9 @@ export const FORMULAS = [
   },
   {
     name: "Lightning", strength: 2, kind: "formula", source: "Elemental Magic", element: "air",
-    description: "<p>Reads a Wet target two ways at once: harder to shrug off, and it hurts more. "
-      + "Against a dry one it is still a Cast that tries to stun, which is the point &mdash; the "
-      + "opening sharpens the card, it does not switch it on.</p>",
+    description: "<p>Reads a Wet target both ways at once: harder to shrug off, and it hurts more. "
+      + "Against a dry one it is still a Cast that tries to stun, which is the point "
+      + "&mdash; the opening sharpens the card, it does not switch it on.</p>",
     effect: {
       verb: "cast", range: 4,
       condition: "stunned", duration: 1, saves: { lore: 5, presence: 6 },
@@ -194,7 +194,7 @@ export const FORMULAS = [
   },
   {
     name: "Gust", strength: 1, kind: "formula", source: "Elemental Magic", element: "air",
-    description: "<p>Air with a shoulder behind it. Ice gives it twice the purchase.</p>",
+    description: "<p>Air with a shoulder behind it. Ice doubles its purchase.</p>",
     effect: { verb: "cast", range: 3, noDamage: true, shove: 1, doubleWhen: "frozen" }
   },
   {

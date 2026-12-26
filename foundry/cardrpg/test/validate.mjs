@@ -4719,7 +4719,8 @@ const drafted = [...specDoc.matchAll(
   /^\| \*\*([A-Za-z\- ]+?) → ([A-Za-z\- ]+?)\*\* \| (axis|resource), \*([^*]+)\* \|/gm)]
   .map(m => ({ from: m[1].toLowerCase(), to: m[2].toLowerCase(), half: m[3], named: m[4].trim() }));
 check("cross edges proposed", drafted.map(e => `${e.from}>${e.to}`).join(" "),
-  "cutpurse>gambler burglar>trapmaker burglar>acrobat guardian>bodyguard ironclad>berserker");
+  /* [2026-12-27] cutpurse>gambler became cutpurse>acrobat: the Cutpurse leans on Position. */
+  "cutpurse>acrobat burglar>trapmaker burglar>acrobat guardian>bodyguard ironclad>berserker");
 
 /* The test itself: exactly one half, the declared half is the one that matches, same tier, and
  * different branches -- an edge inside one branch is a lattice and is not written here. */
@@ -4753,7 +4754,8 @@ check("cross edges failing the test", faults.length ? faults.join("; ") : "none"
 const NAME = "[A-Z][A-Za-z\\-]*(?: [A-Z][A-Za-z\\-]*)*";
 const declined = [...specDoc.matchAll(new RegExp(`(${NAME}) ↔ (${NAME})`, "g"))]
   .map(m => [m[1].toLowerCase(), m[2].toLowerCase()]);
-check("cross edges named and declined", declined.length, 8);
+/* 9 on 2026-12-27: Cutpurse ↔ Archer, once the Cutpurse leaned on Position. */
+check("cross edges named and declined", declined.length, 9);
 
 const key = (x, y) => [x, y].sort().join("+");
 const accounted = new Set([...drafted.map(e => key(e.from, e.to)), ...declined.map(d => key(...d))]);
@@ -6040,8 +6042,9 @@ check("and it is the occupation that holds them there",
   graph.frontier(new Set(["root", "origin.core"])).includes("shade"), false);
 /* The crossing is open to a Cutpurse and the far title is not -- that is the whole of "past a
  * title is the leak", seen from the engine rather than from the prose. */
-check("the crossing opens", graph.frontier(owned).includes("shade.cross.odds1"), true);
-check("but the far title does not", graph.canTake("shade.gambler", owned), false);
+/* [2026-12-27] The Cutpurse's crossing leads to Acrobat now. */
+check("the crossing opens", graph.frontier(owned).includes("shade.cross.crowd1"), true);
+check("but the far title does not", graph.canTake("shade.acrobat", owned), false);
 check("and nothing adjacent-but-ineligible is offered",
   graph.frontier(owned).filter(id => !(byId.get(id).after ?? []).some(a => owned.has(a))).length, 0);
 /*
@@ -7871,14 +7874,14 @@ check("and the actor reads it out",
   /this\.tactic = tacticOf\(owned\)/.test(actorModel) ? "yes" : "no", "yes");
 
 /*
- * The case the rule is for: a Cutpurse who crossed to Gambler holds two titles' worth of nodes and
- * exactly one Tactic -- the deeper one's.
+ * The case the rule is for: a Cutpurse who crossed to Acrobat holds two titles' worth of nodes and
+ * exactly one Tactic -- the deeper one's. [2026-12-27] Acrobat rather than Gambler: the crossing moved.
  */
 const crossed = new Set(["root", "shade", "shade.footwork", "shade.quiet", "shade.patience",
   "shade.thief", "shade.thief.crowds", "shade.thief.fence", "shade.cutpurse",
-  "shade.cross.odds1", "shade.cross.odds", "shade.gambler"]);
-check("a crossed character's title", graph.titleOf(crossed), "Gambler");
-check("and holds exactly that Tactic", graph.tacticOf(crossed)?.name, "The Long Odds");
+  "shade.cross.crowd1", "shade.cross.crowd", "shade.acrobat"]);
+check("a crossed character's title", graph.titleOf(crossed), "Acrobat");
+check("and holds exactly that Tactic", graph.tacticOf(crossed)?.name, "Never Cornered");
 check("not the shallower one's",
   graph.tacticOf(crossed)?.name === tactics["Light Fingers"] ? "both" : "one", "one");
 check("every Tactic has text", graph.tacticOf(crossed)?.text?.length > 20, true);
@@ -10778,8 +10781,8 @@ check("the staged step's own range is preferred to the weapon's",
     "rangeOnLine(line, item, step.verb)"]), "in order");
 check("and the steps that would break under the other order",
   everything.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? []),
-    /* 17 on 2026-12-27: Roar's every enemy within 1. 18 the same day: The Line Holds. */
-    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 18);
+    /* 17 on 2026-12-27: Roar's every enemy within 1. 18 the same day: The Line Holds. 19: The Silent Knife. */
+    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 19);
 /*
  * **2. Three of the six verbs reach somebody else.** `defend`, `move` and `ready` are things you
  * do to yourself, so a distance to a target means nothing for them. Pinned against config rather
@@ -16188,7 +16191,8 @@ const proseLeft = everyStep.filter(s => s.st.text);
 /* 146 since 2026-12-27: the Cairn Stone's step, a ground block and the sentence a table reads. */
 /* 145 on 2026-12-27: Graven Sight's *seeing only* is the `lookOnly` field. */
 /* 142 on 2026-12-27: Taste of the Rot, The Line Holds and Shield Up print no prose. */
-check("steps still carrying prose", proseLeft.length, 142);
+/* 141 the same day: The Long Night's drain is the god's gift, said on the node. */
+check("steps still carrying prose", proseLeft.length, 141);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -16247,7 +16251,7 @@ check("and that it leaves Health and conditions alone",
  */
 check("and steps that carry prose and nothing else",
   proseLeft.filter(s => Object.keys(s.st).filter(k => k !== "text" && s.st[k] !== null
-    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 33); /* 33 on 2026-12-27: The Line Holds. */
+    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 32); /* 33 on 2026-12-27: The Line Holds. 32: The Silent Knife has a range. */
 
 /* ---- the compendium packs ship the content, and ship today's ---- */
 
@@ -16280,7 +16284,8 @@ check("and what each one holds",
   /* opposition 14 to 17 and challenges 41 to 75 on 2026-12-21: three decks, twenty-three common
    * challenges and the eleven folders they are shelved in. opposition 17 to 23 and challenges 75 to
    * 76 on 2026-12-23: a deck for each kind of check, and the lock split by the skill it wants. */
-  + "decks:18 opposition:23 challenges:76 macros:4");
+  /* challenges 76 to 75 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
+  + "decks:18 opposition:23 challenges:75 macros:4");
 /* Faults the generator records rather than throws: a filename collision silently drops a document,
  * so the build reports it and this refuses to pass with one outstanding. */
 check("faults the generator reported", planned[0].faults.join("; ") || "none", "none");
@@ -16326,7 +16331,8 @@ const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
 /* +7 on 2026-12-23: six decks, one for each kind of check, and the lock split three ways. */
-check("documents the stamp sweep read", everyPackDoc.length, 700);
+/* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
+check("documents the stamp sweep read", everyPackDoc.length, 699);
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
@@ -16938,7 +16944,8 @@ for (const p of planned) {
   }
 }
 /* +43 on 2026-12-23: the six decks of a kind of check, their 36 cards and one challenge more. */
-check("documents the text sweep read", storedDocs.length, 1309);
+/* 1308 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
+check("documents the text sweep read", storedDocs.length, 1308);
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 /* Item/feature 31 to 34 on 2026-12-27: the three tattoos print a rule line of their own. */
@@ -17040,7 +17047,8 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  planned.reduce((n, p) => n + p.docs.length, 0), 700);
+  /* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
+  planned.reduce((n, p) => n + p.docs.length, 0), 699);
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -17075,7 +17083,8 @@ check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 /* +43 on 2026-12-23, the same documents and cards. */
-check("ids the rule actually read", everyId.size, 1320);
+/* 1319 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
+check("ids the rule actually read", everyId.size, 1319);
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -17808,7 +17817,8 @@ section("twenty-fifth sweep: title notes that say what the cards do");
   check("the Cutpurse pays in a slot kept free",
     [cutpurse?.resource, /deck/i.test(cutpurse?.lore ?? "")].join(","), "a slot kept free,false");
   check("and the design tree says the same",
-    specDoc.includes("CUTPURSE   (Deck shape  / a slot kept free)") ? "yes" : "no", "yes");
+    /* [2026-12-27] Position now: the twenty-sixth sweep moved the axis. */
+    specDoc.includes("CUTPURSE   (Position    / a slot kept free)") ? "yes" : "no", "yes");
   check("and Up the Sleeve's design row takes an item",
     fs.readFileSync(path.join(root, "../../rules/way-cards.md"), "utf8")
       .includes("take **one item the target carries and is not wearing**") ? "yes" : "no", "yes");
@@ -17830,6 +17840,55 @@ section("twenty-fifth sweep: title notes that say what the cards do");
     ["Rain", "Steam Veil", "Scorch", "Smoke in the Lungs", "Trade Places", "Blood Price",
       "The True Name", "Out of Barren Ground", "The First Taste", "The Long Night"]
       .filter(n => /\d/.test(described.find(s => s.name === n)?.description ?? "0")).join(", ") || "none", "none");
+}
+
+/*
+ * **[RULED 2026-12-27] The twenty-sixth sweep: one rule said once, and a knife that can miss.**
+ *
+ * The Cutpurse leans on Position now, and its crossing runs to Acrobat: nothing it does touches a
+ * deck any more. The Silent Knife kills only an enemy that has not yet acted, and it saves hard.
+ * The Eternal Spirit's gift carries his miracles and the Tactic carries everything else; The
+ * First's drain is said on the gift and not again on the spell. The Common shelf stops offering a
+ * Wound treatment that removes no Wound, the Handbook says what Exhausted is, and no spell
+ * description repeats a number.
+ */
+section("twenty-sixth sweep: one rule said once");
+{
+  const node = id => nodes.find(n => n.id === id);
+  check("the Cutpurse leans on Position",
+    [node("shade.cutpurse")?.axis, node("shade.cutpurse")?.resource].join(" / "), "Position / a slot kept free");
+  check("and its crossing runs to Acrobat, not Gambler",
+    [node("shade.acrobat")?.after.includes("shade.cross.crowd"), node("shade.gambler")?.after.some(a => a.startsWith("shade.cross."))].join(","),
+    "true,false");
+  check("and the design doc names the edge and the pair it declined",
+    [specDoc.includes("| **Cutpurse → Acrobat** | axis, *Position* |"), specDoc.includes("Cutpurse ↔ Archer")].join(","), "true,true");
+
+  const knife = [...graph.SPELLS.values()].find(sp => sp.name === "The Silent Knife");
+  check("the Silent Knife reaches one square and allows a hard save",
+    [knife?.effect?.range, JSON.stringify(knife?.effect?.saves)].join(" "), '1 {"wits":7,"agility":8}');
+  check("and only against an enemy that has not yet acted",
+    /unaware of you, one that has not yet acted this fight/.test(knife?.effect?.text ?? "") ? "yes" : "no", "yes");
+
+  const night = [...graph.SPELLS.values()].find(sp => sp.name === "The Long Night");
+  check("The Long Night leaves the drain to the god's gift",
+    [night?.effect?.text ?? "none", /Health drained from a living target comes back/.test(node("faith.first")?.gift ?? "")].join(","),
+    "none,true");
+  check("Where the Air Goes carries what the gift does not",
+    content.FAITH_TACTICS["Where the Air Goes"].startsWith("An item or a card you use to heal or help") ? "yes" : "no", "yes");
+
+  check("the Common shelf offers no Wound treatment that removes no Wound",
+    /Treat a Serious Wound/.test(fs.readFileSync(path.join(root, "module/content/challenges.mjs"), "utf8")) ? "offered" : "gone", "gone");
+  check("the Handbook says what Exhausted and 0 Stamina are",
+    [handbook.includes("At **1 Stamina** you are **Exhausted**"), handbook.includes("At **0** you play no card")].join(","), "true,true");
+  check("and the Vagrant's Charm is explained by Stamina, not by the draw pile",
+    /Exhausted comes from an empty draw/.test(fs.readFileSync(path.join(root, "../../rules/equipment.md"), "utf8")) ? "draw pile" : "stamina", "stamina");
+
+  const spellsAll = [...graph.SPELLS.values(), ...content.FORMULAS, ...content.SHADOW_FORMULAS];
+  check("no spell description repeats a number",
+    [...new Set(spellsAll.filter(sp => /\d|\b(two|three|four|five|six|twice)\b/i.test(
+      String(sp.description ?? "").replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, " "))).map(sp => sp.name))].join(", ") || "none", "none");
+  check("and The Whole Thread no longer promises prophecies its effect does not deal",
+    /prophec/.test(spellsAll.find(sp => sp.name === "The Whole Thread")?.description ?? "") ? "promises" : "matches", "matches");
 }
 
 

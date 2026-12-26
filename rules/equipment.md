@@ -1060,10 +1060,10 @@ belongs on precise or discriminating magic, and should cost more — a higher-ti
 specialization, or a formula with a price attached."* This is that item, and it is 1100 gold because
 the alternative is standing somewhere else.
 
-**Vagrant's Charm reaches the one state that is nobody's fault.** Exhausted comes from an empty draw
-pile (core-rules §8) — it is not inflicted and it cannot be resisted, and until now nothing in the
-game answered it but a Catch Breath. 950 gold for never being caught with an empty deck is the kind
-of thing a veteran should be able to buy.
+**Vagrant's Charm reaches the one state that is nobody's fault.** Exhausted comes at **1 Stamina**
+(core-rules §8) — it is not inflicted and it cannot be resisted, and until now nothing in the game
+answered it but a Catch Breath. An empty draw pile is not it: that reshuffles for free. 950 gold for
+never being caught on your last Stamina is the kind of thing a veteran should be able to buy.
 
 **The Scrivener's Knife touches deck-building mid-campaign.** Simulation is
 blunt about pruning: a 12-card deck pruned *well* matches a full 16 and pruned *badly* collapses to

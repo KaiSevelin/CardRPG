@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Blood Magic",
-    "description": "<p>A little blood, and the world waits while you move twice.</p>",
+    "description": "<p>A little blood, and the world waits while you go again.</p>",
     "cost": {
       "health": 2
     },

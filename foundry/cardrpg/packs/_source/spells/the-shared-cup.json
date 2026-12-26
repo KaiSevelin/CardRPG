@@ -15,7 +15,7 @@
     "cost": {
       "focus": 4
     },
-    "description": "<p>Everyone who drank. Three rounds of it, over three squares, and the save is the only mercy in the formula.</p>",
+    "description": "<p>Everyone who drank, for as long as it lasts, and the save is the only mercy in the formula.</p>",
     "effect": {
       "verb": "cast",
       "area": 3,

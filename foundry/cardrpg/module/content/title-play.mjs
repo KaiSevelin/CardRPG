@@ -241,8 +241,8 @@ export const TITLE_PLAY = [
       + "yours: this is a title that decides which of your party's rolls is the important one." },
   { title: "The Eternal Spirit",
     text: "**Healing with no range on it.** The Mend reaction answers a blow as it lands, and "
-      + "*Where the Air Goes* lets you reach any ally you can see through cover and past range "
-      + "for anything that heals or helps. It spends **weight** and it spends reactions, so "
+      + "*Where the Air Goes* carries the items and cards you heal with to any ally you can see, "
+      + "as his miracles already go. It spends **weight** and it spends reactions, so "
       + "your own turn does very little: the build happens on other people's." },
   { title: "Vax",
     text: "**A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with "

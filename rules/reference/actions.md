@@ -148,7 +148,7 @@
 | **Past the Shield** | They have put a shield between you. It was never the thing in the way. *No shield was ever raised against a word. Answers no Block.* | Cast -1 (ignores Block) | Move 1 | Parry | 1 |
 | **The Last Word** | All of it at once, and nothing left of the card afterwards. *Spent. Everything the formula had, and the card does not come back this fight.* | Cast +3. Spent | Move 2 | Heckle | 1 |
 | **Hold to the Bargain** | Something that owes you intervenes, once. *It was going to fail. Something intervened, once, because it owes you.* | – | – | Hold to the Bargain | 1 |
-| **Turn Aside** | Their shield is suddenly worth twice what it was. *You do not stop the blow; you make their shield worth twice what it was for exactly as long as it takes.* | – | – | Mend | 1 |
+| **Turn Aside** | Their shield is suddenly worth twice what it was. *You do not stop the blow; you make their shield worth more than it was for exactly as long as it takes.* | – | – | Mend | 1 |
 | **The Cold Word** | Fire is a decision, and this is said before it is made. *Reaction: fire does not take. One word said flatly while it is still deciding, and whatever was about to catch does not.* | – | – | Endure | 1 |
 | **It Does Not Take** | Whatever was settling on you finds nowhere to settle. *Reaction: whatever was about to settle on you does not settle. It works once and then the words are gone until you have slept.* | – | – | Endure | 1 |
 | **Shake It Off** | Whatever is on them comes off now, not on their turn. *The last thing put on them, off, on the turn it happened rather than on yours.* | – | – | Mend | 1 |

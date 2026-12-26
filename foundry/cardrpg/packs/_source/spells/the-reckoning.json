@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Demonology",
-    "description": "<p>You call in the whole tab at once and something large enough to settle it attends to one thing. Six damage at six squares, past armour and past a shield. Then the ledger is settled &mdash; out of you, or out of whoever is standing nearest, and the GM chooses which.</p>",
+    "description": "<p>You call in the whole tab at once and something large enough to settle it attends to one thing, past armour and past a shield. Then the ledger is settled &mdash; out of you, or out of whoever is standing nearest, and the GM chooses which.</p>",
     "effect": {
       "verb": "cast",
       "range": 6,

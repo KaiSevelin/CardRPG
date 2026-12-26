@@ -122,6 +122,8 @@ Use **Resume save** if you close your tray. Finish your save before using Refres
 
 Your action hand refills to your action hand size twice a round: at the start of the round and as your own turn begins. Every card in it stands upright again. Levelling can raise your action hand size. If you need a breather, use **Catch Breath** on your turn before you play anything. It takes your whole turn, and you regain **2 stamina**, never above your maximum.
 
+At **1 Stamina** you are **Exhausted**: you may play only one card a turn, its primary or its secondary, and you cannot react. At **0** you play no card and fire no reaction, and the one thing you may still do is Catch Breath.
+
 ### Make your first play
 
 Your friend has the rope. A guard rushes the landing. You can reach the girl this turn, but can you protect her too?

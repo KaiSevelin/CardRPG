@@ -13,7 +13,7 @@
     "strength": 4,
     "source": "Necromancy",
     "bindsTaint": 1,
-    "description": "<p>One formation of the fallen within three squares rises for one round. Then they are bodies again, and the ground is worse than it was.</p>",
+    "description": "<p>A formation of the fallen rises for a round. Then they are bodies again, and the ground is worse than it was.</p>",
     "effect": {
       "verb": "conjure",
       "range": 3,

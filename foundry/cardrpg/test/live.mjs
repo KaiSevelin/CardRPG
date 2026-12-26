@@ -10584,6 +10584,25 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-27] What the twenty-sixth sweep changed, as the packs ship it. */
+  await probe("the Silent Knife saves, The Long Night drains once, and the Wound row is gone", async () => {
+    return page.evaluate(async () => {
+      const spells = await game.packs.get("cardrpg.spells").getDocuments();
+      const knife = spells.find(d => d.name === "The Silent Knife");
+      const sigs = await game.packs.get("cardrpg.signatures").getDocuments();
+      const night = sigs.find(d => d.name === "The Long Night");
+      const shelf = await game.packs.get("cardrpg.challenges").getDocuments();
+      return [
+        ["the Knife reaches one square", knife?.system?.effect?.range, 1],
+        ["and the target saves hard", Object.entries(knife?.system?.effect?.saves ?? {}).filter(([, v]) => v != null)
+          .map(([k, v]) => `${k} ${v}`).sort().join(", "), "agility 8, wits 7"],
+        ["and only an enemy that has not yet acted", /has not yet acted/.test(knife?.system?.effect?.text ?? ""), true],
+        ["The Long Night prints no drain of its own", night?.system?.effect?.text ?? "", ""],
+        ["the Common shelf has no Wound treatment", shelf.some(d => d.name === "Treat a Serious Wound"), false]
+      ];
+    });
+  });
+
   await probe("the Surveyor's Chain reveals a stage's difficulties", async () => {
     return page.evaluate(async () => {
       const api = game.cardrpg.challenges;

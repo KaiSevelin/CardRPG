@@ -15,7 +15,7 @@
     "cost": {
       "taint": 1
     },
-    "description": "<p>Something reaches through for exactly as long as a blow takes. Four damage at four squares, round a shield rather than through it, and the hand is not yours &mdash; which is the entire legal defence and has never once worked.</p>",
+    "description": "<p>Something reaches through for exactly as long as a blow takes, round a shield rather than through it, and the hand is not yours &mdash; which is the entire legal defence and has never once worked.</p>",
     "effect": {
       "verb": "cast",
       "range": 4,

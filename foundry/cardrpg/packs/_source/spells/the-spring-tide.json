@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "Sessyfyn",
-    "description": "<p>For one round the whole party has the tide with them: two cards each, and both of them count.</p>",
+    "description": "<p>For a round the whole party has the tide with them: every draw doubled, and all of it counts.</p>",
     "effect": {
       "targets": "everyAlly",
       "text": "until your next turn every ally draws fate twice and keeps both"

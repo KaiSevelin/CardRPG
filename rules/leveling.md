@@ -252,8 +252,8 @@ Not every cross edge is the same kind of thing. Three kinds, by what they cross:
 > own price — its subtraction, its *Pays in*, its obligation — so arriving at one by an unusual
 > route changes nothing about what it costs. A **minor** node charges nothing at all, which is
 > exactly why it is safe to hang pool content on and exactly why it must not be reachable from
-> outside the branch it belongs to. **Gambler's cards are behind Gambler**, and the good reason for a
-> Cutpurse to have them is that they took the node and are paying the fate deck for it.
+> outside the branch it belongs to. **Acrobat's cards are behind Acrobat**, and the good reason for a
+> Cutpurse to have them is that they took the node and are paying weight for it.
 
 #### The test: exactly one half of the cell matches
 
@@ -266,9 +266,10 @@ A cross edge onto a title is justified when the destination shares the source's 
 | **neither half matches** | the jump is arbitrary — the player arrives knowing nothing they learned on the way |
 | **one half matches** | the edge says something: you carry one half of how you fought into a build that spends it differently |
 
-**Cutpurse → Gambler passes on the axis.** Cutpurse is *(Deck shape / a slot kept free)* and Gambler is
-*(Deck shape / the fate deck)*: both take from a pile somebody else stacked, one an enemy's pockets
-and one the fate deck. That is a good reason rather than a shrug, and it is a reason the
+**Cutpurse → Acrobat passes on the axis.** Cutpurse is *(Position / a slot kept free)* and Acrobat is
+*(Position / weight)*: both work a crowd at arm's length, one through its pockets and one through
+its gaps. *(It was Cutpurse → Gambler on Deck shape until 2026-12-27, while the Cutpurse still took
+cards into its deck.)* That is a good reason rather than a shrug, and it is a reason the
 validator can check.
 
 **Sideways, not up.** A cross edge joins nodes of the **same depth**. An edge that reaches a tier-2
@@ -318,7 +319,7 @@ Gambler's run without Gambler, which is the leak this section is about.
 > Dream Guild teaches you, and being taught takes levels.
 
 It costs six pool nodes for Way of Shade's three crossings, and it makes the depth claim true rather
-than asserted: the Cutpurse route to Gambler runs **three levels longer** than the Duellist's, which
+than asserted: the Cutpurse route to Acrobat runs **three levels longer** than the Duellist's, which
 is right, because the Cutpurse is also a Cutpurse.
 
 #### What each Way does with them
@@ -429,7 +430,7 @@ one thing instead of another.
 >
 > **Except on a crossing**, and that is this section's own rule rather than an exception to it: a
 > crossing is paid in **access, not in grants** (§1), because the cards are behind the title it
-> opens. Two nodes that teach a tool training are crossings &mdash; *The Tables* and *Tripwire* &mdash;
+> opens. Two nodes that teach a training are crossings &mdash; *The Crush* and *Tripwire* &mdash;
 > and they issue nothing. It was tried the other way first and the reward curve went flat between
 > levels 9 and 10, because an item is weighted like a card: the back-half invariant found a rule
 > this document had already written down somewhere else.

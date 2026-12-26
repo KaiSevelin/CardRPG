@@ -538,7 +538,7 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Bodyguard** | Bodyguard · Reactions / ground — A person, not a door. The Bodyguard's entire subject is somebody else's body being between them and the thing comi... | `nodes/title/bodyguard.webp` |
 | ✓ | **Brendan** | Brendan · Support / a turn spent early — Growing things, in the least promising ground available. Brendan is the Five's quiet one and the only god ... | `nodes/title/brendan.webp` |
 | ✓ | **Burglar** | Burglar · Preparation / weight — Doors, locks, windows, roofs and the half-hour before any of it that nobody sees. A burglar's skill is logistics; ... | `nodes/title/burglar.webp` |
-| ✓ | **Cutpurse** | Cutpurse · Deck shape / a slot kept free — A crowd specialist. The Cutpurse works in markets, processions and the press at a city gate, and the who... | `nodes/title/cutpurse.webp` |
+| ✓ | **Cutpurse** | Cutpurse · Position / a slot kept free — A crowd specialist. The Cutpurse works in markets, processions and the press at a city gate, and the whole... | `nodes/title/cutpurse.webp` |
 | ✓ | **Demonology** | Demonology · Control / a compounding debt — The Third Side had no school, which is the strangest gap in the Way: Glamour answers the Second and Spi... | `nodes/title/demonology.webp` |
 | ✓ | **Divination** | Divination · Support / someone else's turn — Reading. A diviner's work is other people's turns -- what is about to happen, said just early enough t... | `nodes/title/divination.webp` |
 | ✓ | **Duellist** | Duellist · Reactions / halves — A formal fighter in a Way full of informal ones. The Duellist names an opponent and fights that opponent, and the c... | `nodes/title/duellist.webp` |
@@ -681,7 +681,7 @@ A god's first and defining miracle.
 | ✓ | **The Club and the Line** | strength 2 · Cast blast 1 with the weapon in hand · costs 2 Health | `signatures/faith/the-club-and-the-line.webp` |
 | ✓ | **The Drum** | strength 1 · your next Strike this turn is +3 | `signatures/faith/the-drum.webp` |
 | ✓ | **The First Taste** | strength 2 · Tainting 2 range 1 · costs 1 Taint | `signatures/faith/the-first-taste.webp` |
-| ✓ | **The Long Night** | strength 3 · Cast +3 range 1 you gain the Health you take | `signatures/faith/the-long-night.webp` |
+| ✓ | **The Long Night** | strength 3 · Cast +3 range 1 | `signatures/faith/the-long-night.webp` |
 | ✓ | **The Long Silence** | Ready 2 · / Shake 1 | `signatures/faith/the-long-silence.webp` |
 | ✓ | **The Order's Shield** | Defend, Block 2 range 1 · / Block 1 range 1 · The Block goes to an adjacent ally and never to you. The order does not defend itself. | `signatures/faith/the-orders-shield.webp` |
 | ✓ | **The Outcast's Due** | strength 3 · Cast blast 1 Compelled (2) | `signatures/faith/the-outcasts-due.webp` |
@@ -874,7 +874,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Second Face** | strength 1 · Spent: read one enemy's intent card for this round before anyone acts | `spells/faith/the-second-face.webp` |
 | ✓ | **The Second Thought** | strength 1 · range 3 Dazed (1) | `spells/faith/the-second-thought.webp` |
 | ✓ | **The Shield Line** | strength 2 · range 1 adjacent allies gain your armour as Block · costs 1 Health | `spells/faith/the-shield-line.webp` |
-| ✓ | **The Silent Knife** | strength 5 · adjacent: one enemy is dead. No save, no fate draw, no roll of any kind | `spells/faith/the-silent-knife.webp` |
+| ✓ | **The Silent Knife** | strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw | `spells/faith/the-silent-knife.webp` |
 | ✓ | **The Slow Failure** | strength 5 · Tainting 3 · costs 2 Taint | `spells/faith/the-slow-failure.webp` |
 | ✓ | **The Slow Mercy** | strength 2 · range 3 healed to full | `spells/faith/the-slow-mercy.webp` |
 | ✓ | **The Spring Tide** | strength 4 · until your next turn every ally draws fate twice and keeps both | `spells/faith/the-spring-tide.webp` |
@@ -1082,7 +1082,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. · The Tactic of Sessyfyn. A priest with an open hand sweeping sideways like a wave,... | `features/tactics/the-tide-comes-in.webp` |
 | ✓ | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. · The Tactic of Burglar. A burglar going feet-fi... | `features/tactics/through-the-window.webp` |
 | ✓ | **What Is Left** | At 0 Health you keep acting as though at 1 until the end of the round in which you fell. · The Tactic of The First. A wounded fighter on one knee w... | `features/tactics/what-is-left.webp` |
-| ✓ | **Where the Air Goes** | You may reach any ally you can see, ignoring cover and range, for anything that heals or helps. · The Tactic of The Eternal Spirit. A priest breath... | `features/tactics/where-the-air-goes.webp` |
+| ✓ | **Where the Air Goes** | An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. · The Tactic of The Eternal Spirit. A priest brea... | `features/tactics/where-the-air-goes.webp` |
 | ✓ | **Your Own Blood Is Nearest** | You may always Cast on yourself whatever the spell's range, and never take disadvantage for it. · The Tactic of Blood Magic. A blood mage pressing ... | `features/tactics/your-own-blood-is-nearest.webp` |
 
 ## Items

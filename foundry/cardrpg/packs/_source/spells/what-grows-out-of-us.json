@@ -12,7 +12,7 @@
   "system": {
     "strength": 5,
     "source": "Brendan",
-    "description": "<p>Four turns. Then everybody stands up, including the ones who had stopped being people and started being ground.</p>",
+    "description": "<p>Turns pass. Then everybody stands up, including the ones who had stopped being people and started being ground.</p>",
     "effect": {
       "targets": "everyAlly",
       "delay": 4,

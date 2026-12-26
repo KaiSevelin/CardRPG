@@ -13,7 +13,7 @@
     "strength": 1,
     "source": "Elemental Magic",
     "element": "air",
-    "description": "<p>Air with a shoulder behind it. Ice gives it twice the purchase.</p>",
+    "description": "<p>Air with a shoulder behind it. Ice doubles its purchase.</p>",
     "effect": {
       "verb": "cast",
       "range": 3,

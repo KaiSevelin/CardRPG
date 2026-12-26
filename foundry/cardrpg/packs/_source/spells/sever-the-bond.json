@@ -12,7 +12,7 @@
   "system": {
     "strength": 3,
     "source": "Demonology",
-    "description": "<p>Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent.</p>",
+    "description": "<p>The leash between a controller and what it holds, cut. What was held stays free.</p>",
     "effect": {
       "range": 4,
       "text": "Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent."

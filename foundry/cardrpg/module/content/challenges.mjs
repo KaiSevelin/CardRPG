@@ -261,8 +261,6 @@ const COMMON = [
     ["Find a way out", "Hazard"], ["Get through the dust", "Hazard"], ["Get everyone clear", "Hazard"]],
   ["Knowledge and Craft", "Decipher an Old Text", 1, "You read it wrong, and do not know it.",
     ["Make out the letters", "Manuscript"], ["Work out what it means", "Manuscript"]],
-  ["Knowledge and Craft", "Treat a Serious Wound", 1, "The patient gets worse.",
-    ["Stop the bleeding", "Healing"], ["Close the wound", "Healing"]],
   ["Knowledge and Craft", "Repair Damaged Gear", 1, "It is beyond repair here.",
     ["Repair it", "Craftsmanship"]],
   ["Endurance", "Keep Watch Through the Night", 1, "Something reaches the camp unseen.",

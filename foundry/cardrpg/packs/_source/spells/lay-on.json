@@ -12,7 +12,7 @@
   "system": {
     "strength": 1,
     "source": "The Eternal Spirit",
-    "description": "<p>Hands, and three squares of air between you.</p>",
+    "description": "<p>Hands, without the touch: the air between you carries it.</p>",
     "effect": {
       "verb": "heal",
       "param": 2,

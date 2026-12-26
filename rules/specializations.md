@@ -401,7 +401,7 @@ anything about yet.
 | **Scout** ✱ | **Support** | **Being alone** — ahead of the party, where nobody can reach you | Shade |
 | **Duellist** | Reactions | **A hand** — no shield, ever | Shade |
 | **Assassin** | Tempo | **Spent** — the opening is a card gone for the whole fight | Thief |
-| **Cutpurse** ✱ | Deck shape | **A slot kept free** — what you lift has to go somewhere, so a hand or a belt stays empty for it | Thief |
+| **Cutpurse** ✱ | Position | **A slot kept free** — what you lift has to go somewhere, so a hand or a belt stays empty for it | Thief |
 | **Burglar** ✱ | Preparation | **Weight** — the kit, the rope, the bar, the lantern | Thief |
 | **Archer** | Position | **Range** — hands full, and ruined by anything adjacent | Scout |
 | **Trapmaker** | Preparation | **A turn spent early**, on a guess about where the fight happens | Scout |
@@ -423,7 +423,7 @@ uniqueness is a sibling property and a flat list cannot be checked at all:
   SHADE            (Position    / halves)
   ├─ THIEF         (Control     / a slot kept free)
   │  ├─ ASSASSIN   (Tempo       / Spent)
-  │  ├─ CUTPURSE   (Deck shape  / a slot kept free)
+  │  ├─ CUTPURSE   (Position    / a slot kept free)
   │  └─ BURGLAR    (Preparation / weight)
   ├─ SCOUT         (Support     / being alone)
   │  ├─ ARCHER     (Position    / range)
@@ -441,7 +441,7 @@ original strict form of the writing rule and not only the relaxed one:
 | Siblings | Axes | Resources |
 |---|---|---|
 | Thief, Scout, Duellist | Control, Support, Reactions | a slot, being alone, halves |
-| Assassin, Cutpurse, Burglar | Tempo, Deck shape, Preparation | Spent, a slot kept free, weight |
+| Assassin, Cutpurse, Burglar | Tempo, Position, Preparation | Spent, a slot kept free, weight |
 | Archer, Trapmaker | Position, Preparation | range, a turn spent early |
 | Acrobat, Bard, Gambler, Half-mage | Position, Reactions, Deck shape, Preparation | weight, someone else's turn, the fate deck, spell slots |
 
@@ -466,16 +466,16 @@ worth having:
 
 | Edge | Matches on | Reads as |
 |---|---|---|
-| **Cutpurse → Gambler** | axis, *Deck shape* | both take from a pile somebody else stacked — one an enemy's pockets, one the fate deck |
+| **Cutpurse → Acrobat** | axis, *Position* | both work a crowd at arm's length — one through its pockets, one through its gaps |
 | **Burglar → Trapmaker** | axis, *Preparation* | the kit put down in advance instead of carried in |
 | **Burglar → Acrobat** | resource, *weight* | the same cost paid in the opposite direction — the contrast noted above, made into a route |
 
 All three join nodes at the **same tier**, so none of them shortens a path. They widen it, which is
 what a cross edge is for.
 
-The test permits three more — Burglar ↔ Half-mage and Trapmaker ↔ Half-mage on *Preparation*,
-Archer ↔ Acrobat on *Position* — and all three are declined. Spell slots are not a thing a kit or a
-trapline teaches, and the last is sound but surplus: **three cross edges in a twelve-node Way is
+The test permits four more — Burglar ↔ Half-mage and Trapmaker ↔ Half-mage on *Preparation*,
+Archer ↔ Acrobat and Cutpurse ↔ Archer on *Position* — and all four are declined. Spell slots are not a thing a kit or a
+trapline teaches, and the last two are sound but surplus: **three cross edges in a twelve-node Way is
 already a lattice**, and a fourth starts turning the tree into a mesh. **The test is a floor, not a
 mandate.**
 
@@ -485,8 +485,12 @@ Way of Shade stays reachable only through Thief. The Way's own cells name the no
 into.
 
 > **What the Dream Guild is for.** A lattice needs a reason or it is a convenience, and the guild is
-> already the Way's creditor (below). A Cutpurse learns the Gambler's trick because the same
+> already the Way's creditor (below). A Cutpurse learns the Acrobat's trick because the same
 > organisation teaches both and keeps the books on both.
+>
+> **[RULED 2026-12-27] The Cutpurse leans on Position, and its crossing goes to Acrobat.** It leaned
+> on Deck shape and crossed to Gambler while *Up the Sleeve* took a card into your deck. It takes an
+> item now, and *Light Fingers* fires on where you end your turn, so the axis followed the card.
 
 ### The find: Way of Shade owes nobody
 

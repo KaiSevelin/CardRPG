@@ -15,7 +15,7 @@
     "cost": {
       "focus": 3
     },
-    "description": "<p>Adjacent, because it has to go in them. Two rounds, two damage a round, and armour is no part of the conversation.</p>",
+    "description": "<p>Adjacent, because it has to go in them. It hurts every round it lasts, and armour is no part of the conversation.</p>",
     "effect": {
       "verb": "cast",
       "condition": "poisoned",

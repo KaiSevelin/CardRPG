@@ -131,23 +131,29 @@ export const MIND_CARDS = [
  */
 export const MIND_POOL = [
   { name: "Sever the Bond", strength: 3, pool: "mind", source: "Demonology", needs: [],
-    description: "<p>Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent.</p>", effect: { range: 4, text: "Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent." } },
+    description: "<p>The leash between a controller and what it holds, cut. What was held stays "
+      + "free.</p>", effect: { range: 4, text: "Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent." } },
   { name: "Banish", strength: 4, pool: "mind", source: "Demonology", needs: [],
-    description: "<p>Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty.</p>", effect: { range: 4, text: "Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty." } },
+    description: "<p>Back where it came from, and the vessel it wore left empty.</p>", effect: { range: 4, text: "Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty." } },
   { name: "Control Demon", strength: 5, pool: "mind", source: "Demonology", needs: [],
-    description: "<p>A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6.</p>", effect: { range: 3, text: "A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6." } },
+    description: "<p>A demon kneels as its shadow is pinned, and for a while it is yours.</p>", effect: { range: 3, text: "A demon kneels as its shadow is pinned. Choose a demon within 3. It falls under your control for three rounds if it fails a save with Presence 5 or Wits 6." } },
   { name: "Command Undead", strength: 3, pool: "mind", source: "Necromancy", needs: [],
-    description: "<p>Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds.</p>", effect: { range: 3, text: "Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds." } },
+    description: "<p>Point a bone baton at the dead, and for a while they answer to it.</p>", effect: { range: 3, text: "Point a bone baton at one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds." } },
   { name: "Dominate Beast", strength: 2, pool: "mind", source: "Spiritualism", needs: [],
-    description: "<p>Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds.</p>", effect: { range: 3, text: "Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds." } },
+    description: "<p>Meet the gaze of a snarling beast and hold it until it looks away. Then it "
+      + "obeys, for a while.</p>", effect: { range: 3, text: "Meet the gaze of a snarling beast within 3. If it fails a save with Presence 3 or Wits 4, it obeys for three rounds." } },
   { name: "Possession", strength: 5, pool: "mind", source: "Spiritualism", needs: [],
-    description: "<p>On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it.</p>", effect: { range: 3, text: "On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it." } },
+    description: "<p>You leave your body where it stands and wear somebody else's for a while. "
+      + "Your own does nothing until you come back.</p>", effect: { range: 3, text: "On a failed save with Presence 5 or Wits 6, control an NPC within 3 for three rounds. Your own body cannot act while you possess it." } },
   { name: "Animate Object", strength: 3, pool: "mind", source: "Elemental Magic", needs: [],
-    description: "<p>An unattended object within 3 unfolds into a walking figure under your control until the fight ends.</p>", effect: { range: 3, text: "An unattended object within 3 unfolds into a walking figure under your control until the fight ends." } },
+    description: "<p>An unattended object unfolds into a walking figure, and it is yours until the "
+      + "fight ends.</p>", effect: { range: 3, text: "An unattended object within 3 unfolds into a walking figure under your control until the fight ends." } },
   { name: "Elemental Servant", strength: 4, pool: "mind", source: "Elemental Magic", needs: [],
-    description: "<p>A whorl of earth or water within 3 becomes a controlled elemental until the fight ends.</p>", effect: { range: 3, text: "A whorl of earth or water within 3 becomes a controlled elemental until the fight ends." } },
+    description: "<p>A whorl of earth or water stands up and takes orders until the fight "
+      + "ends.</p>", effect: { range: 3, text: "A whorl of earth or water within 3 becomes a controlled elemental until the fight ends." } },
   { name: "Illusory Servant", strength: 2, pool: "mind", source: "Glamour", needs: [],
-    description: "<p>A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds.</p>", effect: { range: 2, text: "A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds." } },
+    description: "<p>A pale duplicate steps out of your shadow. A touch ends it, and it does not "
+      + "stay long.</p>", effect: { range: 2, text: "A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds." } },
   {
     name: "Open the Vein", strength: 1, pool: "mind", source: "Blood Magic",
     /*
@@ -182,7 +188,7 @@ export const MIND_POOL = [
     name: "The Second Heartbeat", strength: 3, pool: "mind", source: "Blood Magic",
     needs: ["a second primary in one turn"],
     cost: { health: 4 },
-    description: "<p>Two hearts for one turn. The second one is paid for.</p>",
+    description: "<p>A second heart for a single turn, and it is paid for.</p>",
     effect: { text: "Spent: play a second primary this turn" }
   },
   {
@@ -278,7 +284,7 @@ export const MIND_POOL = [
   {
     name: "The Last Drop", strength: 5, pool: "mind", source: "Blood Magic",
     needs: ["a whole turn taken again, now"],
-    description: "<p>A little blood, and the world waits while you move twice.</p>",
+    description: "<p>A little blood, and the world waits while you go again.</p>",
     cost: { health: 2 },
     effect: { text: "take your whole turn again, now" }
   },
@@ -298,8 +304,8 @@ export const MIND_POOL = [
   {
     name: "Grave Chill", strength: 2, pool: "mind", source: "Necromancy", bindsTaint: 1,
     needs: ["a condition applied to an area"],
-    description: "<p>The cold that comes off a body, aimed. Two squares of it, and everything in "
-      + "them is slow to understand what happened.</p>",
+    description: "<p>The cold that comes off a body, aimed. Everything it touches is slow to "
+      + "understand what happened.</p>",
     effect: {
       verb: "cast", area: 2, areaKind: "aimed",
       condition: "dazed", duration: 1, saves: { might: 3, agility: 4 }
@@ -339,8 +345,8 @@ export const MIND_POOL = [
   {
     name: "The Risen Rank", strength: 4, pool: "mind", source: "Necromancy", bindsTaint: 1,
     needs: [],
-    description: "<p>One formation of the fallen within three squares rises for one round. Then they are "
-      + "bodies again, and the ground is worse than it was.</p>",
+    description: "<p>A formation of the fallen rises for a round. Then they are bodies again, and "
+      + "the ground is worse than it was.</p>",
     effect: {
       verb: "conjure", range: 3, duration: 1,
       /* One formation uses the Risen Rank deck and one token. */
@@ -426,9 +432,9 @@ export const MIND_POOL = [
     name: "The Borrowed Hand", strength: 2, pool: "mind", source: "Demonology",
     needs: ["a debt that compounds, which no cost field holds"],
     cost: { taint: 1 },
-    description: "<p>Something reaches through for exactly as long as a blow takes. Four damage "
-      + "at four squares, round a shield rather than through it, and the hand is not yours &mdash; "
-      + "which is the entire legal defence and has never once worked.</p>",
+    description: "<p>Something reaches through for exactly as long as a blow takes, round a shield "
+      + "rather than through it, and the hand is not yours &mdash; which is the entire "
+      + "legal defence and has never once worked.</p>",
     effect: { verb: "cast", range: 4, mod: 4, ignoresBlock: true }
   },
   {
@@ -465,9 +471,9 @@ export const MIND_POOL = [
     needs: ["a debt that compounds, which no cost field holds",
       "a price the GM collects afterwards, which nothing in the engine can hold"],
     description: "<p>You call in the whole tab at once and something large enough to settle it "
-      + "attends to one thing. Six damage at six squares, past armour and past a shield. Then the "
-      + "ledger is settled &mdash; out of you, or out of whoever is standing nearest, and the GM "
-      + "chooses which.</p>",
+      + "attends to one thing, past armour and past a shield. Then the ledger is settled "
+      + "&mdash; out of you, or out of whoever is standing nearest, and the GM chooses "
+      + "which.</p>",
     effect: {
       verb: "cast", range: 6, mod: 6, ignoresArmour: true, ignoresBlock: true,
       text: "and the GM then collects the whole ledger"
@@ -487,7 +493,8 @@ export const MIND_POOL = [
      */
     name: "The Long Calling", strength: 0, nights: 3, pool: "mind", source: "Demonology",
     needs: ["a price the GM collects afterwards, which nothing in the engine can hold"],
-    description: "<p>Three nights of chalk, salt and the right name said correctly. It does not touch you. What it asks for is the GM's and it is never small.</p>",
+    description: "<p>Nights of chalk, salt and the right name said correctly. It does not touch "
+      + "you. What it asks for is the GM's and it is never small.</p>",
     effect: { timing: "ritual", text: "one greater name attends and will bargain" }
   },
 
@@ -524,7 +531,7 @@ export const MIND_POOL = [
   {
     name: "The Sphere Entire", strength: 4, pool: "mind", source: "Elemental Magic",
     needs: [],
-    description: "<p>Five squares of whichever sphere is yours, and standing in it costs you "
+    description: "<p>A whole field of whichever sphere is yours, and standing in it costs you "
       + "something every turn you stay.</p>",
     effect: {
       range: 3, area: 5,
@@ -582,7 +589,7 @@ export const MIND_POOL = [
     name: "The Quick Dose", strength: 3, pool: "mind", source: "Poison",
     cost: { focus: 3 },
     needs: [],
-    description: "<p>Adjacent, because it has to go in them. Two rounds, two damage a round, and "
+    description: "<p>Adjacent, because it has to go in them. It hurts every round it lasts, and "
       + "armour is no part of the conversation.</p>",
     effect: {
       verb: "cast", condition: "poisoned", intensity: 2, duration: 2, saves: { might: 5, agility: 6 }
@@ -597,8 +604,8 @@ export const MIND_POOL = [
     name: "The Long Dose", strength: 1, pool: "mind", source: "Poison",
     cost: { focus: 1 },
     needs: [],
-    description: "<p>No damage at all. Three rounds of a man who cannot use his off hand, which "
-      + "in a fight is worse than three damage and lasts longer.</p>",
+    description: "<p>No damage at all. Rounds of a man who cannot use his off hand, which in a "
+      + "fight is worse than a wound and lasts longer.</p>",
     effect: {
       verb: "cast", range: 2, condition: "poisoned", intensity: 0, duration: 3,
       saves: { might: 3, agility: 4 }
@@ -617,8 +624,8 @@ export const MIND_POOL = [
     name: "The Shared Cup", strength: 4, pool: "mind", source: "Poison",
     cost: { focus: 4 },
     needs: ["a condition applied to an area"],
-    description: "<p>Everyone who drank. Three rounds of it, over three squares, and the save is "
-      + "the only mercy in the formula.</p>",
+    description: "<p>Everyone who drank, for as long as it lasts, and the save is the only mercy "
+      + "in the formula.</p>",
     effect: {
       verb: "cast", area: 3, areaKind: "aimed",
       condition: "poisoned", intensity: 1, duration: 3, saves: { might: 5, agility: 6 }
@@ -649,8 +656,8 @@ export const MIND_POOL = [
   {
     name: "Wrong Face", strength: 2, pool: "mind", source: "Glamour",
     needs: [],
-    description: "<p>Your face is briefly somebody they were not expecting. Two rounds of trying "
-      + "to work out what they are looking at.</p>",
+    description: "<p>Your face is briefly somebody they were not expecting, and they spend a while "
+      + "working out what they are looking at.</p>",
     effect: { verb: "cast", condition: "dazed", duration: 2, saves: { wits: 5, lore: 6 } }
   },
   {
@@ -664,8 +671,8 @@ export const MIND_POOL = [
     name: "Ink Spray", strength: 1, pool: "mind", source: "Glamour",
     needs: ["ending a condition over a whole area",
       "a condition nobody may gain for a round"],
-    description: "<p>Two squares of ink in the air. Nobody in it is invisible, and nobody in it "
-      + "is going to be.</p>",
+    description: "<p>Ink in the air. Nobody in it is invisible, and nobody in it is going to "
+      + "be.</p>",
     effect: {
       verb: "blast", area: 2,
       text: "end Invisible in the area, and nothing in it may become Invisible until your next turn"
@@ -695,7 +702,9 @@ export const MIND_POOL = [
      */
     name: "A Face Kept", strength: 0, nights: 2, pool: "mind", source: "Glamour",
     needs: [],
-    description: "<p>Two nights' work and something of theirs. No slot, no concentration, nothing to keep up. The elf-kin keep the tally, and a face held this long is an expensive line in it.</p>",
+    description: "<p>A long working and something of theirs. No slot, no concentration, nothing to "
+      + "keep up. The elf-kin keep the tally, and a face held this long is an expensive "
+      + "line in it.</p>",
     effect: { timing: "ritual", text: "one borrowed face, held until you take it off" }
   },
   {
@@ -987,8 +996,8 @@ export const MIND_POOL = [
     name: "The Long Step", strength: 1, pool: "mind", source: "Shadow Magic",
     wilds: 1,
     needs: ["shadow as a state a square is in"],
-    description: "<p>Four squares, through whatever is in between, so long as both ends are "
-      + "dark. The shadow you leave and the shadow you arrive in are the same shadow.</p>",
+    description: "<p>Through whatever is in between, so long as both ends are dark. The shadow you "
+      + "leave and the shadow you arrive in are the same shadow.</p>",
     effect: { verb: "move", mod: 4, text: "through anything, if you begin and end in shadow" }
   },
   {
@@ -1068,7 +1077,8 @@ export const MIND_POOL = [
      * own bonus and takes its own price (`MINOR_GODS`, magic.mjs); the bonus here is only what a
      * cast that names nobody would carry, and the tray always asks.
      */
-    description: "<p>It does not come. It fills you &mdash; three rounds of a minor god's own power in your hands, and the price is not negotiable.</p>",
+    description: "<p>It does not come. It fills you &mdash; a minor god's own power in your hands "
+      + "for a while, and the price is not negotiable.</p>",
     effect: {
       condition: "imbued",
       duration: 3,
@@ -1181,7 +1191,7 @@ export const MIND_POOL = [
      * answer to a dying ally than a spell that fires correctly and does something else. */
     reactionPriority: 63,  /* wants an ally with a Block worth doubling */
     needs: ["an ally's Block counted double for one attack"],
-    description: "<p>You do not stop the blow; you make their shield worth twice what it was for "
+    description: "<p>You do not stop the blow; you make their shield worth more than it was for "
       + "exactly as long as it takes.</p>",
     effect: { range: 3, timing: "reaction", targets: "oneAlly",
     text: "one ally's Block counts double against this attack" }
@@ -1376,13 +1386,15 @@ export const MIND_POOL = [
      */
     name: "The Night Chart", strength: 0, nights: 2, pool: "mind", source: "Divination",
     needs: [],
-    description: "<p>Two nights with the sky and a chart, and the GM answers truthfully &mdash; which is never as far as you wanted.</p>",
+    description: "<p>Nights with the sky and a chart, and the GM answers truthfully &mdash; which "
+      + "is never as far as you wanted.</p>",
     effect: { timing: "ritual", text: "one question about the days ahead, answered as far as it is settled" }
   },
   {
     name: "The Open Book", strength: 4, pool: "mind", source: "Divination",
     needs: ["advantage granted to every ally for a round"],
-    description: "<p>For one round the whole party is lucky and you can see why: two cards down each of their decks.</p>",
+    description: "<p>For a round the whole party is lucky and you can see why: a few cards down "
+      + "each of their decks.</p>",
     effect: {
       duration: 1, read: 2, readDeck: "all",
       targets: "everyAlly",
@@ -1398,7 +1410,8 @@ export const MIND_POOL = [
      */
     name: "The Whole Thread", strength: 5, pool: "mind", source: "Divination",
     needs: ["an enemy's intent cards, shown in order"],
-    description: "<p>Before it starts. The GM writes three prophecies for it, and a diviner who uses this twice in a week is in a story they no longer steer.</p>",
+    description: "<p>Before it starts. The GM lays the enemy's whole fight out in front of you, "
+      + "and a diviner who leans on this often is in a story they no longer steer.</p>",
     effect: {
       timing: "beforeFight", text: "the GM shows the enemy's intent cards for the whole fight, in order"
     }
@@ -1499,8 +1512,8 @@ export const MIND_SIGNATURES = [
     name: "Wall of the Sphere", kind: "spell", node: "mind.elemental", strength: 2,
     source: "Elemental Magic",
     needs: [],
-    description: "<p>Three squares of whichever sphere is yours. Stand behind it and the ground in "
-      + "front of you is no longer anybody's.</p>",
+    description: "<p>A line of whichever sphere is yours. Stand behind it and the ground in front "
+      + "of you is no longer anybody's.</p>",
     /* **[RULED 2026-12-13]** And the wall is made of it: `ofElement` puts your element's
      * condition on the ground, which a figure takes when it enters or starts a turn there. */
     effect: {
@@ -1617,7 +1630,7 @@ export const MIND_SIGNATURES = [
   {
     name: "The Reading", kind: "spell", node: "mind.divination", strength: 2, source: "Divination",
     needs: [],
-    description: "<p>Three cards down somebody else's luck. Never your own &mdash; a diviner who "
+    description: "<p>A few cards down somebody else's luck. Never your own &mdash; a diviner who "
       + "could stack their own deck would be a damage school wearing a robe.</p>",
     effect: { read: 3, readDeck: "other" }
   }

@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "The Purple",
-    "description": "<p>Three squares of it, fast. Everything standing in the water carries it away.</p>",
+    "description": "<p>A stretch of it, fast. Everything standing in the water carries it away.</p>",
     "effect": {
       "verb": "tainting",
       "param": 1,

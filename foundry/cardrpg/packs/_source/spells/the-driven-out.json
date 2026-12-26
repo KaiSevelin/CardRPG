@@ -12,7 +12,7 @@
   "system": {
     "strength": 4,
     "source": "Vulpet",
-    "description": "<p>Everything within three squares wants you and nothing else, and you are three Block better off for each one of them. It is a good trade and a terrible position.</p>",
+    "description": "<p>Everything near you wants you and nothing else, and you are better shielded for each one of them. It is a good trade and a terrible position.</p>",
     "effect": {
       "area": 3,
       "condition": "compelled",

@@ -150,7 +150,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Scout** | Support | being alone | Point Man | **Furthest Forward.** While no ally is nearer the enemy than you, you are in cover from figures whether or not anyone stands in the line. |
 | **Duellist** | Reactions | halves | Named | **One at a Time.** While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against any enemy that is adjacent to one of your allies. |
-| **Cutpurse** | Deck shape | a slot kept free | Up the Sleeve | **Light Fingers.** The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
+| **Cutpurse** | Position | a slot kept free | Up the Sleeve | **Light Fingers.** The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
 | **Trapmaker** | Preparation | a turn spent early | Set | **The Ground You Chose.** Every square you have occupied this fight is difficult ground for your enemies. |
@@ -266,7 +266,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Damage that armour does not stop.** *Blood Price* is damage at range that **ignores armour**, which answers the problem armour sets every other caster, and *Your Own Blood Is Nearest* lets you target yourself at any range without penalty. It spends **your own Health**, which no slot or token pays back.
 
-**Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In an area of 3 at range 3 · of your element: whoever enters it or starts a turn in it takes your element's condition. Three squares of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
+**Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In an area of 3 at range 3 · of your element: whoever enters it or starts a turn in it takes your element's condition. A line of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
 
 **Terrain, made on the spot.** *Wall of the Sphere* lays a line of cover and difficult ground where there was none, and *The Sphere Holds* means your own Blast spares you. It spends **reagents**, and the wall does not stay up for long.
 
@@ -310,7 +310,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Magic you never prepare.** *Graven Strength* makes your Strikes with heavy weapons hit harder, permanently and without a slot being renewed, and *Nothing to Prepare* lets you Cast with both hands full and through Silenced. It spends **a secret**, and the slot is gone for good: nothing on your skin can be changed once it is there.
 
-**Divination** -- ***The Reading*** (spell): strength 2 · Read 3. Three cards down somebody else's luck. Never your own, a diviner who could stack their own deck would be a damage school wearing a robe.
+**Divination** -- ***The Reading*** (spell): strength 2 · Read 3. A few cards down somebody else's luck. Never your own, a diviner who could stack their own deck would be a damage school wearing a robe.
 
 **Knows what is coming.** *The Reading* looks down somebody else's deck and *Already Seen* means you are never surprised and may trade places in the initiative order with a willing ally. It spends **someone else's turn**, and never your own deck -- a diviner who could stack their own luck would be a damage school in a robe.
 
@@ -339,7 +339,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | Title | Leans on | Spends | Signature | Tactic |
 |---|---|---|---|---|
 | **The Eternal God** | Control | deck size | The Clean Hand | **No Shelter for the Guilty.** Enemies get no cover from figures against you. |
-| **The Eternal Spirit** | Reactions | weight | Breath of the Spirit | **Where the Air Goes.** You may reach any ally you can see, ignoring cover and range, for anything that heals or helps. |
+| **The Eternal Spirit** | Reactions | weight | Breath of the Spirit | **Where the Air Goes.** An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
 | **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, none of you can be moved, and each of you is in cover against ranged attacks. |
 | **The First** | Deck shape | spell slots | The Long Night | **What Is Left.** At 0 Health you keep acting as though at 1 until the end of the round in which you fell. |
 | **Sessyfyn** | Support | the fate deck | The Tide Knows | **The Tide Comes In.** At the start of each round, move any one willing ally 1 square. |
@@ -363,17 +363,17 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The Eternal Spirit** -- ***Breath of the Spirit*** (card): ⚡ Mend -- The prepared spell's help reaches an ally as a blow is about to drop them rather than on your turn, which is most of what makes it worth a prepared slot.
 
-**Healing with no range on it.** The Mend reaction answers a blow as it lands, and *Where the Air Goes* lets you reach any ally you can see through cover and past range for anything that heals or helps. It spends **weight** and it spends reactions, so your own turn does very little: the build happens on other people's.
+**Healing with no range on it.** The Mend reaction answers a blow as it lands, and *Where the Air Goes* carries the items and cards you heal with to any ally you can see, as his miracles already go. It spends **weight** and it spends reactions, so your own turn does very little: the build happens on other people's.
 
 **Vax** -- ***The Club and the Line*** (spell): strength 2 · Cast in Blast 1 · with the weapon in hand · 2 Health. Strike every adjacent enemy. No free hand needed, because the club is the holy symbol, which is the gift on the node, not on the card.
 
 **A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with the weapon already in your hand -- no free hand needed, because the club is the holy symbol -- and *The Line of Vax* makes you and the allies beside you immovable and in cover while you stand shoulder to shoulder. It spends **Health**, and it wants friends beside it: alone, half the title is off.
 
-**The First** -- ***The Long Night*** (spell): strength 3 · Cast 3 base damage at range 1 · you gain the Health you take. Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.
+**The First** -- ***The Long Night*** (spell): strength 3 · Cast 3 base damage at range 1. Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.
 
 **Lives off other people.** *The Long Night* drains Health from an adjacent living target and gives it to you, Health you take rather than buy, and *What Is Left* lets you keep acting after you fall, until the round ends. It spends **spell slots**, and it only works with something alive within reach.
 
-**Sessyfyn** -- ***The Tide Knows*** (spell): strength 2 · At range 3 (one ally) · an ally draws fate twice on their next action and keeps both. An ally draws fate twice on their next action and keeps both. The sea is not fair.
+**Sessyfyn** -- ***The Tide Knows*** (spell): strength 2 · At range 3 (one ally) · an ally draws fate twice on their next action and keeps both. An ally draws fate again on their next action and keeps both draws. The sea is not fair.
 
 **Other people's luck, and other people's feet.** *The Tide Knows* has an ally draw fate twice and keep both, and *The Tide Comes In* moves a willing ally a square at the start of every round for free. It spends **the fate deck**: the sea is not fair, and what you hand out comes off your own draws.
 

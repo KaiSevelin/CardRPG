@@ -773,7 +773,9 @@ export const NODES = [
     /* [RULED 2026-12-27] It paid in deck size while Up the Sleeve took a card into your deck. It
      * takes an item now, so the price is the room to put it in -- Thief's own price, deepened,
      * which keeps Assassin, Cutpurse and Burglar apart on both halves (specializations.md). */
-    axis: "Deck shape", resource: "a slot kept free",
+    /* [RULED 2026-12-27] Position, not Deck shape: nothing it does touches a deck, and Light
+     * Fingers fires on where you end your turn. Its crossing goes to Acrobat now (specializations). */
+    axis: "Position", resource: "a slot kept free",
     signature: "Up the Sleeve", tactic: "Light Fingers",
     grants: { card: "Up the Sleeve" },
     lore:
@@ -869,7 +871,7 @@ export const NODES = [
   { id: "shade.duellist.tumbling", name: "Tumbling", after: ["shade.duellist.balance"],
     grants: { knowHow: "falling", feature: "Agility Mastery" } },
   {
-    id: "shade.acrobat", name: "Acrobat", after: ["shade.duellist.tumbling", "shade.cross.ledges"],
+    id: "shade.acrobat", name: "Acrobat", after: ["shade.duellist.tumbling", "shade.cross.ledges", "shade.cross.crowd"],
     title: "Acrobat", axis: "Position", resource: "weight",
     signature: "Over and Past", tactic: "Never Cornered",
     grants: { card: "Over and Past" },
@@ -956,7 +958,7 @@ export const NODES = [
       feature: "No Worse Than That" }
   },
   {
-    id: "shade.gambler", name: "Gambler", after: ["shade.duellist.cards", "shade.cross.odds"],
+    id: "shade.gambler", name: "Gambler", after: ["shade.duellist.cards"],
     title: "Gambler", axis: "Deck shape", resource: "the fate deck",
     signature: "Double or Nothing", tactic: "The Long Odds",
     grants: { card: "Double or Nothing" },
@@ -1001,10 +1003,12 @@ export const NODES = [
    * the title, which is the whole of leveling 1's "a cross edge to a title is cheap, past one is
    * the leak".
    */
-  { id: "shade.cross.odds1", name: "The Tables", after: ["shade.cutpurse"], grants: { training: "games of chance" } },
+  /* [RULED 2026-12-27] The Cutpurse's crossing goes to Acrobat on Position; it went to Gambler on
+   * Deck shape while the Cutpurse still took cards into its deck. */
+  { id: "shade.cross.crowd1", name: "The Crush", after: ["shade.cutpurse"], grants: { training: "disguise" } },
   {
-    id: "shade.cross.odds", name: "Long Odds", after: ["shade.cross.odds1"], bespoke: true,
-    grants: { knowHow: "which of the Guild's tables are honest" }
+    id: "shade.cross.crowd", name: "Fairground", after: ["shade.cross.crowd1"], bespoke: true,
+    grants: { knowHow: "the fairground tumblers, and how they cross a crowd that wants to touch them" }
   },
 
   { id: "shade.cross.wire1", name: "Tripwire", after: ["shade.burglar"], grants: { training: "traps" } },

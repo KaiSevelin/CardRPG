@@ -16,8 +16,7 @@
     "effect": {
       "verb": "cast",
       "range": 1,
-      "mod": 3,
-      "text": "you gain the Health you take"
+      "mod": 3
     },
     "kind": "miracle",
     "prepared": false

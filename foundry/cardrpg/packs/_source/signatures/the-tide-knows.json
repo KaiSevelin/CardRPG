@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Sessyfyn",
-    "description": "<p>An ally draws fate twice on their next action and keeps both. The sea is not fair.</p>",
+    "description": "<p>An ally draws fate again on their next action and keeps both draws. The sea is not fair.</p>",
     "effect": {
       "range": 3,
       "targets": "oneAlly",

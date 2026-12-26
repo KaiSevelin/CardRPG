@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Divination",
-    "description": "<p>Three cards down somebody else's luck. Never your own &mdash; a diviner who could stack their own deck would be a damage school wearing a robe.</p>",
+    "description": "<p>A few cards down somebody else's luck. Never your own &mdash; a diviner who could stack their own deck would be a damage school wearing a robe.</p>",
     "effect": {
       "read": 3,
       "readDeck": "other"

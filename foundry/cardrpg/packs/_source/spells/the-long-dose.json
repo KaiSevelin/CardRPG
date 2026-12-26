@@ -15,7 +15,7 @@
     "cost": {
       "focus": 1
     },
-    "description": "<p>No damage at all. Three rounds of a man who cannot use his off hand, which in a fight is worse than three damage and lasts longer.</p>",
+    "description": "<p>No damage at all. Rounds of a man who cannot use his off hand, which in a fight is worse than a wound and lasts longer.</p>",
     "effect": {
       "verb": "cast",
       "range": 2,

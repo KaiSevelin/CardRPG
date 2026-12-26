@@ -966,7 +966,7 @@ title's, and your god's Obedience still stands beside the order's rule.
 > feature slate.** *You only ever have your deepest title's*: granting one per title would
 > accumulate them. So the Tactic is computed beside the title, and its feature slate is kept by
 > that title: when a deeper title arrives, its Tactic's slate replaces the old one. A Cutpurse
-> who crossed to Gambler holds both titles' nodes and exactly one Tactic slate — *The Long Odds*.
+> who crossed to Acrobat holds both titles' nodes and exactly one Tactic slate — *Never Cornered*.
 
 A Signature says what a node lets you *do*. A **tactic** says how it makes you *stand*.
 
@@ -1152,7 +1152,7 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 | Node | Tactic | |
 |---|---|---|
 | **The Eternal God** | **No Shelter for the Guilty** | Enemies get no cover from figures against you. |
-| **The Eternal Spirit** | **Where the Air Goes** | You may reach any ally you can see, ignoring cover and range, for anything that heals or helps. |
+| **The Eternal Spirit** | **Where the Air Goes** | An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
 | **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, none of you can be moved, and each of you is in cover against ranged attacks. |
 | **The First** | **What Is Left** | At 0 Health you keep acting as though at 1 until the end of the round in which you fell. |
 | **Sessyfyn** | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. |

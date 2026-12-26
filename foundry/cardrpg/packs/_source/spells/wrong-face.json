@@ -12,7 +12,7 @@
   "system": {
     "strength": 2,
     "source": "Glamour",
-    "description": "<p>Your face is briefly somebody they were not expecting. Two rounds of trying to work out what they are looking at.</p>",
+    "description": "<p>Your face is briefly somebody they were not expecting, and they spend a while working out what they are looking at.</p>",
     "effect": {
       "verb": "cast",
       "condition": "dazed",

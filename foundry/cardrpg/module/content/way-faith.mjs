@@ -63,8 +63,8 @@ export const FAITH_SIGNATURES = [
   {
     name: "The Tide Knows", kind: "spell", node: "faith.sessyfyn", strength: 2, source: "Sessyfyn",
     needs: ["two fate draws that both apply"],
-    description: "<p>An ally draws fate twice on their next action and keeps both. The sea is not "
-      + "fair.</p>",
+    description: "<p>An ally draws fate again on their next action and keeps both draws. The sea "
+      + "is not fair.</p>",
     effect: { range: 3, targets: "oneAlly",
     text: "an ally draws fate twice on their next action and keeps both" }
   },
@@ -164,7 +164,8 @@ export const FAITH_SIGNATURES = [
     name: "The Long Night", kind: "spell", node: "faith.first", strength: 3, source: "The First",
     needs: ["damage that heals the caster"],
     description: "<p>Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.</p>",
-    effect: { verb: "cast", range: 1, mod: 3, text: "you gain the Health you take" }
+    /* [RULED 2026-12-27] The Health coming back is the god's gift, said once, on the node. */
+    effect: { verb: "cast", range: 1, mod: 3 }
   },
 
   /* --- the four orders' Signatures, and none of them is a miracle ---
@@ -339,7 +340,7 @@ export const FAITH_POOL = [
   },
   {
     name: "Lay On", strength: 1, pool: "faith", source: "The Eternal Spirit", needs: [],
-    description: "<p>Hands, and three squares of air between you.</p>",
+    description: "<p>Hands, without the touch: the air between you carries it.</p>",
     effect: { verb: "heal", param: 2, range: 3 }
   },
   {
@@ -355,7 +356,7 @@ export const FAITH_POOL = [
      * from *Undertow* or a Burst Skin. The sea's own god reads the water her *Undertow* leaves.
      */
     name: "The Sea Takes Back", strength: 1, pool: "faith", source: "Sessyfyn", needs: [],
-    description: "<p>Cast 1 at range 3, and 5 against a Wet target: the water already on them "
+    description: "<p>A Cast that lands far harder on a Wet target: the water already on them "
       + "remembers where it came from.</p>",
     effect: { verb: "cast", range: 3, mod: 1, when: { needs: "wet", mod: 4 } }
   },
@@ -370,7 +371,7 @@ export const FAITH_POOL = [
   {
     name: "No Step Back", strength: 2, pool: "faith", source: "Valtor",
     needs: [],
-    description: "<p>Every ally within 2 gains Block 2 until your next turn. Valtor's answer to "
+    description: "<p>Every ally around you gains Block until your next turn. Valtor's answer to "
       + "being outnumbered is that nobody moves.</p>",
     effect: { verb: "block", param: 2, area: 2 }
   },
@@ -431,8 +432,8 @@ export const FAITH_POOL = [
      * No save, for the reason Name the Guilty has none: an opening is never resisted.
      */
     name: "A Hand on the Shoulder", strength: 1, pool: "faith", source: "The Grey", needs: [],
-    description: "<p>Adjacent only. A hand on the shoulder in passing, and the enemy is Marked for "
-      + "two rounds. No save: nobody feels it until the knives arrive.</p>",
+    description: "<p>Adjacent only. A hand on the shoulder in passing, and the enemy is Marked. No "
+      + "save: nobody feels it until the knives arrive.</p>",
     effect: { range: 1, condition: "marked", duration: 2 }
   },
   {
@@ -606,8 +607,8 @@ export const FAITH_POOL = [
     needs: ["healing and lifting over every ally at once",
       "a deck size an effect sets until the day ends"],
     description: "<p>Everybody whole, and nothing on anybody. You will play the rest of the day "
-      + "out of six cards, which is the god's point: the body is clean and the hand is "
-      + "empty.</p>",
+      + "out of a handful of cards, which is the god's point: the body is clean and the "
+      + "hand is empty.</p>",
     effect: {
       targets: "everyAlly",
       text: "every ally is healed to full and every condition is Lifted and Shaken off. Your "
@@ -648,7 +649,8 @@ export const FAITH_POOL = [
   {
     name: "The Air Between", strength: 4, pool: "faith", source: "The Eternal Spirit",
     needs: ["an extra reaction on one trigger"],
-    description: "<p>For one round everybody answers twice: one blow, and two answers to it.</p>",
+    description: "<p>For a round everybody answers more than once: one blow, and more than one "
+      + "answer to it.</p>",
     effect: { targets: "everyAlly",
     text: "until your next turn every ally may take one extra reaction per trigger" }
   },
@@ -703,8 +705,8 @@ export const FAITH_POOL = [
   {
     name: "The Spring Tide", strength: 4, pool: "faith", source: "Sessyfyn",
     needs: ["two fate draws that both apply"],
-    description: "<p>For one round the whole party has the tide with them: two cards each, and "
-      + "both of them count.</p>",
+    description: "<p>For a round the whole party has the tide with them: every draw doubled, and "
+      + "all of it counts.</p>",
     effect: { targets: "everyAlly",
     text: "until your next turn every ally draws fate twice and keeps both" }
   },
@@ -731,7 +733,7 @@ export const FAITH_POOL = [
   {
     name: "The Charge", strength: 2, pool: "faith", source: "Valtor",
     needs: [],
-    description: "<p>Burn 2, and the whole line moves at once, the way one body would.</p>",
+    description: "<p>A Burn, and the whole line moves at once, the way one body would.</p>",
     cost: { strain: 2 },
     effect: { area: 2, targets: "alliesInRange",
     text: "every ally within 2 may Move their full value, at once, now" }
@@ -747,8 +749,9 @@ export const FAITH_POOL = [
   {
     name: "Valtor's Own", strength: 5, pool: "faith", source: "Valtor",
     needs: ["two secondaries every turn until the fight ends"],
-    description: "<p>Your whole hand, burned, and for the rest of the fight you act like three "
-      + "men. There is nothing left to play it with, which is the god's idea of a bargain.</p>",
+    description: "<p>Your whole hand, burned, and for the rest of the fight you act like a small "
+      + "army. There is nothing left to play it with, which is the god's idea of a "
+      + "bargain.</p>",
     cost: { strain: 1, scale: "wholeHand" },
     effect: {
       text: "for the rest of the fight you play a primary and two secondaries each turn"
@@ -806,16 +809,15 @@ export const FAITH_POOL = [
      */
     name: "The Outcast's Road", strength: 0, nights: 2, pool: "faith", source: "Vulpet",
     needs: [],
-    description: "<p>Two nights off the road, sleeping cold and leaving nothing. You and those "
-      + "with you cannot be tracked, named or asked after until you stop walking.</p>",
+    description: "<p>Nights off the road, sleeping cold and leaving nothing. You and those with "
+      + "you cannot be tracked, named or asked after until you stop walking.</p>",
     effect: { timing: "ritual", text: "the party cannot be tracked or asked after while they keep walking" }
   },
   {
     name: "The Driven Out", strength: 4, pool: "faith", source: "Vulpet",
     needs: ["a condition applied to an area", "Block that counts how many it caught"],
-    description: "<p>Everything within three squares wants you and nothing else, and you are "
-      + "three Block better off for each one of them. It is a good trade and a terrible "
-      + "position.</p>",
+    description: "<p>Everything near you wants you and nothing else, and you are better shielded "
+      + "for each one of them. It is a good trade and a terrible position.</p>",
     effect: {
       area: 3, condition: "compelled", duration: 1, saves: { presence: 5, wits: 6 },
       text: "and you gain Block 3 for each enemy Compelled"
@@ -874,8 +876,8 @@ export const FAITH_POOL = [
   {
     name: "The Orchard", strength: 4, pool: "faith", source: "Brendan",
     needs: [],
-    description: "<p>Two turns from now the whole party heals four and sheds something. Planting "
-      + "is the god's only verb.</p>",
+    description: "<p>Some turns from now the whole party heals and sheds something. Planting is "
+      + "the god's only verb.</p>",
     effect: {
       verb: "heal", param: 4, targets: "everyAlly", delay: 2,
       text: "and sheds one condition"
@@ -888,7 +890,7 @@ export const FAITH_POOL = [
      */
     name: "What Grows Out of Us", strength: 5, pool: "faith", source: "Brendan",
     needs: ["a figure a spell puts on the map"],
-    description: "<p>Four turns. Then everybody stands up, including the ones who had stopped "
+    description: "<p>Turns pass. Then everybody stands up, including the ones who had stopped "
       + "being people and started being ground.</p>",
     effect: {
       targets: "everyAlly", delay: 4,
@@ -956,9 +958,14 @@ export const FAITH_POOL = [
      * price is the god's own, paid continuously, and the knife is the whole theology.
      */
     name: "The Silent Knife", strength: 5, pool: "faith", source: "The Grey",
-    needs: ["a kill with no draw and no save of any kind"],
+    /* [RULED 2026-12-27] Only an enemy unaware of you -- one that has not acted this fight, the
+     * test One Opening already uses -- and it saves, hard. A kill with no answer at all ended
+     * any fight on the first turn, the Queen's included. */
+    needs: ["a kill on a failed save, against an enemy that has not yet acted"],
     description: "<p>That is what a god of the silent approach has instead of a spell.</p>",
-    effect: { text: "adjacent: one enemy is dead. No save, no fate draw, no roll of any kind" }
+    effect: { range: 1, saves: { wits: 7, agility: 8 },
+      text: "an enemy unaware of you, one that has not yet acted this fight, is dead on a failed "
+        + "save. No fate draw" }
   },
 
   /*
@@ -976,8 +983,7 @@ export const FAITH_POOL = [
   {
     name: "The Poisoned Well", strength: 4, pool: "faith", source: "The Purple",
     needs: ["a condition applied to an area"],
-    description: "<p>Three squares of it, fast. Everything standing in the water carries it "
-      + "away.</p>",
+    description: "<p>A stretch of it, fast. Everything standing in the water carries it away.</p>",
     effect: { verb: "tainting", param: 1, area: 3, areaKind: "blast", text: "fast" }
   },
   {
@@ -1086,9 +1092,11 @@ export const FAITH_POOL = [
 export const FAITH_TACTICS = {
   "No Shelter for the Guilty":
     "Enemies get no cover from figures against you.",
+  /* [RULED 2026-12-27] The gift already carries his miracles past range and cover; the Tactic
+   * carries everything else you heal or help with. */
   "Where the Air Goes":
-    "You may reach any ally you can see, ignoring cover and range, for anything that heals or "
-    + "helps.",
+    "An item or a card you use to heal or help reaches any ally you can see, ignoring cover and "
+    + "range.",
   "The Tide Comes In":
     "At the start of each round, move any one willing ally 1 square.",
   "The Drum Does Not Stop":
