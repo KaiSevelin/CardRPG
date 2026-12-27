@@ -12,6 +12,7 @@ import { CARDRPG } from "../config.mjs";
 import { hand, contribute, readSelection, modeLine } from "./selection.mjs";
 import { applyTaint } from "../decks/play.mjs";
 import { postResult, fateWord, TONES } from "../chat-result.mjs";
+import { saveTactics } from "../tactic-rules.mjs";
 
 const decisions=new Map();
 /** Difficulties the GM has moved a waiting save to, by its id. Kept here, on the GM, not on the actor. */
@@ -107,7 +108,8 @@ function saveRequest(a,targets,why,options,user) {
   const keys=Object.keys(targets ?? {});
   requireRule(keys.length && keys.every(k=>APPROACHES.includes(k) && Number.isSafeInteger(targets[k])),"Invalid save difficulties.");
   const text=v=>typeof v==="string" ? v.slice(0,200) : undefined;
-  const clean={advantage:!!options?.advantage,check:!!options?.check};
+  /* -1 is disadvantage: a Tactic can move a save either way (resolveCondition). */
+  const clean={advantage:Math.sign(Number(options?.advantage)||0),check:!!options?.check};
   for (const k of ["partial","failure"]) if (text(options?.[k])!==undefined) clean[k]=text(options[k]);
   // Bonuses belong to the saving character, so only its owner may supply them.
   if (a.testUserPermission(user,"OWNER") && options?.bonuses)
@@ -215,7 +217,11 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
   // What the tray prints on the save's card, in pieces rather than one sentence.
   const card={why,targets,failure:failure||"Full effect on failure",partial};
   const context={save:!check,bonus:bonus??(a=>bonuses[a]??0)};
-  const mode=Number(advantage);
+  /* [RULED 2026-12-31] The Long Odds and The Running Commentary read a save's draw as well. The
+   * caller's mode is -1, 0 or 1; the Gambler's advantage cancels a disadvantage or adds one. */
+  const tactic=saveTactics(actor);
+  let mode=Math.sign(Number(advantage)||0);
+  if (tactic.advantage) mode=mode<0 ? 0 : 1;
   let parts=[],draw=mode,suggested=mode;
   let pile;
   if (npc) {
@@ -267,6 +273,10 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
   /* **[FIXED 2026-12-25]** A save names itself on the reveal, *saving throw: Dazed*, as a check
    * names its approach. The approach-card rework of 2026-12-19 dropped the prefix, and the reveal
    * then showed a save's card captioned with the condition alone. */
+  const said=[...(tactic.advantage ? [tactic.advantage] : [])];
+  if (tactic.cancels && draw>0) { draw=0; said.push(tactic.cancels); }
+  if (said.length) await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),
+    content:'<div class="cardrpg"><p><strong>'+esc(actor.name)+'</strong> saves: <em>'+said.map(esc).join("; ")+'</em>.</p></div>'});
   const fate=await resolveFateCheck(actor,{...best,mode:draw,why:check ? why : "saving throw: "+why});
   const result=verdict(play,targets,fate);
   let outcome=result==="critical" ? "critical" : result==="victory" ? "success" : "fail";

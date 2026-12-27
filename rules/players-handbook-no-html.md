@@ -260,7 +260,7 @@ Start as a **Warrior**. Where you stand can decide who gets home. Which person o
 Start as a **Shade**. A snapped rope, a moment of distraction and an open window can be worth a dozen allies.
 
 - **Thief** slips away from an enemy who misses.
-- **Scout** gets ahead of the company and finds cover in the crowd.
+- **Scout** gets ahead of the company and is hard to shoot while out in front.
 - **Duellist** isolates one opponent to gain the upper hand.
 - **Assassin** exploits the distraction a nearby ally creates.
 - **Cutpurse** gets close enough to lift something from a belt.
@@ -276,10 +276,10 @@ Start as a **Shade**. A snapped rope, a moment of distraction and an open window
 
 Start as a **Scholar**. A workshop, a pact or a line of ink on the skin can be the beginning of a magical education.
 
-- **Engineer** keeps the company’s equipment working through hard travel.
-- **Blood Magic** pays with Health and brings magic to bear on the caster.
+- **Engineer** mends the company’s corroded and blunted gear when a fight ends.
+- **Blood Magic** pays with Health and casts as easily with an enemy close as far away.
 - **Elemental Magic** turns natural forces into changes on the battlefield.
-- **Spiritualism** listens to unseen neighbours for warnings about the ground ahead.
+- **Spiritualism** listens to unseen neighbours and finds the invisible enemy nearby.
 - **Necromancy** calls the dead and finds shelter where others see corpses.
 - **Asceticism** turns stillness and restraint into protection.
 - **Demonology** studies names and terms that make a binding hold.
@@ -303,12 +303,12 @@ Start as **Sworn**. Read the obligations of a creed or order before you promise 
 - **Valtor** trades defence for an unrelenting advance.
 - **Fagar** lends a borrowed face that confuses the first attacker.
 - **Vulpet** protects an outcast when allies are far away.
-- **Brendan** makes familiar ground a strong place to stand.
+- **Brendan** puts down roots where you stand long enough.
 - **The Grey** closes the last few steps to an enemy in silence.
-- **The Purple** makes enemies think twice about staying close.
+- **The Purple** dazes the enemy that walks up close.
 - **The Yellow** leaves enemies chasing the place you used to be.
 - **Inquisitor** exploits an opening to deny a reaction.
-- **Shieldsworn** anchors a companion at your side.
+- **Shieldsworn** anchors a companion at your side and spoils the blows aimed at them.
 - **Anchorite** guards the contents of your decks and bears heavy burdens.
 - **Flagellant** finds resolve when badly hurt.
 

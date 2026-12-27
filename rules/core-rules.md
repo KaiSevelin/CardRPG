@@ -4300,7 +4300,7 @@ it *into a square adjacent to an enemy*, and both of those conditions are a pers
 both stay the table's.
 
 **`high` was added because two Tactics had been naming it all along.** Brendan's *Roots* makes a
-square you have held *high ground for you*, and Spiritualism's *Something Is Always Listening*
+square you have held *high ground for you* (**[RULED 2026-12-31]** no longer: high ground only takes away cover from figures, which the engine never traces, so *Roots* now holds you on the square instead), and Spiritualism's *Something Is Always Listening*
 read *shadowed, high ground or difficult ground* -- a list of three of which this set held two.
 (**[RULED 2026-12-27]** The GM marks all three where everyone sees them, so knowing them was
 worth nothing: that Tactic now finds an Invisible enemy within 6 instead.)

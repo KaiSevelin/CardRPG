@@ -37,6 +37,7 @@
  * the book on a map somebody had configured differently.
  */
 
+import { opposed } from "./sides.mjs";
 import { CARDRPG } from "./config.mjs";
 import { crossingCost, groundAt } from "./ground.mjs";
 
@@ -376,11 +377,11 @@ export function reachFrom(actor, budget, token = null, moves = null) {
    * *Close Enough to Touch* lets its priest into a square beside an enemy at no extra cost.
    */
   const living = o => (o.actor?.system?.health?.value ?? 1) > 0;
-  const corpseFeared = figures.some(o => o.actor && o.actor.type !== actor?.type && living(o)
+  const corpseFeared = figures.some(o => o.actor && opposed(o, actor) && living(o)
     && o.actor.system?.tacticRules?.includes?.("deadFurniture"));
   const closeTouch = !!actor?.system?.tacticRules?.includes?.("closeTouch");
   const besideEnemy = to => figures.some(o => {
-    if (!o.actor || o.actor.type === actor?.type || !living(o)) return false;
+    if (!o.actor || !opposed(o, actor) || !living(o)) return false;
     const at = grid.getOffset({ x: o.x, y: o.y });
     return Math.max(Math.abs(at.i - to.i), Math.abs(at.j - to.j)) <= 1;
   });
@@ -393,7 +394,7 @@ export function reachFrom(actor, budget, token = null, moves = null) {
   const mayCross = (occupants, condition) => {
     const [other] = occupants;
     return !!(condition && occupants.length === 1 && !other.hidden && other.actor
-      && other.actor.type !== actor?.type && other.actor.system.health?.value > 0
+      && opposed(other, actor) && other.actor.system.health?.value > 0
       && other.actor.system.activeConditions?.some(c => c.key === condition));
   };
   const costTo = (from, to) => {

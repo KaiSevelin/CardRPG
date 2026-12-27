@@ -16,6 +16,7 @@
  * rules' "either order" is expressed without a separate sequencing step.
  */
 
+import { allied } from "./sides.mjs";
 import { saveTargets, hasSave, describeSaves, raisesSave } from "./challenges/approaches.mjs";
 import { playStage } from "./challenges/player.mjs";
 import { staged, freeCheck } from "./challenges/runtime.mjs";
@@ -89,7 +90,7 @@ import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unl
 import { commitEquipment } from "./triggers.mjs";
 import { burnRelief, takeBurnRelief } from "./once.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
-import { sparedByOwnBlast, reachesAnyAlly } from "./tactic-rules.mjs";
+import { sparedByOwnBlast, reachesAnyAlly, cannotTarget } from "./tactic-rules.mjs";
 import { bookRepeat } from "./repeats.mjs";
 import {
   readChallenge, drawTwist, twistCounts,
@@ -4820,6 +4821,16 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           if (!step.area && !["self", "enemiesInRange"].includes(step.targets)) {
             await this.#sayOutOfReach(affected, step.range ?? 1);
           }
+          /* [RULED 2026-12-31] At Home in the Dark refuses a condition aimed at one figure, as it
+           * refuses a Strike: an area still reaches. */
+          if (!step.area) {
+            const refused = affected.map(target => cannotTarget(actor, target, { verb: "cast" })).filter(Boolean);
+            for (const why of refused) {
+              await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+                content: `<div class="cardrpg"><p>${foundry.utils.escapeHTML(why)}</p></div>` });
+            }
+            affected = affected.filter(target => !cannotTarget(actor, target, { verb: "cast" }));
+          }
           /* A spell's condition is a Cast, which an adjacent enemy makes easier to resist (C6). */
           const cast = source?.type === "spell";
           await Promise.all(affected.map(target=>resolveCondition(actor,{step,target,cast,
@@ -4879,7 +4890,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /* [BUILT 2026-12-30] Where the Air Goes: no ally is out of reach of the Eternal Spirit's help. */
     const spirit = reachesAnyAlly(this.actor);
     const far = targets.map(target => ({ target, away: squaresBetween(this.actor, target) }))
-      .filter(({ target }) => !(spirit && target.type === this.actor.type))
+      .filter(({ target }) => !(spirit && allied(target, this.actor)))
       .filter(({ away }) => away !== null && away > reach);
     if (!far.length) return;
     await ChatMessage.create({

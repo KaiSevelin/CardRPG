@@ -14,6 +14,7 @@
  * bonus from each group, so same-group bonuses compete rather than stacking.
  */
 
+import { opposed, allied } from "./sides.mjs";
 import { CARDRPG } from "./config.mjs";
 import { postResult } from "./chat-result.mjs";
 import {
@@ -63,8 +64,8 @@ import { ruleSlate } from "./rule-slates.mjs";
 import { isMounted } from "./mount-link.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
 import {
-  attackTactics, castsInMelee, cannotTarget, sparedByOwnBlast, noteAttacked, notePoisoned,
-  silenced, unanswerable, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly
+  attackTactics, castsInMelee, cannotTarget, sparedByOwnBlast, noteAttacked, notePoisoned, conditionSaveTactics,
+  silenced, unanswerable, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly, hasRule, ruleName
 } from "./tactic-rules.mjs";
 /* Re-exported so a probe that holds the resolver holds these too. */
 export { movedThisTurn, noteMoved };
@@ -382,7 +383,7 @@ export function alliesBeside(actor, target) {
   if (!actor || !target || !globalThis.canvas?.ready) return 0;
   return canvas.tokens.placeables.filter(t => {
     const who = t.actor;
-    if (!who || who.type !== actor.type || who.uuid === actor.uuid || who.uuid === target.uuid) return false;
+    if (!who || !allied(t, actor) || who.uuid === actor.uuid || who.uuid === target.uuid) return false;
     if ((who.system.health?.value ?? 1) <= 0) return false;
     return isAdjacent(t, target);
   }).length;
@@ -396,7 +397,7 @@ export function shieldWalled(target) {
   if (!target || !globalThis.canvas?.ready) return null;
   const wall = canvas.tokens.placeables.find(t => {
     const who = t.actor;
-    return who && who.uuid !== target.uuid && who.type === target.type
+    return who && who.uuid !== target.uuid && allied(t, target)
       && (who.system.tactics ?? []).includes("shieldWall") && (who.system.health?.value ?? 1) > 0
       && isAdjacent(t, target);
   });
@@ -1501,7 +1502,7 @@ export async function resolveTradePlaces(actor, step, plan) {
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p>${content}</p></div>`
   });
-  if (target.actor.type !== actor.type) {
+  if (opposed(target, actor)) {
     const opening = harderSave(step, need => carries(target.actor, need));
     const {outcome}=await makeSave(target.actor,saveTargets(step,opening,{might:3,agility:4}),"Trade Places",
       {partial:"Hold your position",failure:"Swap places"});
@@ -1511,7 +1512,7 @@ export async function resolveTradePlaces(actor, step, plan) {
     ({ updates, reason } = checkTradePlaces(source, target, step));
     if (reason) return ui.notifications.warn(reason);
   }
-  await source.parent.updateEmbeddedDocuments("Token", updates, displacing(updates));
+  await source.parent.updateEmbeddedDocuments("Token", updates, { ...displacing(updates), cardrpgPlaced: true });
   await say(`<strong>${escape(source.name)}</strong> swaps places with <strong>${escape(target.name)}</strong>.`);
   return true;
 }
@@ -1590,7 +1591,7 @@ export function neighbours(actor) {
 
 /** Chebyshev adjacency on the placed tokens, if there are any. */
 function actorHasAdjacentEnemy(actor) {
-  return neighbours(actor).some(other => other.type !== actor.type);
+  return neighbours(actor).some(other => opposed(other, actor));
 }
 
 /* -------------------------------------------- */
@@ -2936,7 +2937,7 @@ async function pullShooterTo(actor, target) {
   // The nearest free one, so the pull is the shortest trip that gets you there.
   const away = sq => Math.max(Math.abs(sq.x - token.x), Math.abs(sq.y - token.y));
   const best = free.reduce((a, b) => (away(b) < away(a) ? b : a));
-  await token.document.update({ x: best.x, y: best.y });
+  await token.document.update({ x: best.x, y: best.y }, { cardrpgPlaced: true });
 }
 
 /* -------------------------------------------- */
@@ -3544,7 +3545,7 @@ async function deflectHit(attacker, target, incoming) {
   if (!options.length) return null;
 
   const victim = neighbours(attacker)
-    .find(who => who.id !== target.id && who.id !== attacker?.id && who.type === attacker?.type);
+    .find(who => who.id !== target.id && who.id !== attacker?.id && allied(who, attacker));
   if (!victim) return null;
 
   const option = options[0];
@@ -3609,7 +3610,7 @@ export async function redirectHit(attacker, target, incoming) {
   };
   const allies = canvas?.ready
     ? canvas.tokens.placeables.map(t => t.actor).filter(who => who
-      && who.id !== target.id && who.id !== attacker?.id && who.type === target.type)
+      && who.id !== target.id && who.id !== attacker?.id && allied(who, target))
     : [];
   const guards = [...new Map(allies.map(who => [who.id, who])).values()]
     .flatMap(who => {
@@ -3703,7 +3704,7 @@ export async function sidestep(actor, enemy, option) {
     if (choice) paid.push(choice);
   }
   if (!paid.length) return null;
-  await token.document.update({ x: to.x, y: to.y });
+  await token.document.update({ x: to.x, y: to.y }, { cardrpgPlaced: true });
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -3831,7 +3832,7 @@ export async function answerWatch(mover, point, from = null) {
   };
   const watchers = canvas.tokens.placeables
     .map(placed => placed.actor)
-    .filter(who => who && who.id !== mover.id && who.type !== mover.type)
+    .filter(who => who && who.id !== mover.id && opposed(who, mover))
     .flatMap(who => {
       /* Every Overwatch card in the hand fires, selective ones first (`reactionWhen`). */
       const options = reactionsFor(who, "watch", { mover });
@@ -3884,7 +3885,7 @@ export async function answerCast(caster, spellName) {
 
   for (const placed of canvas.tokens.placeables) {
     const who = placed.actor;
-    if (!who || who.id === caster.id || who.type === caster.type) continue;
+    if (!who || who.id === caster.id || !opposed(placed, caster)) continue;
     const options = reactionsFor(who, "cast");
     if (!options.length) continue;
 
@@ -4291,7 +4292,7 @@ export function alliesOf(actor, { within = null } = {}) {
   const out = [];
   for (const token of canvas.tokens?.placeables ?? []) {
     const other = token.actor;
-    if (!other || other.id === actor.id || other.type !== mine) continue;
+    if (!other || other.id === actor.id || !allied(token, actor)) continue;
     if (within !== null) {
       const away = squaresBetween(actor, token.document ?? token);
       if (away === null || away > within) continue;
@@ -4474,7 +4475,7 @@ export function aurasReaching(actor) {
     /* **Sides are kinds**, which is the game's own line and the one `alliesOf` draws from the
      * other side. Asked per aura rather than per figure now: whether a standard reaches you
      * depends on which way it points, so the test cannot be made before reading the row. */
-    const sameSide = emitter.type === actor.type;
+    const sameSide = emitter.id === actor.id || allied(emitter, actor);
     for (const slate of emitter.items ?? []) {
       const aura = slate.system?.aura;
       if (!aura?.condition || !(aura.condition in CARDRPG.conditions)) continue;
@@ -4881,7 +4882,7 @@ export function areaTargets(aim, size, { aimed = false, actor = null, point = nu
     const away = squaresBetween(hub, token);
     if (away === null || away > size) continue;
     /* Aimed spares your own side, and the caster is on it. A Blast spares nobody. */
-    if (aimed && actor && token.actor.type === actor.type) continue;
+    if (aimed && actor && (token.actor === actor || allied(token, actor))) continue;
     if (!out.has(token.actor) || away < out.get(token.actor)) out.set(token.actor, away);
   }
   /*
@@ -4929,7 +4930,7 @@ async function revealOnAttack(actor, verb, targets) {
   if (verb !== "strike" && verb !== "cast") return;
   const stored = actor?.system?.toObject?.().conditions ?? [];
   if (!stored.some(c => c.key === "invisible")) return;
-  if (!targets.some(t => t && t.id !== actor.id && t.type !== actor.type)) return;
+  if (!targets.some(t => t && t.id !== actor.id && opposed(t, actor))) return;
   await actor.update({ "system.conditions": stored.filter(c => c.key !== "invisible") });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -5269,7 +5270,7 @@ export async function resolveAttack(actor, {
       : await redirectHit(actor, target, against(target).incoming);
     const taker = sent?.actor ?? guard?.actor ?? target;
     if (!missed && when?.allyMove && taker.system.health.value > 0
-        && taker.type !== actor.type && carries(taker, when.needs)) {
+        && opposed(taker, actor) && carries(taker, when.needs)) {
       coveredTargets.push(taker);
     }
 
@@ -5321,6 +5322,16 @@ export async function resolveAttack(actor, {
       /* [FIXED 2026-12-27] Fed by its own kills only: the flag names the blade that killed, so a
        * bow's kill no longer spares the Hungry Blade's bearer. */
       if (game.combat?.id) await actor.setFlag("cardrpg", `kills.${item.id}`, game.combat.id);
+    }
+    /* [RULED 2026-12-31] No Second Thought: an enemy your Strike drops lets you Move 1 at once.
+     * Said rather than moved, the way a covering shot's step is: the player moves the token. */
+    if (!missed && dropped && verb === "strike" && hasRule(actor, "secondThought") && opposed(taker, actor)
+        && (actor.system.health?.value ?? 0) > 0) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<div class="cardrpg"><p><strong>${actor.name}</strong> drops ${taker.name} and may `
+          + `<strong>Move 1</strong> at once (<em>${ruleName("secondThought")}</em>).</p></div>`
+      });
     }
 
     /*
@@ -5385,7 +5396,7 @@ export async function resolveAttack(actor, {
      * on the Thief drew a Miss or dealt nothing is Off-Balance until the end of the Thief's next
      * turn, which is the Thief's own clock and what *The Opening* cashes.
      */
-    if (taker.system.missOpens && (missed || dealt === 0) && actor && actor.type !== taker.type
+    if (taker.system.missOpens && (missed || dealt === 0) && actor && opposed(actor, taker)
         && (actor.system.health?.value ?? 0) > 0) {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: taker }),
@@ -5815,7 +5826,7 @@ export async function grantBlock(actor, { amount = 0, radius = 1, includeSelf = 
   const within = canvas.tokens.placeables.filter(other => {
     if (!other.actor) return false;
     if (other === token) return includeSelf;
-    if (other.actor.type !== actor.type) return false;        // allies are your own side
+    if (!allied(other, actor)) return false;        // allies are your own side
     const dx = Math.abs(other.x - token.x) / size;
     const dy = Math.abs(other.y - token.y) / size;
     return Math.max(dx, dy) <= radius;
@@ -6349,7 +6360,7 @@ export async function answerCheck(actor) {
 
   for (const placed of canvas.tokens.placeables) {
     const who = placed.actor;
-    if (!who || who.type !== actor.type) continue;
+    if (!who || (who.id !== actor.id && !allied(placed, actor))) continue;
     const options = reactionsFor(who, "check");
     if (!options.length) continue;
 
@@ -6744,11 +6755,25 @@ export async function resolveCondition(actor, {
   if (hasSave(step)) {
     const when = harderSave(step, need => carries(target, need));
     const crowded = cast && target !== actor && !castsInMelee(actor) && actorHasAdjacentEnemy(actor);
+    /* [RULED 2026-12-31] A hostile condition is an attack the Tactics see, read on the save
+     * (`conditionSaveTactics`): the attacker's advantage hurts it, the target's own helps it. */
+    const hostile = target !== actor && opposed(target, actor);
+    const sway = hostile ? conditionSaveTactics(actor, target, { cast }) : { helps: [], hurts: [], notes: [] };
+    const helped = crowded || sway.helps.length > 0, hurt = sway.hurts.length > 0;
+    const leaning = helped === hurt ? 0 : helped ? 1 : -1;
+    const tacticLines = [...sway.helps, ...sway.hurts, ...sway.notes];
+    if (tacticLines.length && announce) await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong>'s save against `
+        + `${label(key)}: <em>${tacticLines.join("; ")}</em>.</p></div>`
+    });
     const {score,dc,approach:chosen,carried,draw,used,swing,result,outcome}=await makeSave(target,
       saveTargets(step,when),label(key),{
-        advantage:crowded, failure:label(key),
+        advantage:leaning, failure:label(key),
         partial:step.lesser ? label(step.lesser) : full>1 ? "Halve the duration" : "Avoid the effect"
       });
+    /* Fagar's first attacker can be the one who cast at them. */
+    if (hostile) await noteAttacked(actor, [target]);
     let answered = "";
     const lessen = () => step.lesser
       ? {

@@ -23,6 +23,7 @@
  * decides what is true of a square. Either can be answered by somebody else.
  */
 
+import { sideOf } from "./sides.mjs";
 import { CARDRPG } from "./config.mjs";
 import { carriedLightReaches } from "./lights.mjs";
 import { renewConditions } from "./conditions.mjs";
@@ -92,7 +93,13 @@ export function regionContainsPoint(region, point) {
 export function zoneAppliesTo(ground, who = null) {
   if (!ground?.only || !who) return true;
   if (ground.only === "owner") return who.id === ground.owner;
-  if (ground.only === "enemies") return who.type !== ground.ownerType && who.id !== ground.owner;
+  if (ground.only === "enemies") {
+    if (who.id === ground.owner) return false;
+    /* [RULED 2026-12-31] Sides are the token's (sides.mjs); a zone laid before that kept a type. */
+    if (!ground.ownerSide) return who.type !== ground.ownerType;
+    const side = sideOf(who);
+    return !!side && side !== "none" && ground.ownerSide !== "none" && side !== ground.ownerSide;
+  }
   return true;
 }
 
@@ -278,7 +285,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
   intensity = null, origin = null, radius = 1, facing = "", until = null, nextTurn = null, by = "", name = "",
   /* [2026-12-30] Squares named outright, for ground a Tactic lays where a figure walked, and the
    * side the zone is for (`zoneAppliesTo`): `only` is `owner` or `enemies`, of `owner`. */
-  squares = null, only = "", owner = "", ownerType = "",
+  squares = null, only = "", owner = "", ownerType = "", ownerSide = "",
   /* **Whether a trap here springs once.** See the step schema: *Set* says *the first* enemy and
    * *Spoil the Ground* says it *stays* one, and this is that difference. */
   once = true } = {}) {
@@ -293,7 +300,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
     flags: { cardrpg: { [FLAG]: {
       effects: [...(effects ?? [])], damage, condition, catches, burst, lasts, intensity, saves,
       until, ...(nextTurn ? { nextTurn } : {}), by, once: !!once,
-      ...(only ? { only, owner, ownerType } : {}),
+      ...(only ? { only, owner, ownerType, ownerSide } : {}),
       /*
        * **Who made it, which decides what the end of a fight is allowed to delete.**
        *

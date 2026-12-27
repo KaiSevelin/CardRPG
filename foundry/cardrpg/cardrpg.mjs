@@ -1,3 +1,5 @@
+import { opposed } from "./module/sides.mjs";
+import { holdsTheWay } from "./module/tactic-rules.mjs";
 import { draughtRefunds } from "./module/conditions.mjs";
 /**
  * Card RPG for Foundry VTT 14.
@@ -702,6 +704,32 @@ Hooks.once("ready", async () => {
   Hooks.on("preUpdateToken", (token, change, options) => {
     if (change.x === undefined && change.y === undefined) return;
     const { x, y } = token.toObject();
+    /*
+     * **[RULED 2026-12-31] The Door and The Alley hold a walk.** A move made by hand -- which is
+     * how every Move and every creature's step happens -- is cut short beside a Guardian or refused
+     * beside an empty-handed Street Fighter. Forced movement, a mount carrying its rider and the
+     * engine's own placements (a Sidestep, a flight, a pull, a swap) are not walks.
+     */
+    if (!options.cardrpgForced && !options.cardrpgPlaced && !options.cardrpgMount && token.actor && canvas?.ready) {
+      const to = { x: change.x ?? x, y: change.y ?? y };
+      const held = holdsTheWay(token.actor, { x, y }, to, canvas.grid.size);
+      if (held) {
+        /* Only the client making the move runs this, so the line is said once. */
+        ChatMessage.create({ speaker: ChatMessage.getSpeaker({ token }),
+          content: `<div class="cardrpg"><p><em>${foundry.utils.escapeHTML(held.why)}</em>.</p></div>` });
+        if (held.refuse) {
+          ui.notifications?.warn(held.why + ".");
+          return false;
+        }
+        /* Cut short by refusing the walk and making the shorter one. Editing x and y here does
+         * not move anything on a Foundry that has already turned them into waypoints, and the
+         * shorter walk is still an arrival the hooks below answer. */
+        const stop = { x: held.stop.x, y: held.stop.y };
+        setTimeout(() => token.update(stop, { cardrpgPlaced: true }).catch(err =>
+          console.warn("Card RPG | the Door could not stop the walk", err)), 0);
+        return false;
+      }
+    }
     (options.cardrpgFrom ??= {})[token.id] = { x, y };
     if (game.user.isGM) options.cardrpgArrivalGM = game.socket?.id;
   });
@@ -812,7 +840,7 @@ async function onArrival(mover, from, moved = null, to = null, { forced = false 
   for (const placed of canvas.tokens.placeables) {
     const doc = placed.document;
     const who = placed.actor;
-    if (!doc || !who || who.id === mover.id || who.type === mover.type) continue;
+    if (!doc || !who || who.id === mover.id || !opposed(placed, mover)) continue;
     if (!reach(doc, now) || reach(doc, from)) continue;      // not an arrival, for this one
     if (quiet) continue;
     await answerArrival(who, mover);

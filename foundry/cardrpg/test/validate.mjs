@@ -2188,7 +2188,7 @@ check("the engine measures an area's footprint",
 check("off the same measure every range is read with",
   /const away = squaresBetween\(hub, token\);/.test(resolveSource) ? "yes" : "no", "yes");
 check("and Aimed spares your own side",
-  /if \(aimed && actor && token\.actor\.type === actor\.type\) continue;/.test(resolveSource)
+  /if \(aimed && actor && \(token\.actor === actor \|\| allied\(token, actor\)\)\) continue;/.test(resolveSource)
     ? "yes" : "no", "yes");
 check("and the player's aim point survives the widening",
   inOrder(resolveSource, [
@@ -6613,7 +6613,7 @@ const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art"
   /* [BUILT 2026-12-27] This turn's Moves: a flag read and written only when called. */
   "moved",
   /* [BUILT 2026-12-30] The Tactics the engine plays: board questions and their beats, when called. */
-  "tactic-rules", "tactic-board",
+  "tactic-rules", "tactic-board", "sides",
   /* [BUILT 2026-12-21] The insert-link macros' editor tracking reads nothing at load. */
   "journal-insert",
   /* [BUILT 2026-12-24] The result card builder touches Foundry only when it posts. */
@@ -13659,10 +13659,11 @@ check("the tactics whose rule the engine sets aside",
   /* 2026-12-27: and Spiritualism, whose Tactic hears the Invisible. */
   /* 2026-12-29: Gladiator, Thief and Valtor, whose Tactics the engine now plays. */
   /* 2026-12-30: and thirty-one more by name (`tacticGrants.rules`, CARDRPG.tacticRules). */
+  /* 2026-12-31: Executioner, Guardian and Street Fighter, whose walks the engine now holds. */
   "Anchorite, Archer, Artillerist, Asceticism, Assassin, Bard, Berserker, Blood Magic, Brendan, Burglar, "
-  + "Demonology, Duellist, Elemental Magic, Engineer, Fagar, Flagellant, Gambler, Gladiator, Glamour, "
-  + "Half-mage, Infantry, Inquisitor, Ironclad, Knight, Musketeer, Necromancy, Poison, Scout, Shadow Magic, "
-  + "Shieldsworn, Spiritualism, Tattoo Magic, The Eternal God, The Eternal Spirit, The Grey, The Purple, "
+  + "Demonology, Duellist, Elemental Magic, Engineer, Executioner, Fagar, Flagellant, Gambler, Gladiator, Glamour, "
+  + "Guardian, Half-mage, Infantry, Inquisitor, Ironclad, Knight, Musketeer, Necromancy, Poison, Scout, Shadow Magic, "
+  + "Shieldsworn, Spiritualism, Street Fighter, Tattoo Magic, The Eternal God, The Eternal Spirit, The Grey, The Purple, "
   + "The Yellow, Thief, Trapmaker, Valtor, Vax, Vulpet");
 check("an Ironclad alone cannot be moved",
   graph.grantsOf(["strength.ironclad"]).immovable, true);
@@ -18169,16 +18170,17 @@ section("thirtieth sweep: one bonus a group, and three Tactics the engine plays"
     [chooseReactions(parry, { incoming: 2, health: 12 }).length,
       chooseReactions(parry, { incoming: 2, health: 12, anyHit: true }).length].join(","), "0,1");
   check("a miss on the Thief, or nothing dealt, leaves the attacker Off-Balance",
-    /if \(taker\.system\.missOpens && \(missed \|\| dealt === 0\) && actor && actor\.type !== taker\.type/.test(resolveSource)
+    /if \(taker\.system\.missOpens && \(missed \|\| dealt === 0\) && actor && opposed\(actor, taker\)/.test(resolveSource)
       ? "yes" : "no", "yes");
   check("a priest of Valtor keeps no guard",
     [/if \(system\.noGuard\) for \(const key of \["block", "parry"\]\) blocked\.add\(key\);/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")),
       /if \(this\.noGuard\) blocked\.add\(CARDRPG\.verbs\.defend\.icon\);/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")),
       CARDRPG.verbs.defend.icon === CARDRPG.effects.block.icon].join(","), "true,true,true");
 
-  check("the Shieldsworn's second half says who is not cover",
+  /* [RULED 2026-12-31] Cover from figures is declared, so the half that named it read nothing. */
+  check("the Shieldsworn's second half is a guard the engine can see",
     content.FAITH_TACTICS["Nobody Falls Beside You"],
-    "Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes.");
+    "Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally.");
   check("an occupation's cards are second copies of shared ones",
     [handbook.includes("It adds a second copy of two shared approach cards"),
       handbook.includes("Your occupation adds a second copy of two of them")].join(","), "true,true");
@@ -18291,10 +18293,11 @@ section("thirty-second sweep: the Tactics the engine plays");
   check("and no title names a rule the list has not got",
     granted.filter(g => !(g.key in CARDRPG.tacticRules)).map(g => g.node.title).join(", ") || "none", "none");
   check("and every rule is read somewhere",
-    ruleKeys.filter(key => ![tacticRulesSource, tacticBoardSource, fs.readFileSync(path.join(root, "module/board.mjs"), "utf8")]
+    ruleKeys.filter(key => ![tacticRulesSource, tacticBoardSource, fs.readFileSync(path.join(root, "module/board.mjs"), "utf8"), resolveSource]
       .some(src => src.includes(`"${key}"`))).join(", ") || "none", "none");
-  check("forty-four of the fifty-four Tactics have engine behind them",
-    nodes.filter(n => n.tactic && (n.tacticGrants || ["What Is Left", "The Standing Guard"].includes(n.tactic))).length, 44);
+  /* 2026-12-31: 47, with No Second Thought, The Door and The Alley. */
+  check("the Tactics that have engine behind them",
+    nodes.filter(n => n.tactic && (n.tacticGrants || ["What Is Left", "The Standing Guard"].includes(n.tactic))).length, 47);
 
   const text = name => graph.ALL_TACTICS[name];
   check("the seven reworded Tactics say what the board can answer",
@@ -18340,6 +18343,167 @@ section("thirty-second sweep: the Tactics the engine plays");
     /const walk = ground\?\.only \? 0 : crossingCost\(ground\?\.effects\);/.test(fs.readFileSync(path.join(root, "module/ground.mjs"), "utf8")) ? "yes" : "no", "yes");
 }
 
+
+/*
+ * **[RULED 2026-12-31] The thirty-third sweep: sides are the token's, and a condition is an attack.**
+ *
+ * Sides were the actor type, so a creature a player held was still that player's enemy; now a
+ * token's disposition decides for an npc, and a held creature is Friendly. A condition Cast is an
+ * attack every Tactic sees, read on the save. Gambler and Bard read every save in a fight. Two
+ * Tactic halves that read cover from figures (Shieldsworn) or high ground (Roots) say something the
+ * engine can see, Necromancy's corpses are cover, and three Tactics that stayed the table's are
+ * played: a walk cut short at the Guardian's door, refused in the Street Fighter's alley, and a
+ * step said when the Executioner drops somebody.
+ */
+section("thirty-third sweep: sides, and the Tactics a save hears");
+{
+  const sides = await import("../module/sides.mjs");
+  const npc = disposition => ({ type: "npc", token: { disposition } });
+  const pc = { type: "character", token: { disposition: -1 } };
+  check("a token's disposition decides an npc's side, and a character is always the party's",
+    [sides.sideOf(pc), sides.sideOf(npc(1)), sides.sideOf(npc(0)), sides.sideOf(npc(-1)), sides.sideOf(npc(-2)),
+      sides.sideOf({ type: "npc" }), sides.sideOf({ actor: { type: "npc" }, document: { disposition: 1 } })].join(","),
+    "party,party,none,foe,foe,foe,party");
+  check("and a bystander is nobody's enemy or ally",
+    [sides.opposed(pc, npc(0)), sides.allied(npc(0), npc(0)), sides.opposed(pc, npc(-1)),
+      sides.allied(pc, npc(1)), sides.opposed(npc(1), npc(-1))].join(","), "false,false,true,true,true");
+  const controlSource = fs.readFileSync(path.join(root, "module/challenges/control.mjs"), "utf8");
+  check("a held creature is Friendly while it is held, and goes back after",
+    [/rights:\{\}, disposition:token\.disposition\};/.test(controlSource),
+      /"flags\.cardrpg\.bond":bond,disposition:CONST\.TOKEN_DISPOSITIONS\.FRIENDLY\}/.test(controlSource),
+      /\.\.\.\(Number\.isFinite\(bond\.disposition\) \? \{disposition:bond\.disposition\} : \{\}\)/.test(controlSource)].join(","),
+    "true,true,true");
+  check("and no side is read off the actor type any more in the side rules",
+    ["module/tactic-rules.mjs", "module/board.mjs", "module/opening-item.mjs", "module/ally-support.mjs"]
+      .filter(f => /\.type (?:!==|===) [a-zA-Z?.]*\.type/.test(fs.readFileSync(path.join(root, f), "utf8"))).join(", ") || "none",
+    "none");
+
+  const { zoneAppliesTo } = await import("../module/ground.mjs");
+  const theirs = { only: "enemies", owner: "trap", ownerType: "character", ownerSide: "party" };
+  check("one side's ground asks the token's side",
+    [zoneAppliesTo(theirs, { id: "g", ...npc(-1) }), zoneAppliesTo(theirs, { id: "h", ...npc(1) }),
+      zoneAppliesTo(theirs, { id: "b", ...npc(0) }), zoneAppliesTo(theirs, { id: "trap", ...npc(-1) })].join(","),
+    "true,false,false,false");
+
+  /* A board of stubs: what `squaresBetween` reads, and a fight going on. */
+  const savedCanvas = globalThis.canvas, savedGame = globalThis.game;
+  const scene = { grid: { size: 100 } };
+  const figure = (id, type, x, y, { rules = [], health = 6, disposition = type === "npc" ? -1 : 1, flags = {}, hands = 1 } = {}) => {
+    const doc = { x, y, width: 1, height: 1, parent: scene, disposition };
+    const actor = { id, name: id, type, token: type === "npc" ? doc : null,
+      system: { tacticRules: rules, health: { value: health, max: 6 }, handsUsed: hands },
+      getFlag: (scope, key) => flags[key], getActiveTokens: (linked, docs) => docs ? [doc] : [] };
+    doc.actor = actor;
+    return actor;
+  };
+  const lay = (...actors) => {
+    globalThis.canvas = { ready: true, grid: { size: 100 }, scene, tokens: { placeables: actors.map(actor => ({ actor })) } };
+    globalThis.game = { combat: { started: true, id: "f" }, i18n: { localize: k => k } };
+  };
+  const rules = await import("../module/tactic-rules.mjs");
+  try {
+    const alley = figure("brawler", "character", 500, 500, { rules: ["theAlley"], hands: 0 });
+    const goblin = figure("goblin", "npc", 600, 500);
+    const friend = figure("hound", "npc", 400, 500, { disposition: 1 });
+    lay(alley, goblin, friend);
+    check("The Alley: an enemy beside empty hands may not leave, but may move round",
+      [rules.holdsTheWay(goblin, { x: 600, y: 500 }, { x: 800, y: 500 }, 100)?.refuse,
+        rules.holdsTheWay(goblin, { x: 600, y: 500 }, { x: 600, y: 600 }, 100),
+        rules.holdsTheWay(friend, { x: 400, y: 500 }, { x: 200, y: 500 }, 100)].join(","), "true,,");
+    alley.system.handsUsed = 1;
+    check("and a hand full of anything lets them go",
+      String(rules.holdsTheWay(goblin, { x: 600, y: 500 }, { x: 800, y: 500 }, 100)), "null");
+
+    const door = figure("warden", "character", 500, 500, { rules: ["theDoor"] });
+    const raider = figure("raider", "npc", 600, 400);
+    lay(door, raider);
+    const stopped = rules.holdsTheWay(raider, { x: 600, y: 400 }, { x: 400, y: 400 }, 100);
+    check("The Door: a walk past the Guardian stops at the first square beside them",
+      [stopped?.stop?.x, stopped?.stop?.y,
+        rules.holdsTheWay(raider, { x: 600, y: 400 }, { x: 800, y: 400 }, 100)].join(","), "500,400,");
+
+    const gambler = figure("gambler", "character", 500, 500, { rules: ["longOdds"] });
+    const bard = figure("bard", "character", 900, 500, { rules: ["commentary"] });
+    const a = figure("a", "npc", 600, 500), b = figure("b", "npc", 400, 500), far = figure("far", "npc", 1100, 500);
+    lay(gambler, bard, a, b, far);
+    check("The Long Odds and The Running Commentary read a save",
+      [!!rules.saveTactics(gambler).advantage, !!rules.saveTactics(far).cancels, !!rules.saveTactics(b).cancels].join(","),
+      "true,true,false");
+
+    const duellist = figure("duellist", "character", 500, 500, { rules: ["oneAtATime"] });
+    const caster = figure("caster", "npc", 600, 500, { rules: ["fromBehind"] });
+    lay(duellist, caster);
+    const leaning = rules.conditionSaveTactics(caster, duellist, { cast: true });
+    check("a condition Cast is an attack the target's Tactic sees, on the save",
+      [leaning.helps.length, leaning.hurts.length].join(","), "1,0");
+
+    const sworn = figure("sworn", "character", 500, 500, { rules: ["nobodyFalls"] });
+    const ward = figure("ward", "character", 500, 600);
+    const brute = figure("brute", "npc", 600, 500);
+    lay(sworn, ward, brute);
+    check("Nobody Falls Beside You: an enemy beside the Shieldsworn has disadvantage on the ally beside them",
+      rules.attackTactics(brute, ward, {}).disadvantage.some(r => r.startsWith("Nobody Falls Beside You")), true);
+
+    const necro = figure("necro", "character", 500, 500, { rules: ["deadFurniture"] });
+    const corpse = figure("corpse", "npc", 400, 500, { health: 0 });
+    const archer = figure("archer", "npc", 900, 500);
+    lay(necro, corpse, archer);
+    check("The Dead Are Furniture: a corpse beside the necromancer is cover against a shot",
+      rules.attackTactics(archer, necro, { ranged: true }).cover, "The Dead Are Furniture");
+
+    const priest = figure("priest", "character", 500, 500,
+      { rules: ["roots"], flags: { roots: { combat: "f", grown: [{ x: 500, y: 500 }] } } });
+    lay(priest);
+    check("Roots: nothing moves a priest off a square they have rooted",
+      rules.heldInPlace(priest).startsWith("Roots"), true);
+  } finally {
+    globalThis.canvas = savedCanvas;
+    globalThis.game = savedGame;
+  }
+
+  const savesSource = fs.readFileSync(path.join(root, "module/challenges/saves.mjs"), "utf8");
+  check("a save hears the Tactics: the Gambler's advantage first, the Bard's cancel last",
+    inOrder(savesSource, ["const tactic=saveTactics(actor);", "if (tactic.advantage) mode=mode<0 ? 0 : 1;",
+      "if (tactic.cancels && draw>0) { draw=0; said.push(tactic.cancels); }",
+      "const fate=await resolveFateCheck(actor,{...best,mode:draw"]), "in order");
+  check("and a save's disadvantage survives the trip to the GM",
+    savesSource.includes("const clean={advantage:Math.sign(Number(options?.advantage)||0),check:!!options?.check};"), true);
+  check("a condition Cast leans the save and counts as Fagar's first attack",
+    inOrder(resolveSource, ["const hostile = target !== actor && opposed(target, actor);",
+      "const sway = hostile ? conditionSaveTactics(actor, target, { cast })",
+      "advantage:leaning, failure:label(key),", "if (hostile) await noteAttacked(actor, [target]);"]), "in order");
+  check("and At Home in the Dark refuses a condition aimed at one figure",
+    /if \(!step\.area\) \{\s*\n\s*const refused = affected\.map\(target => cannotTarget\(actor, target, \{ verb: "cast" \}\)\)/.test(traySource), true);
+
+  const entrySource = fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8");
+  check("a walk is held before it happens, and no engine placement is a walk",
+    [/if \(!options\.cardrpgForced && !options\.cardrpgPlaced && !options\.cardrpgMount && token\.actor && canvas\?\.ready\) \{/.test(entrySource),
+      /if \(held\.refuse\) \{\s*\n\s*ui\.notifications\?\.warn\(held\.why \+ "\."\);\s*\n\s*return false;/.test(entrySource),
+      /setTimeout\(\(\) => token\.update\(stop, \{ cardrpgPlaced: true \}\)/.test(entrySource),
+      (resolveSource.match(/cardrpgPlaced: true/g) ?? []).length,
+      /update\(\{ x: to\.x, y: to\.y \}, \{ cardrpgPlaced: true \}\)/.test(fs.readFileSync(path.join(root, "module/decks/play.mjs"), "utf8"))].join(","),
+    "true,true,true,3,true");
+  check("No Second Thought is said when a Strike drops an enemy",
+    /if \(!missed && dropped && verb === "strike" && hasRule\(actor, "secondThought"\) && opposed\(taker, actor\)/.test(resolveSource), true);
+  check("Roots lays no high ground",
+    /\[\["high"\], "owner"\]/.test(fs.readFileSync(path.join(root, "module/tactic-board.mjs"), "utf8")), false);
+
+  const said = name => graph.ALL_TACTICS[name];
+  check("the reworded Tactics say what the engine plays",
+    [said("The Door").startsWith("An enemy that begins its move adjacent to you ends that move as soon as it enters"),
+      said("The Alley").includes("may not leave the squares adjacent to you except by forced movement"),
+      said("The Drum Does Not Stop").endsWith("your Strike against an enemy you moved toward this turn cannot be answered by a reaction."),
+      said("Roots") === "A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it.",
+      said("The Dead Are Furniture").startsWith("While a corpse lies adjacent to you, you are in cover against ranged attacks")].join(","),
+    "true,true,true,true,true");
+  check("the Handbook's one-liners say what each Tactic does now",
+    ["**Scout** gets ahead of the company and is hard to shoot while out in front.",
+      "**Engineer** mends the company’s corroded and blunted gear when a fight ends.",
+      "**Blood Magic** pays with Health and casts as easily with an enemy close as far away.",
+      "**Spiritualism** listens to unseen neighbours and finds the invisible enemy nearby.",
+      "**The Purple** dazes the enemy that walks up close."].filter(line => !handbook.includes(line)).join(" | ") || "none",
+    "none");
+}
 
 /* ---- how a card and the graph look ---- */
 
@@ -22746,7 +22910,7 @@ check("and the Fail it answers becomes a Partial",
   ]), "in order");
 /* It scans allies, including the caster: a priest may spend their own pact on their own failure. */
 check("the pact may answer its owner's own failure",
-  /if \(!who \|\| who\.type !== actor\.type\) continue;/.test(resolveSource) ? "yes" : "no", "yes");
+  /if \(!who \|\| \(who\.id !== actor\.id && !allied\(placed, actor\)\)\) continue;/.test(resolveSource) ? "yes" : "no", "yes");
 check("the pact is the spell that prints it",
   everything.find(c => c.name === "Hold to the Bargain")?.reaction, "bargain");
 
@@ -25524,7 +25688,8 @@ check("chat messages the action and harm resolvers create",
   /* 54 on 2026-12-29: the line Never Where You Looked says when a miss leaves the attacker open. */
   /* 58 on 2026-12-30: a Strike nobody may answer, a condition a Tactic keeps off, and a shake and a
    * lift the Terms Are Binding refuse. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "58, 3");
+  /* 60 on 2026-12-31: the Tactics a condition's save heard, and No Second Thought's step. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "60, 3");
 
 /* -------------------------------------------- */
 
@@ -26337,7 +26502,9 @@ check("competing advantages cancel",(await import("../module/challenges/play.mjs
 
 /* **And a crowded caster is one more source of the same single advantage** (rules review C6): a
  * save-only Cast from a caster with an enemy adjacent, named on the line like every other sway. */
-check("an adjacent enemy grants save advantage",resolveSource.includes("target !== actor && !castsInMelee(actor) && actorHasAdjacentEnemy(actor)") && resolveSource.includes("advantage:crowded"), true);
+/* 2026-12-31: the crowding is one of the things that lean the save (`leaning`), beside the Tactics. */
+check("an adjacent enemy grants save advantage",resolveSource.includes("target !== actor && !castsInMelee(actor) && actorHasAdjacentEnemy(actor)")
+  && resolveSource.includes("const helped = crowded || sway.helps.length > 0") && resolveSource.includes("advantage:leaning"), true);
 
 check("and a fate-drawing Cast in melee draws with disadvantage",
   [/if \(\(ranged \|\| area \|\| cast\) && !\(ranged && actor\?\.system\?\.pointBlank\)\s*&& !\(cast && castsInMelee\(actor\)\) && actorHasAdjacentEnemy\(actor\)\)/.test(resolveSource),
@@ -26496,7 +26663,7 @@ check("and never shortens what is held",
     ? "yes" : "no", "yes");
 /* Allies only, and it needs no field: nothing in the game protects an enemy. */
 check("it reaches your own side only",
-  /if \(other\.actor\.type !== actor\.type\) return false;/.test(resolveSource) ? "yes" : "no",
+  /if \(!allied\(other, actor\)\) return false;/.test(resolveSource) ? "yes" : "no",
   "yes");
 /*
  * An unplaced fight has no geometry, so nothing happens rather than something guessed -- the same
@@ -29796,7 +29963,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 127 on 2026-12-29: the thirtieth sweep's `selectionCode`. */
 /* 128 on 2026-12-30: the thirty-first sweep's `spellsReference`. */
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
-check("files this suite greps by name", readFiles.size, 130); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+/* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
+check("files this suite greps by name", readFiles.size, 132); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

@@ -58,14 +58,14 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Infantry** | Position | an ally | Shoulder to Shoulder | **The Line.** While an ally is adjacent to you, forced movement never moves either of you. |
 | **Executioner** | Tempo | halves | Cleave to the Bone | **No Second Thought.** When an enemy drops to 0 Health from your Strike, Move 1 at once. |
 | **Gladiator** | Reactions | Health | Play to the Crowd | **The Crowd Wants Blood.** Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. |
-| **Guardian** | Reactions | a slot kept free | The Wall | **The Door.** An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. |
+| **Guardian** | Reactions | a slot kept free | The Wall | **The Door.** An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop them getting past. |
 | **Ironclad** | Deck shape | weight | Nothing Gets Through | **Immovable.** Forced movement never moves you, and you ignore difficult ground. |
 | **Artillerist** | Position | ground | Ranging Shot | **Ranging.** If you did not Move this turn, your ranged attacks ignore cover. |
 | **Tactician** | Support | halves | On My Call | **The Call.** At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. |
 | **Knight** | Position | gear you can lose | The Lance | **The Charge.** If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. |
 | **Berserker** | Deck shape | Spent | Red Mist | **Forward Only.** You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. |
 | **Musketeer** | Preparation | range | Loaded Before the Bell | **The Firing Step.** You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. |
-| **Street Fighter** | Control | a weapon's value | Get a Grip | **The Alley.** While both your hands are empty, an enemy adjacent to you may not Move away except by forced movement. |
+| **Street Fighter** | Control | a weapon's value | Get a Grip | **The Alley.** While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
 | **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. |
 
 #### What each Signature does, and what the build is for
@@ -245,7 +245,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Blood Magic** | Tempo | your own Health | Blood Price | **Your Own Blood Is Nearest.** You never take disadvantage for casting with an enemy adjacent. |
 | **Elemental Magic** | Position | reagents | Wall of the Sphere | **The Sphere Holds.** Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | Preparation | a pact | The Bargain | **Something Is Always Listening.** An enemy within 6 of you is never Invisible to you. |
-| **Necromancy** | Preparation | a bound Taint | Call the Unquiet | **The Dead Are Furniture.** Corpses are cover for you and difficult ground for your enemies. |
+| **Necromancy** | Preparation | a bound Taint | Call the Unquiet | **The Dead Are Furniture.** While a corpse lies adjacent to you, you are in cover against ranged attacks, and corpses are difficult ground for your enemies. |
 | **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. |
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Poison** | Control | Focus | Wither | **The Patient Hand.** An enemy you have put a condition on this fight has disadvantage against you. |
@@ -343,15 +343,15 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
 | **The First** | Deck shape | spell slots | The Long Night | **What Is Left.** At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
 | **Sessyfyn** | Support | the fate deck | The Tide Knows | **The Tide Comes In.** At the start of each round, move any one willing ally 1 square. |
-| **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** You may never play a Defend or Block half, nor a Block or Parry reaction -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. |
+| **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** You may never play a Defend or Block half, nor a Block or Parry reaction -- and your Strike against an enemy you moved toward this turn cannot be answered by a reaction. |
 | **Fagar** | Control | Spent | The Borrowed Face | **Nobody Remembers Your Face.** The first enemy to attack you each fight draws fate with disadvantage. |
 | **Vulpet** | Preparation | an ally | The Outcast's Due | **Alone and Unafraid.** While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
-| **Brendan** | Support | a turn spent early | Out of Barren Ground | **Roots.** A square you have stood in for a whole round is high ground for you and difficult ground for your enemies. |
+| **Brendan** | Support | a turn spent early | Out of Barren Ground | **Roots.** A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. |
 | **The Grey** | Reactions | range | The Silent Hour | **Close Enough to Touch.** Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. |
 | **The Purple** | Control | Taint | The First Taste | **The Cup Passes.** An enemy that ends its own movement adjacent to you is Dazed until the end of its turn. |
 | **The Yellow** | Preparation | halves | The Rumour | **Nobody Knows Where You Are.** Ranged attacks and Casts against you have disadvantage if you have moved since the round began. |
 | **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** An enemy carrying an opening you put there may not take a reaction against you. |
-| **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes. |
+| **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally. |
 | **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. |
 | **Flagellant** | Tempo | a permanent Wild | The Scourge | **Past Caring.** While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. |
 

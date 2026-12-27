@@ -1,3 +1,4 @@
+import { opposed } from "./sides.mjs";
 import { CARDRPG } from "./config.mjs";
 import { usableEquipment } from "./equipment.mjs";
 import { carries, resolveCondition, tokenLineBlocked } from "./resolve.mjs";
@@ -11,7 +12,7 @@ export function isOpeningItem(item) {
 }
 
 function visibleEnemy(source, target) {
-  return source?.actor && target?.actor && source.actor.type !== target.actor.type
+  return source?.actor && target?.actor && opposed(source, target)
     && source.level === target.level && !target.hidden && !carries(target.actor, "invisible")
     && !tokenLineBlocked(source, target);
 }

@@ -1367,7 +1367,8 @@ CARDRPG.groundEffects = {
   shadowed: "CARDRPG.Ground.Shadowed",
   /*
    * **[2026-11-16] Added because two Tactics had been naming it since before this vocabulary
-   * existed.** Brendan's *Roots* makes a square you have held *high ground for you*, and
+   * existed.** Brendan's *Roots* made a square you have held *high ground for you* (until
+   * 2026-12-31, when it became a square nothing moves you off), and
    * Spiritualism's *Something Is Always Listening* once told you whether a square was *shadowed,
    * high ground or difficult ground* -- a list of three, of which this set held two. (Ruled
    * 2026-12-27: the GM marks all three for everyone to see, so that Tactic finds the Invisible now.)
@@ -1480,9 +1481,9 @@ CARDRPG.tacticRules = {
    * A title's `tacticGrants.rules` lists these keys, read off the deepest title only, as every
    * Tactic's grant is (`grantsOf`, graph.mjs): a deeper title that replaces the Tactic takes its
    * rule with it. The value is the Tactic the rule belongs to, which is also what chat says when
-   * the rule does something. One list rather than thirty-three flags, because each rule is read in
-   * exactly one place (tactic-rules.mjs) and a flag apiece would be thirty-three copies of the
-   * same four lines.
+   * the rule does something. One list rather than a flag apiece, because each rule is read in
+   * exactly one place (tactic-rules.mjs) and a flag apiece would be a copy of the same four
+   * lines for every rule.
    */
   furthestForward: "Furthest Forward",
   oneAtATime: "One at a Time",
@@ -1516,7 +1517,10 @@ CARDRPG.tacticRules = {
   lineOfVax: "The Line of Vax",
   nobodyLies: "Nobody Lies Twice",
   nobodyFalls: "Nobody Falls Beside You",
-  pastCaring: "Past Caring"
+  pastCaring: "Past Caring",
+  secondThought: "No Second Thought",
+  theDoor: "The Door",
+  theAlley: "The Alley"
 };
 
 CARDRPG.repeats = {

@@ -1,3 +1,4 @@
+import { allied } from "./sides.mjs";
 import { isAdjacent } from "./board.mjs";
 import { CARDRPG } from "./config.mjs";
 import { deckOf, discardCards, move as moveCards, payActionCards, spendStamina } from "./decks.mjs";
@@ -32,7 +33,7 @@ export function isAllySupport(step) {
 
 function eligible(actor, target) {
   return target?.actor && !target.hidden && target.actor.uuid !== actor.actor.uuid
-    && target.actor.type === actor.actor.type && target.level === actor.level
+    && allied(target, actor) && target.level === actor.level
     && isAdjacent(actor, target);
 }
 

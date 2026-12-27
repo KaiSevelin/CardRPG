@@ -488,8 +488,9 @@ export const STRENGTH_TACTICS = {
   "The Line":
     "While an ally is adjacent to you, forced movement never moves either of you.",
   "The Door":
-    "An enemy adjacent to you that would move to another square adjacent to you must stop instead. "
-    + "You do not pin them; you stop them getting past.",
+    /* [RULED 2026-12-31] Said as a stop the engine can make (`holdsTheWay`). */
+    "An enemy that begins its move adjacent to you ends that move as soon as it enters another square "
+    + "adjacent to you. You do not pin them; you stop them getting past.",
   "Immovable": "Forced movement never moves you, and you ignore difficult ground.",
   "Ranging": "If you did not Move this turn, your ranged attacks ignore cover.",
   "The Call":
@@ -510,8 +511,9 @@ export const STRENGTH_TACTICS = {
     /* [RULED 2026-12-29] Crisp: an adjacent attacker, and the two reactions that reduce. */
     "Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not.",
   "The Alley":
-    "While both your hands are empty, an enemy adjacent to you may not Move away except by forced "
-    + "movement.",
+    /* [RULED 2026-12-31] Leaving is leaving the squares beside you; one beside you to another is not. */
+    "While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent "
+    + "to you except by forced movement.",
   "Never Leave Them":
     "When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one "
     + "upright card from your hand. Figures never block that move."

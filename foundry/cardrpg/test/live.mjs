@@ -11230,6 +11230,8 @@ async function probes(page) {
         const rdoc = scene.tokens.find(t => t.actorId === rooted.id);
         await rooted.setFlag("cardrpg", "roots", { combat: combat.id, round: 1, x: rdoc.x, y: rdoc.y });
         await board.growRoots(combat, 2);
+        const { heldInPlace } = await import("/systems/cardrpg/module/tactic-rules.mjs");
+        const anchored = heldInPlace(rooted);
         const square = { x: rdoc.x + size / 2, y: rdoc.y + size / 2 };
         const high = groundAt(scene, square, undefined, rooted).effects;
         const low = groundAt(scene, square, undefined, walker).effects;
@@ -11254,8 +11256,9 @@ async function probes(page) {
           ["and goes at the Trapmaker's next turn", `${trail?.only} ${!!trail?.nextTurn}`, "enemies true"],
           ["a creature that walks up to the Purple's priest is Dazed", !!cup, true],
           ["on its own clock", cup?.creatorId === thirsty.id, true],
-          ["a held square is high ground for Brendan's priest", `${high.has("high")} ${high.has("difficult")}`, "true false"],
+          ["a held square is no ground at all for Brendan's priest", `${high.has("high")} ${high.has("difficult")}`, "false false"],
           ["and difficult ground for their enemies", `${low.has("high")} ${low.has("difficult")}`, "false true"],
+          ["and nothing moves the priest off it", anchored.startsWith("Roots"), true],
           ["an Engineer mends Corrode when the fight ends", mended, 0],
           ["the Wall of the Sphere stands until its caster's next turn", !!casterTurn && casterTurn === mine, true]
         ];
@@ -11268,6 +11271,111 @@ async function probes(page) {
           if (!made.some(a => a.id === ground.owner || a.name === ground.by)) continue;
           try { if (scene.regions.has(region.id)) await region.delete(); } catch (gone) { /* already cleared */ }
         }
+        await scene.deleteEmbeddedDocuments("Token", scene.tokens.filter(t => made.some(a => a.id === t.actorId)).map(t => t.id));
+        for (const who of made) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /* [RULED 2026-12-31] The thirty-third sweep: sides are the token's, and two Tactics hold a walk. */
+  await probe("sides follow the token, the Guardian's door and the Street Fighter's alley hold a walk", async () => {
+    return page.evaluate(async () => {
+      const rules = await import("/systems/cardrpg/module/tactic-rules.mjs");
+      const { sideOf } = await import("/systems/cardrpg/module/sides.mjs");
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const made = [];
+      let combat;
+      const hero = async (name, title) => {
+        const who = await LIVE.copyActor(LIVE.hero, name);
+        if (title) await who.update({ "system.nodes": reach(title) });
+        made.push(who);
+        return who;
+      };
+      const goblin = async name => {
+        const who = await Actor.create({ name, type: "npc" });
+        made.push(who);
+        return who;
+      };
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        const duellist = await hero("Probe Side Duellist", "shade.duellist");
+        const warden = await hero("Probe Door Warden", "strength.guardian");
+        const brawler = await hero("Probe Alley Brawler", "strength.street-fighter");
+        for (const item of brawler.items.contents) {
+          if (item.system?.equipped) await item.update({ "system.equipped": false });
+        }
+        const sworn = await hero("Probe Sworn", "faith.shieldsworn");
+        const ward = await hero("Probe Sworn Ward", null);
+        const necro = await hero("Probe Necromancer", "mind.necromancy");
+        const foe = await goblin("Probe Side Foe");
+        const hound = await goblin("Probe Side Hound");
+        const raider = await goblin("Probe Door Raider");
+        const mugger = await goblin("Probe Alley Mugger");
+        const brute = await goblin("Probe Sworn Brute");
+        const corpse = await goblin("Probe Corpse");
+        const archer = await goblin("Probe Corpse Archer");
+        const at = (who, x, y, extra = {}) => who.getTokenDocument({ x: x * size, y: y * size, actorLink: true, ...extra })
+          .then(t => t.toObject());
+        const tokens = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
+          at(duellist, 3, 3), at(foe, 4, 3, { disposition: -1 }), at(hound, 2, 3, { disposition: 1 }),
+          at(warden, 10, 3), at(raider, 11, 2, { disposition: -1 }),
+          at(brawler, 18, 3), at(mugger, 19, 3, { disposition: -1 }),
+          at(sworn, 25, 3), at(ward, 25, 4), at(brute, 26, 3, { disposition: -1 }),
+          at(necro, 31, 3), at(corpse, 30, 3, { disposition: -1 }), at(archer, 36, 3, { disposition: -1 })]));
+        await corpse.update({ "system.health.value": 0 });
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", tokens.filter(t => t.actorId !== corpse.id)
+          .map(t => ({ tokenId: t.id, sceneId: scene.id, actorId: t.actorId })));
+        await combat.update({ round: 1 });
+        await new Promise(r => setTimeout(r, 300));
+        const tok = who => scene.tokens.find(t => t.actorId === who.id);
+
+        /* A friendly hound beside the Duellist is no second enemy; a hostile one is. */
+        const alone = rules.attackTactics(foe, duellist, {}).disadvantage.some(r => r.startsWith("One at a Time"));
+        const houndSide = sideOf(tok(hound));
+        await tok(hound).update({ disposition: -1 });
+        const crowded = rules.attackTactics(foe, duellist, {}).disadvantage.some(r => r.startsWith("One at a Time"));
+        await tok(hound).update({ disposition: 0 });
+        const bystander = rules.attackTactics(foe, duellist, {}).disadvantage.some(r => r.startsWith("One at a Time"));
+
+        /* The Door: past the Guardian, the walk ends at the first square beside them. */
+        await tok(raider).update({ x: 8 * size, y: 2 * size });
+        /* Refused and walked again to the stop, so wait for where it settles, not the first change. */
+        await LIVE.until(() => tok(raider).x === 10 * size, { tries: 80 });
+        const doorStop = `${tok(raider).x / size},${tok(raider).y / size}`;
+
+        /* The Alley: empty hands, and the mugger beside them may not leave, but may step round. */
+        const empty = brawler.system.handsUsed;
+        await tok(mugger).update({ x: 22 * size }).catch(() => null);
+        await new Promise(r => setTimeout(r, 200));
+        const stayed = tok(mugger).x / size;
+        await tok(mugger).update({ y: 4 * size });
+        await LIVE.until(() => tok(mugger).y === 4 * size, { tries: 40 });
+        const stepped = `${tok(mugger).x / size},${tok(mugger).y / size}`;
+
+        const guarded = rules.attackTactics(brute, ward, {}).disadvantage.some(r => r.startsWith("Nobody Falls Beside You"));
+        const furniture = rules.attackTactics(archer, necro, { ranged: true }).cover;
+        return [
+          ["a Friendly npc is the party's", houndSide, "party"],
+          ["and beside the Duellist it is no second enemy", alone, true],
+          ["a Hostile one is", crowded, false],
+          ["and a Neutral one is nobody's", bystander, true],
+          ["a walk past the Guardian stops at the first square beside them", doorStop, "10,2"],
+          ["the Street Fighter's hands are empty", empty, 0],
+          ["and the enemy beside them may not walk away", stayed, 19],
+          ["but may step to another square beside them", stepped, "19,4"],
+          ["an enemy beside the Shieldsworn has disadvantage on the ally beside them", guarded, true],
+          ["a corpse beside the necromancer is cover against a shot", furniture, "The Dead Are Furniture"]
+        ];
+      } finally {
+        if (combat && game.combats.has(combat.id)) await combat.delete();
+        await new Promise(r => setTimeout(r, 300));
         await scene.deleteEmbeddedDocuments("Token", scene.tokens.filter(t => made.some(a => a.id === t.actorId)).map(t => t.id));
         for (const who of made) {
           for (const stack of LIVE.allStacks(who)) await stack.delete();

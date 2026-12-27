@@ -1,4 +1,5 @@
 import { CARDRPG } from "../config.mjs";
+import { allied } from "../sides.mjs";
 import { pickSquare, squaresBetween } from "../board.mjs";
 import { deckOf, privateDeck, moveRandom } from "../decks/stacks.mjs";
 import { makeSave } from "./saves.mjs";
@@ -67,8 +68,10 @@ async function install(token, controller, user, spell, duration) {
   source.name = token.name + " · " + controller.name;
   source.ownership = {default:0,[user.id]:3};
   const copy = await Actor.create(source,{renderSheet:false,keepEmbeddedIds:true});
+  /* [RULED 2026-12-31] A held creature fights on its controller's side, and sides are the token's
+   * disposition (sides.mjs): it turns Friendly for as long as it is held, and back when it is not. */
   const bond = {controller:controller.id,user:user.id,old,copy:copy.id,spell,combat:game.combat.id,
-    until:duration ? game.combat.round + duration : null, rights:{}};
+    until:duration ? game.combat.round + duration : null, rights:{}, disposition:token.disposition};
   const snapshot = token.delta.toObject();
   try {
     for (const id of Object.values(decks)) {
@@ -76,7 +79,7 @@ async function install(token, controller, user, spell, duration) {
       bond.rights[id] = {...stack.ownership};
       await stack.update({["ownership."+user.id]:3});
     }
-    await token.update({actorId:copy.id,"flags.cardrpg.bond":bond});
+    await token.update({actorId:copy.id,"flags.cardrpg.bond":bond,disposition:CONST.TOKEN_DISPOSITIONS.FRIENDLY});
     await token.update({delta:snapshot});
     await token.actor.update({system:{decks}});
     await ensureIntent(token.actor);
@@ -92,7 +95,8 @@ async function install(token, controller, user, spell, duration) {
 async function undo(token,bond) {
   if (token && token.parent.tokens.has(token.id) && token.actorId === bond.copy) {
     const snapshot = token.delta.toObject();
-    await token.update({actorId:bond.old,"flags.cardrpg.bond":null});
+    await token.update({actorId:bond.old,"flags.cardrpg.bond":null,
+      ...(Number.isFinite(bond.disposition) ? {disposition:bond.disposition} : {})});
     await token.update({delta:snapshot});
   }
   for (const [id,rights] of Object.entries(bond.rights)) {
@@ -189,7 +193,7 @@ function validate(spec,user) {
       && !flag(target,"bond") && permitsControl(victim.system,commands[spell][1]),"Select a living, eligible independent NPC.");
     if (spell==="Sever the Bond") check(flag(victim,"control"),"Target the controller.");
     if (spell==="Banish") check(flag(target,"manifest")?.planar,"Target a conjured visitor.");
-    if (spell==="The Grave's Bargain") check(dyingState(victim)==="dead" && target.disposition===caster.disposition,
+    if (spell==="The Grave's Bargain") check(dyingState(victim)==="dead" && allied(target,caster),
       "Target a dead ally.");
   }
   return {actor,scene,combat,item,spell,vessel,target,victim,summon};

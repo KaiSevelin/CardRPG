@@ -1655,7 +1655,9 @@ export const MIND_TACTICS = {
   "Your Own Blood Is Nearest":
     "You never take disadvantage for casting with an enemy adjacent.",
   "The Dead Are Furniture":
-    "Corpses are cover for you and difficult ground for your enemies.",
+    /* [RULED 2026-12-31] Cover the engine can see: a corpse beside you. */
+    "While a corpse lies adjacent to you, you are in cover against ranged attacks, and corpses are "
+    + "difficult ground for your enemies.",
   "The Sphere Holds":
     "Your own Blast spares you alone, whatever the card says.",
   "The Patient Hand":

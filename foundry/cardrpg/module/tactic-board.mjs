@@ -7,8 +7,9 @@
  *   difficult ground for your enemies. Laid as the figure moves, and again on the square it stands
  *   in when its turn begins; each piece goes at the start of its next turn, which is the clock
  *   `nextTurn` already keeps for ground (ground.mjs).
- * - **Roots** (Brendan): a square held for a whole round becomes high ground for you and difficult
- *   ground for your enemies, for the rest of the fight. Asked at the top of each round.
+ * - **Roots** (Brendan): a square held for a whole round becomes difficult ground for your
+ *   enemies, and a square forced movement cannot move you off, for the rest of the fight. Asked
+ *   at the top of each round.
  * - **The Cup Passes** (The Purple): an enemy that ends its own move beside you is Dazed until the
  *   end of its turn. The condition is the mover's own, so it ticks off when that turn ends.
  * - **Nothing Is Scrap** (Engineer): when the fight ends, Corrode and Blunt come off your gear and
@@ -16,6 +17,7 @@
  *
  * Every one of them says so in chat, because a consequence nobody can see is one nobody believes.
  */
+import { allied, sideOf } from "./sides.mjs";
 import { hasRule, ruleName, cupsPassed, squaresWalked } from "./tactic-rules.mjs";
 import { layGround, zonesOn } from "./ground.mjs";
 import { squaresBetween } from "./board.mjs";
@@ -37,7 +39,7 @@ async function layTrail(actor, squares) {
   return layGround(scene, {
     squares, effects: ["difficult"], until: combat.round + 1,
     nextTurn: { combatId: combat.id, combatantId: mine.id, round: combat.round, index: combat.turn },
-    only: "enemies", owner: actor.id, ownerType: actor.type, by: actor.name,
+    only: "enemies", owner: actor.id, ownerType: actor.type, ownerSide: sideOf(actor), by: actor.name,
     name: `${ruleName("trail")} (${actor.name})`
   });
 }
@@ -62,7 +64,13 @@ export async function trailAtTurnStart(actor) {
   return region;
 }
 
-/** The top of a round: a Brendan priest who held one square through the last round puts down roots. */
+/**
+ * The top of a round: a Brendan priest who held one square through the last round puts down roots.
+ * **[RULED 2026-12-31]** A rooted square is difficult ground for the priest's enemies, and forced
+ * movement never moves the priest off it (`heldInPlace`, through `grown`). It used to be high
+ * ground for them too, and high ground only takes away cover from figures, which the engine never
+ * traces: the half did nothing.
+ */
 export async function growRoots(combat, roundStarting) {
   if (!combat?.started || !canvas?.scene) return;
   for (const combatant of combat.combatants) {
@@ -74,20 +82,22 @@ export async function growRoots(combat, roundStarting) {
     const held = was?.combat === combat.id && was.round === roundStarting - 1
       && was.x === doc.x && was.y === doc.y
       && actor.getFlag("cardrpg", "path")?.moved !== `${combat.id}:${was.round}`;
-    await actor.setFlag("cardrpg", "roots", { combat: combat.id, round: roundStarting, x: doc.x, y: doc.y });
+    const grown = was?.combat === combat.id ? [...(was.grown ?? [])] : [];
+    const fresh = held && !grown.some(at => at.x === doc.x && at.y === doc.y);
+    if (fresh) grown.push({ x: doc.x, y: doc.y });
+    await actor.setFlag("cardrpg", "roots", { combat: combat.id, round: roundStarting, x: doc.x, y: doc.y, grown });
     if (!held) continue;
     const already = zonesOn(canvas.scene).some(({ ground, region }) => ground.owner === actor.id
       && ground.name === "roots" && region.shapes?.some(s => s.x === doc.x && s.y === doc.y));
     if (already) continue;
     const squares = squaresWalked(doc, doc, canvas.grid.size);
-    const common = { squares, until: null, owner: actor.id, ownerType: actor.type, by: actor.name };
-    for (const [effects, only] of [[["high"], "owner"], [["difficult"], "enemies"]]) {
-      const region = await layGround(canvas.scene, { ...common, effects, only,
-        name: `${ruleName("roots")} (${actor.name})` });
-      if (region) await region.setFlag("cardrpg", "ground", { ...region.getFlag("cardrpg", "ground"), name: "roots" });
-    }
-    await say(actor, `<strong>${actor.name}</strong> has held this square a whole round: it is high ground `
-      + `for them and difficult ground for their enemies for the rest of the fight (<em>${ruleName("roots")}</em>).`);
+    const common = { squares, until: null, owner: actor.id, ownerType: actor.type, ownerSide: sideOf(actor), by: actor.name };
+    const region = await layGround(canvas.scene, { ...common, effects: ["difficult"], only: "enemies",
+      name: `${ruleName("roots")} (${actor.name})` });
+    if (region) await region.setFlag("cardrpg", "ground", { ...region.getFlag("cardrpg", "ground"), name: "roots" });
+    await say(actor, `<strong>${actor.name}</strong> has held this square a whole round: for the rest of the `
+      + `fight it is difficult ground for their enemies, and forced movement cannot move them off it `
+      + `(<em>${ruleName("roots")}</em>).`);
   }
 }
 
@@ -108,7 +118,7 @@ export async function repairAfterFight(combat) {
     const engineer = combatant.actor;
     if (!hasRule(engineer, "nothingIsScrap")) continue;
     const near = (canvas?.tokens?.placeables ?? []).map(t => t.actor)
-      .filter(a => a && a !== engineer && a.type === engineer.type && squaresBetween(engineer, a) === 1);
+      .filter(a => a && a !== engineer && allied(a, engineer) && squaresBetween(engineer, a) === 1);
     const fixed = [];
     for (const who of [engineer, ...new Set(near)]) {
       for (const item of who.items ?? []) {

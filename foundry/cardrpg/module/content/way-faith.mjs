@@ -1114,15 +1114,16 @@ export const FAITH_TACTICS = {
     "At the start of each round, move any one willing ally 1 square.",
   "The Drum Does Not Stop":
     /* [RULED 2026-12-29] No guard at all, and the engine enforces it (`noGuard`). */
-    "You may never play a Defend or Block half, nor a Block or Parry reaction -- and if you moved "
-    + "toward an enemy this turn, your Strike cannot be answered by a reaction.",
+    "You may never play a Defend or Block half, nor a Block or Parry reaction -- and your Strike "
+    + "against an enemy you moved toward this turn cannot be answered by a reaction.",
   "Nobody Remembers Your Face":
     "The first enemy to attack you each fight draws fate with disadvantage.",
   "Alone and Unafraid":
     "While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you.",
   "Roots":
-    "A square you have stood in for a whole round is high ground for you and difficult ground for "
-    + "your enemies.",
+    /* [RULED 2026-12-31] High ground only takes away cover from figures, which nothing traces. */
+    "A square you have stood in for a whole round is difficult ground for your enemies, and forced "
+    + "movement never moves you off it.",
   "Close Enough to Touch":
     "Moving into a square adjacent to an enemy ignores difficult ground and never sets off a "
     + "reaction.",
@@ -1150,8 +1151,10 @@ export const FAITH_TACTICS = {
   "Nobody Lies Twice":
     "An enemy carrying an opening you put there may not take a reaction against you.",
   "Nobody Falls Beside You":
-    "Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an "
-    + "attack the other makes.",
+    /* [RULED 2026-12-31] Cover from figures is the GM's to declare, so the second half read
+     * nothing; it is a guard the engine can see instead. */
+    "Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has "
+    + "disadvantage against that ally.",
   "The Empty Cell":
     "You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks "
     + "against your will. What your own cloister keeps, you gave.",

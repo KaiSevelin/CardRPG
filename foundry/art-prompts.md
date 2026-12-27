@@ -10714,7 +10714,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Wes
 File: `features/tactics/nobody-falls-beside-you.webp`
 
 ```text
-SUBJECT. "Nobody Falls Beside You" — Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes. · The Tactic of Shieldsworn. A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.
+SUBJECT. "Nobody Falls Beside You" — Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally. · The Tactic of Shieldsworn. A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10846,7 +10846,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of G
 File: `features/tactics/roots.webp`
 
 ```text
-SUBJECT. "Roots" — A square you have stood in for a whole round is high ground for you and difficult ground for your enemies. · The Tactic of Brendan. A priest's boots sunk ankle-deep in earth that has grown up around them, roots coiling over the toes.
+SUBJECT. "Roots" — A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. · The Tactic of Brendan. A priest's boots sunk ankle-deep in earth that has grown up around them, roots coiling over the toes.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10870,7 +10870,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/the-alley.webp`
 
 ```text
-SUBJECT. "The Alley" — While both your hands are empty, an enemy adjacent to you may not Move away except by forced movement. · The Tactic of Street Fighter. A street fighter with bare raised fists in a narrow alley, a cornered thug's back against the wall.
+SUBJECT. "The Alley" — While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. · The Tactic of Street Fighter. A street fighter with bare raised fists in a narrow alley, a cornered thug's back against the wall.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10930,7 +10930,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sla
 File: `features/tactics/the-dead-are-furniture.webp`
 
 ```text
-SUBJECT. "The Dead Are Furniture" — Corpses are cover for you and difficult ground for your enemies. · The Tactic of Necromancy. A necromancer crouched behind a heap of fallen bodies as if behind a wall, arrows sticking out of the dead.
+SUBJECT. "The Dead Are Furniture" — While a corpse lies adjacent to you, you are in cover against ranged attacks, and corpses are difficult ground for your enemies. · The Tactic of Necromancy. A necromancer crouched behind a heap of fallen bodies as if behind a wall, arrows sticking out of the dead.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10942,7 +10942,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of L
 File: `features/tactics/the-door.webp`
 
 ```text
-SUBJECT. "The Door" — An enemy adjacent to you that would move to another square adjacent to you must stop instead. You do not pin them; you stop them getting past. · The Tactic of Guardian. A guardian planted across a doorway with a shield, an enemy's shoulder stopped dead against its rim.
+SUBJECT. "The Door" — An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop them getting past. · The Tactic of Guardian. A guardian planted across a doorway with a shield, an enemy's shoulder stopped dead against its rim.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10954,7 +10954,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/the-drum-does-not-stop.webp`
 
 ```text
-SUBJECT. "The Drum Does Not Stop" — You may never play a Defend or Block half, nor a Block or Parry reaction -- and if you moved toward an enemy this turn, your Strike cannot be answered by a reaction. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
+SUBJECT. "The Drum Does Not Stop" — You may never play a Defend or Block half, nor a Block or Parry reaction -- and your Strike against an enemy you moved toward this turn cannot be answered by a reaction. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 

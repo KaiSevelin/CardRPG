@@ -288,7 +288,7 @@ export async function applyFear(actor, card) {
   // The furthest of them, so the flight is the best step available rather than an arbitrary one.
   const to = legal.reduce((a, b) =>
     (cheb(b.x, b.y, from.x, from.y) > cheb(a.x, a.y, from.x, from.y) ? b : a));
-  await token.document.update({ x: to.x, y: to.y });
+  await token.document.update({ x: to.x, y: to.y }, { cardrpgPlaced: true });
   await say(`1 square away from <strong>${from.document.name}</strong>. A replacement card is `
     + `drawn &mdash; what this costs is the square.`);
 }

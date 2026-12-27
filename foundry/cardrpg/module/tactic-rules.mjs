@@ -17,6 +17,7 @@
  * Pure questions, no writes, except for the two records a Tactic keeps of the fight: who has
  * already attacked the Fagar priest, and who the poisoner has put a condition on.
  */
+import { opposed, allied } from "./sides.mjs";
 import { CARDRPG } from "./config.mjs";
 import { squaresBetween } from "./board.mjs";
 import { groundFor } from "./ground.mjs";
@@ -41,8 +42,8 @@ function figures() {
   return out;
 }
 
-const enemiesOf = actor => figures().filter(o => o !== actor && o.type !== actor?.type && living(o));
-const alliesOf = actor => figures().filter(o => o !== actor && o.id !== actor?.id && o.type === actor?.type && living(o));
+const enemiesOf = actor => figures().filter(o => o !== actor && opposed(o, actor) && living(o));
+const alliesOf = actor => figures().filter(o => o !== actor && o.id !== actor?.id && allied(o, actor) && living(o));
 const within = (list, of, n) => list.filter(o => { const d = away(of, o); return d !== null && d <= n; });
 const adjacentEnemies = actor => within(enemiesOf(actor), actor, 1);
 const adjacentAllies = actor => within(alliesOf(actor), actor, 1);
@@ -71,7 +72,7 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
   const out = { advantage: [], disadvantage: [], cover: "", ignoresCover: "", cancels: "" };
   if (!actor) return out;
   const say = key => ruleName(key);
-  const enemy = target && target.type !== actor.type;
+  const enemy = target && opposed(target, actor);
   const reaching = ranged || area || cast;
 
   if (target && enemy) {
@@ -112,11 +113,17 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
     if (hasRule(target, "aloneUnafraid") && !within(alliesOf(target), target, 2).length) {
       out.disadvantage.push(`${say("aloneUnafraid")}: no ally within 2 of ${target.name}`);
     }
+    /* [RULED 2026-12-31] Nobody Falls Beside You: an enemy beside the Shieldsworn has
+     * disadvantage against the ally beside them. */
+    const sworn = adjacentAllies(target).find(o => hasRule(o, "nobodyFalls") && (away(actor, o) ?? 2) <= 1);
+    if (sworn) out.disadvantage.push(`${say("nobodyFalls")}: ${sworn.name} stands beside ${target.name} and you`);
     if (hasRule(target, "nobodyKnows") && (ranged || cast) && movedThisRound(target)) {
       out.disadvantage.push(`${say("nobodyKnows")}: ${target.name} has Moved this round`);
     }
     if (ranged || area) {
       if (hasRule(target, "furthestForward") && furthestForward(target)) out.cover = say("furthestForward");
+      /* [RULED 2026-12-31] The Dead Are Furniture: a corpse beside the necromancer is cover. */
+      if (hasRule(target, "deadFurniture") && corpseBeside(target)) out.cover = say("deadFurniture");
       const vax = vaxLine(target);
       if (vax) out.cover = say("lineOfVax");
     }
@@ -126,6 +133,47 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
   const bard = enemiesOf(actor).find(o => hasRule(o, "commentary") && (away(actor, o) ?? Infinity) <= 3);
   if (bard) out.cancels = `${say("commentary")}: ${bard.name} is within 3`;
   return out;
+}
+
+/**
+ * **A condition Cast is an attack, and the Tactics see it.**  **[RULED 2026-12-31]**
+ *
+ * A Cast that only lays a condition draws nothing for its caster: the target saves. So every
+ * Tactic that moves an attack's draw moves the save instead, the way the engine already turns the
+ * caster's enemy-adjacent disadvantage into the target's advantage (`resolveCondition`): the
+ * attacker's advantage is the target's disadvantage, the target's Tactic disadvantage is its
+ * advantage, and *The Running Commentary* still takes the attacker's away last.
+ */
+export function conditionSaveTactics(actor, target, { cast = false } = {}) {
+  const t = attackTactics(actor, target, { cast, verb: "" });
+  const helps = [...t.disadvantage];
+  let hurts = [...t.advantage];
+  const notes = [];
+  if (hurts.length && t.cancels) { notes.push(t.cancels); hurts = []; }
+  return { helps, hurts, notes };
+}
+
+/**
+ * **The two Tactics that read every fate draw, read on a save.**  **[RULED 2026-12-31]**
+ *
+ * *The Long Odds* and *The Running Commentary* say *draws fate*, not *attacks*, so a save in a
+ * fight is theirs too: the Gambler saves with advantage while two or more enemies are beside them,
+ * and a figure within 3 of an enemy Bard loses any advantage on its save.
+ */
+export function saveTactics(actor) {
+  const out = { advantage: "", cancels: "" };
+  if (!actor || !fightId()) return out;
+  if (hasRule(actor, "longOdds") && adjacentEnemies(actor).length >= 2) {
+    out.advantage = `${ruleName("longOdds")}: two or more enemies beside ${actor.name}`;
+  }
+  const bard = enemiesOf(actor).find(o => hasRule(o, "commentary") && (away(actor, o) ?? Infinity) <= 3);
+  if (bard) out.cancels = `${ruleName("commentary")}: ${bard.name} is within 3`;
+  return out;
+}
+
+/** Whether a fallen figure lies beside this one. */
+function corpseBeside(who) {
+  return figures().some(o => o !== who && o.id !== who.id && !living(o) && (away(who, o) ?? 2) <= 1);
 }
 
 /** Whether no ally of the Scout's stands nearer the Scout's nearest enemy than the Scout does. */
@@ -153,7 +201,7 @@ export async function noteAttacked(actor, targets = []) {
   const fight = fightId();
   if (!fight || !actor) return;
   for (const target of targets) {
-    if (!hasRule(target, "firstAttacker") || target.type === actor.type) continue;
+    if (!hasRule(target, "firstAttacker") || !opposed(target, actor)) continue;
     if (target.getFlag?.("cardrpg", "firstAttacked") === fight) continue;
     await target.setFlag("cardrpg", "firstAttacked", fight);
   }
@@ -168,7 +216,7 @@ function poisonedBy(poisoner) {
 /** A condition has landed: the Patient Hand remembers whom it landed on. */
 export async function notePoisoned(actor, target) {
   const fight = fightId();
-  if (!fight || !hasRule(actor, "patientHand") || !target || target.type === actor.type) return;
+  if (!fight || !hasRule(actor, "patientHand") || !target || !opposed(target, actor)) return;
   const ids = poisonedBy(actor);
   if (ids.includes(target.id)) return;
   await actor.setFlag("cardrpg", "patientHand", { fight, ids: [...ids, target.id] });
@@ -183,7 +231,7 @@ export const castsInMelee = actor => hasRule(actor, "bloodNearest");
 
 /** Why this figure cannot single out that one at all, or "". */
 export function cannotTarget(actor, target, { verb = "" } = {}) {
-  if (!actor || !target || target.type === actor.type) return "";
+  if (!actor || !target || !opposed(target, actor)) return "";
   if (verb === "strike" && hasRule(actor, "noCloseStrike") && (away(actor, target) ?? 2) <= 1) {
     return `${ruleName("noCloseStrike")}: ${actor.name} may not Strike an adjacent enemy.`;
   }
@@ -206,7 +254,7 @@ export const reachesAnyAlly = actor => hasRule(actor, "airGoes");
 
 /** Why the reacting figure may not answer that opponent at all, or "". */
 export function silenced(reactor, opponent) {
-  if (!reactor || !opponent || reactor.type === opponent.type) return "";
+  if (!reactor || !opponent || !opposed(reactor, opponent)) return "";
   if (hasRule(opponent, "nobodyLies")) {
     const opening = (reactor.system?.activeConditions ?? reactor.system?.conditions ?? [])
       .find(c => CARDRPG.openings.includes(c.key) && c.creatorId === opponent.id);
@@ -256,7 +304,17 @@ export function heldInPlace(target) {
   if (vax) return `${ruleName("lineOfVax")}: ${vax === target ? target.name : vax.name} holds the line`;
   const sworn = beside.find(ally => hasRule(ally, "nobodyFalls"));
   if (sworn) return `${ruleName("nobodyFalls")}: ${target.name} stands beside ${sworn.name}`;
+  /* [RULED 2026-12-31] Roots: nothing moves a Brendan priest off a square they have rooted. */
+  if (hasRule(target, "roots") && rooted(target)) return `${ruleName("roots")}: ${target.name} has put down roots here`;
   return "";
+}
+
+/** Whether a figure stands on a square it has rooted this fight (tactic-board `growRoots`). */
+function rooted(who) {
+  const record = who?.getFlag?.("cardrpg", "roots");
+  /* The document, not the placeable: a token not drawn yet still stands where it stands. */
+  const doc = who?.getActiveTokens?.(false, true)?.[0];
+  return !!doc && record?.combat === fightId() && (record.grown ?? []).some(at => at.x === doc.x && at.y === doc.y);
 }
 
 /** Why this condition does not land on this figure right now, or "". */
@@ -279,7 +337,7 @@ export function keepsOff(target, key) {
 export function bindsOwnRemoval(actor, target, condition) {
   if (!actor || !target || actor !== target && actor.id !== target.id) return "";
   const maker = figures().find(o => o.id === condition?.creatorId) ?? globalThis.game?.actors?.get?.(condition?.creatorId);
-  if (!maker || maker.type === target.type || !hasRule(maker, "bindingTerms")) return "";
+  if (!maker || !opposed(maker, target) || !hasRule(maker, "bindingTerms")) return "";
   return `${ruleName("bindingTerms")}: ${maker.name} put it there, and ${target.name} cannot take it off themselves`;
 }
 
@@ -290,6 +348,34 @@ export function bindsOwnRemoval(actor, target, condition) {
 /** The Purple priests a mover has just ended its own move beside. */
 export function cupsPassed(mover, square) {
   return enemiesOf(mover).filter(o => hasRule(o, "cupPasses") && (away(square, o) ?? 2) <= 1);
+}
+
+/**
+ * **What a Guardian or a Street Fighter does to a move.**  **[RULED 2026-12-31]**
+ *
+ * *The Door*: an enemy that begins its move beside a Guardian ends that move the moment it enters
+ * another square beside them, so the answer is the square it stops on. *The Alley*: an enemy beside
+ * a Street Fighter whose hands are both empty may not leave the squares beside them, so the move is
+ * refused. Forced movement is neither's business, and the caller does not ask for it. `from` and
+ * `to` are token positions; `size` is the grid's.
+ */
+export function holdsTheWay(mover, from, to, size) {
+  if (!mover || !from || !to || !fightId()) return null;
+  const foes = enemiesOf(mover);
+  const besideAt = (point, o) => (away(point, o) ?? 2) <= 1;
+  const alley = foes.find(o => hasRule(o, "theAlley") && o.system?.handsUsed === 0
+    && besideAt(from, o) && !besideAt(to, o));
+  if (alley) {
+    return { refuse: true, why: `${ruleName("theAlley")}: ${mover.name} may not leave the squares beside ${alley.name}` };
+  }
+  const doors = foes.filter(o => hasRule(o, "theDoor") && besideAt(from, o));
+  if (!doors.length) return null;
+  const walked = squaresWalked(from, to, size).slice(1);
+  const stop = walked.find(r => doors.some(o => besideAt({ x: r.x, y: r.y }, o)));
+  if (!stop || (stop.x === to.x && stop.y === to.y)) return null;
+  const door = doors.find(o => besideAt({ x: stop.x, y: stop.y }, o));
+  return { stop: { x: stop.x, y: stop.y },
+    why: `${ruleName("theDoor")}: ${mover.name} stops beside ${door.name} and gets no further` };
 }
 
 /** The squares on the straight run between two token positions, both ends included. */

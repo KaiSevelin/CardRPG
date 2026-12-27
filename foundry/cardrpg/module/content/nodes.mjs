@@ -1150,6 +1150,7 @@ export const NODES = [
     title: "Executioner", axis: "Tempo", resource: "halves",
     signature: "Cleave to the Bone", tactic: "No Second Thought",
     grants: { skill: ["The Reputation"], feature: "Cleave to the Bone" },
+    tacticGrants: { rules: ["secondThought"] },
     lore:
       "One blow, delivered correctly, to something that is already finished. The "
       + "Executioner is the most unpleasant title on offer here and it is deliberately not a "
@@ -1200,6 +1201,7 @@ export const NODES = [
     title: "Guardian", axis: "Reactions", resource: "a slot kept free",
     signature: "The Wall", tactic: "The Door",
     grants: { feature: "The Wall" },
+    tacticGrants: { rules: ["theDoor"] },
     lore:
       "Standing in a doorway. The Guardian is not a defender of people but of a *place*, and the "
       + "difference is the whole title.\n\nYou pay in **a slot kept free**, the same price as the "
@@ -1401,6 +1403,7 @@ export const NODES = [
     title: "Street Fighter", axis: "Control", resource: "a weapon's value",
     signature: "Get a Grip", tactic: "The Alley",
     grants: { card: "Get a Grip", feature: "Bare-Knuckle" },
+    tacticGrants: { rules: ["theAlley"] },
     lore:
       "No lance, no line, no crowd. The Street Fighter wins in an alley against somebody better "
       + "equipped, which is a different skill from winning a battle.\n\nThe resource is **a weapon's "
