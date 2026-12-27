@@ -1,4 +1,5 @@
 import { opposed } from "./sides.mjs";
+import { cannotAct } from "./can-act.mjs";
 import { CARDRPG } from "./config.mjs";
 import { usableEquipment } from "./equipment.mjs";
 import { carries, resolveCondition, tokenLineBlocked } from "./resolve.mjs";
@@ -35,7 +36,7 @@ function validate({ sceneId, sourceId, targetId, itemId }, user) {
   const source = scene.tokens.get(sourceId);
   const target = scene.tokens.get(targetId);
   const actor = source?.actor;
-  if (!actor?.testUserPermission(user, "OWNER") || actor.system.noTurn || !visibleEnemy(source, target)) {
+  if (!actor?.testUserPermission(user, "OWNER") || cannotAct(actor) || !visibleEnemy(source, target)) {
     return null;
   }
   const item = actor.items.get(itemId);

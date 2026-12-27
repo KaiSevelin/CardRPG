@@ -67,6 +67,7 @@ import {
   contentDocument, contentEntry, contentEntryById, contentEntryForDocument
 } from "./catalogue.mjs";
 import { allStacks, deckOf } from "./decks/stacks.mjs";
+import { handFree, resolveHandFreeStep } from "./steps.mjs";
 import { liftCondition, resolveCondition, resolveGearEffect, facingOf
 } from "./resolve.mjs";
 
@@ -433,12 +434,14 @@ export async function runTriggers(actor, slate, at, { targets = [] } = {}) {
      * it can see that `enemiesInRange` on a row is still the card vocabulary's and still ignored.
      */
     const landOn = step.targets === "self" ? [actor] : (targets.length ? targets : [actor]);
-    for (const target of landOn) {
-      if (step.condition) {
-        await resolveCondition(actor, { step, target, creatorId: slate.id });
-      } else {
-        await resolveGearEffect(actor, { step, target, source: slate.name });
-      }
+    /* [BUILT 2026-12-27] Through the one hand-free door (steps.mjs), on the figures the moment
+     * chose: a row's condition, its Tainting and its heal are the tray's own. A row's heal stays
+     * flat, as a potion's is (*The Hungry Blade*, ruled 2026-12-26). */
+    if (handFree(step)) {
+      await resolveHandFreeStep(actor, step,
+        { targets: landOn, source: slate, chosen: true, creatorId: slate.id, flat: true });
+    } else {
+      for (const target of landOn) await resolveGearEffect(actor, { step, target, source: slate.name });
     }
     /* One charge for the row, not one per target: a wand that darts everybody it hit spent one
      * charge doing it, which is what `max` on the row means. */

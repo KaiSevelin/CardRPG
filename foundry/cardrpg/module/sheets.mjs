@@ -260,7 +260,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
        * it is worked out now rather than read off the slate.
        */
       spells: spells.map(slate => {
-        const timing = slate.system.effect?.timing ?? "";
+        const timing = CARDRPG.timingOf(slate);
         const rule = timing ? CARDRPG.timings[timing] : null;
         /*
          * **A reaction spell's priority is printed on its own row.**  **[BUILT 2026-12-05]**

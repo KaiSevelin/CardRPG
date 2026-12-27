@@ -28,6 +28,7 @@ import { doseRisk, takeDose, toxicity } from "./challenges/toxicity.mjs";
 import { applyHarm, resolveWound, roomForInjury } from "./harm.mjs";
 import { dyingState } from "./dying.mjs";
 import { afflictionKeyFor } from "./afflictions.mjs";
+import { cannotAct } from "./can-act.mjs";
 export { DROPPED, injuryCategoriesTaken, openInjuryCategories, resolveInjury, resolveWound, roomForInjury }
   from "./harm.mjs";
 import {
@@ -75,7 +76,6 @@ import {
 export { movedThisTurn, noteMoved };
 import { slateData } from "./setup.mjs";
 import { carriedBonus, itemMeets } from "./data/fields.mjs";
-import { askForHelp, checkScope, skillToolBonus } from "./checks.mjs";
 import {
   drawFate, deckOf, uprightCards, discardCards, cardName, addFateCards, moveRandom, move,
   /* A Read is an order, so it needs the top of a stack and a way to put cards back in one -- and
@@ -85,7 +85,6 @@ import {
   spendStamina,
   available,
   applyFear, removeCard, intruderStack, allStacks, harmCardData, critStacks, trapStacks,
-  deadIntent,
   addFateCards as addFate,
   catchBreath, canCatchBreath
 } from "./decks.mjs";
@@ -344,7 +343,7 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
 /**
  * Feature bonuses to a skill check: step 3 of skill-rules 2.
  *
- * **The step existed and could never contribute anything.** `resolveCheck` called
+ * **The step existed and could never contribute anything.** The first check engine called
  * `collectBonuses(actor, approach, item)`, and that function matches on `bonus.verb` -- whose
  * schema `choices` are the six core verbs. The six verbs and the six approaches are **disjoint
  * vocabularies**, so `bonus.verb === "wits"` is not merely false today, it is unreachable: no
@@ -4450,22 +4449,20 @@ export function defencesAgainst({
  * and `noSecondary` had no reader either.
  */
 export function refusesAction(actor, { half = null, what = "that" } = {}) {
-  const system = actor?.system;
-  if (!system) return false;
+  /* [BUILT 2026-12-27] The question is `cannotAct` (can-act.mjs), asked quietly wherever a button
+   * greys or a request is dropped; this is that answer, said out loud. */
+  const refused = cannotAct(actor, { half });
+  if (!refused) return false;
   const named = key => CARDRPG.conditions[key]
     ? (game.i18n?.localize(CARDRPG.conditions[key].label) ?? key) : key;
-  /* Which condition to blame, read off the flag rather than a name: Unconscious stops a turn too,
-   * and a message hard-coded to Halted would lie about it. */
-  const blame = flag => (system.activeConditions ?? [])
-    .map(c => c.key).find(key => CARDRPG.conditions[key]?.[flag]);
 
-  if (system.noTurn) {
-    ui.notifications?.warn(`${actor.name} is ${named(blame("blocksTurn"))}: the whole turn does `
+  if (refused.why === "turn") {
+    ui.notifications?.warn(`${actor.name} is ${named(refused.condition)}: the whole turn does `
       + `not happen, so ${what} cannot be played.`);
     return true;
   }
-  if (half === "secondary" && system.noSecondary) {
-    ui.notifications?.warn(`${actor.name} is ${named(blame("blocksSecondary"))} and loses the `
+  if (refused.why === "secondary") {
+    ui.notifications?.warn(`${actor.name} is ${named(refused.condition)} and loses the `
       + `secondary half, so ${what} cannot be played there.`);
     return true;
   }
@@ -4489,13 +4486,9 @@ export function refusesAction(actor, { half = null, what = "that" } = {}) {
    * comes back when the deck next runs out. *Can't be played. Discard at the end of your turn* is
    * the Wound's printed line, and for a creature the engine was already saying it.
    */
-  const dead = deadIntent(actor);
-  if (dead) {
-    ui.notifications?.warn(`${actor.name} drew ${dead.name} as its intent: a creature holds no `
-      + `hand, so a dead card costs it the turn. ${what} cannot be played this round.`);
-    return true;
-  }
-  return false;
+  ui.notifications?.warn(`${actor.name} drew ${refused.card.name} as its intent: a creature holds no `
+    + `hand, so a dead card costs it the turn. ${what} cannot be played this round.`);
+  return true;
 }
 
 /**
@@ -4533,7 +4526,7 @@ export function alliesOf(actor, { within = null } = {}) {
 export function alliedMoveAmount(ally, distance) {
   const system = ally.system;
   const moveIcon = CARDRPG.verbs.move.icon;
-  if (system.noTurn || !(system.health?.value > 0)
+  if (cannotAct(ally) || !(system.health?.value > 0)
       || (system.activeConditions ?? []).some(c => CARDRPG.conditions[c.key]?.blocks?.includes(moveIcon))) return 0;
   return system.moveAsPlayed?.(distance).played ?? distance;
 }
@@ -4794,7 +4787,9 @@ export async function bookDelayed(actor, { step = {}, targets = [], source = nul
     targets: step.targets ?? "",
     range: step.range ?? null,
     who: targets.map(t => t?.id).filter(Boolean),
-    turnsLeft: turns
+    turnsLeft: turns,
+    /* [BUILT 2026-12-27] The whole step, so whatever it does is done when it comes due. */
+    step: { ...step, delay: null }
   };
   const queue = [...(actor.getFlag?.("cardrpg", DUE) ?? []), booked];
   await actor.setFlag("cardrpg", DUE, queue);
@@ -4808,26 +4803,19 @@ export async function bookDelayed(actor, { step = {}, targets = [], source = nul
 }
 
 /**
- * **The verbs a booked step can perform by itself when it comes due**, and it is one.
+ * **What a booked step performs when it comes due: whatever it would have performed now.**
+ * **[BUILT 2026-12-27]**
  *
- * Deliberately a list of one rather than a general dispatcher. The step dispatcher lives in the
- * tray, where it belongs -- it needs the hand, the staged halves and the equipped items -- and a
- * second copy of it here, running two turns later with none of that in scope, would be the kind of
- * duplication this project keeps paying for. So what the clock performs is what needs nothing but
- * an actor and a number, and everything else is announced in its own words at the right moment,
- * for a person to perform. That is the same division ground makes for a shape nobody can place.
+ * This was a list of one verb, heal, because the step dispatcher lived in the tray. The verbs that
+ * need no hand live in steps.mjs now, so the clock asks the same door the tray does: a booked
+ * condition lands, a booked Block is raised, a booked heal mends. A step that needs the hand -- a
+ * Strike two turns from now -- or is only prose is announced in its own words, for a person.
+ * A booking from before the step was kept is read back from its own fields.
  */
-const DUE_VERBS = {
-  heal: async (actor, booked) => {
-    const who = healTargets(actor, booked);
-    /* `(healer, { target })`, so the line in chat is spoken by whoever cast it rather than by the
-     * person being mended -- which matters most for the card that mends somebody else. */
-    for (const target of who.length ? who : [actor]) {
-      await resolveHeal(actor, { amount: booked.param ?? 0, target, source: booked.name });
-    }
-    return who.map(t => t.name).join(", ") || actor.name;
-  }
-};
+const bookedStep = booked => booked.step ?? { verb: booked.verb ?? "", param: booked.param ?? null,
+  text: booked.text ?? "", targets: booked.targets ?? "", range: booked.range ?? null };
+const bookedFigures = ids => ids.map(id => canvas?.tokens?.placeables?.find(t => t.actor?.id === id)?.actor
+  ?? game.actors?.get(id)).filter(Boolean);
 
 /**
  * **One of the caster's turns has started: take one off everything booked, and resolve what is
@@ -4848,8 +4836,10 @@ export async function resolveDue(actor) {
       continue;
     }
     fired++;
-    const perform = DUE_VERBS[booked.verb];
-    const did = perform ? await perform(actor, booked) : "";
+    const { resolveHandFreeStep } = await import("./steps.mjs");
+    const reached = await resolveHandFreeStep(actor, { ...bookedStep(booked), delay: null },
+      { targets: bookedFigures(booked.who ?? []), source: { name: booked.name } });
+    const did = reached?.map(t => t.name).join(", ") ?? "";
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor }),
       content: `<div class="cardrpg"><p>${booked.name ? `<em>${booked.name}</em>` : "A step"} comes `
@@ -5052,7 +5042,7 @@ export function castWith(effect, step) {
  * @returns {string} "" when the moment allows it, otherwise the barring rule's own flag.
  */
 export function timingBars(actor, slate) {
-  const timing = slate?.system?.effect?.timing ?? "";
+  const timing = CARDRPG.timingOf(slate);
   const rule = timing ? CARDRPG.timings[timing] : null;
   if (!rule) return "";
   const fight = game.combat?.started ? game.combat : null;
@@ -5066,7 +5056,7 @@ export function timingBars(actor, slate) {
 export function refusesTiming(actor, slate, { what = "that" } = {}) {
   const bars = timingBars(actor, slate);
   if (!bars) return false;
-  const timing = slate?.system?.effect?.timing ?? "";
+  const timing = CARDRPG.timingOf(slate);
   const label = game.i18n?.localize(CARDRPG.timings[timing]?.label) ?? timing;
 
   if (bars === "notInFight") {
@@ -6417,30 +6407,6 @@ async function drinkBorrowedDawn(item, actor, stagedDose) {
 export const CHECK_SWING = 2;
 
 /**
- * **What a trained hand cannot do, which is fumble the thing it has done ten thousand times.**
- * [BUILT 2026-11-15]
- *
- * A training was worth exactly one thing before this: it lifted the cap on a tool that named it.
- * That is a real reward and it is a narrow one -- it needs an object, and **ten of the sixteen
- * trainings a node can teach reach no object at all**. Nine of those ten never will: riding,
- * oratory, sleight of hand and the rest are *practices*, and there is no catalogue entry for
- * having done a thing for years. They were rewards that moved no number anywhere.
- *
- * A floor needs no object. On a check your training covers, the card you play **counts as at
- * least 2** -- so a training is worth most on the hand you did not want, which is the right shape
- * for competence. It is not a bonus and it does not stack with one: it cannot lift a 2 or a 3, so
- * a specialist's good hand plays exactly as it did and only their bad hand changes.
- *
- * **Two, and not three.** Three would make a trained character's every card their best card and
- * the deck stop mattering; two removes the disaster -- holding nothing but a 1 for the approach
- * that was called -- without touching the ceiling. The deck is still the thing you build.
- *
- * It does not rescue an improvised check. Drawing from an empty deck is fatigue (skill-rules 1),
- * and having once been taught something is not a card in your hand.
- */
-export const SKILL_FLOOR = 2;
-
-/**
  * **What the drawn card is worth to a check or a save.**  **[BUILT 2026-12-01]**
  *
  * `(value ?? 0) * CHECK_SWING`, and nought for a Critical or a Miss because those are decided by
@@ -6491,10 +6457,6 @@ export function checkOutcome(margin, special = "") {
   return margin >= 0 ? "success" : "fail";
 }
 
-function checkDrawMode(advantage, disadvantage) {
-  return Number(Boolean(advantage)) - Number(Boolean(disadvantage));
-}
-
 import { saveTargets, hasSave, harderSave } from "./challenges/approaches.mjs";
 /* A trap that prints no save of its own is dodged or slipped: Agility 3 or Shadow 4. */
 const TRAP_SAVES = Object.freeze({ agility: 3, shadow: 4 });
@@ -6511,240 +6473,6 @@ export async function resolveFateCheck(actor, { score, dc, mode = 0, why = "" })
   const result = score + swing;
   const margin = result - dc;
   return { used, softened, special, swing, result, margin, outcome: checkOutcome(margin, special) };
-}
-
-/**
- * Resolve a skill check (skill-rules 2), which nothing has ever done.
- *
- * The whole skill side was written out in full and never built: six approaches, four difficulties,
- * four results, tools, training, push and help -- and not one line of code. This is the arithmetic
- * that document specifies, in the order it specifies:
- *
- *   1. the card's value for this approach
- *   2. the item's bonus, as printed (core-rules 5, *Bonus groups*)
- *   3. feature bonuses, through the same `collectBonuses` an attack uses
- *   4. push: a second card of the SAME approach adds its value
- *   5. help: +1 from an ally, +2 when their card shares the approach
- *   6. one fate card, with advantage or disadvantage
- *
- * **The four results are a band, not a threshold**, and that is the part worth getting right: a
- * Partial is one or two below, a Fail is three or more below OR a Miss, and a Critical is the fate
- * card rather than the total. The document gives the odds those bands produce; the bands are what
- * the engine owes it.
- *
- * `improvise` is the empty-deck case: value 0 with disadvantage, so a character with nothing left
- * can still act (skill-rules 1, Fatigue).
- *
- * @returns {object} `{ total, dc, result, margin }`
- */
-export async function resolveCheck(actor, {
-  approach, dc = CARDRPG.difficulties.normal, card = null, push = null, help = null,
-  item = null, mode = 0, improvise = false, training = "", useEdge = false, scope = checkScope()
-} = {}) {
-  if (!actor || !approach) return null;
-  /* A check is an action of the turn like any other. An ANSWER to somebody else's check is not,
-   * and `answerCheck` does not come through here. */
-  if (refusesAction(actor, { what: "a check" })) return null;
-
-  const printed = improvise ? 0 : (card?.system?.worth?.(approach) ?? null);
-  if (printed === null && !improvise) {
-    ui.notifications.warn(
-      `${cardName(card) || "That card"} is not a ${game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach)} card.`);
-    return null;
-  }
-
-  /*
-   * **The floor, and the table decides whether it applies.**  [BUILT 2026-11-15]
-   *
-   * `training` is a claim, not a lookup. The engine can tell whether a character HOLDS a training
-   * -- the tray only offers the ones on `learned.trainings` -- and it cannot tell whether
-   * *lockpicks* covers the lock in front of them, because that is a sentence about the fiction.
-   * So the arithmetic is the engine's and the question is the GM's, which is the same split the
-   * tool already works under: *Shadow +2 (locks and mechanisms)* is chosen automatically and
-   * stays clearable, because it is not a bonus to every Shadow check.
-   *
-   * The claim is printed under the result in the words the player chose, for the reason the note
-   * below it gives: a claim the table cannot see is the only kind that could be abused.
-   */
-  const floored = !improvise && !!training && printed < SKILL_FLOOR;
-  const base = floored ? SKILL_FLOOR : printed;
-
-  /* An item helps with the approach it names and adds what it prints. The untrained cap went with
-   * training (2026-12-25): practice is a skill tag now, and a tag earns advantage, never a number. */
-  const { value: toolBonus } = skillToolBonus(actor, item, approach);
-
-  /* Push: a second card of the same approach. A wild serves, which is what a wild is for. */
-  const pushed = push?.system?.worth?.(approach) ?? 0;
-
-  /*
-   * Step 3, which until now read `bonus.verb` against an approach and so could never answer. See
-   * `collectSkillBonuses`: the verb and approach vocabularies do not overlap, and the schema will
-   * not let them.
-   */
-  const features = collectSkillBonuses(actor, approach);
-  /*
-   * **The help is priced from the ally's card, not handed in as a number.**  **[BUILT 2026-12-06]**
-   *
-   * skill-rules 2: *+1, or +2 if their card has the same approach*. `help` is the claim -- which
-   * ally, and which of their cards -- so the figure is derived here and a player cannot claim the
-   * two by choosing it from a dropdown. A claim with no card in it is worth nothing, which is
-   * what an unanswered Help is.
-   */
-  const helper = await askForHelp(actor, help, approach, scope);
-  const helped = helper?.bonus ?? 0;
-  const before = base + toolBonus + pushed + helped + features.total;
-
-  /* Why the draw was what it was, printed under the result the way an attack prints its own. */
-  const reasons = [];
-  if (training) {
-    reasons.push(`trained in ${training}`
-      + (floored ? `, so the card counts as ${SKILL_FLOOR}` : ""));
-  }
-  /*
-   * **The card's own clause, claimed rather than applied.**  [BUILT 2026-11-15]
-   *
-   * A skill card's `edge` is prose -- *ask the GM one yes-or-no question about the scene* -- and
-   * nothing in an engine resolves that. It never needed to. What it needed was to be **said at
-   * the moment it is claimed**, in front of the person who rules on it, instead of sitting on a
-   * card face hoping somebody reads it.
-   *
-   * So this changes no number and is not meant to. It puts the sentence in the chat line beside
-   * the result, which is where the GM is already looking.
-   *
-   * Not to be confused with `readEdge`, which is this game's OTHER edge: the advantage a player
-   * argues for. Two things wear the word -- the rules call a skill card's clause its Edge and the
-   * HUD control is labelled Disadvantage / Normal / Advantage -- so they never collide in front
-   * of a player, only here.
-   */
-  const clause = card?.system?.edge ?? "";
-  if (clause) reasons.push(`${useEdge ? "edge claimed" : "this card's edge"} \u2014 ${clause}`);
-
-  /*
-   * **The GM's call and the player's claim, settled the same way a combat draw settles them.**
-   *
-   * A call can print *advantage* (skill-rules 2 step 1) and a player can claim one from a tag they
-   * can argue for (skill-rules 7), and the two meet here. Not summed: advantage does not stack, so
-   * two of them is one, and one of each cancels -- the same arithmetic `advantageFor` does for
-   * combat, written out rather than borrowed because that function is about targets and cover and
-   * has nothing to say about a check.
-   *
-   * Improvising still overrules both. Drawing from an empty deck is not a circumstance anybody
-   * argues their way out of (skill-rules 1, Fatigue).
-   */
-  const claimed = readEdge(actor);
-  if (claimed) reasons.push(edgeLine(claimed));
-  /*
-   * **And the third source: what the character is carrying.**  [BUILT 2026-11-15] Heckled says
-   * *you draw fate with disadvantage* and this is the other place fate is drawn. See
-   * `conditionSway`, which both halves of the game now read.
-   */
-  const carried = conditionSway(actor, { approach });
-  reasons.push(...carried.labels.map(label => `checking while ${label}`));
-  /*
-   * **Two booleans, like the combat side**, rather than the signed sum this used to take.
-   *
-   * With two sources the two spellings agree and the sum was the shorter one. With three they
-   * part company: `sign(1 + 1 - 1)` is **advantage**, which would let a call and a claim outvote
-   * a condition -- and *advantage does not stack* is the rule, so two of a thing cannot outweigh
-   * one of the other. Any advantage and any disadvantage cancel, however many of each there are.
-   */
-  const up = Math.sign(mode) > 0 || claimed?.mode > 0 || carried.advantage;
-  const down = Math.sign(mode) < 0 || claimed?.mode < 0 || carried.disadvantage;
-  if (up && down) reasons.push("advantage and disadvantage cancel");
-  const draw = improvise ? -1 : checkDrawMode(up, down);
-  const { used, softened, special, swing, result, margin, outcome: rolledOutcome } =
-    await resolveFateCheck(actor, {
-      score: before, dc, mode: draw,
-      why: `${game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach)} check`
-        + (improvise ? ", improvised" : "")
-    });
-  /* Spent by the check it was claimed for, the same way an attack spends it. */
-  await clearEdge(actor);
-
-
-  await runMoment(actor, "check", { targets: [actor] });
-  let bargain = null;
-  if (rolledOutcome === "fail" && !improvise && special !== "miss") {
-    const held = await answerCheck(actor);
-    bargain = held;
-  }
-  let paid = false;
-  // A token adds a modifier after the draw, never a success by itself: it is offered only when
-  // the boost reaches the difficulty, and what it buys is a Partial.
-  const boost = CARDRPG.defaults.tokenBoost;
-  if (!bargain && rolledOutcome==="fail" && special!=="miss" && !improvise && actor.system.rest?.tokens>0
-    && margin + boost >= 0) {
-    const accept = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "Failed check" }, rejectClose:false, defaultYes:false,
-      content: `<p>Spend one token for +${boost}? That reaches the difficulty: success with a possible consequence.</p>`
-    });
-    if (accept && actor.system.rest.tokens>0) {
-      await actor.update({"system.rest.tokens":actor.system.rest.tokens-1});
-      paid = true;
-    }
-  }
-  const outcome = bargain || paid ? "partial" : rolledOutcome;
-
-  const esc = value => foundry.utils.escapeHTML(value);
-  const label = {
-    critical: "Critical", success: "Success", partial: "Partial", fail: "Fail"
-  }[outcome];
-  const chain = [
-    `${game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach)} ${base}`
-    + (floored ? ` (printed ${printed}, trained)` : ""),
-    ...(toolBonus ? [`${item.name} +${toolBonus}`] : []),
-    ...(pushed ? [`push +${pushed}`] : []),
-    /* Named, because *+1 from an ally* with no ally in it is the bonus without the sentence,
-     * and the sentence is the thing the table agreed to. */
-    ...(helped ? [`help +${helped} (${esc(helper.allyName)}: ${esc(helper.cardName)})`] : []),
-    ...(features.total ? [`features +${features.total}`] : []),
-    /* The one term that is about the card rather than the character, and the one case where the
-     * number does not follow from the face on the table. */
-    ...(softened ? [`${used.name} read as ±0`] : []),
-    ...(improvise ? ["improvising, with disadvantage"] : [])
-  ];
-
-  /*
-   * **The outcome is stamped on the message**, which is how a challenge track moves.
-   *
-   * A scene flag is the GM's to write and a player resolves their own check, so the result cannot
-   * record itself where it happens. It travels as a flag on the message instead, and the one client
-   * that may write the scene picks it up (checks.mjs `registerCheckHooks`). That also keeps this
-   * function ignorant of challenges, which is right: a check is a check whether one is running.
-   */
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    /*
-     * **And WHO, because a group check owes a twist per person.**  [2026-11-15] The outcome alone
-     * could move a track, which is all one boolean on the challenge ever needed. A ledger of
-     * debts needs the character, and the speaker is not it: a speaker is a display name that a
-     * GM can override and that carries no id back to an actor.
-     */
-    /*
-     * **The helper travels with the result**, because the GM's client is the one that settles it:
-     * a card in somebody else's hand is not the acting player's to move, and the hook that
-     * already records a challenge track and a twist debt is the one client that may. The same
-     * arrangement, for the same reason, and no socket layer to maintain.
-     */
-    flags: { cardrpg: { outcome, checkScope: scope, who: actor.id, whoName: actor.name,
-      ...(helped ? { helper: helper.ally, helperName: helper.allyName } : {}) } },
-    content: `<div class="cardrpg"><p>${chain.join(" &middot; ")}</p>`
-      + `<p>Fate${draw > 0 ? " with advantage" : draw < 0 ? " with disadvantage" : ""}`
-      + `: <strong>${used ? (special || fateWorth(used, swing)) : "\u2014"}</strong>`
-      + ` &rarr; ${result} against ${dc}</p>`
-      + `<p><strong>${label}</strong>`
-      + (outcome === "partial" ? " &mdash; you succeed. The GM may add a consequence."
-        : "")
-      + (outcome === "fail" ? " &mdash; the situation changes." : "")
-      + `</p>`
-      /* The claim, under the result, in the words whoever made it chose. A claim the table
-       * cannot see is the only kind that could be abused. */
-      + (reasons.length ? `<p class="cr-note">${reasons.join("; ")}</p>` : "")
-      + (helper?.how ? `<p class="cr-note">${esc(helper.how)}</p>` : "")
-      + `</div>`
-  });
-
-  return { total: result, dc, result: outcome, margin, ...(bargain ? { held: bargain } : {}) };
 }
 
 /**

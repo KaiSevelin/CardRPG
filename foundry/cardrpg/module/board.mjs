@@ -38,6 +38,7 @@
  */
 
 import { opposed } from "./sides.mjs";
+import { cannotAct } from "./can-act.mjs";
 import { CARDRPG } from "./config.mjs";
 import { crossingCost, groundAt } from "./ground.mjs";
 
@@ -420,7 +421,7 @@ export function reachFrom(actor, budget, token = null, moves = null) {
   });
   const passage = Boolean(moves?.some(move => move.passThrough));
   const moveIcon = CARDRPG.verbs.move.icon;
-  if (passage && (actor?.system?.noTurn
+  if (passage && (cannotAct(actor)
       || actor?.system?.activeConditions?.some(c => CARDRPG.conditions[c.key]?.blocks?.includes(moveIcon)))) {
     return out;
   }

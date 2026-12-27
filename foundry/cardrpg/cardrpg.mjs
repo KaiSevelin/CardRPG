@@ -46,6 +46,7 @@ import { answerCall, registerTacticBoardHooks } from "./module/tactic-board.mjs"
 import { registerTacticAsks } from "./module/tactic-asks.mjs";
 import { buildThirdLanding, buildThirdLandingTrial, openThirdLanding } from "./module/third-landing.mjs";
 import { registerCheckHooks } from "./module/checks.mjs";
+import { arrivalGM } from "./module/arrival-gm.mjs";
 import { registerObedienceHooks } from "./module/obediences.mjs";
 import { registerMountHooks } from "./module/mounts.mjs";
 import { registerTableBoard, openTableBoard } from "./module/table.mjs";
@@ -771,8 +772,17 @@ Hooks.once("ready", async () => {
   });
   Hooks.on("updateToken", async (token, change, options, userId) => {
     if (!game.user.isGM || token.parent?.id !== canvas?.scene?.id) return;
-    // Let the GM tab that moved the token resolve its arrival once.
-    if (game.users.get(userId)?.isGM && options.cardrpgArrivalGM && options.cardrpgArrivalGM !== game.socket?.id) return;
+    /* [FIXED 2026-12-27] One GM resolves it (arrival-gm.mjs): the GM tab that moved the token when
+     * it is viewing the scene, otherwise the one `arrivalGM` names. Every GM viewing the scene
+     * used to resolve a player's move. */
+    const moverUser = game.users.get(userId);
+    const byMover = !!(moverUser?.isGM && options.cardrpgArrivalGM
+      && (moverUser.isSelf || moverUser.viewedScene === token.parent.id));
+    /* Nobody named means no GM's viewed scene says so yet; this client is on it, so the active GM
+     * resolves rather than nobody. */
+    const named = byMover ? null : arrivalGM(token.parent.id);
+    if (byMover ? options.cardrpgArrivalGM !== game.socket?.id
+      : named ? named !== game.user.id : !(game.users.activeGM?.isSelf ?? true)) return;
     if (change.x === undefined && change.y === undefined) return;
     /* [RULED 2026-12-27] The engine putting a held figure back on the trap that held it is no walk. */
     if (options.cardrpgHeld) return;

@@ -965,7 +965,7 @@ CARDRPG.extendedUses = {
  * | `defend` | `resolveAttack`, on each target, aimed back at whoever swung |
  * | `use` | `resolveUse` |
  * | `cast` | `payToCast`, inside `consume` -- the one door every cast comes through |
- * | `check` | `resolveCheck`, after the result is posted |
+ * | `check` | `settleCheck` (challenges/settle.mjs), after the draw: every check, and a save the GM calls as one |
  * | `turnStart` | `onTurnStart`, on the beat the ground and the auras renew |
  * | `fightEnd` | `afterCombat` |
  * | `shortRest` / `longRest` | the `cardrpgRest` hook, which `rest()` calls |
@@ -1622,6 +1622,17 @@ CARDRPG.timings = {
   },
   outOfCombat: { label: "CARDRPG.Timing.OutOfCombat", notInFight: true },
   beforeFight: { label: "CARDRPG.Timing.BeforeFight", notInFight: true }
+};
+/**
+ * **A spell's timing, read in one place.**  **[BUILT 2026-12-27]** What the effect prints, or
+ * `reaction` for a spell with a reaction key and nothing printed: a spell that answers a trigger
+ * is a reaction whether or not its author also wrote the word. *Shake It Off* and *Unmake* carried
+ * the key without the word, and on your own turn the book cast them like any spell. Takes a slate
+ * or its system. Nothing else reads `effect.timing` (the validator holds that).
+ */
+CARDRPG.timingOf = slate => {
+  const system = slate?.system ?? slate;
+  return system?.effect?.timing || (system?.reaction ? "reaction" : "");
 };
 /*
  * There was a `permanent` here, and it was a slot budget wearing a timing's clothes: it said *this

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { COMMON_POOL, FORMULAS } from "../module/content.mjs";
-import { advantageFor, resolveCheck, resolveCondition, resolveFateCheck, springTraps } from "../module/resolve.mjs";
+import { advantageFor, resolveCondition, resolveFateCheck, springTraps } from "../module/resolve.mjs";
+import { settleCheck } from "../module/challenges/settle.mjs";
 import { answerSave } from "../module/challenges/saves.mjs";
 
 class Cards extends Map {
@@ -201,16 +202,49 @@ test("an unwired actor evaluates the score without a fate card", async t => {
   assert.deepEqual(draws, []);
 });
 
-test("an ordinary check cancels a call's advantage against Heckled", async t => {
-  const { actor, draws, messages } = fixture(t, [0, -2], { conditions: ["heckled"] });
-  const check = await resolveCheck(actor, {
-    approach: "might", mode: 1, dc: 5,
-    card: { name: "Heave", system: { worth: () => 3 } }
-  });
-  assert.equal(check.result, "fail");
-  assert.equal(draws[0].mode, 0);
-  assert.equal(draws[0].drawn.length, 1);
-  assert.equal(messages.at(-1).flags.cardrpg.outcome, "fail");
+/* [BUILT 2026-12-27] Every check is settled in one place (challenges/settle.mjs). */
+test("a check refuses a figure whose turn is gone before it draws", async t => {
+  const { actor, draws } = fixture(t, [0]);
+  actor.system.noTurn = true;
+  await assert.rejects(settleCheck(actor, { play: { scores: { might: 3 } }, targets: { might: 5 }, score: 3, dc: 5 }),
+    /Cannot make a check/);
+  assert.deepEqual(draws, []);
+});
+
+test("a save is not an action, so nothing refuses it", async t => {
+  const { actor, draws } = fixture(t, [0]);
+  actor.system.noTurn = true;
+  const { result } = await settleCheck(actor, { play: { scores: { might: 5 } }, targets: { might: 5 },
+    score: 5, dc: 5, action: false });
+  assert.equal(result, "victory");
+  assert.equal(draws.length, 1);
+});
+
+test("a token is offered when its +2 reaches, and not when it falls short", async t => {
+  for (const [dc, offered] of [[5, 2], [6, 0]]) {
+    await t.test(`against ${dc}`, async child => {
+      const { actor } = fixture(child, [0], { tokens: 1 });
+      const { result, held, token } = await settleCheck(actor, { play: { scores: { might: 3 } },
+        targets: { might: dc }, score: 3, dc });
+      assert.equal(result, "fail");
+      assert.equal(held, null);
+      assert.equal(token, offered);
+    });
+  }
+});
+
+test("no token is offered to a Miss, or without one in hand", async t => {
+  const missed = fixture(t, ["miss"], { tokens: 1 });
+  const miss = await settleCheck(missed.actor, { play: { scores: { might: 4 } }, targets: { might: 5 }, score: 4, dc: 5 });
+  assert.deepEqual([miss.result, miss.token], ["miss", 0]);
+});
+
+test("a check with nothing judged neither fails nor offers a token", async t => {
+  const { actor } = fixture(t, [0], { tokens: 1 });
+  const said = [];
+  const { result, token } = await settleCheck(actor, { score: 3, judged: false, tokenable: false,
+    announce: async roll => said.push(roll.result) });
+  assert.deepEqual([result, token, said], [null, 0, [3]]);
 });
 
 test("a successful save against Wet leaves the existing Burning untouched",async t=>{

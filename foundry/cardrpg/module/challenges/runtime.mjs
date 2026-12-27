@@ -1,4 +1,4 @@
-import { combine, routes, verdict, totals, tokenReaches, scoreLine, steadfastNote } from "./play.mjs";
+import { combine, routes, totals, scoreLine, steadfastNote } from "./play.mjs";
 import { CARDRPG } from "../config.mjs";
 import { readSelection, modeLine, helperRequest, groupOf, groupsOf, TREATMENT, REPAIR } from "./selection.mjs";
 import { registerSaves } from "./saves.mjs";
@@ -6,8 +6,8 @@ import { beginStep, beginWorking, unlockWorking, payStage, settleWorking, workin
 import { ritualBonus } from "./recipe-rules.mjs";
 import { ritualMishap, stageTwist, payTwistBurns, readObstacle, writeObstacle, inTurn } from "../checks.mjs";
 import { allStacks, removeWound, available, isReserved, deckOf, dealSkillHand, discardSkillCards } from "../decks.mjs";
-import { resolveUse, answerCheck, resolveRepair, resolveFateCheck, refusesAction, readEdge, clearEdge, edgeLine } from "../resolve.mjs";
-import { runMoment } from "../triggers.mjs";
+import { resolveUse, resolveRepair, readEdge, clearEdge, edgeLine } from "../resolve.mjs";
+import { requireCheck, settleCheck } from "./settle.mjs";
 import { postResult, fateWord, TONES } from "../chat-result.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { carriesItem, onceReady, takeOnce } from "../once.mjs";
@@ -262,7 +262,7 @@ const STAGE_WORDS = { critical: "Critical", victory: "Success", partial: "Partia
 async function attempt(scene, run, request, actor) {
   // Said at the table now; a line is still printed when a caller sends one.
   const method=typeof request.method==="string" ? request.method.trim() : "";
-  requireRule(!refusesAction(actor,{what:"a check"}),"Cannot make a check.");
+  requireCheck(actor);
   const offer=run.offers.find(o=>o.actor===request.helper && o.lead===actor.id);
   requireRule(!request.helper || offer && canAct(run,offer.actor),"This offer has expired.");
   const ally=offer && actorFor(offer.actor);
@@ -290,8 +290,12 @@ async function attempt(scene, run, request, actor) {
   }
   run.revealed=true;
   const best=routes(play,run.targets)[0];
-  const roll=await resolveFateCheck(actor,{score:best?.score??0,dc:best?.dc??0,mode,why:run.face.name});
-  const result=verdict(play,run.targets,roll);
+  /* [BUILT 2026-12-27] The draw, the moment, the bargain and the token: settle.mjs, as every check. */
+  const {roll,result,held,token}=await settleCheck(actor,{play,targets:run.targets,score:best?.score??0,
+    dc:best?.dc??0,mode,why:run.face.name,announce:async()=>{
+      await dealSkillHand(actor);
+      if (ally) await dealSkillHand(ally);
+    }});
   const test={id:run.id+"-"+run.revision,actor:actor.id,name:actor.name,helper:ally?.id??"",
     method,help:offer?.method??"",face:run.face.name,total:best?roll.result:"No match",dc:best?.dc??"—",
     special:roll.special,trouble:run.face.trouble,decisive:play.decisive,boost:CARDRPG.defaults.tokenBoost,
@@ -301,20 +305,14 @@ async function attempt(scene, run, request, actor) {
     scoreLine(play,run.targets,roll.swing),
     "Fate "+fateWord(roll)+" · "+modeLine(mode,play)];
   test.fate=roll.used?.id ?? null;
-  await runMoment(actor,"check",{targets:[actor]});
-  await dealSkillHand(actor);
-  if (ally) await dealSkillHand(ally);
-  if (result==="fail") {
-    const held=await answerCheck(actor);
-    if (held) return finish(scene,run,{...test,pact:held.pact},"partial");
-    // A token adds +boost after the draw. It is offered only when that reaches a difficulty.
-    if (actor.system.rest.tokens>0 && tokenReaches(play,run.targets,roll.swing,test.boost)) {
-      await postResult({ outcome:"Short", tone:"mixed", title:run.note, who:actor.name,
-        headline:"A token adds +"+test.boost, lines:test.lines,
-        notes:[actor.name+" decides on the tray: spend a token, or accept the failure."] },
-        { fate:test.fate, badge:"Token for +"+test.boost+"?" });
-      return publish(scene,{...run,pending:test});
-    }
+  if (held) return finish(scene,run,{...test,pact:held.pact},"partial");
+  // A token adds +boost after the draw. It is offered only when that reaches a difficulty.
+  if (token) {
+    await postResult({ outcome:"Short", tone:"mixed", title:run.note, who:actor.name,
+      headline:"A token adds +"+test.boost, lines:test.lines,
+      notes:[actor.name+" decides on the tray: spend a token, or accept the failure."] },
+      { fate:test.fate, badge:"Token for +"+test.boost+"?" });
+    return publish(scene,{...run,pending:test});
   }
   await finish(scene,run,test,result==="fail"?"miss":result);
 }
@@ -351,7 +349,7 @@ async function freeAttempt(request, user) {
   requireRule(!actor.getFlag("cardrpg","pendingSave"), "Finish your save first.");
   const run = staged();
   requireRule(!run?.who?.includes(actor.id) || run.won || run.lost, "Play into the running challenge.");
-  requireRule(!refusesAction(actor,{what:"a check"}), "Cannot make a check.");
+  requireCheck(actor);
   requireRule(Array.isArray(request.picks) && request.picks.length, "Play a half first.");
   requireRule(request.picks.length <= actor.system.focus.value, "One Focus per card.");
   const parts = readSelection(actor, request);
@@ -364,15 +362,17 @@ async function freeAttempt(request, user) {
   await actor.update({ "system.focus.value": actor.system.focus.value - request.picks.length });
   await discardSkillCards(actor, request.picks.map(p => p.card));
   const [, score = 0] = Object.entries(play.scores).filter(([, n]) => Number.isFinite(n)).sort((a, b) => b[1] - a[1])[0] ?? [];
-  const roll = await resolveFateCheck(actor, { score, dc: 0, mode, why: "Free check" });
   const method = typeof request.method === "string" ? request.method.trim() : "";
-  const special = roll.special === "crit" ? "critical" : roll.special === "miss" ? "miss" : "";
-  await postResult({ outcome: special === "critical" ? "Critical" : special === "miss" ? "Miss" : "Total",
-    tone: TONES[special || "total"], title: "Free check", who: actor.name,
-    headline: totals(play.scores, roll.swing),
-    lines: [method, "Fate " + fateWord(roll) + " · " + modeLine(mode, play)],
-    notes: ["No difficulty was set: the GM says what it achieves."] }, { fate: roll.used, actor });
-  await runMoment(actor, "check", { targets: [actor] });
+  /* Nothing is judged, so nothing fails: no bargain and no token, and the moment still fires. */
+  await settleCheck(actor, { score, dc: 0, mode, why: "Free check", judged: false, tokenable: false,
+    announce: async roll => {
+      const special = roll.special === "crit" ? "critical" : roll.special === "miss" ? "miss" : "";
+      await postResult({ outcome: special === "critical" ? "Critical" : special === "miss" ? "Miss" : "Total",
+        tone: TONES[special || "total"], title: "Free check", who: actor.name,
+        headline: totals(play.scores, roll.swing),
+        lines: [method, "Fate " + fateWord(roll) + " · " + modeLine(mode, play)],
+        notes: ["No difficulty was set: the GM says what it achieves."] }, { fate: roll.used, actor });
+    } });
   await dealSkillHand(actor);
 }
 
@@ -508,6 +508,8 @@ async function execute(request, user) {
     return publish(scene, run);
   }
   if (action === "noCard") {
+    /* [FIXED 2026-12-27] Refused first, as every check is: a Halted lead attempted with no card. */
+    requireCheck(actor);
     requireRule(!actor.system.focus.value || !available(handOf(actor)).some(c=>c.type==="skill" && !isReserved(c)),"Use a card in hand.");
     requireRule(run.work?.recipe.effect!=="Copy Recipe" || run.work.reader===actor.id,"Only the scribe can lead.");
     if (!(await commitCosts(scene,run,actor))) return;
@@ -517,11 +519,14 @@ async function execute(request, user) {
      * approach to reach with. It used to fail without drawing.
      */
     const mode=run.stages[run.stage].mode??0;
-    const roll=await resolveFateCheck(actor,{score:0,dc:0,mode,why:run.face.name});
+    /* [FIXED 2026-12-27] Through settle.mjs, so it fires the check moment and a pact may hold it,
+     * as any failed check; a token never reaches, having no approach to reach with. */
+    const {roll,held}=await settleCheck(actor,{targets:run.targets,mode,why:run.face.name});
     run.revealed=true;
     run.offers=[];
     const test={actor:actor.id,name:actor.name,face:run.face.name,special:roll.special,fate:roll.used?.id ?? null,
       lines:["No card played: only a Critical succeeds.","Fate "+fateWord(roll)+" · "+modeLine(mode,{mode,reasons:[]})]};
+    if (held) return finish(scene,run,{...test,pact:held.pact},"partial");
     return finish(scene,run,test,roll.special==="crit" ? "critical" : "miss");
   }
   if (action === "lead") {

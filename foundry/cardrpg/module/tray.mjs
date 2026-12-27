@@ -65,7 +65,7 @@ import {
    * steps rather than about this window -- and because arithmetic belongs where it can be run by
    * the offline suite with planted numbers instead of grepped for. */
   castWith,
-  bookDelayed, healTargets, SKILL_FLOOR,
+  bookDelayed,
   /* One strain dialog, one price. A spell pays the same cards a card half does. */
   askStrain, spellPrice, priceWords, spellRecoveryText,
   readEdge, setEdge, edgeLine,
@@ -94,7 +94,8 @@ import { movedThisTurn, noteMoved } from "./moved.mjs";
 import { sparedByOwnBlast, reachesAnyAlly, cannotTarget } from "./tactic-rules.mjs";
 import { bookRepeat } from "./repeats.mjs";
 import { takeUpThread } from "./thread.mjs";
-import { accuse } from "./resolve.mjs";
+import { handFree, resolveHandFreeStep } from "./steps.mjs";
+import { cannotAct } from "./can-act.mjs";
 import { fleeing, skirmishStep } from "./creature-tactics.mjs";
 import {
   readChallenge, drawTwist, twistCounts,
@@ -926,7 +927,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       canPlay,
       hasControl: !!this.actor.getFlag("cardrpg","control") || !!game.combat?.started &&
         this.actor.items.some(i=>i.system.vessel && i.getFlag("cardrpg","occupant")),
-      canStabilize: !system.noTurn && availableHalves.includes("primary")
+      canStabilize: !cannotAct(actor) && availableHalves.includes("primary")
         && (!combat?.started || (combat.combatant?.actor?.uuid === actor.uuid && system.stamina?.value > 0))
         && hand?.cards.some(card => card.type === "action" && card.system.primary?.length)
         && !!dyingAllyInReach(actor),
@@ -1187,7 +1188,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * intent is a card in its deck, and a GM told only *nothing here will resolve* would go
        * looking on the token for a condition that is not there.
        */
-      halted: !!this.actor.system.noTurn || !!dead,
+      halted: !!cannotAct(this.actor) || !!dead,
       /* [RULED 2026-12-27] Compelled: the GM is told whom this creature's attack must go at. */
       compelledBy: compellerOf(this.actor)?.name ?? "",
       haltedWhy: dead
@@ -1753,7 +1754,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * clickable, and the tip says why* -- rather than a second greyed state meaning something
      * subtly different. What changes is the reason, and the reason is the whole of the information.
      */
-    const timing = slate.system.effect?.timing ?? "";
+    const timing = CARDRPG.timingOf(slate);
     const rule = timing ? CARDRPG.timings[timing] : null;
     const when = rule ? game.i18n.localize(rule.label) : "";
     const fight = game.combat?.started ? game.combat : null;
@@ -4018,7 +4019,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #bookShut(slate) {
     if (!game.combat?.started) return "";
-    if (slate.system.effect?.timing === "reaction") return "";
+    if (CARDRPG.timingOf(slate) === "reaction") return "";
     /*
      * **And a ritual falls through to the refusal that is true.**  **[FIXED 2026-11-27]**
      *
@@ -4028,7 +4029,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * `refusesTiming`, which says the thing that is actually in the way: *a ritual is the work of
      * a night, and a fight is on*.
      */
-    if (CARDRPG.timings[slate.system.effect?.timing ?? ""]?.notOnCard) return "";
+    if (CARDRPG.timings[CARDRPG.timingOf(slate)]?.notOnCard) return "";
     return `In a fight, ${slate.name} is cast off a \u2726 Cast half: stage one from your hand. `
       + "The book is the road out of a fight, and for reactions.";
   }
@@ -4059,7 +4060,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * both happen to hold is how a rule gets lost -- make a ritual preparable for some later
        * reason, or play a card out of combat, and the menu would have offered one.
        */
-      && !CARDRPG.timings[slate.system.effect?.timing ?? ""]?.notOnCard
+      && !CARDRPG.timings[CARDRPG.timingOf(slate)]?.notOnCard
       && !timingBars(this.actor, slate)
       && stateHolds(this.actor, slate.system.effect?.whileState ?? "") !== false);
   }
@@ -4384,6 +4385,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
 
+    /*
+     * **[BUILT 2026-12-27] The steps that need no hand resolve in steps.mjs**, the one door every
+     * road shares: a card half here, a booked step, a repeat, an item's trigger row.
+     */
+    if (handFree(step)) {
+      await resolveHandFreeStep(actor, step, { targets, source, aim: () => this.#aim() });
+      return;
+    }
+
     switch (step.verb) {
       case "swapPlaces": {
         const plan = swap ?? planTradePlaces(actor, step, targets);
@@ -4492,98 +4502,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       }
 
       /*
-       * Block, given away. `param` is how much and `area` is how far, 1 being adjacent -- which is
-       * the same pair of fields a Blast uses, because *every ally within 2* is the same shape of
-       * statement as *everything within 2* and should not need a second vocabulary.
-       */
-      case "block": {
-        /* [FIXED 2026-12-27] No reach printed: the Block is the player's own (raiseOwnBlock). */
-        if (step.area === undefined || step.area === null) {
-          await raiseOwnBlock(actor, step.param ?? 0);
-          return;
-        }
-        const given = await grantBlock(actor, {
-          amount: step.param ?? 0,
-          radius: step.area ?? 1
-        });
-        if (!given.length) {
-          return ui.notifications.info("Nobody is standing close enough to cover.");
-        }
-        await ChatMessage.create({
-          speaker: ChatMessage.getSpeaker({ actor }),
-          content: `<div class="cardrpg"><p><strong>${actor.name}</strong> covers `
-            + given.map(g => `${g.actor.name} (Block ${g.block})`).join(", ")
-            + ` until the start of ${actor.name}'s next turn.</p></div>`
-        });
-        return;
-      }
-
-      case "shake": {
-        /*
-         * **The last shakeable condition** (rules review B13): no dialog, because the rule names
-         * which one. Openings, Cursed, Unconscious and Burdened never count (core-rules 7).
-         *
-         * `step.condition` on a shake half means "this one only" rather than "apply this" -- that is
-         * how a targeted counter is written (way-cards 3.6). It needs no field of its own, and it
-         * means a narrow spell cannot be played as a wide one by mistake.
-         */
-        /* [FIXED 2026-12-27] Yours unless the step reaches somebody: *Walk It Off* and *Slip the
-         * Knot* print no range, and with an enemy targeted they shook the enemy's condition. */
-        const who = step.range || step.targets ? targets[0] ?? actor : actor;
-        const last = lastShakeable(who, step.condition);
-        if (!last) {
-          ui.notifications.info(`${who.name} has nothing to shake off.`);
-          break;
-        }
-        await resolveShake(actor, { amount: step.param ?? 1, target: who, key: last.key });
-        break;
-      }
-
-      /*
-       * Poison and acid. Neither is a condition: Tainting deals cards into a deck and Corrode eats
-       * the armour itself (core-rules 8).
-       *
-       * **All three through the one mapping in resolve.mjs**, which the critical deck's riders and
-       * an attack's own rider go through as well -- so a fourth is added in one place. Tainting
-       * used to be a branch of its own here, which made the tray the only thing in the game that
-       * could put Taint in a deck: an arrow with a tainting step did nothing, because the hit path
-       * looked for a condition and found none.
-       *
-       * Tainting keeps the `targets.length ? targets : [actor]` fallback and the other two do not,
-       * because a dose with nobody named is a dose you took yourself -- *Hold to the Bargain* and
-       * the obediences spend Taint on the caster -- while corroding nobody's armour is nothing.
-       */
-      case "tainting": {
-        /* [BUILT 2026-12-27] An area of Tainting reaches whoever stands in it, as an area condition
-         * does (*The Poisoned Well*); with nobody targeted it is aimed at a square. */
-        let dosed = targets;
-        if (step.area && step.areaKind) {
-          const point = targets.length ? null : (this.aimAt ?? await pickSquare());
-          this.aimAt = null;
-          if (!targets.length && !point) return;
-          dosed = areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor, point }) ?? targets;
-          if (step.areaKind !== "aimed" && sparedByOwnBlast(actor)) {
-            dosed = dosed.filter(t => t !== actor && t.id !== actor.id);
-          }
-          if (!dosed.length) {
-            ui.notifications.info("Nobody stands in it.");
-            break;
-          }
-        }
-        for (const t of dosed.length ? dosed : [actor]) {
-          await resolveGearEffect(actor, {
-            step, target: t, source: source?.name ?? "", school: source?.system?.source ?? ""
-          });
-        }
-        break;
-      }
-
-      case "corrode":
-      case "blunt":
-        for (const t of targets) await resolveGearEffect(actor, { step, target: t });
-        break;
-
-      /*
        * **Repair, where `param` is what says whether a skill is involved.**
        *
        *  - **With a number** it is a promise being kept -- *repair one item overnight*, which is
@@ -4624,37 +4542,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           break;
         }
         await resolveRepairCheck(actor,{item:pick});
-        break;
-      }
-
-      case "lift": {
-        // Any one named condition, whatever its duration (rules review B13): what has no duration
-        // to spend, and what Shake Off could also reach. Openings and Unconscious are neither.
-        const who = targets[0] ?? actor;
-        const options = (who.system.activeConditions ?? [])
-          .filter(c => CARDRPG.liftable(c.key) || CARDRPG.shakeable(c.key))
-          .filter(c => !step.condition || c.key === step.condition);
-        if (!options.length) {
-          ui.notifications.info(`${who.name} has nothing to lift.`);
-          break;
-        }
-        const key = options.length === 1 ? options[0].key : await foundry.applications.api.DialogV2.wait({
-          window: { title: "Lift" },
-          content: `<div class="cardrpg"><p>Which does ${who.name} have lifted?</p></div>`,
-          buttons: [
-            ...options.map(c => ({
-              action: c.key,
-              label: game.i18n.localize(CARDRPG.conditions[c.key]?.label ?? c.key)
-            })),
-            { action: "cancel", label: "None", callback: () => null }
-          ],
-          modal: true,
-          rejectClose: false
-        });
-        const lifted = key ? options.find(c => c.key === key) : null;
-        if (key) await liftCondition(actor, { target: who, key });
-        /* [BUILT 2026-12-27] `accuses`: whoever put it there is Judged (*Steady the Hand*). */
-        if (lifted && step.accuses) await accuse(actor, lifted);
         break;
       }
 
@@ -4809,30 +4696,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         return;
       }
 
-      case "heal": {
-        /* **Whoever the step names.**  [FIXED 2026-11-21] This healed the caster and ignored
-         * `targets`, which is right for eight of the ten heals in the game and wrong for the two
-         * that name somebody else. Read through the same helper the delayed clock uses, so the
-         * two routes cannot answer differently. */
-        for (const target of healTargets(actor, step)) {
-          await resolveHeal(actor, { amount: step.param ?? 0, target });
-        }
-        return;
-      }
-
-      /*
-       * Conjuring and shaping both read their own sub-schema rather than the step's bare numbers,
-       * because what separates the lesser necromancy from the greater is entirely how many, how
-       * long and at what price -- and that was six cards' worth of prose before it was a field.
-       */
-      case "conjure":
-        await resolveConjure(actor, { step });
-        return;
-
-      case "shape":
-        await resolveShape(actor, { step });
-        return;
-
       case "use": {
         const item = this.#itemFor("use", half);
         if (!item) return ui.notifications.warn("No usable item equipped. Equip a potion first.");
@@ -4849,58 +4712,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * on a Strike or Cast is handled below, after that verb has resolved.
        */
       case "":
-        if (step.condition) {
-          /* [FIXED 2026-12-26] *Fade*: a step that says `self` lands on whoever plays it. */
-          if (step.targets === "self") targets = [actor];
-          /* [BUILT 2026-12-27] *Roar*: every enemy within the step's range, whoever is targeted. */
-          else if (step.targets === "enemiesInRange" && !step.area) {
-            targets = areaTargets(actor, step.range ?? 1, { aimed: true, actor }) ?? targets;
-            if (!targets.length) return ui.notifications.info(`No enemy is within ${step.range ?? 1}.`);
-          }
-          /* An area condition with nobody targeted is aimed at a square, as an attack's is. */
-          let point = null;
-          if (!targets.length) {
-            /* With no area and nobody targeted it is said, and the GM applies it. [CHANGED 2026-12-24] */
-            if (!(step.area && step.areaKind)) {
-              const named = game.i18n.localize(CARDRPG.conditions?.[step.condition]?.label ?? step.condition);
-              await postResult({ outcome: "Played", tone: "plain", title: named, who: actor.name,
-                headline: `${named}, on nobody targeted`,
-                notes: ["The GM says who it affects."] }, { actor });
-              return;
-            }
-            point = this.aimAt ?? await pickSquare();
-            this.aimAt = null;
-            if (!point) return;
-          }
-          if (step.ground?.onCancel && targets.length !== 1) return ui.notifications.warn("Select one target.");
-          let affected = step.area && step.areaKind
-            ? areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor, point })
-              ?? targets
-            : targets;
-          /* [BUILT 2026-12-30] The Sphere Holds: your own Blast spares you, and only you. */
-          if (step.area && step.areaKind !== "aimed" && sparedByOwnBlast(actor)) {
-            affected = affected.filter(t => t !== actor && t.id !== actor.id);
-          }
-          /* [BUILT 2026-12-27] Out of reach is said, as a Strike's is, and still resolves. */
-          if (!step.area && !["self", "enemiesInRange"].includes(step.targets)) {
-            await this.#sayOutOfReach(affected, step.range ?? 1);
-          }
-          /* [RULED 2026-12-31] At Home in the Dark refuses a condition aimed at one figure, as it
-           * refuses a Strike: an area still reaches. */
-          if (!step.area) {
-            const refused = affected.map(target => cannotTarget(actor, target, { verb: "cast" })).filter(Boolean);
-            for (const why of refused) {
-              await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-                content: `<div class="cardrpg"><p>${foundry.utils.escapeHTML(why)}</p></div>` });
-            }
-            affected = affected.filter(target => !cannotTarget(actor, target, { verb: "cast" }));
-          }
-          /* A spell's condition is a Cast, which an adjacent enemy makes easier to resist (C6). */
-          const cast = source?.type === "spell";
-          await Promise.all(affected.map(target=>resolveCondition(actor,{step,target,cast,
-            poisonCaster:source?.name==="The Kingmaker's Draught" ? actor.uuid : null})));
-          return;
-        }
         /*
          * **And a step that is only prose FALLS THROUGH to the announcement**, rather than
          * breaking out of a switch that is the end of this method.
@@ -4945,25 +4756,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * and not three, and what stopped it. A figure that cannot be moved at all says so by name --
    * the Ironclad is **immovable** and somebody who shoved them should hear why nothing happened.
    */
-  /**
-   * **A condition laid beyond its reach, said in chat.**  **[BUILT 2026-12-27]** Range is not
-   * enforced for a condition any more than for a Strike (`resolveAttack`): the table knows about
-   * the rope. What the GM reading the log needs is the distance.
-   */
-  async #sayOutOfReach(targets, reach) {
-    /* [BUILT 2026-12-30] Where the Air Goes: no ally is out of reach of the Eternal Spirit's help. */
-    const spirit = reachesAnyAlly(this.actor);
-    const far = targets.map(target => ({ target, away: squaresBetween(this.actor, target) }))
-      .filter(({ target }) => !(spirit && allied(target, this.actor)))
-      .filter(({ away }) => away !== null && away > reach);
-    if (!far.length) return;
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="cardrpg"><p class="cr-note">Out of reach: `
-        + far.map(({ target, away }) => `<strong>${foundry.utils.escapeHTML(target.name)}</strong> is ${away} `
-          + `square${away === 1 ? "" : "s"} away`).join(", ")
-        + ` and this reaches ${reach}. It resolved anyway; the GM rules on it.</p></div>`
-    });
+  /** The square an area aimed at nobody is aimed at: the one set beforehand, or the next click. */
+  async #aim() {
+    const point = this.aimAt ?? await pickSquare();
+    this.aimAt = null;
+    return point;
   }
 
   async #shove(step, targets) {
@@ -5040,7 +4837,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static async #onToggleLight(event, target) {
     const item = this.actor.items.get(target.dataset.slateId);
-    if (!item?.isOwner || !isCarriedLight(item) || this.actor.system.noTurn) return;
+    if (!item?.isOwner || !isCarriedLight(item) || cannotAct(this.actor)) return;
     await item.update({ "system.lit": !item.system.lit });
     return this.render();
   }

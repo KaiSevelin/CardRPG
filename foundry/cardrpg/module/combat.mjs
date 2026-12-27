@@ -258,7 +258,9 @@ export function neverSurprised(actor) {
  * when the enemy acts late in the order.
  */
 export async function onRoundStart(combat, updateData = null) {
-  if (!game.user.isGM) return;
+  /* [FIXED 2026-12-27] The active GM only, as `onTurnStart` is: with two GMs connected each one
+   * expired the ground, drew the intents and laid the thread, and the round started twice. */
+  if (!(game.users?.activeGM?.isSelf ?? game.user.isGM)) return;
 
   /*
    * **Ground that has run out goes before anything else happens in the round.**

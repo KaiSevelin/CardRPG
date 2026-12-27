@@ -1,5 +1,6 @@
 import { CARDRPG } from "../config.mjs";
 import { allied } from "../sides.mjs";
+import { cannotAct } from "../can-act.mjs";
 import { pickSquare, squaresBetween } from "../board.mjs";
 import { deckOf, privateDeck, moveRandom } from "../decks/stacks.mjs";
 import { makeSave } from "./saves.mjs";
@@ -169,7 +170,7 @@ function validate(spec,user) {
   check(combat?.started && combat.id===spec.combat && combat.round===spec.round && combat.scene.id===scene.id,
     "Use this during the current battle.");
   const caster = combat.combatants.find(c=>c.actor?.id===actor.id)?.token;
-  check(caster && !actor.system.noTurn && actor.system.health.value>0,"The caster must be able to act in this combat.");
+  check(caster && !cannotAct(actor) && actor.system.health.value>0,"The caster must be able to act in this combat.");
   const item = actor.items.get(spec.item);
   const spell = item?.name;
   const vessel = item?.type==="item" && item.system.vessel && flag(item,"occupant");

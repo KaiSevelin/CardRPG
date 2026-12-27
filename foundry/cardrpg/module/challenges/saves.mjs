@@ -1,4 +1,5 @@
-import { resolveFateCheck, readEdge, clearEdge, edgeLine } from "../resolve.mjs";
+import { readEdge, clearEdge, edgeLine } from "../resolve.mjs";
+import { settleCheck } from "./settle.mjs";
 import { deckOf, dealSkillHand, discardSkillCards, isReserved } from "../decks.mjs";
 import { APPROACHES, bestApproach, resultFor, requireRule } from "./rules.mjs";
 import { monsterCards, fillMonster } from "./approaches.mjs";
@@ -7,8 +8,7 @@ import { prompt, esc } from "./forms.mjs";
 const ns = "cardrpg";
 const queued = new Map();
 
-import { combine, optionsFor, routes, verdict, chooseMonster, totals, scoreLine, tokenReaches, steadfastNote } from "./play.mjs";
-import { CARDRPG } from "../config.mjs";
+import { combine, optionsFor, routes, chooseMonster, totals, scoreLine, steadfastNote } from "./play.mjs";
 import { hand, contribute, readSelection, modeLine } from "./selection.mjs";
 import { applyTaint } from "../decks/play.mjs";
 import { postResult, fateWord, TONES } from "../chat-result.mjs";
@@ -277,9 +277,11 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
   if (tactic.cancels && draw>0) { draw=0; said.push(tactic.cancels); }
   if (said.length) await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),
     content:'<div class="cardrpg"><p><strong>'+esc(actor.name)+'</strong> saves: <em>'+said.map(esc).join("; ")+'</em>.</p></div>'});
-  const fate=await resolveFateCheck(actor,{...best,mode:draw,why:check ? why : "saving throw: "+why});
-  const result=verdict(play,targets,fate);
-  let outcome=result==="critical" ? "critical" : result==="victory" ? "success" : "fail";
+  /* [BUILT 2026-12-27] Through settle.mjs. A save is not an action, so nothing refuses it; a check
+   * the GM called fires the check moment and may be held to a bargain, as any check. */
+  const {roll:fate,result,held,token}=await settleCheck(actor,{play,targets,score:best.score,dc:best.dc,mode:draw,
+    why:check ? why : "saving throw: "+why,action:false,moment:check,answerable:check,tokenable:!!partial});
+  let outcome=result==="critical" ? "critical" : result==="victory" ? "success" : held ? "partial" : "fail";
   if (parts.length) {
     if (npc) await monsterHand(actor); else await dealSkillHand(actor);
   }
@@ -289,8 +291,7 @@ async function save(actor,targets,why,{advantage=false,partial="Lessen the effec
    * when that +2 reaches a difficulty. The relief, or Decisive's full success, is what reaching buys.
    * It used to be offered on any ordinary failure, so Decisive and one token beat any shortfall.
    */
-  const boost=CARDRPG.defaults.tokenBoost;
-  if (result==="fail" && actor.system.rest.tokens>0 && partial && tokenReaches(play,targets,fate.swing,boost)) {
+  if (token) {
     const answer=npc ? "pay" : await ask(actor,{title,phase:"token",info,...card,relief:play.decisive?"Full success":partial});
     if (answer?.waive) return {...WAIVED,draw,played:parts.map(p=>p.title).join(" + ")||null};
     const spend=answer==="pay";

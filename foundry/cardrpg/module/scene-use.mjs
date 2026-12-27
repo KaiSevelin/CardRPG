@@ -1,4 +1,5 @@
-import { deadIntent, deckOf, payActionCards } from "./decks.mjs";
+import { deckOf, payActionCards } from "./decks.mjs";
+import { cannotAct } from "./can-act.mjs";
 import { regionContainsPoint } from "./ground.mjs";
 
 const CONFIG_FLAG = "sceneUse";
@@ -55,8 +56,8 @@ export async function finishSceneUseRunner(token, turn, destination = null) {
   if (!combat.started || combat.round !== round || combat.turn !== index
       || combat.combatant?.token?.uuid !== token.uuid) return;
   const actor = token.actor;
-  if (actor?.type !== "npc" || actor.system.noTurn || !(actor.system.health?.value > 0)
-      || combat.combatant.isDefeated || deadIntent(actor)) return;
+  if (actor?.type !== "npc" || cannotAct(actor) || !(actor.system.health?.value > 0)
+      || combat.combatant.isDefeated) return;
 
   const position = token.toObject();
   if (destination && (position.x !== destination.x || position.y !== destination.y)) return;
@@ -105,8 +106,8 @@ function authorizedPlay(request, user, region) {
   const actor = token?.actor;
   const combat = combatNow();
   if (actor?.type !== "character" || !actor.testUserPermission(user, "OWNER")
-      || !within(region, token) || actor.system.noTurn
-      || (request.half === "secondary" && (actor.system.noSecondary || actor.system.exhausted))
+      || !within(region, token) || cannotAct(actor, { half: request.half })
+      || (request.half === "secondary" && actor.system.exhausted)
       || (combat?.id ?? null) !== request.combatId || turnOf(combat) !== request.turn
       || (combat && combat.combatant?.token?.uuid !== token.uuid)) return null;
   const card = deckOf(actor, "actionHand")?.cards.get(request.cardId);

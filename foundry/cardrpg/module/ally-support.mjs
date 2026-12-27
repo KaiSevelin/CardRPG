@@ -1,4 +1,5 @@
 import { allied } from "./sides.mjs";
+import { cannotAct } from "./can-act.mjs";
 import { isAdjacent } from "./board.mjs";
 import { CARDRPG } from "./config.mjs";
 import { deckOf, discardCards, move as moveCards, payActionCards, spendStamina } from "./decks.mjs";
@@ -100,7 +101,7 @@ function validate(request, user) {
   const combat = currentCombat();
   if (!actor?.testUserPermission(user, "OWNER") || source.hidden
       || (combat && combat.combatant?.token?.uuid !== source.uuid)
-      || turn(combat) !== request.turn || actor.system.noTurn || !eligible(source, target)) return null;
+      || turn(combat) !== request.turn || cannotAct(actor) || !eligible(source, target)) return null;
   const card = deckOf(actor, "actionHand")?.cards.get(request.cardId);
   const ally = target.actor;
   if (request.stabilize) {
@@ -108,7 +109,7 @@ function validate(request, user) {
         || (combat && !(actor.system.stamina?.value > 0))) return null;
     return { actor, ally, combat };
   }
-  if (actor.system.noSecondary || actor.system.exhausted || !(ally.system.health?.value > 0)) return null;
+  if (cannotAct(actor, { half: "secondary" }) || actor.system.exhausted || !(ally.system.health?.value > 0)) return null;
   const steps = card?.system.secondary;
   const step = card?.type === "action" && steps?.length === 1 ? steps[0] : null;
   if (!isAllySupport(step)) return null;

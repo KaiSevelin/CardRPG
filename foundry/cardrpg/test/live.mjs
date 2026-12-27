@@ -12614,87 +12614,17 @@ async function probes(page) {
    * clicking it answers it -- the row renders fine whether or not the handler is wired.
    */
   /*
-   * **A skill check, resolved end to end, which nothing here had ever done.**  [BUILT 2026-11-15]
-   *
-   * Every probe in this file was about combat or about the window, and `resolveCheck` is the
-   * other half of the game. That is not a gap worth noting in passing: the one defect this
-   * harness has ever caught that no source check could have is `attackCard` reading two free
-   * names, and it was caught because something *ran* it. The check path had the same exposure and
-   * nothing pointed at it.
-   *
-   * The floor is what makes it worth writing now. It renamed the variable the whole chain is
-   * built from -- `base` became `printed`, and `base` came back meaning something slightly
-   * different -- which is exactly the edit that reads correctly and resolves wrongly.
-   *
-   * **It reads the chain rather than the total**, because the total has a fate card in it. The
-   * chain is everything before the draw, so it is the same string twice for the same inputs, and
-   * it is the string that would be wrong if the floor were applied in the wrong place.
-   */
-  await probe("a trained hand does not fumble", async () => {
-    return page.evaluate(async () => {
-      const { hero, resolveCheck, SKILL_FLOOR, CARDRPG } = LIVE;
-      /* Dealt for the probe, because a starting hand need not hold a 1 or a 3. */
-      const pick = value => LIVE.content.ALL_SKILLS.find(c => !c.wild && c.value === value);
-      // Found by value: the created documents need not come back in the order they were sent.
-      const made = await LIVE.deckOf(hero, "skillHand").createEmbeddedDocuments("Card",
-        [pick(1), pick(3)].map(LIVE.skillCardData));
-      const low = made.find(c => c.system.value === 1), high = made.find(c => c.system.value === 3);
-      const approachLabels = Object.values(CARDRPG.approaches)
-        .map(a => game.i18n.localize(a.label ?? "")).filter(Boolean);
-      const firstLine = m => (m?.content?.match(/<p>(.*?)<\/p>/)?.[1] ?? "");
-      const chain = () => {
-        const mine = [...game.messages.contents].reverse()
-          .find(m => approachLabels.some(l => firstLine(m).startsWith(l)));
-        return firstLine(mine ?? game.messages.contents.at(-1))
-          .replace(/&middot;/g, "\u00b7").replace(/&mdash;/g, "\u2014");
-      };
-      const label = a => game.i18n.localize(CARDRPG.approaches[a]?.label ?? a);
-
-      try {
-        await resolveCheck(hero, { approach: low.system.approach, dc: 5, card: low });
-        const plain = chain();
-        await resolveCheck(hero, {
-          approach: low.system.approach, dc: 5, card: low, training: "lockpicks"
-        });
-        const lifted = chain();
-        const liftedSaid = game.messages.contents.at(-1)?.content ?? "";
-        /* The same claim on a card the floor cannot help, which is the half a floor gets wrong by
-         * becoming a bonus. Edges went with the approach cards: a half's benefit replaced them. */
-        await resolveCheck(hero, {
-          approach: high.system.approach, dc: 5, card: high, training: "lockpicks"
-        });
-        const ceiling = chain();
-        return [
-          ["an unclaimed 1 is worth 1", plain, `${label(low.system.approach)} 1`],
-          ["a claimed training lifts it to the floor", lifted,
-            `${label(low.system.approach)} ${SKILL_FLOOR} (printed 1, trained)`],
-          ["and the claim is printed where the GM can see it",
-            liftedSaid.includes("trained in lockpicks"), true],
-          ["a 3 is not raised by it", ceiling, `${label(high.system.approach)} 3`]
-        ];
-      } finally {
-        await LIVE.deckOf(hero, "skillHand").deleteEmbeddedDocuments("Card",
-          [low.id, high.id].filter(id => LIVE.deckOf(hero, "skillHand").cards.has(id)));
-      }
-    });
-  });
-
-  /*
    * **A secret is kept for the GM to rule on.** With the approach cards a secret no longer buys
    * advantage by itself and is never spent: the player says how it helps and the GM rules
    * (approach-cards 11). The probe keeps the two surfaces it is edited on.
    */
   await probe("a secret is kept on the sheet for the GM's ruling", async () => {
     return page.evaluate(async () => {
-      const { hero, resolveCheck } = LIVE;
-      const all = Object.values(hero.system.decks ?? {}).map(id => game.cards.get(id))
-        .filter(Boolean).flatMap(stack => stack.cards.contents).filter(c => c.type === "skill");
-      const card = all.find(c => !c.system.wild);
+      const { hero } = LIVE;
       const [secret] = await hero.createEmbeddedDocuments("Item", [{
         name: "Baron Aldric", type: "secret",
         system: { about: "Baron Aldric", text: "Owes 400 gold to the Night Market." }
       }]);
-      const said = () => game.messages.contents.at(-1)?.content ?? "";
       try {
         /* Both surfaces drawn, because a template that fails to compile fails only when drawn. */
         const slateSheet = await secret.sheet.render(true);
@@ -12707,12 +12637,9 @@ async function probes(page) {
         const listed = [...(sheet.element?.querySelectorAll(".cr-secrets .cr-slate-row") ?? [])]
           .some(row => row.textContent.includes("Owes 400 gold"));
         await sheet.close();
-        await resolveCheck(hero, { approach: card.system.approach, dc: 5, card, mode: -1 });
-        const first = said();
         return [
           ["a secret's sheet edits who and what, and nothing else", edits, true],
           ["and the Notes tab lists it", listed, true],
-          ["a check does not play it by itself", first.includes("played a secret"), false],
           ["and the secret is not spent", !!hero.items.get(secret.id)?.system.spent, false]
         ];
       } finally {
@@ -12919,16 +12846,15 @@ async function probes(page) {
    */
   await probe("Invisible helps you sneak and nothing else", async () => {
     return page.evaluate(async () => {
-      const { hero, resolveCheck } = LIVE;
-      const stacks = Object.values(hero.system.decks ?? {})
-        .map(id => game.cards.get(id)).filter(Boolean);
-      const all = stacks.flatMap(stack => stack.cards.contents).filter(c => c.type === "skill");
-      const said = () => game.messages.contents.at(-1)?.content ?? "";
+      const { hero } = LIVE;
+      /* [CHANGED 2026-12-27] Asked of the half a check scores (selection.mjs), which is where the
+       * approach cards read a condition; the first check engine went on 2026-12-27. */
+      const { contribute } = await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const focus = hero.system.focus.value;
+      if (!(focus > 0)) await hero.update({ "system.focus.value": 1 });
       const run = async approach => {
-        const card = all.find(c => !c.system.wild && c.system.approach === approach);
-        if (!card) return "no card";
-        await resolveCheck(hero, { approach, dc: 5, card });
-        return said().includes("checking while") ? "named" : "silent";
+        const [part] = contribute(hero, [{ card: "probe", side: 0, approach, value: 1, benefit: "", title: "Probe" }]);
+        return part.advantage ? "advantage" : part.disadvantage ? "disadvantage" : "none";
       };
 
       await hero.update({
@@ -12942,12 +12868,12 @@ async function probes(page) {
         "system.conditions": [{ key: "heckled", duration: 2, creatorId: hero.id }]
       });
       const heckledMight = await run("might");
-      await hero.update({ "system.conditions": [] });
+      await hero.update({ "system.conditions": [], "system.focus.value": focus });
 
       return [
-        ["Invisible is read on a Shadow check", onShadow, "named"],
-        ["and says nothing about a Might check", onMight, "silent"],
-        ["while Heckled spoils whatever you were drawing for", heckledMight, "named"]
+        ["Invisible is read on a Shadow check", onShadow, "advantage"],
+        ["and says nothing about a Might check", onMight, "none"],
+        ["while Heckled spoils whatever you were drawing for", heckledMight, "disadvantage"]
       ];
     });
   });
@@ -16185,11 +16111,19 @@ async function probes(page) {
       /* 2. A check, taxed once a rest. */
       const tin = await make(who, "Dreamwort Tin", "belt");
       await wait(300);
-      const skill = [...(deckOf(who, "skill")?.cards ?? [])].find(c => c.type === "skill");
+      /* [CHANGED 2026-12-27] A free check, which is a real check: the first engine went. */
+      const playFree = async actor => {
+        const { freeCheck } = await import("/systems/cardrpg/module/challenges/runtime.mjs");
+        const api = game.cardrpg.challenges;
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        const def = LIVE.content.WARRIOR_SKILLS.find(c => !c.wild && c.approach);
+        const [card] = await deckOf(actor, "skillHand").createEmbeddedDocuments("Card", [LIVE.skillCardData(def)]);
+        await actor.update({ "system.focus.value": Math.max(1, actor.system.focus?.value ?? 0) });
+        await freeCheck(actor, { picks: [{ card: card.id, side: 0, approach: card.system.approach }], items: [], helper: "" });
+        return true;
+      };
       const beforeCheck = taints();
-      if (skill) {
-        await r.resolveCheck(who, { approach: skill.system.approach, dc: 10, card: skill });
-      }
+      await playFree(who);
       await wait(400);
       const checked = taints() - beforeCheck;
 
@@ -16562,15 +16496,21 @@ async function probes(page) {
       const cast = spent(kit, "cast");
 
       /*
-       * **A check needs a card**, which `resolveCheck` does not draw for you -- and the first
-       * draft of this probe called it without one, got a refusal and a `check` count of nought,
-       * and was right to: a moment fires when the thing happens, and nothing happened. So the
-       * approach comes off the card, which is the idiom the check probes upstream already use.
+       * **A check needs a card**: a moment fires when the thing happens, and a check with nothing
+       * played is refused before anything happens. So a card is dealt and played for real.
        */
-      const skill = [...(deckOf(who, "skill")?.cards ?? [])].find(c => c.type === "skill");
-      const made = skill
-        ? await r.resolveCheck(who, { approach: skill.system.approach, dc: 10, card: skill })
-        : null;
+      /* [CHANGED 2026-12-27] A free check, which is a real check: the first engine went. */
+      const playFree = async actor => {
+        const { freeCheck } = await import("/systems/cardrpg/module/challenges/runtime.mjs");
+        const api = game.cardrpg.challenges;
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        const def = LIVE.content.WARRIOR_SKILLS.find(c => !c.wild && c.approach);
+        const [card] = await deckOf(actor, "skillHand").createEmbeddedDocuments("Card", [LIVE.skillCardData(def)]);
+        await actor.update({ "system.focus.value": Math.max(1, actor.system.focus?.value ?? 0) });
+        await freeCheck(actor, { picks: [{ card: card.id, side: 0, approach: card.system.approach }], items: [], helper: "" });
+        return true;
+      };
+      const made = await playFree(who);
       await wait(500);
       const checked = `${made ? "checked" : "no card"}/${spent(kit, "check")}`;
 
@@ -21415,6 +21355,75 @@ async function probes(page) {
         ["the queue is empty afterwards", leftOver, 0],
         ["and nothing is owed across a fight", afterFight, 0]
       ];
+    });
+  });
+
+  /*
+   * **[BUILT 2026-12-27] The structural sweep, driven.** A booked condition used to be announced
+   * and never laid, because the clock could only heal; a Halted figure could make a check with no
+   * card; *Shake It Off* carries a reaction key and no printed timing, so the book cast it on your
+   * own turn; and an arrival was resolved by every GM viewing the scene. Each is asked of the real
+   * engine here.
+   */
+  await probe("a booked condition lands, a Halted figure makes no check, and a reaction key is a reaction", async () => {
+    return page.evaluate(async () => {
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { settleCheck } = await import("/systems/cardrpg/module/challenges/settle.mjs");
+      const { arrivalGM } = await import("/systems/cardrpg/module/arrival-gm.mjs");
+      for (const c of [...game.combats]) await c.delete();
+      const who = await LIVE.copyActor(LIVE.hero, "Probe Structure");
+      const made = [];
+      try {
+        await LIVE.until(() => !!LIVE.deckOf(who, "fate"));
+        await who.update({ "system.conditions": [] });
+        await r.bookDelayed(who, { step: { condition: "rallied", duration: 2, targets: "self", delay: 1 },
+          targets: [], source: { name: "Probe Draught" } });
+        const booked = (who.getFlag("cardrpg", "due") ?? []).length;
+        await r.resolveDue(who);
+        const landed = (who.system.conditions ?? []).some(c => c.key === "rallied");
+        const left = (who.getFlag("cardrpg", "due") ?? []).length;
+
+        await who.update({ "system.conditions": [{ key: "halted", duration: 1, creatorId: who.id }] });
+        const fateLeft = () => LIVE.deckOf(who, "fate")?.cards.filter(c => !c.drawn).length ?? 0;
+        const before = fateLeft();
+        let refused = false;
+        try { await settleCheck(who, { score: 3, dc: 3 }); }
+        catch (error) { refused = /Cannot make a check/.test(error.message); }
+        const drawn = before - fateLeft();
+        await who.update({ "system.conditions": [] });
+
+        const [doc] = await canvas.scene.createEmbeddedDocuments("Token",
+          [(await who.getTokenDocument({ x: 700, y: 1300 })).toObject()]);
+        made.push(doc);
+        /* Active, because the timing reads `game.combat`; and the start hooks are let finish before
+         * the fight is deleted under them. */
+        const combat = await Combat.create({ scene: canvas.scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant",
+          [{ tokenId: doc.id, sceneId: canvas.scene.id, actorId: who.id, initiative: 20 }]);
+        await combat.startCombat();
+        await LIVE.until(() => game.combat?.id === combat.id && game.combat.started);
+        await new Promise(done => setTimeout(done, 700));
+        const def = Object.values(LIVE.content).filter(Array.isArray).flat().find(c => c?.name === "Shake It Off");
+        const shake = { name: def?.name, system: { reaction: def?.reaction, effect: def?.effect } };
+        const ownTurn = r.timingBars(combat.combatant?.actor ?? who, shake);
+        await combat.delete();
+
+        return [
+          ["a booked condition waits its turn", booked, 1],
+          ["and lands when it comes due", landed, true],
+          ["and leaves the queue", left, 0],
+          ["a Halted figure makes no check", refused, true],
+          ["and draws no Fate trying", drawn, 0],
+          ["Shake It Off prints no timing", def?.effect?.timing ?? "none", "none"],
+          ["and is still a reaction on your own turn", ownTurn, "notOnYourTurn"],
+          ["one GM is named to resolve an arrival on this scene", arrivalGM(canvas.scene.id), game.user.id]
+        ];
+      } finally {
+        for (const c of [...game.combats]) await c.delete();
+        for (const d of made) await d.delete();
+        for (const stack of LIVE.allStacks(who)) await stack.delete();
+        await who.delete();
+      }
     });
   });
 

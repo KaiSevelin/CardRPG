@@ -156,8 +156,10 @@ check("modules using CARDRPG without importing it",
  * 38 since 2026-12-31: `tactic-asks.mjs` reads `askTimeout`, how long a Tactic's question waits. */
 /* 39 since 2026-12-27: `extended-group.mjs` reads `bonusGroups`, `extendedUses` and `lineGroup`.
  * 40 the same day: `dying.mjs` reads `injuryCategories` for a death refused.
- * 41 the same day: `creature-tactics.mjs` reads `tactics` and the Move icon. */
-check("modules that use it at all", importers, 41);
+ * 41 the same day: `creature-tactics.mjs` reads `tactics` and the Move icon.
+ * 42 the same day: `steps.mjs` reads `conditions`, `liftable` and `shakeable` for the hand-free steps.
+ * 43 the same day: `can-act.mjs` reads `conditions` to name what took the turn. */
+check("modules that use it at all", importers, 43);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -2895,6 +2897,15 @@ check("cover exists on both actor models",
   (actorsSource.match(/cover: new fields\.BooleanField/g) ?? []).length, 2);
 // Nocking costs no half of its own, so it must not be spending one anywhere.
 const traySource = fs.readFileSync(path.join(root, "module/tray.mjs"), "utf8");
+/* [BUILT 2026-12-27] The steps that need no hand left the tray for steps.mjs, which every road
+ * asks: the tray, the clock, a repeat and an item's trigger row. */
+const stepsSource = fs.readFileSync(path.join(root, "module/steps.mjs"), "utf8");
+/* [BUILT 2026-12-27] Whether a figure can act, asked quietly; `refusesAction` says it out loud. */
+const canActSource = fs.readFileSync(path.join(root, "module/can-act.mjs"), "utf8");
+/* [BUILT 2026-12-27] Every check is settled here: the draw, the moment, the bargain and the token. */
+const settleSource = fs.readFileSync(path.join(root, "module/challenges/settle.mjs"), "utf8");
+const checkPlaySource = fs.readFileSync(path.join(root, "module/challenges/play.mjs"), "utf8");
+const checkSelectionSource = fs.readFileSync(path.join(root, "module/challenges/selection.mjs"), "utf8");
 const equipmentSource = fs.readFileSync(path.join(root, "module/equipment.mjs"), "utf8");
 /* Where a card is, and how it reads in one line: the deck layer's room for both. */
 const stacksSource = fs.readFileSync(path.join(root, "module/decks/stacks.mjs"), "utf8");
@@ -3590,7 +3601,8 @@ check("the dead card a creature drew instead of a plan",
 check("and it is read off the intruder table",
   /find\(card => isDeadCard\(card\)\)/.test(stacksSource) ? "yes" : "no", "yes");
 check("and the turn is refused where every path passes",
-  /const dead = deadIntent\(actor\);/.test(resolveSource) ? "yes" : "no", "yes");
+  /const card = deadIntent\(actor\);/.test(canActSource)
+    && /const refused = cannotAct\(actor, \{ half \}\);/.test(resolveSource) ? "yes" : "no", "yes");
 check("and so is one with no fate deck to draw an injury from",
   /has no fate deck `\s*\n\s*\+ `to draw an injury from/.test(harmSource) ? "yes" : "no",
   "yes");
@@ -6618,7 +6630,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["extended-group", "creature-tactics", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
+const LOADS_ANYWHERE = ["arrival-gm", "can-act", "steps", "extended-group", "creature-tactics", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
@@ -7702,8 +7714,13 @@ check("one routine refuses an action for all of them",
 /* Anchored to the indent, so the doc comment's own worked example above the function does not
  * count as a sixth call site. A grep for a call that matches the prose describing the call is a
  * mistake this suite has made twice -- the other was `backOf("...")` quoted in a comment. */
+/* Four since 2026-12-27: the check's refusal went with `resolveCheck`, and every check now asks it
+ * first in settle.mjs (`requireCheck`). */
 check("and it is the engine that refuses, not only the tray",
-  (resolveSource.match(/^  if \((?:!flat && )?refusesAction\(actor, /gm) ?? []).length, 5);
+  (resolveSource.match(/^  if \((?:!flat && )?refusesAction\(actor, /gm) ?? []).length, 4);
+check("and a check is refused before anything is spent",
+  /requireRule\(!refusesAction\(actor, \{ what: "a check" \}\), "Cannot make a check\."\);/.test(settleSource)
+    ? "yes" : "no", "yes");
 /*
  * **The cast is guarded before its price is paid.** `payToCast` charges Health and a slot, and the
  * effect resolves two lines later; a refusal that waited for `#resolveStep` would take the payment
@@ -7850,10 +7867,12 @@ check("and a condition that does not reach is not listed as a reason",
 check("one reader for what a condition does to a draw",
   /export function conditionSway\(actor, \{ approach = "", save = false \} = \{\}\)/.test(resolveSource)
     ? "yes" : "no", "yes");
+/* [CHANGED 2026-12-27] A check's half asks it in selection.mjs, where the approach cards are read. */
 check("and an attack and a check both ask it",
-  (resolveSource.match(/conditionSway\(actor[,)]/g) ?? []).length, 3);
+  (resolveSource.match(/conditionSway\(actor[,)]/g) ?? []).length
+  + (checkSelectionSource.match(/conditionSway\(actor[,)]/g) ?? []).length, 3);
 check("Heckled reaches a skill check",
-  /const carried = conditionSway\(actor, \{ approach \}\);/.test(resolveSource) ? "yes" : "no",
+  /const sway = conditionSway\(actor,\{approach:h\.approach,save:!!save\}\);/.test(checkSelectionSource) ? "yes" : "no",
   "yes");
 
 /* The history, so a fixed defect stays a known one. */
@@ -7969,7 +7988,7 @@ check("the rule every shake follows",
     .test(bodyOf(resolveSource, "export function lastShakeable")) ? "yes" : "no", "yes");
 check("the tray asks nobody which condition to shed",
   [traySource.includes("Which condition does") ? "dialog" : "none",
-    /const last = lastShakeable\(who, step\.condition\);/.test(traySource)], ["none", true]);
+    /const last = lastShakeable\(who, step\.condition\);/.test(stepsSource)], ["none", true]);
 check("the Mend check narrows a named shake",
   /if \(step\?\.verb === "shake"\) return !!lastShakeable\(target, step\.condition\);/
     .test(resolveSource), true);
@@ -10803,11 +10822,13 @@ check("and nothing is owed across a fight",
   /await clearDue\(actor\);/.test(combatSource) ? "yes" : "no", "yes");
 /* And the heal reads who the step names, through the same helper the clock uses, so the immediate
  * route and the delayed one cannot answer differently. */
-/* Three: the definition, the clock's use of it, and the tray's. A fourth would be a second
- * opinion about who a heal is for, which is the thing this replaced. */
+/* Two: the definition and the one hand-free door (steps.mjs) that the tray, the clock and a
+ * repeat all ask. A third would be a second opinion about who a heal is for, which is the thing
+ * this replaced. */
 check("both heal routes ask one question who to heal",
   (resolveSource.match(/healTargets\(/g) ?? []).length
-  + (traySource.match(/healTargets\(/g) ?? []).length, 3);
+  + (traySource.match(/healTargets\(/g) ?? []).length
+  + (stepsSource.match(/healTargets\(/g) ?? []).length, 2);
 
 /* And all three hand it the step's `followup` too, so the face, the click and the range display
  * cannot disagree about whether this half reuses the primary's weapon or picks its own.
@@ -15049,8 +15070,11 @@ const trayCode = traySource.replace(/\/\*[\s\S]*?\*\//g, "")
   .split("\n").map(line => line.replace(/\/\/.*$/, "")).join("\n");
 check("a prose step still breaks out of the switch",
   /case "":\s*\n\s*if \(!step\.condition\) break;/.test(trayCode) ? "yes" : "no", "no");
+/* [CHANGED 2026-12-27] A verbless step with a condition is hand-free and never reaches the switch
+ * (steps.mjs), so the blank case is the announcement's alone. */
 check("and falls through to the announcement instead",
-  /case "":\s*\n\s*if \(step\.condition\) \{/.test(trayCode) ? "yes" : "no", "yes");
+  /case "":\s*\n\s*default:/.test(trayCode)
+    && /\|\| \(!verb && !!step\?\.condition\)/.test(stepsSource) ? "yes" : "no", "yes");
 /* The announcement it falls into, which is what makes the fall-through worth anything. */
 check("and the announcement prints the prose",
   /\$\{step\.text \? ` \u2014 \$\{step\.text\}` : ""\}/.test(traySource) ? "yes" : "no", "yes");
@@ -15164,7 +15188,7 @@ check("and the menu asks the same one",
 check("the card-half menu leaves a ritual out whatever the clock says",
   inOrder(bodyOf(traySource, "#castable() {"), [
     'slate.type === "spell" && slate.system.prepared && !slate.system.drained',
-    'CARDRPG.timings[slate.system.effect?.timing ?? ""]?.notOnCard',
+    'CARDRPG.timings[CARDRPG.timingOf(slate)]?.notOnCard',
     "!timingBars(this.actor, slate)"
   ]), "in order");
 /*
@@ -15177,8 +15201,8 @@ check("the card-half menu leaves a ritual out whatever the clock says",
  */
 check("and a ritual in a fight is refused by the timing, not by the book",
   inOrder(bodyOf(traySource, "#bookShut(slate) {"), [
-    'if (slate.system.effect?.timing === "reaction") return "";',
-    'if (CARDRPG.timings[slate.system.effect?.timing ?? ""]?.notOnCard) return "";',
+    'if (CARDRPG.timingOf(slate) === "reaction") return "";',
+    'if (CARDRPG.timings[CARDRPG.timingOf(slate)]?.notOnCard) return "";',
     "is cast off a \\u2726 Cast half"
   ]), "in order");
 /*
@@ -16064,7 +16088,7 @@ check("and the two retired vocabularies are gone from config",
 check("and the step's own range and duration",
   /step\.range/.test(conjureBody) && /step\.duration/.test(conjureBody) ? "yes" : "no", "yes");
 check("and the tray calls it",
-  /case "conjure":\s*\n\s*await resolveConjure\(actor, \{ step \}\);/.test(traySource)
+  /case "conjure":\s*\n\s*await resolveConjure\(actor, \{ step \}\);/.test(stepsSource)
     ? "yes" : "no", "yes");
 
 /*
@@ -16229,7 +16253,7 @@ check("and the flag is cleared, so it cannot be ended twice",
 check("and each returned card's note of where it came from is cleared too",
   /await card\.unsetFlag\("cardrpg", FORM_FLAG\);/.test(endBody) ? "yes" : "no", "yes");
 check("and the tray calls the one that puts it on",
-  /case "shape":\s*\n\s*await resolveShape\(actor, \{ step \}\);/.test(traySource) ? "yes" : "no",
+  /case "shape":\s*\n\s*await resolveShape\(actor, \{ step \}\);/.test(stepsSource) ? "yes" : "no",
   "yes");
 /* Ending one is a thing somebody does, because nothing here owns a timer that survives a reload. */
 check("and the API offers the one that takes it off",
@@ -17645,7 +17669,7 @@ section("twenty-first sweep: intents that do what they print, and harm in today'
   check("Fade makes the creature itself Invisible, with no blow",
     fade?.sequence.map(s => s.verb || `${s.condition}:${s.targets}`).join(", "), "move, invisible:self");
   check("and the tray lands a self condition step on whoever plays it",
-    /if \(step\.targets === "self"\) targets = \[actor\];/.test(traySource) ? "yes" : "no", "yes");
+    /if \(step\.targets === "self"\) aimed = \[actor\];[\s\S]{0,200}else if \(step\.targets === "enemiesInRange"/.test(stepsSource) ? "yes" : "no", "yes");
   check("Swarm counts the allies beside its target",
     intent("Swarm")?.sequence.find(s => s.verb === "strike")?.perAdjacentAlly, 1);
   check("and the count is added per target",
@@ -17736,14 +17760,14 @@ section("twenty-third sweep: cards that do what they print");
     ["Vanish", "Smoke and Go", "Not Here"].map(n => steps(card(n)).find(s => s.condition === "invisible")?.targets).join(","),
     "self,self,self");
   check("a Shake with no reach is your own",
-    /const who = step\.range \|\| step\.targets \? targets\[0\] \?\? actor : actor;/.test(traySource) ? "yes" : "no", "yes");
+    /const who = step\.range \|\| step\.targets \|\| chosen \? targets\[0\] \?\? actor : actor;/.test(stepsSource) ? "yes" : "no", "yes");
   check("the speech cards reach 3",
     ["Taunt", "Jeer", "Mock", "Needle"].map(n => steps(card(n)).find(s => s.condition)?.range).join(","), "3,3,3,3");
   check("and Call the Shot reaches any range",
     steps(card("Call the Shot")).find(s => s.condition === "marked")?.range, 99);
   check("a condition laid out of reach is said and still resolves",
-    /await this\.#sayOutOfReach\(affected, step\.range \?\? 1\);/.test(traySource)
-      && /It resolved anyway; the GM rules on it\./.test(traySource) ? "yes" : "no", "yes");
+    /await sayOutOfReach\(actor, affected, step\.range \?\? 1\);/.test(stepsSource)
+      && /It resolved anyway; the GM rules on it\./.test(stepsSource) ? "yes" : "no", "yes");
   check("the Sifts that only look are flagged",
     ["Count the Odds", "Scout Ahead"].map(n => steps(card(n)).find(s => s.verb === "sift")?.lookOnly)
       .concat(steps(content.MIND_POOL.concat(content.MIND_SIGNATURES).find(c => c.name === "Graven Sight")).find(s => s.verb === "sift")?.lookOnly).join(","),
@@ -18016,7 +18040,7 @@ section("twenty-seventh sweep: a Block goes where the card says");
   check("Shed the Blow and Turn the Blow print a Block with no reach",
     ["Shed the Blow", "Turn the Blow"].map(n => blocks(card(n)).map(st => st.area ?? "self").join("")).join(","), "self,self");
   check("and a Block with no reach goes on the player",
-    inOrder(traySource, ['case "block": {', "if (step.area === undefined || step.area === null) {",
+    inOrder(stepsSource, ['case "block": {', "if (step.area === undefined || step.area === null) {",
       "await raiseOwnBlock(actor, step.param ?? 0);", "const given = await grantBlock(actor, {"]), "in order");
   check("every Block given away reads area, never range",
     [...allCards.flatMap(blocks), ...content.INTENTS.flatMap(i => (i.sequence ?? []).filter(st => st.verb === "block"))]
@@ -18583,7 +18607,7 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
   check("a save hears the Tactics: the Gambler's advantage first, the Bard's cancel last",
     inOrder(savesSource, ["const tactic=saveTactics(actor);", "if (tactic.advantage) mode=mode<0 ? 0 : 1;",
       "if (tactic.cancels && draw>0) { draw=0; said.push(tactic.cancels); }",
-      "const fate=await resolveFateCheck(actor,{...best,mode:draw"]), "in order");
+      "await settleCheck(actor,{play,targets,score:best.score,dc:best.dc,mode:draw"]), "in order");
   check("and a save's disadvantage survives the trip to the GM",
     savesSource.includes("const clean={advantage:Math.sign(Number(options?.advantage)||0),check:!!options?.check};"), true);
   check("a condition Cast leans the save and counts as Fagar's first attack",
@@ -18591,7 +18615,7 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
       "const sway = hostile ? conditionSaveTactics(actor, target, { cast })",
       "advantage:leaning, failure:label(key),", "if (hostile) await noteAttacked(actor, [target]);"]), "in order");
   check("and At Home in the Dark refuses a condition aimed at one figure",
-    /if \(!step\.area\) \{\s*\n\s*const refused = affected\.map\(target => cannotTarget\(actor, target, \{ verb: "cast" \}\)\)/.test(traySource), true);
+    /if \(!step\.area\) \{\s*\n\s*const refused = affected\.map\(target => cannotTarget\(actor, target, \{ verb: "cast" \}\)\)/.test(stepsSource), true);
 
   const entrySource = fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8");
   check("a walk is held before it happens, and no engine placement is a walk",
@@ -18897,7 +18921,7 @@ section("thirty-seventh sweep: the pairs say what they take, and a given Block i
       /const ends = blockGivenEnds\(holder, giver\);/.test(combatSource),
       /"system\.blockGiven": \[\],/.test(playSource)].join(","), "true,true,true");
   check("and the chat names whose turn it waits for",
-    /until the start of \$\{actor\.name\}'s next turn\./.test(traySource) ? "yes" : "no", "yes");
+    /until the start of \$\{actor\.name\}'s next turn\./.test(stepsSource) ? "yes" : "no", "yes");
   check("and the core rules give it a row",
     coreRules.includes("| **Given by an ally** | Against **every** attack until the start of **the giver's** next turn. |"), true);
   /* 7. The Wall reads an action's Block only. */
@@ -19128,14 +19152,14 @@ section("forty-first sweep: a gap is a gap, the thread is real, and nobody shoot
   const steady41 = audited.find(c => c.name === "Steady the Hand")?.effect ?? {};
   check("Steady the Hand ends Compelled and accuses",
     [steady41.verb, steady41.condition, steady41.accuses,
-      /if \(lifted && step\.accuses\) await accuse\(actor, lifted\);/.test(traySource),
+      /if \(lifted && step\.accuses\) await accuse\(actor, lifted\);/.test(stepsSource),
       /export async function accuse\(actor, condition\)/.test(resolveSource),
       /if \(creatorToken\) refreshed\.creatorToken = creatorToken;/.test(conditionsCore41)].join(","),
     "lift,compelled,true,true,true,true");
   /* The Driven Out and The Poisoned Well reach what is near them. */
   check("The Driven Out reaches every enemy in range, and an area of Tainting doses whoever stands in it",
     [audited.find(c => c.name === "The Driven Out")?.effect?.targets,
-      /case "tainting": \{[\s\S]{0,400}if \(step\.area && step\.areaKind\) \{/.test(traySource)].join(","), "enemiesInRange,true");
+      /case "tainting": \{[\s\S]{0,400}if \(!chosen && step\.area && step\.areaKind\) \{/.test(stepsSource)].join(","), "enemiesInRange,true");
   /* 5. The Whole Thread. */
   check("The Whole Thread fixes the order and draws in it",
     [audited.find(c => c.name === "The Whole Thread")?.effect?.foretells,
@@ -19153,6 +19177,104 @@ section("forty-first sweep: a gap is a gap, the thread is real, and nobody shoot
   check("a Sidestep measures its way out from the documents",
     [/const at = token\.document \?\? token;/.test(resolveSource), /const them = from\.document \?\? from;/.test(resolveSource)].join(","),
     "true,true");
+}
+
+/* The hand-free verbs the tray's switch would answer if a case for one came back. */
+const HAND_FREE_CASES = src => ["block", "shake", "tainting", "corrode", "blunt", "lift", "heal", "conjure", "shape"]
+  .filter(v => new RegExp(`case "${v}":`).test(bodyOf(src, "async #resolveStep("))).join(", ") || "none";
+/*
+ * **The structural sweep: one door for each thing that was decided in several.**  [BUILT 2026-12-27]
+ *
+ * Nine findings from asking where an action, a check and a timing are decided, and how many places
+ * decide them. Each answer was more than one, and each copy had drifted from the others.
+ */
+section("structural sweep: one door for a step, a turn, a check and a timing");
+{
+  const repeatsSrc = fs.readFileSync(path.join(root, "module/repeats.mjs"), "utf8");
+  /* Read here: the suite's own copies are declared further down. */
+  const triggerSrc = fs.readFileSync(path.join(root, "module/triggers.mjs"), "utf8");
+  const runtimeSrc = fs.readFileSync(path.join(root, "module/challenges/runtime.mjs"), "utf8");
+  const savesSrc = fs.readFileSync(path.join(root, "module/challenges/saves.mjs"), "utf8");
+  const steps = await import("../module/steps.mjs");
+  /* 1. A step that needs no hand is resolved in steps.mjs, and every road asks it. */
+  check("the hand-free verbs",
+    steps.HAND_FREE_VERBS.join(","), "block,shake,tainting,corrode,blunt,lift,heal,conjure,shape");
+  check("and a verbless condition is one, while a Strike and a prose step are not",
+    [steps.handFree({ condition: "dazed" }), steps.handFree({ verb: "strike", condition: "dazed" }),
+      steps.handFree({ text: "a minor god fights for you" })].join(","), "true,false,false");
+  check("the tray, the clock, a repeat and a trigger row all ask it",
+    [/if \(handFree\(step\)\) \{\s*await resolveHandFreeStep\(actor, step, \{ targets, source, aim: \(\) => this\.#aim\(\) \}\);/.test(traySource),
+      /const reached = await resolveHandFreeStep\(actor, \{ \.\.\.bookedStep\(booked\), delay: null \},/.test(resolveSource),
+      /await resolveHandFreeStep\(actor, step, \{ targets: \[actor\], source: \{ name: r\.name \}, chosen: true \}\);/.test(repeatsSrc),
+      /if \(handFree\(step\)\) \{\s*await resolveHandFreeStep\(actor, step,/.test(triggerSrc)].join(","),
+    "true,true,true,true");
+  check("and the clock's list of one verb is gone",
+    /DUE_VERBS/.test(resolveSource) ? "still there" : "gone", "gone");
+  check("a booking keeps its whole step, and a repeat any hand-free one",
+    [/step: \{ \.\.\.step, delay: null \}/.test(resolveSource),
+      /step\?\.repeats !== "turnStart" \|\| !handFree\(step\)/.test(repeatsSrc)].join(","), "true,true");
+  check("and a trigger row's heal stays flat, as a potion's is",
+    /chosen: true, creatorId: slate\.id, flat: true \}/.test(triggerSrc)
+      && /resolveHeal\(actor, \{ amount: step\.param \?\? 0, target, source: source\?\.name \?\? "", flat \}\)/.test(stepsSource), true);
+  check("the tray keeps no case for a hand-free verb",
+    HAND_FREE_CASES(traySource), "none");
+
+  /* 2. Whether a figure can act is asked in one place, quietly; nothing else reads noTurn. */
+  const { cannotAct } = await import("../module/can-act.mjs");
+  const figure = (system, type = "character") => ({ type, name: "Probe", system: { activeConditions: [], ...system } });
+  check("cannotAct names what took the turn, and only the secondary when asked for it",
+    [cannotAct(figure({ noTurn: true, activeConditions: [{ key: "halted" }] }))?.condition,
+      cannotAct(figure({ noSecondary: true }))?.why ?? "acts",
+      cannotAct(figure({ noSecondary: true }), { half: "secondary" })?.why,
+      cannotAct(figure({})) ?? "acts"].join(","), "halted,acts,secondary,acts");
+  const noTurnReaders = everyModule.filter(m => !["can-act", "data/actors"].includes(m))
+    .filter(m => /\.noTurn\b/.test(noComments(fs.readFileSync(path.join(root, "module", m + ".mjs"), "utf8"))));
+  check("nothing but cannotAct reads noTurn", noTurnReaders.join(", ") || "none", "none");
+  check("and refusesAction says its answer out loud",
+    /const refused = cannotAct\(actor, \{ half \}\);\s*if \(!refused\) return false;/.test(resolveSource), true);
+
+  /* 3-5. One check engine, settled in one place, refused first. */
+  check("each road of a check is refused before it spends anything",
+    [(runtimeSrc.match(/requireCheck\(actor\);/g) ?? []).length,
+      /if \(action === "noCard"\) \{[\s\S]{0,200}requireCheck\(actor\);/.test(runtimeSrc)].join(","), "3,true");
+  check("and only settle.mjs draws Fate for a check",
+    ["runtime", "saves", "selection", "play", "skill-tray"].filter(n =>
+      /resolveFateCheck\(/.test(fs.readFileSync(path.join(root, "module/challenges", n + ".mjs"), "utf8"))).join(", ") || "none", "none");
+  check("or asks whether a token reaches",
+    ["runtime", "saves"].filter(n =>
+      /tokenReaches\(/.test(fs.readFileSync(path.join(root, "module/challenges", n + ".mjs"), "utf8"))).join(", ") || "none", "none");
+  check("a save is not refused and fires no moment unless it is a called check",
+    /action:false,moment:check,answerable:check,tokenable:!!partial/.test(savesSrc), true);
+  check("and settle refuses before it draws",
+    inOrder(settleSource, ["if (action) requireCheck(actor);", "const roll = await resolveFateCheck(actor,"]), "in order");
+
+  /* 6. A spell's timing is read in one place, and a reaction key makes it a reaction. */
+  const spells = Object.values(content).filter(Array.isArray).flat().filter(c => c?.reaction && c?.effect);
+  check("every spell with a reaction key reads as a reaction",
+    [...new Set(spells.filter(c => CARDRPG.timingOf(c) !== "reaction").map(c => c.name))].join(", ") || "none", "none");
+  check("Shake It Off and Unmake among them",
+    ["Shake It Off", "Unmake"].map(n => CARDRPG.timingOf(spells.find(c => c.name === n))).join(","), "reaction,reaction");
+  const timingReaders = everyModule.filter(m => m !== "config" && !m.startsWith("content"))
+    .filter(m => /effect\??\.timing/.test(noComments(fs.readFileSync(path.join(root, "module", m + ".mjs"), "utf8"))));
+  check("nothing but timingOf reads a printed timing", timingReaders.join(", ") || "none", "none");
+
+  /* 7. The round starts on the active GM, as the turn does. */
+  check("a round starts on the active GM only",
+    /export async function onRoundStart\(combat, updateData = null\) \{[\s\S]{0,300}if \(!\(game\.users\?\.activeGM\?\.isSelf \?\? game\.user\.isGM\)\) return;/.test(combatSource), true);
+
+  /* 8. One GM resolves an arrival. */
+  const { arrivalGM } = await import("../module/arrival-gm.mjs");
+  const gm = (id, viewedScene, active = true) => ({ id, isGM: true, active, viewedScene });
+  const usersOf = (list, activeGM) => Object.assign(list, { activeGM });
+  const a = gm("b-gm", "s1"), b = gm("a-gm", "s1"), c = gm("c-gm", "s2");
+  check("the active GM resolves an arrival on the scene they are viewing",
+    arrivalGM("s1", usersOf([a, b, c], a)), "b-gm");
+  check("otherwise the first GM viewing it, by id",
+    arrivalGM("s1", usersOf([a, b, c], c)), "a-gm");
+  check("and nobody when no GM is viewing it",
+    arrivalGM("s3", usersOf([a, b, c], a)) ?? "nobody", "nobody");
+  check("and the hook asks it",
+    /: named \? named !== game\.user\.id : !\(game\.users\.activeGM\?\.isSelf \?\? true\)\) return;/.test(entrySource), true);
 }
 
 section("bonus groups at a glance, and the Items in folders");
@@ -21882,7 +22004,7 @@ check("a dead intent is read out as what it does",
  * the reason is known -- so the template prints it rather than carrying one of its own.
  */
 check("the tray halts a creature whose intent is dead",
-  /halted: !!this\.actor\.system\.noTurn \|\| !!dead,/.test(traySource) ? "yes" : "no", "yes");
+  /halted: !!cannotAct\(this\.actor\) \|\| !!dead,/.test(traySource) ? "yes" : "no", "yes");
 check("and the window prints the reason it was given",
   /\{\{npc\.haltedWhy\}\}/.test(trayTemplate) ? "yes" : "no", "yes");
 check("and the window no longer prints the reason itself",
@@ -23140,26 +23262,12 @@ check("and a Way with one title taken", deckSize + 2 + 2, 17);
  */
 
 /*
- * **The floor, which is what a training is worth when it reaches no tool.**
- *
- * Ten of the sixteen trainings a node teaches uncap nothing and nine of those never will -- there
- * is no catalogue entry for having ridden since you were six. The floor needs no object, so it is
- * the dial those rewards were missing.
- *
- * **Claimed, not enforced**, which is the half this check exists to pin. The tray offers only
- * trainings the character holds, because that is the half the engine knows; whether *lockpicks*
- * covers the thing in front of them is a sentence about the fiction and belongs to the table. A
- * later edit that started matching the training against the obstacle would be the engine taking
- * a ruling off the GM.
+ * **The training floor went with training** (approach-cards 0.1: *remove training without
+ * replacement*). It lived on in `resolveCheck`, the first check engine, which had no caller but
+ * the tests once the approach cards arrived; that engine went on 2026-12-27.
  */
-check("a trained card cannot fall below", resolve.SKILL_FLOOR, 2);
-check("and the floor lifts the card rather than adding to it",
-  /const base = floored \? SKILL_FLOOR : printed;/.test(resolveSource) ? "yes" : "no", "yes");
-check("and it only ever lifts, so a 2 and a 3 are untouched",
-  /const floored = !improvise && !!training && printed < SKILL_FLOOR;/.test(resolveSource)
-    ? "yes" : "no", "yes");
-check("and improvising is not rescued by it",
-  /!improvise && !!training/.test(resolveSource) ? "yes" : "no", "yes");
+check("and the training floor went with it",
+  "SKILL_FLOOR" in resolve || /SKILL_FLOOR/.test(resolveSource + traySource) ? "still there" : "gone", "gone");
 const [stageUI,stageGM,stageRun,saveSource]=["player","gm","runtime","saves"].map(n=>fs.readFileSync(path.join(root,"module/challenges/"+n+".mjs"),"utf8"));
 const selectionSource=fs.readFileSync(path.join(root,"module/challenges/selection.mjs"),"utf8");
 /* [2026-12-23] The skill side of the tray, which replaced the selection dialog. */
@@ -23167,39 +23275,16 @@ const skillTraySource=fs.readFileSync(path.join(root,"module/challenges/skill-tr
 check("approach cards are read from hand",selectionSource.includes('deckOf(actor,"skillHand")'),true);
 /* The tags are argued on the tray's claim, and the claim reaches the draw; nothing trains in a request. */
 check("the tray offers skill tags without training",traySource.includes("const tags = this.#edgeTags();") && stageRun.includes("edge:claim?.mode??0") && !stageRun.includes("request.training"),true);
-/* The claim is printed where the person ruling on it is already looking. */
-check("a claimed training is said out loud",
-  /reasons\.push\(`trained in \$\{training\}`/.test(resolveSource) ? "yes" : "no", "yes");
-/*
- * **And the card's clause reaches the table whether or not anybody ticked a box.**
- *
- * It was printed only when claimed, and claiming needed the dialog -- so on a check that resolved
- * on the click, the sentence the GM has to rule on was nowhere. Worse, making the box one of the
- * things the dialog ASKS about meant the dialog opened on every check in the game, since every
- * card has an edge: a feature that costs every other check a modal is not worth having.
- *
- * A rider is not an option anyway. *The Loud Voice* says everyone nearby knows it was you, which
- * is a price; a player declining to mention it is not the system working. So the note carries it
- * always, and the box only changes which words introduce it.
- */
-check("a card's edge is printed whether or not it was claimed",
-  /const clause = card\?\.system\?\.edge \?\? "";/.test(resolveSource) ? "yes" : "no", "yes");
-check("and says which of the two happened",
-  /useEdge \? "edge claimed" : "this card's edge"/.test(resolveSource) ? "yes" : "no", "yes");
-/* That it changes no number is measured rather than grepped: the live harness resolves the
- * same card twice, once claimed, and the arithmetic chain has to come out the same string.
- * The regex that used to stand here could not tell code from comment and matched its own. */
-/*
- * **And an edge never summons the dialog**, which is the regression the line above replaced:
- * `asks` is what decides whether a check pauses, and an entry every card satisfies makes it
- * never empty.
- */
+/* A card's printed edge and a claimed training went with the approach cards: a half's benefit
+ * replaced the one and nothing replaced the other. Their checks went with `resolveCheck`. */
 check("a half shows its benefit on the card",skillTraySource.includes('(h.benefit ? " · " + h.benefit : "")'),true);
 
 /* ---- the check itself ---- */
 
+/* [CHANGED 2026-12-27] One engine: the approach cards' (challenges/), settled in settle.mjs. */
 check("the engine resolves a check",
-  /export async function resolveCheck\(actor, \{/.test(resolveSource) ? "yes" : "no", "yes");
+  /export async function settleCheck\(actor, \{/.test(settleSource)
+    && !/export async function resolveCheck\(/.test(resolveSource) ? "yes" : "no", "yes");
 /*
  * The four bands, ASKED rather than read. They are the one part of a check that is a pure function
  * of two numbers, so they were pulled out into `checkOutcome` -- which makes the rule testable
@@ -23474,14 +23559,14 @@ globalThis.Hooks = savedHooks;
 
 /* An item adds what it prints: the untrained cap went with training (2026-12-25). */
 check("an item's bonus reaches the check",
-  /skillToolBonus\(actor, item, approach\)/.test(resolveSource), true);
+  /const b = item\.system\.bonus;/.test(checkSelectionSource), true);
 check("and no untrained cap is left to print",
   /untrained, capped|trained: true/.test(resolveSource
     + fs.readFileSync(path.join(root, "module/checks.mjs"), "utf8")) ? "still there" : "gone", "gone");
-/* Improvising: value 0 with disadvantage, so an empty deck is not an empty character. */
+/* An empty hand still draws Fate (ruled 2026-12-24): only a kept Critical wins with no card. */
 check("an empty deck can still improvise",
-  /const draw = improvise \? -1 : checkDrawMode\(up, down\);/.test(resolveSource)
-    ? "yes" : "no", "yes");
+  inOrder(stageRun, ['if (action === "noCard") {', "requireCheck(actor);",
+    "await settleCheck(actor,{targets:run.targets,mode,why:run.face.name});"]) === "in order" ? "yes" : "no", "yes");
 /*
  * **[2026-11-14] And a claim meets the GM's call the way two sources of advantage always meet.**
  *
@@ -23496,11 +23581,10 @@ check("an empty deck can still improvise",
  */
 /* 2026-12-13: and a fourth, a secret played on the one it is about (skill-rules 5), which joins
  * the advantage side and cancels the same way. */
+/* [CHANGED 2026-12-27] Read where the approach cards combine (challenges/play.mjs). */
 check("a call, a claim and a condition do not stack",
-  /const up = Math\.sign\(mode\) > 0 \|\| claimed\?\.mode > 0 \|\| carried\.advantage;/
-    .test(resolveSource)
-  && /const down = Math\.sign\(mode\) < 0 \|\| claimed\?\.mode < 0 \|\| carried\.disadvantage;/
-    .test(resolveSource) ? "yes" : "no", "yes");
+  /let advantage = mode > 0 \|\| edge > 0, disadvantage = mode < 0 \|\| edge < 0;/.test(checkPlaySource)
+  && /mode: Number\(advantage\) - Number\(disadvantage\)/.test(checkPlaySource) ? "yes" : "no", "yes");
 /* A wild serves every approach, which is what makes it worth a slot that could have held a 3. */
 check("a wild card serves any approach",
   /return this\.wild \|\| this\.approach === approach \|\| this\.ratings/.test(cardsSource) ? "yes" : "no", "yes");
@@ -23667,8 +23751,10 @@ check("a claim reaches the draw through the one function",
 check("as a source and not as a number",
   /if \(claim\.mode > 0\) advantage = true; else disadvantage = true;/.test(resolveSource)
     ? "yes" : "no", "yes");
+/* One since 2026-12-27: the check's went with `resolveCheck`; a check spends it in the challenge
+ * runtime and a save in saves.mjs. */
 check("an attack spends it",
-  (resolveSource.match(/await clearEdge\(actor\);/g) ?? []).length, 2);
+  (resolveSource.match(/await clearEdge\(actor\);/g) ?? []).length, 1);
 check("normal is the absence of one rather than a third kind",
   /if \(!want\) return clearEdge\(actor\);/.test(resolveSource) ? "yes" : "no", "yes");
 check("the reason is printed with the result",
@@ -23864,12 +23950,11 @@ check("only committed cards cost Focus",stageRun.includes("owner.system.focus.va
  * wanted was a resolver, and the trigger came free with it.
  */
 check("a failed check raises an event",
-  /const held = await answerCheck\(actor\);/.test(resolveSource) ? "yes" : "no", "yes");
+  /const held = answerable && result === "fail" \? await answerCheck\(actor\) : null;/.test(settleSource) ? "yes" : "no", "yes");
 check("and the Fail it answers becomes a Partial",
-  inOrder(bodyOf(resolveSource, "export async function resolveCheck"), [
-    "const held = await answerCheck(actor);",
-    'const outcome = bargain || paid ? "partial" : rolledOutcome;',
-    "flags: { cardrpg: { outcome, checkScope: scope"
+  inOrder(stageRun, [
+    "const {roll,result,held,token}=await settleCheck(actor,",
+    'if (held) return finish(scene,run,{...test,pact:held.pact},"partial");'
   ]), "in order");
 /* It scans allies, including the caster: a priest may spend their own pact on their own failure. */
 check("the pact may answer its owner's own failure",
@@ -24301,8 +24386,7 @@ check("only the GM may draw one",
 check("nothing draws a twist automatically",
   /drawTwist\(/.test(resolveSource) ? "something does" : "nothing does", "nothing does");
 check("the consequence of a paid win is discretionary",
-  stageRun.includes("The GM may add a consequence.") && resolveSource.includes("you succeed. The GM may add a consequence."),true);
-check("a failure explains the changed situation",resolveSource.includes("the situation changes."),true);
+  stageRun.includes("The GM may add a consequence."),true);
 /* Two and pick, for a dramatic failure or a card that does not fit the scene. */
 check("two may be drawn and one picked",
   /two: target\.dataset\.two === "yes",/.test(traySource) ? "yes" : "no", "yes");
@@ -24383,7 +24467,7 @@ check("and the helper shares the consequences",
   inOrder(checksSource, ['if (outcome === "fail" && helper) {', "actor: helper,"]), "in order");
 /* Named in the result, because a bonus with no ally in it is the number without the sentence. */
 check("and the result says who helped",
-  /help \+\$\{helped\} \(\$\{esc\(helper\.allyName\)/.test(resolveSource), true);
+  stageRun.includes('ally ? "helped by "+ally.name'), true);
 
 check("challenge bookkeeping is serialised",
   /let bookkeeping = Promise\.resolve\(\);/.test(checksSource) ? "yes" : "no", "yes");
@@ -24583,14 +24667,9 @@ check("only the GM starts one",
  * scene flag is the GM's to write and a player resolves their own check. So the outcome travels as
  * a flag on the chat message and one hook, guarded by `isGM`, moves the tracks.
  */
-check("the check stamps its outcome on the message",
-  /flags: \{ cardrpg: \{ outcome, checkScope: scope/.test(resolveSource) ? "yes" : "no", "yes");
-/*
- * **And who made it**, which the outcome alone could not say. A speaker is a display name a GM
- * may override and it carries no id back to an actor, so the actor travels as its own flag.
- */
-check("and the character who made it",
-  /who: actor\.id, whoName: actor\.name/.test(resolveSource), true);
+/* The message that stamped an outcome was `resolveCheck`'s, which went on 2026-12-27: a staged
+ * challenge moves its own tracks (challenges/runtime.mjs, `finish`). The hook below still reads
+ * such a message, for the twist debts it records. */
 check("and a hook on the GM's client reads it",
   inOrder(checksSource, ['Hooks.on("createChatMessage"', "if (!isActiveGM()) return;",
     'const outcome = flag("outcome");']), "in order");
@@ -25211,8 +25290,8 @@ check("the verb and approach vocabularies do not overlap",
 check("so a check now reads the approach field",
   /export function collectSkillBonuses\(actor, approach\)/.test(resolveSource) ? "yes" : "no",
   "yes");
-check("and resolveCheck calls that one",
-  /const features = collectSkillBonuses\(actor, approach\);/.test(resolveSource) ? "yes" : "no",
+check("and each half of a check asks it",
+  /const features = collectSkillBonuses\(actor,h\.approach\);/.test(checkSelectionSource) ? "yes" : "no",
   "yes");
 /* Features only: the tool comes in through its own term, where the untrained cap lives, and
  * counting equipped items here would pay a lockpick twice. */
@@ -25679,7 +25758,8 @@ check("and none of them reads it without the softening",
 check("and nobody computes it by hand any more",
   /\(used\?\.system\.value \?\? 0\) \* CHECK_SWING/
     .test(resolveSource) ? "still there" : "gone", "gone");
-check("checks and saves share Fate resolution",stageRun.includes("await resolveFateCheck(") && saveSource.includes("await resolveFateCheck("), true);
+check("checks and saves share Fate resolution",settleSource.includes("await resolveFateCheck(")
+  && stageRun.includes("await settleCheck(") && saveSource.includes("await settleCheck("), true);
 
 check("the condition save uses the same outcome band",
   /if \(outcome === "critical" \|\| outcome === "success"\) landed = null;\s*else if \(outcome === "partial"\)/
@@ -26658,7 +26738,7 @@ check("chat messages the action and harm resolvers create",
   /* 61 the same day: the line The Cup Passes says when the priest takes an ally's Taint. */
   /* 63 the same day: Never Cornered's step and Never Leave Them's follow. */
   /* 64 on 2026-12-27: the line a thrown weapon says as it leaves the hand (`throwAway`). */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "66, 3"); /* 66 on 2026-12-27: a reaction held at an Invisible mark, and an accusation with nobody to accuse. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "65, 3"); /* 65 on 2026-12-27: the first check engine's result line went with it. 66 on 2026-12-27: a reaction held at an Invisible mark, and an accusation with nobody to accuse. */
 
 /* -------------------------------------------- */
 
@@ -26885,10 +26965,9 @@ check("and both roads out go through that door",
 /* And `check` before the god gets its turn: what the moment is for is the thing that happens
  * because you consulted the thing, and a cursed tome taints you for the reading. */
 check("a check is a moment before an intervention can change it",
-  inOrder(bodyOf(resolveSource, "export async function resolveCheck"), [
-    'await runMoment(actor, "check", { targets: [actor] });',
-    'if (rolledOutcome === "fail" && !improvise && special !== "miss") {',
-    "const held = await answerCheck(actor);"
+  inOrder(settleSource, [
+    'if (moment) await runMoment(actor, "check", { targets: [actor] });',
+    'const held = answerable && result === "fail" ? await answerCheck(actor) : null;'
   ]), "in order");
 
 /*
@@ -26959,7 +27038,7 @@ const momentCalls = (src, at) =>
 check("moments with nothing that fires them",
   Object.keys(CARDRPG.moments)
     .filter(at => !momentCalls(triggerSource, at) && !momentCalls(resolveSource, at)
-      && !momentCalls(combatSource, at) && !momentCalls(entrySource, at))
+      && !momentCalls(combatSource, at) && !momentCalls(entrySource, at) && !momentCalls(settleSource, at))
     .join(", ") || "none", "none");
 /* `move` is deliberately absent: nothing in this system reacts to a figure moving, and the one
  * `updateToken` hook exists to forget a cached highlight. */
@@ -27032,7 +27111,7 @@ check("and only that one value is honoured",
   (noComments(triggerSource).match(/step\.targets/g) ?? []).length, 1);
 /* The two doors a step already uses, so a trigger's effect is dispatched the way a card's is. */
 check("a step goes through the two doors a card's step uses",
-  /if \(step\.condition\) \{\s*\n\s*await resolveCondition\(actor, \{ step, target, creatorId: slate\.id \}\);\s*\n\s*\} else \{\s*\n\s*await resolveGearEffect\(actor, \{ step, target, source: slate\.name \}\);/
+  /if \(handFree\(step\)\) \{\s*\n\s*await resolveHandFreeStep\(actor, step,\s*\{ targets: landOn, source: slate, chosen: true, creatorId: slate\.id, flat: true \}\);\s*\n\s*\} else \{\s*\n\s*for \(const target of landOn\) await resolveGearEffect\(actor, \{ step, target, source: slate\.name \}\);/
     .test(triggerSource) ? "yes" : "no", "yes");
 
 /*
@@ -27095,7 +27174,7 @@ check("and a refused lend costs nothing",
  * charge doing it, which is what a maximum on the row means. Read without comments, because the
  * one that says so sits between the two lines that do it. */
 check("one charge for the row rather than one per target",
-  /await resolveGearEffect\(actor, \{ step, target, source: slate\.name \}\);\s*\}\s*\}\s*await spendCharge\(slate, index\);/
+  /await resolveGearEffect\(actor, \{ step, target, source: slate\.name \}\);\s*\}\s*await spendCharge\(slate, index\);/
     .test(noComments(triggerSource)) ? "yes" : "no", "yes");
 
 /*
@@ -27478,7 +27557,7 @@ check("an adjacent enemy grants save advantage",resolveSource.includes("target !
 check("and a fate-drawing Cast in melee draws with disadvantage",
   [/if \(\(ranged \|\| area \|\| cast\) && !\(ranged && actor\?\.system\?\.pointBlank\)\s*&& !\(cast && castsInMelee\(actor\)\) && actorHasAdjacentEnemy\(actor\)\)/.test(resolveSource),
     /advantageFor\(actor, first, \{\s*ranged, area, cast: verb === "cast",/.test(resolveSource),
-    /const cast = source\?\.type === "spell";/.test(traySource)], "true,true,true");
+    /const cast = source\?\.type === "spell";/.test(stepsSource)], "true,true,true");
 /* And the table is told what moved the draw. A save that quietly drew two cards and kept the
  * better one is a result a table stops trusting. */
 check("and the line names what swayed it",
@@ -27529,7 +27608,7 @@ check("the chat line prints the card and the doubling",
  * check said `+1 ×2 = +2` and a saving throw said `+1`, which was the same card counted the same
  * way and described two ways. One helper now, and no line prints the bare face any more. */
 check("every check and save line prints the card through one helper",
-  (resolveSource.match(/fateWorth\(used, swing\)/g) ?? []).length, 4);  /* four lines and the definition */
+  (resolveSource.match(/fateWorth\(used, swing\)/g) ?? []).length, 3);  /* two lines and the definition, since the first check engine went (2026-12-27) */
 /*
  * **Scoped to the check code on 2026-11-07, because it was a whole-file grep on a variable name.**
  *
@@ -27646,10 +27725,10 @@ const grantBlockBody = resolveSource.slice(
 check("and does nothing without a board",
   /if \(!token \|\| !canvas\?\.ready\) return \[\];/.test(grantBlockBody) ? "yes" : "no", "yes");
 check("the tray can play the half",
-  /case "block": \{/.test(traySource) ? "yes" : "no", "yes");
+  /case "block": \{/.test(stepsSource) && /if \(handFree\(step\)\) \{/.test(traySource) ? "yes" : "no", "yes");
 /* `param` is how much and `area` is how far, which is the pair a Blast already uses. */
 check("how much and how far come from the step",
-  /amount: step\.param \?\? 0,[\s\S]{0,60}radius: step\.area \?\? 1/.test(traySource)
+  /amount: step\.param \?\? 0,[\s\S]{0,60}radius: step\.area \?\? 1/.test(stepsSource)
     ? "yes" : "no", "yes");
 
 /*
@@ -29028,13 +29107,15 @@ check("and a long name breaks rather than overflowing",
  */
 for (const [what, pattern] of [
   ["an attack names its verb and its weapon", /why: item \? `\$\{verb\} with \$\{item\.name\}` : verb/],
-  ["a check names its approach", /why: `\$\{game\.i18n\.localize\(CARDRPG\.approaches\[approach\]/],
   ["a saving throw names the condition", /saveTargets\(step,when\),label\(key\),/],
   ["a trap save says so", /TRAP_SAVES\),"Trap"/],
 
   ["a heal says so", /why: source \? `heal with \$\{source\}` : "heal"/]
 ]) check(what, pattern.test(resolveSource) ? "yes" : "no", "yes");
 check("an injury draw says so", /why: "injury draw"/.test(harmSource) ? "yes" : "no", "yes");
+/* A check names the face it is against, or that it is free (challenges/runtime.mjs). */
+check("a check names its approach",
+  /why:run\.face\.name/.test(stageRun) && /why: "Free check"/.test(stageRun) ? "yes" : "no", "yes");
 const fateCallers = resolveSource + "\n" + harmSource;
 check("and nothing else draws fate without saying why",
   (fateCallers.match(/drawFate\([^)]*\{\s*why\s*(?=[:},])/g) ?? []).length,
@@ -30935,7 +31016,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
 /* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
 /* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
-check("files this suite greps by name", readFiles.size, 154); /* 154 on 2026-12-27: the forty-first sweep's `thread41` and `conditionsCore41`. 152 on 2026-12-27: the fortieth sweep's `tactics40` and `ritualsDoc40`. 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+check("files this suite greps by name", readFiles.size, 163); /* 163 on 2026-12-27: the structural sweep's `repeatsSrc`, `triggerSrc`, `runtimeSrc` and `savesSrc`. 159 on 2026-12-27: `settleSource`, `checkPlaySource` and `checkSelectionSource`. 156 on 2026-12-27: `canActSource`. 155 on 2026-12-27: `stepsSource`, the hand-free steps. 154 on 2026-12-27: the forty-first sweep's `thread41` and `conditionsCore41`. 152 on 2026-12-27: the fortieth sweep's `tactics40` and `ritualsDoc40`. 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -31467,6 +31548,10 @@ const absentGreps = [
   String.raw`the template no longer asks a reaction row whether its card is turned :: card\.reaction\.reserved`,
   /* The tray built one of its own before the board existed; two forms writing one scene
    * flag is the divergence found months later as "the other one does not do that". */
+  /* [2026-12-27] A booked step does whatever it would have done now (steps.mjs). */
+  String.raw`and the clock's list of one verb is gone :: DUE_VERBS`,
+  /* [2026-12-27] One check engine: the first went, and nothing may bring it back beside settle.mjs. */
+  String.raw`the engine resolves a check :: export async function resolveCheck\(`,
   String.raw`the tray asks nobody which condition to shed :: Which condition does`,
   String.raw`the tray builds no call dialog of its own :: CARDRPG\.Check\.CallTitle`,
   /* Only a character counts cards for a passive score, which is what having a skill deck means.
@@ -31531,7 +31616,7 @@ const absentGreps = [
 /* 159 on 2026-12-27: Blocks add, and a reaction reads the best item. */
 /* 163 on 2026-12-27: the thirty-seventh sweep. */
 /* 166 on 2026-12-27: the thirty-eighth sweep. 172: the thirty-ninth. 175: the fortieth. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 175);
+check("negatives in the ledger", absentGreps.split(" | ").length, 177);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

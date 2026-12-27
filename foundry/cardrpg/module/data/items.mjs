@@ -506,7 +506,7 @@ export class SpellSlateData extends SlateData {
    * to work rather than simply saying so.
    */
   get outsideBudget() {
-    return !!CARDRPG.timings[this.effect?.timing ?? ""]?.neverPrepared;
+    return !!CARDRPG.timings[CARDRPG.timingOf(this)]?.neverPrepared;
   }
 
   /**

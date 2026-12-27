@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import * as checks from "../module/checks.mjs";
-import { resolveCheck } from "../module/resolve.mjs";
 
 class Collection extends Map {
   get contents() { return [...this.values()]; }
@@ -166,10 +165,13 @@ test("The Third Landing resolves a two-player Challenge without losing its final
   await checks.startChallenge({ note: "Rescue Iven and Nella", progressMax: 4, pressureMax: 3,
     who: [mira.actor.id, tavi.actor.id], check: { approaches: ["might", "lore"], dc: 5 } });
   assert.deepEqual(checks.readCall().approaches, ["might", "lore"]);
-  const attempt = (player, card) => asUser(player.user, () => resolveCheck(player.actor,
-    { approach: card.system.approach, dc: checks.readCall().dc, card }));
+  /* [CHANGED 2026-12-27] The result a check stamps, posted as the message the GM's hook reads. The
+   * first check engine posted it and went on 2026-12-27; the track and the debts are what this
+   * test is about, and the sibling test below already posts it the same way. */
+  const attempt = (player, outcome) => asUser(player.user, () => ChatMessage.create({ flags: { cardrpg: {
+    outcome, checkScope: checks.checkScope(), who: player.actor.id, whoName: player.actor.name } } }));
 
-  assert.equal((await attempt(mira, climb)).result, "partial");
+  await attempt(mira, "partial");
   assert.deepEqual(tracks(), { progress: 1, pressure: 1, won: false, lost: false });
   const debt = checks.twistQueue()[0];
   assert.deepEqual(debt.ids, [mira.actor.id]);
@@ -198,10 +200,9 @@ test("The Third Landing resolves a two-player Challenge without losing its final
   await asUser(tavi.user, () => checks.catchBreathInChallenge(tavi.actor, exhausted.id));
   assert.equal(checks.readChallenge().pressure, 2);
 
-  assert.equal((await attempt(mira, lift)).result, "critical");
+  await attempt(mira, "critical");
   assert.deepEqual(tracks(), { progress: 3, pressure: 2, won: false, lost: false });
-  assert.equal((await attempt(tavi, brace)).result, "partial");
-  assert.deepEqual([mira.actor.system.rest.tokens,tavi.actor.system.rest.tokens],[0,0]);
+  await attempt(tavi, "partial");
   assert.deepEqual(tracks(), { progress: 4, pressure: 3, won: true, lost: false });
   assert.deepEqual(checks.readDebts().map(({ actor }) => actor), [tavi.actor.id]);
   assert.equal(checks.canAnswerCheck(tavi.actor), false);

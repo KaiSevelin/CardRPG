@@ -119,6 +119,13 @@ Every card also carries an **edge**: a line of prose that happens when the card 
 > Inspiration and an `edge` the table resolves), the three stacks on the character, a fifteen-card
 > starter deck, and `resolveCheck` doing the six steps below in that order.
 >
+> **[CHANGED 2026-12-27] That engine is gone.** The approach cards replaced the card model it
+> scored, and after that it had no caller but the tests. A check is scored from the halves played
+> (`challenges/selection.mjs` and `challenges/play.mjs`) and settled in one place,
+> `challenges/settle.mjs`: refused first if the figure cannot act, then Fate, the `check` moment, a
+> bargain that may hold a failure, and whether a token is offered. The training floor went with
+> training (approach-cards 0.1).
+>
 > **The four results are a band, not a threshold**, which is the part worth getting right — and
 > because they are a pure function of the margin and the fate card, they are pulled out where the
 > validator can ask them rather than read them. A **Critical comes off the card**, so a crit that

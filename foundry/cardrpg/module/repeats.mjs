@@ -10,7 +10,8 @@
  * Every collection says so in chat, the heal through its own line and a turn it does nothing
  * through one of these, so the table sees the spell still working rather than a number moving.
  */
-import { resolveHeal, stateHolds, stateWords } from "./resolve.mjs";
+import { stateHolds, stateWords } from "./resolve.mjs";
+import { handFree, resolveHandFreeStep } from "./steps.mjs";
 
 export const REPEATS_FLAG = "repeats";
 
@@ -25,15 +26,20 @@ export function repeatsOn(actor, combat = game.combat) {
 /** Book a cast step that repeats. Only in a fight, and only a heal, which is all that repeats. */
 export async function bookRepeat(actor, slate, step) {
   const combat = game.combat;
-  if (!actor?.setFlag || step?.repeats !== "turnStart" || step.verb !== "heal" || !combat?.started) return false;
+  /* [BUILT 2026-12-27] Any step that needs no hand repeats, through the door the tray uses
+   * (steps.mjs); it was a heal and nothing else. */
+  if (!actor?.setFlag || step?.repeats !== "turnStart" || !handFree(step) || !combat?.started) return false;
   const kept = repeatsOn(actor, combat).filter(r => r.name !== slate.name);
   await actor.setFlag("cardrpg", REPEATS_FLAG, [...kept,
-    { name: slate.name, combat: combat.id, heal: step.param ?? 0, whileState: step.whileState ?? "" }]);
+    { name: slate.name, combat: combat.id, step: { ...step, repeats: "", whileState: "" },
+      whileState: step.whileState ?? "" }]);
+  const again = step.verb === "heal"
+    ? `${esc(actor.name)} heals ${step.param ?? 0} again`
+    : "it happens again";
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${esc(slate.name)}</strong> keeps working: `
-      + `${esc(actor.name)} heals ${step.param ?? 0} again at the start of each of their turns `
-      + "until the fight ends.</p></div>"
+      + `${again} at the start of each of their turns until the fight ends.</p></div>`
   });
   return true;
 }
@@ -50,7 +56,8 @@ export async function runRepeats(actor, combat = game.combat) {
       });
       continue;
     }
-    await resolveHeal(actor, { amount: r.heal, target: actor, source: r.name });
+    const step = r.step ?? { verb: "heal", param: r.heal ?? 0 };
+    await resolveHandFreeStep(actor, step, { targets: [actor], source: { name: r.name }, chosen: true });
     ran++;
   }
   return ran;
