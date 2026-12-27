@@ -2205,6 +2205,7 @@ export const NODES = [
     obedience: "Your spell slots are capped at 3, for ever.",
     gift: "His miracles return what they take: Health drained from a living target comes back "
       + "to you, Health you take rather than buy.",
+    giftRule: "drainReturns",
     grants: { slotLimit: 1, spell: "The Long Night", caps: { spellSlots: 3 } },
     lore:
       "The first vampire, worshipped in Echterhof where the Strigoi princes rule and the mayor "

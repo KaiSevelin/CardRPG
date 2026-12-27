@@ -229,13 +229,13 @@ export const ITEMS = [
     text: "Blocks Sidestep reactions."
   },
   {
-    name: "Buckler", slot: "hands", fits: ["belt"], hands: 1, tags: ["shield"],
+    name: "Buckler", slot: "hands", fits: ["belt"], hands: 1, tags: ["shield", "light"],
     weight: 1, value: 6, kind: "Shield",
     blurb: "A fist-sized iron plate. Better than the hand behind it.",
     verbs: { defend: verb(1) }
   },
   {
-    name: "Kite Shield", slot: "hands", fits: ["back"], hands: 1, tags: ["shield"],
+    name: "Kite Shield", slot: "hands", fits: ["back"], hands: 1, tags: ["shield", "medium"],
     weight: 4, value: 24, kind: "Shield",
     blurb: "Long enough to cover the leg a horseman cannot move.",
     verbs: { defend: verb(2, { text: "Defend 3 against Ranged" }) }
@@ -2133,7 +2133,8 @@ export const NPC_GEAR = [
      * hurts: it is what makes a Goblin Warrior worth killing before the spearmen. */
     /* `hands`, like every other shield in the book: there is no `offhand` slot and never was, so
      * the schema refused this one and fell back -- a shield in a slot the game does not have. */
-    name: "Goblin Shield", slot: "hands", hands: 1, tags: ["shield"],
+    /* [RULED 2026-12-27] Every shield carries a class, as every weapon does: this one is medium. */
+    name: "Goblin Shield", slot: "hands", hands: 1, tags: ["shield", "medium"],
     weight: 2, value: 0, npcGear: true, kind: "Shield",
     armor: 1, verbs: { defend: verb(2) }
   },

@@ -15475,6 +15475,147 @@ async function probes(page) {
   });
 
   /*
+   * **The forty-first sweep, played.**  **[BUILT 2026-12-27]** An accusation finds the goblin that
+   * compelled, in a pack of unlinked tokens that share one actor; The First's gift hands a drained
+   * miracle's Health back; a set spear holds at an Invisible mark and spends nothing; and The Whole
+   * Thread fixes the order the enemy's intent comes in, and whispers it as the fight starts.
+   */
+  await probe("an accusation finds its goblin, the drain comes back, a spear holds, and the thread is laid", async () => {
+    return page.evaluate(async () => {
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const th = await import("/systems/cardrpg/module/thread.mjs");
+      const { SPELLS } = await import("/systems/cardrpg/module/graph.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const base = game.actors.find(a => a.type === "npc" && a.system.decks?.intent);
+      const actors = [];
+      const tokens = [];
+      let combat = null;
+      let threadDeck = null;
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const lines = said => [...game.messages].filter(m => !said.includes(m.id))
+        .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ").replace(/\s+/g, " ");
+      const place = async (actor, col, row, extra = {}) => {
+        const doc = (await actor.getTokenDocument({ x: col * size, y: row * size, ...extra })).toObject();
+        const [tok] = await scene.createEmbeddedDocuments("Token", [doc]);
+        tokens.push(tok.id);
+        await LIVE.until(() => !!tok.object);
+        return tok;
+      };
+      try {
+        /* 1. Two unlinked tokens of one goblin actor; the second compels the priest's friend. No
+         * `system.decks`: creation wires the kind's shared stacks, which this probe never deletes. */
+        const data = { ...base.toObject(), _id: null, name: "Probe Accused", items: [] };
+        delete data.system.decks;
+        const pack = await Actor.create(data, { keepId: false });
+        actors.push(pack);
+        const aTok = await place(pack, 4, 15, { actorLink: false, disposition: -1 });
+        const bTok = await place(pack, 7, 15, { actorLink: false, disposition: -1 });
+        const priest = await LIVE.copyActor(LIVE.hero, "Probe Priest");
+        actors.push(priest);
+        const friend = await LIVE.copyActor(LIVE.hero, "Probe Compelled");
+        actors.push(friend);
+        await priest.update({ "system.conditions": [] });
+        await friend.update({ "system.conditions": [] });
+        const pTok = await place(priest, 4, 16, { actorLink: true, disposition: 1 });
+        await place(friend, 6, 16, { actorLink: true, disposition: 1 });
+        await r.resolveCondition(bTok.actor, { step: { condition: "compelled", duration: 2 }, target: friend });
+        await LIVE.until(() => (friend.system.conditions ?? []).some(c => c.key === "compelled"));
+        const compelled = friend.system.conditions.find(c => c.key === "compelled");
+        const kept = compelled?.creatorToken ?? "";
+        await r.accuse(priest, compelled);
+        await LIVE.until(() => (bTok.actor.system.conditions ?? []).some(c => c.key === "judged"), { tries: 60 });
+        const judgedB = (bTok.actor.system.conditions ?? []).some(c => c.key === "judged");
+        const judgedA = (aTok.actor.system.conditions ?? []).some(c => c.key === "judged");
+
+        /* 2. The First's gift: The Long Night's drain comes back to the priest. */
+        await priest.createEmbeddedDocuments("Item", [{ name: "Probe First's Gift", type: "feature",
+          system: { rule: "drainReturns" } }]);
+        /* By name, and shaped as the catalogue shapes it: a Signature's `kind` says "spell", which
+         * is not a spell slate's kind (formula or miracle), and its key in SPELLS is not its name. */
+        const { kind: _k, node: _n, needs: _g, pool: _p, ...nightDef } = [...SPELLS.values()].find(sp => sp.name === "The Long Night");
+        const [night] = await priest.createEmbeddedDocuments("Item", [slateData({ ...nightDef, kind: "miracle" }, "spell")]);
+        const fate = LIVE.deckOf(priest, "fate");
+        const keep = fate.cards.find(c => c.name === "+1")?.id;
+        await fate.deleteEmbeddedDocuments("Card", fate.cards.filter(c => c.id !== keep).map(c => c.id));
+        await priest.update({ "system.health.value": Math.max(1, priest.system.health.max - 8) });
+        await aTok.actor.update({ "system.health.value": aTok.actor.system.health.max });
+        const hpBefore = priest.system.health.value;
+        const theirsBefore = aTok.actor.system.health.value;
+        const said0 = [...game.messages].map(m => m.id);
+        const warned = [];
+        const warn0 = ui.notifications.warn;
+        ui.notifications.warn = (m, ...rest) => { warned.push(String(m)); return warn0.call(ui.notifications, m, ...rest); };
+        try { await r.resolveAttack(priest, { verb: "cast", item: night, targets: [aTok.actor] }); }
+        finally { ui.notifications.warn = warn0; }
+        const castSaid = lines(said0) + " | warned: " + warned.join("; ");
+        await LIVE.until(() => priest.system.health.value !== hpBefore, { tries: 60 });
+        const gained = priest.system.health.value - hpBefore;
+        const drained = theirsBefore - aTok.actor.system.health.value;
+
+        /* 3. A set spear at an Invisible mark: held, said, and nothing dealt. */
+        await friend.update({ "system.conditions": [{ key: "invisible", duration: 2 }] });
+        const said = [...game.messages].map(m => m.id);
+        const hpFriend = friend.system.health.value;
+        const struck = await r.counter(bTok.actor, friend, { key: "counter", item: { name: "Probe Spear" }, hits: 5 });
+        await wait(300);
+        const held = /holds Probe Spear: Probe Compelled is Invisible/.test(lines(said));
+        const unhurt = friend.system.health.value === hpFriend;
+        const unseen = r.unseenBy(bTok.actor, friend);
+        await friend.update({ "system.conditions": [] });
+        const seen = !r.unseenBy(bTok.actor, friend);
+
+        /* 4. The Whole Thread: taken up before the fight, laid when it starts, drawn in order. */
+        await th.takeUpThread(priest);
+        const flagged = !!priest.getFlag("cardrpg", th.THREAD_FLAG);
+        const said2 = [...game.messages].map(m => m.id);
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [pTok, aTok].map((t, i) => ({
+          sceneId: scene.id, tokenId: t.id, actorId: t.actorId, initiative: 10 - i })));
+        threadDeck = LIVE.deckOf(aTok.actor, "action");
+        await combat.startCombat();
+        await LIVE.until(() => !!threadDeck?.getFlag("cardrpg", "threadOrder"), { tries: 100 });
+        const laid = threadDeck?.getFlag("cardrpg", "threadOrder");
+        const intent = LIVE.deckOf(aTok.actor, "intent");
+        /* The kind's intent pile still holds the last fight's card, so a non-empty pile says nothing:
+         * wait until the thread is laid and this fight's card is in it. */
+        const ours = new Set(laid?.order ?? []);
+        await LIVE.until(() => !priest.getFlag("cardrpg", th.THREAD_FLAG)
+          && (intent?.cards.contents ?? []).some(c => ours.has(c.id)) && /The Whole Thread/.test(lines(said2)), { tries: 150 });
+        const face = c => c?.faces?.[0]?.name ?? c?.name;
+        const firstName = face(threadDeck?.cards.get(laid?.order?.[0])) ?? "none";
+        /* By id: a drawn intent is renamed for the creature it belongs to, and keeps its id. */
+        const drawn = intent?.cards.contents ?? [];
+        const drawnName = face(drawn.find(c => ours.has(c.id))) ?? "none drawn";
+        return [
+          ["the condition keeps the token that put it there", kept, bTok.uuid],
+          ["the accusation Judges the goblin that compelled", judgedB, true],
+          ["and not its packmate, who shares the actor", judgedA, false],
+          ["The Long Night drains", drained > 0 ? true : castSaid.slice(0, 900), true],
+          ["and the gift gives the priest back what it took", gained, drained],
+          ["a set spear at an Invisible mark is not fired", struck, null],
+          ["and the chat says why", held, true],
+          ["and nothing is dealt", unhurt, true],
+          ["Invisible is unseen, and seen once it ends", [unseen, seen].join(","), "true,true"],
+          ["The Whole Thread marks the caster", flagged, true],
+          ["the fight's start fixes an order on the enemy deck", (laid?.order?.length ?? 0) > 0, true],
+          ["and the first intent drawn is the first in that order", drawnName, firstName],
+          ["and the caster's mark is spent", !priest.getFlag("cardrpg", th.THREAD_FLAG), true]
+        ];
+      } finally {
+        if (combat) await combat.delete();
+        if (threadDeck) await threadDeck.unsetFlag("cardrpg", "threadOrder");
+        await scene.deleteEmbeddedDocuments("Token", tokens.filter(id => scene.tokens.has(id)));
+        for (const a of actors) {
+          if (a.type === "character") for (const stack of LIVE.allStacks(a)) await stack.delete();
+          await a.delete();
+        }
+      }
+    });
+  });
+
+  /*
    * **The same mechanism under its second name.**  **[BUILT 2026-12-02]**
    *
    * equipment.md 11.6 said poison was *the same verb a crossbow reloads with* before any of it was

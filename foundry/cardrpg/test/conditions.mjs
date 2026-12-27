@@ -197,3 +197,39 @@ test("ground and auras renew rather than add", async () => {
   assert.equal(applyCondition(standing, { key: "rallied", duration: 1 }, { renew: true })
     .conditions[0].duration, 1);
 });
+
+/*
+ * **[BUILT 2026-12-27] A condition keeps the token that put it there**, because five goblins share
+ * one actor id and an accusation (*Steady the Hand*) has to find the one it was.
+ */
+test("a condition keeps its creator's token, and a new creator with none leaves none behind", async () => {
+  const { applyCondition } = await import("../module/conditions.mjs");
+  const first = applyCondition([], { key: "compelled", duration: 1 },
+    { creatorId: "goblin", creatorToken: "Scene.s.Token.a" }).conditions[0];
+  assert.equal(first.creatorToken, "Scene.s.Token.a");
+  const again = applyCondition([first], { key: "compelled", duration: 1 },
+    { creatorId: "goblin", creatorToken: "Scene.s.Token.b" }).conditions[0];
+  assert.equal(again.creatorToken, "Scene.s.Token.b");
+  const bare = applyCondition([again], { key: "compelled", duration: 1 }, { creatorId: "hero" }).conditions[0];
+  assert.equal("creatorToken" in bare, false);
+  assert.equal("creatorToken" in applyCondition([], { key: "dazed", duration: 1 }).conditions[0], false);
+});
+
+/* [BUILT 2026-12-27] Whoever put it there: the kept token, else the one placed figure, else nobody. */
+test("the cause of a condition is the token it kept, and a pack with no token names nobody", async t => {
+  const { causeOf } = await import("../module/resolve.mjs");
+  const saved = ["canvas", "fromUuidSync", "game"].map(k => [k, Object.getOwnPropertyDescriptor(globalThis, k)]);
+  t.after(() => { for (const [k, d] of saved) { if (d) Object.defineProperty(globalThis, k, d); else delete globalThis[k]; } });
+  const a = { id: "goblin", name: "Goblin A" };
+  const b = { id: "goblin", name: "Goblin B" };
+  globalThis.canvas = { tokens: { placeables: [{ actor: a }, { actor: b }] } };
+  globalThis.fromUuidSync = uuid => (uuid === "T.b" ? { actor: b } : null);
+  globalThis.game = { actors: { get: () => ({ id: "goblin", name: "Goblin" }) } };
+  assert.equal(causeOf({ creatorId: "goblin", creatorToken: "T.b" }), b);
+  assert.equal(causeOf({ creatorId: "goblin" }), null);
+  globalThis.canvas = { tokens: { placeables: [{ actor: a }] } };
+  assert.equal(causeOf({ creatorId: "goblin" }), a);
+  globalThis.canvas = { tokens: { placeables: [] } };
+  assert.equal(causeOf({ creatorId: "goblin" })?.name, "Goblin");
+  assert.equal(causeOf({ creatorId: "" }), null);
+});

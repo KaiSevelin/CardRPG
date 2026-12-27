@@ -817,7 +817,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Unbound Tongue** | strength 1 · Shake 1 range 3 Silenced | `spells/mind/the-unbound-tongue.webp` |
 | ✓ | **The Unlatched Door** | a door ever opened by one who lived there opens for you | `spells/mind/the-unlatched-door.webp` |
 | ✓ | **The Whole Skin** | strength 5 · Graven You may never prepare another spell | `spells/mind/the-whole-skin.webp` |
-| ✓ | **The Whole Thread** | strength 5 · the GM shows the enemy's intent cards for the whole fight, in order | `spells/mind/the-whole-thread.webp` |
+| ✓ | **The Whole Thread** | strength 5 | `spells/mind/the-whole-thread.webp` |
 | ✓ | **Turn Aside** | strength 2 · range 3 one ally's Block counts double against this attack | `spells/mind/turn-aside.webp` |
 | ✓ | **Unmake the Ground** | strength 5 · area 99 | `spells/mind/unmake-the-ground.webp` |
 | ✓ | **Where It Will Land** | strength 1 | `spells/mind/where-it-will-land.webp` |
@@ -848,7 +848,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **No Step Back** | strength 2 · Block 2 area 2 | `spells/faith/no-step-back.webp` |
 | ✓ | **Nobody's Friend** | strength 2 · range 3 until your next turn none of its allies may Heal it, take a hit for it, or redirect a hit from it | `spells/faith/nobodys-friend.webp` |
 | ✓ | **Stand Where I Stand** | strength 1 · range 1 Unbowed (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health | `spells/faith/stand-where-i-stand.webp` |
-| ✓ | **Steady the Hand** | strength 1 · Shake 1 range 3 Compelled | `spells/faith/steady-the-hand.webp` |
+| ✓ | **Steady the Hand** | strength 1 · Lift range 3 Compelled | `spells/faith/steady-the-hand.webp` |
 | ✓ | **Taste of the Rot** | strength 1 · Cast +1 range 1 Off Balance (1) · costs 1 Taint | `spells/faith/taste-of-the-rot.webp` |
 | ✓ | **The Air Between** | strength 4 · until your next turn every ally may take one extra reaction per trigger | `spells/faith/the-air-between.webp` |
 | ✓ | **The Amber District** | strength 5 · until the fight ends every adjacent ally shares your armour and Block, and damage dealt to them is dealt to you instead | `spells/faith/the-amber-district.webp` |
@@ -857,7 +857,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Brewer's Tithe** | strength 2 · Tainting 2 slow: a disease, not a poison | `spells/faith/the-brewers-tithe.webp` |
 | ✓ | **The Clean Field** | strength 4 · until your next turn no enemy may play a secondary | `spells/faith/the-clean-field.webp` |
 | ✓ | **The Close Work** | strength 2 · adjacent: an enemy's Strike hits the nearest other enemy instead | `spells/faith/the-close-work.webp` |
-| ✓ | **The Driven Out** | strength 4 · area 3 Compelled (1) and you gain Block 3 for each enemy Compelled | `spells/faith/the-driven-out.webp` |
+| ✓ | **The Driven Out** | strength 4 · range 3 Compelled (1) and you gain Block 3 for each enemy Compelled | `spells/faith/the-driven-out.webp` |
 | ✓ | **The Grey Hour** | strength 4 · range 1 Halted (1) | `spells/faith/the-grey-hour.webp` |
 | ✓ | **The Land Beneath** | strength 5 · area 2 every enemy within 2 is gone until then. You are Prone | `spells/faith/the-land-beneath.webp` |
 | ✓ | **The Lie That Held** | strength 5 · a lie named before the fight is true, for as long as you spend a secondary each round | `spells/faith/the-lie-that-held.webp` |

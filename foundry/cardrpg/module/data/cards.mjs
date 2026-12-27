@@ -466,6 +466,15 @@ export function stepField() {
     doubleOnOpening: new fields.BooleanField({ required: false, initial: false }),
     steals: new fields.BooleanField({ required: false, initial: false }),
     drawUp: new fields.BooleanField({ required: false, initial: false }),
+    /*
+     * **[BUILT 2026-12-27] Two more that were prose.**
+     *
+     * - `accuses`: whoever put the lifted condition there is Judged (*Steady the Hand*).
+     * - `foretells`: the next fight's intent cards are shown to the caster, in the order they
+     *   will come (*The Whole Thread*, thread.mjs).
+     */
+    accuses: new fields.BooleanField({ required: false, initial: false }),
+    foretells: new fields.BooleanField({ required: false, initial: false }),
 
     /*
      * What this step needs IN HAND before it can be played at all.

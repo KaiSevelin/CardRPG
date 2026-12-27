@@ -62,6 +62,9 @@ function conditionField() {
       duration:new fields.NumberField({integer:true,min:1})
     })),
     creatorId: new fields.StringField({ required: false, blank: true, initial: "" }),
+    /* [BUILT 2026-12-27] **The token that put it there**, when it was a figure on the board: five
+     * goblins share one actor id, and an accusation (*Steady the Hand*) needs the one it was. */
+    creatorToken: new fields.StringField({ required: false, blank: true, initial: "" }),
     /*
      * **The round it was applied in, which is what makes *starts after my turn* implementable.**
      *

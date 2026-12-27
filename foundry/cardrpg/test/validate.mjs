@@ -1260,7 +1260,7 @@ const stepKeys = new Set(
 /* 42 to 43 on 2026-12-26: `perAdjacentAlly`, Swarm's count of allies beside the target. */
 /* 50 on 2026-12-27: the seven fields of the twenty-third sweep (lookOnly, aimedIfStill,
  * advantageAfterMove, onlyIfStill, doubleOnOpening, steals, drawUp). */
-check("stepField keys read from source", stepKeys.size, 51); /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("stepField keys read from source", stepKeys.size, 53); /* +2 on 2026-12-27: `accuses` and `foretells`, the forty-first sweep. */ /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -6618,7 +6618,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["extended-group", "creature-tactics", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
+const LOADS_ANYWHERE = ["extended-group", "creature-tactics", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
@@ -7210,20 +7210,22 @@ check("Signatures the engine does everything for", built.join(", "),
   /* 2026-12-27: One Opening, Up the Sleeve, Ranging Shot, The Lance, Red Mist and The Long
    * Silence, each read off a step field of the twenty-third sweep. */
   "The Opening, One Opening, Up the Sleeve, The Kit, Loose and Step, Set, Needle, One Trick, Shoulder to Shoulder, The Wall, "
-  + "Nothing Gets Through, Ranging Shot, Cleave to the Bone, The Lance, Red Mist, Loaded Before the Bell, Play to the Crowd, Interpose, Blood Price, Call the Unquiet, Wall of the Sphere, Wither, "
+  + "Nothing Gets Through, Ranging Shot, Cleave to the Bone, The Lance, Red Mist, Loaded Before the Bell, Play to the Crowd, Interpose, Blood Price, Call the Unquiet, The True Name, Wall of the Sphere, Wither, "
   + "The Bargain, Hearth and Home, Unmake, The Reading, "
   + "Breath of the Spirit, The Outcast's Due, Out of Barren Ground, The Silent Hour, "
+  /* 2026-12-27: The True Name (the debt is the GM's ledger) and The Long Night (the gift is built). */
   /* *The Rumour* came OFF this list on 2026-11-22, which is the only direction it has ever gone
    * in reverse. It declared `needs: []` on the strength of `whileState: "upkeep"` -- a field
    * nothing read, naming a price nothing collected -- so a Signature whose whole mechanism was
    * unbuilt has been reporting itself finished for as long as the column has existed. */
-  + "The First Taste, The Writ, The Order's Shield, The Long Silence, The Scourge");
+  + "The First Taste, The Long Night, The Writ, The Order's Shield, The Long Silence, The Scourge");
 const gaps = sigs.filter(sg => sg.needs?.length).map(sg => `${sg.name}: ${sg.needs.join("; ")}`);
 /* 27 on 2026-12-13: Cleave to the Bone, built as a Confusion into a wounded creature's kind.
  * 25 on 2026-12-25: The Wall and Loaded Before the Bell, both read by the resolver. */
 /* 24 on 2026-12-27: Play to the Crowd, a Block that Compels the attacker when it fires. */
 /* 18 on 2026-12-27: the six above. */
-check("Signatures with a named gap", gaps.length, 18);
+/* 16 on 2026-12-27: The True Name and The Long Night. */
+check("Signatures with a named gap", gaps.length, 16);
 /*
  * `needs` is a LIST, and that is the lesson of the Health cost. It was the largest gap in the game
  * at six pieces of content; building it finished exactly ONE, because every other one wanted a
@@ -7808,7 +7810,8 @@ check("a condition that names where it helps does not help on an attack",
  */
 check("Invisible refuses a single target",
   /* [RULED 2026-12-27] Unless Spiritualism's Tactic hears them, within its reach. */
-  /const unseen = targets\.find\(t => carries\(t, "invisible"\) && !heard\(t\)\);/.test(resolveSource)
+  /* [2026-12-27] One reader, shared with the reaction shots (`unseenBy`). */
+  /const unseen = targets\.find\(t => unseenBy\(actor, t\)\);/.test(resolveSource)
     ? "yes" : "no", "yes");
 /* And an area still reaches them, which is the rule's own exception (core-rules 7): *Invisible
  * needs an area, not a target, because there is no other way to reach it.* */
@@ -9696,8 +9699,9 @@ check("and mean list weight in slots",
  * rejoins is the clearest argument in the file for checking the closers against the engine.
  */
 /* Five again on 2026-12-13: Shadow Magic left when its Wilds learnt to go at a sleep. */
+/* Three on 2026-12-27: The First left when its gift was built. */
 check("lists waiting on the engine from end to end",
-  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 4);
+  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 3);
 check("and which they are",
   listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).map(([s]) => s).sort().join(", "),
   /* Fagar and The Grey are finished now: the two cards holding them back were describing
@@ -9713,11 +9717,14 @@ check("and which they are",
   /* Demonology joined on the day it was written, and will stay until something holds a debt that
    * compounds. All seven formulas name it, which is the school: the price is an obligation with an
    * opinion rather than a quantity with a cap, and no `cost` field is that. */
+  /* **And Demonology left on 2026-12-27**, by ruling rather than by code: the debt is the GM's
+   * ledger (way-cards), as Glamour's elven debt is, so it is a price and not a gap. */
   /* **Vax left the list by being finished.**  **[2026-12-06]** *Stand Where I Stand* was the god's
    * last unbuilt card and *a floor under a figure's Health* was the gap: `hurt` is the place that
    * floor could live, and the protection god is the first source in the game the engine does
    * everything for from strength 1 to strength 5. */
-  "Asceticism, Tattoo Magic, The First, The Yellow");
+  /* The First left on 2026-12-27, when its gift was built and The Long Night with it. */
+  "Asceticism, Tattoo Magic, The Yellow");
 check("the list the engine runs best",
   listsBySource.map(([s, l]) => [s, l.filter(x => x.needs?.length).length / l.length])
     .sort((a, b) => a[1] - b[1])[0][0], "Spiritualism");
@@ -10030,8 +10037,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
 /* 2026-12-27: 167 and 97, the six Signatures, Roar, Count the Odds and Scout Ahead. */
 /* 169 and 95 on 2026-12-27: Taste of the Rot pays its god every time, and The Line Holds is Anchored. */
 /* 170 on 2026-12-29: Alone on the Road repeats its heal, so its gap is closed. */
-check("content the engine does everything for", workingCards, 170);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 94);
+/* 183 and 81 on 2026-12-27: the forty-first sweep cleared thirteen stale gaps and built three. */
+check("content the engine does everything for", workingCards, 183);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 81);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -10056,7 +10064,8 @@ for (const card of audited) {
 /* 85 on 2026-12-27: seven gaps no card names any more. */
 /* 82 on 2026-12-27: immunity, a conditional price and a condition that never lands are built. */
 /* 81 on 2026-12-29: nothing else asked for an effect that repeats at the start of every turn. */
-check("distinct gaps across all content", gapCounts.size, 81);
+/* 75 on 2026-12-27: six gaps no content names any more. */
+check("distinct gaps across all content", gapCounts.size, 75);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10417,7 +10426,7 @@ const topOfQueue = [...queue].filter(([, n]) => n >= 4)
  * asking -- which took that string from four pieces of content to three and off the top of the
  * queue. The three left all want a ROUND of it, which is the half nobody has built. */
 /* 2026-12-13: *a spell that taints its caster* left the queue: Necromancy's five pay `bindsTaint`. */
-check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 6 a debt that compounds, which no cost field holds | 4 a condition applied to an area | 4 an upkeep: a secondary spent each round to keep an effect standing");
+check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 4 an upkeep: a secondary spent each round to keep an effect standing");
 
 check("the gap mentioned by the most content", `${worst.join("; ")} (${most})`,
   "a spell slot spent for good (8)");
@@ -10436,7 +10445,7 @@ const bestFinish = Math.max(...finishes.values());
  */
 check("the gap that would finish the most content",
   [...finishes.entries()].filter(([, n]) => n === bestFinish).map(([g]) => g).sort().join("; ")
-  + ` (${bestFinish})`, "a debt that compounds, which no cost field holds (5)");
+  + ` (${bestFinish})`, "a spell slot spent for good (4)");
 /* And how much of the queue is one card deep, which is what a long tail of singletons means. */
 /*
  * Fifty, down one: five Shadow formulas that each named a single gap now name two, so they leave
@@ -10464,7 +10473,8 @@ check("the gap that would finish the most content",
 check("gaps that would finish exactly one piece of content",
   /* 49 on 2026-12-27. 48 the same day: Taste of the Rot's conditional price is gone. */
   /* 47 on 2026-12-29: the repeating heal is built. */
-  [...finishes.values()].filter(n => n === 1).length, 47);
+  /* 44 on 2026-12-27: the forty-first sweep. */
+  [...finishes.values()].filter(n => n === 1).length, 44);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -12617,7 +12627,10 @@ check("the handbook gives both of Frost's save difficulties and its Partial",
 check("and no save is written as a resistance DC any more",
   /resistance DC/.test(fs.readFileSync(path.join(root, "../../rules/players-handbook.md"), "utf8")) ? "still" : "gone", "gone");
 check("the reference describes Shake as reducing a duration",
-  handbookRow("spells", "Steady the Hand").includes("reduce Compelled duration"), true);
+  /* [2026-12-27] Steady the Hand ends Compelled now, as way-cards prints it, so another shake is read. */
+  handbookRow("spells", "The Unbound Tongue").includes("reduce Silenced duration"), true);
+check("and Steady the Hand as ending Compelled, and accusing",
+  /remove Compelled.*whoever put it there is Judged/.test(handbookRow("spells", "Steady the Hand")), true);
 check("Second Wind spends only its primary in the catalogue",
   handbookRow("actions", "Second Wind").split("|").slice(3, 5).map(cell => /\bSpent\b/.test(cell)).join(", "),
   "true, false");
@@ -15467,7 +15480,7 @@ for (const [what, count, read] of [
    * row can mean on its own and the reason that field is read there at all. */
   /* 39 to 40 on 2026-12-26: Fade's Invisible is the creature's own. */
   /* 44 on 2026-12-27: Vanish, Smoke and Go and Not Here on yourself, Roar on every enemy within 1. */
-  ["say who they are for", 45, s => s.st.targets], /* 45 on 2026-12-30: The Mask of the Captain picks one enemy. */
+  ["say who they are for", 46, s => s.st.targets], /* 46 on 2026-12-27: The Driven Out reaches every enemy within its range. */ /* 45 on 2026-12-30: The Mask of the Captain picks one enemy. */
   /* Five, not three: *Measure* and *Bring It Down* joined when the fields became readable, and
    * the conditional pair on *Between the Plates* hangs off its opening rather than its step. Eight
    * now, and the three that joined are Way of Shade cards written for exactly this: the Way that
@@ -16257,7 +16270,8 @@ const proseLeft = everyStep.filter(s => s.st.text);
 /* 141 the same day: The Long Night's drain is the god's gift, said on the node. */
 /* 140 on 2026-12-29: Alone on the Road's "at the start of your turn" is the `repeats` field. */
 /* 139 on 2026-12-30: Unmake the Ground's "all fight" is a ground with no duration, printed. */
-check("steps still carrying prose", proseLeft.length, 139);
+/* 138 on 2026-12-27: The Whole Thread's order is the `foretells` field. */
+check("steps still carrying prose", proseLeft.length, 138);
 /* And the schema document says the same numbers, read off the same sweep rather than typed into
  * prose a second time: a document that counts the content is a document that goes stale. */
 check("the schema document records what the sweep found",
@@ -16657,7 +16671,8 @@ check("the Surveyor's Chain reveals a stage's difficulties, once a scene",
   /if \(action === "survey"\) \{[\s\S]{0,400}run\.revealed = true;\s*\n\s*await takeOnce\(actor, "surveyor"\);/
     .test(fs.readFileSync(path.join(root, "module/challenges/runtime.mjs"), "utf8")) ? "yes" : "no", "yes");
 check("the Cracked Spyglass foresees at the start of a fight",
-  [/if \(combat\.round === 1\) await spyglassForesee\(combat\);/.test(combatSource),
+  /* [FIXED 2026-12-27] The round that is starting: at `combatStart` the document is still at 0. */
+  [/if \(roundStarting === 1\) await spyglassForesee\(combat\);/.test(combatSource),
     /Foresee the enemy type nearest you/.test(content.ITEMS.find(i => i.name === "Cracked Spyglass")?.text ?? "")].join(","),
   "true,true");
 check("Pilgrim's Shoes hold one more rest token",
@@ -19076,6 +19091,68 @@ section("fortieth sweep: every creature tactic is played, and a Disarm leaves th
       ritualsDoc40.includes("everyone pays one **rest token** per missed sleep"),
       /pays one token per missed sleep|restores one token if/.test(coreRules + ritualsDoc40)].join(","),
     "true,true,true,false");
+}
+
+section("forty-first sweep: a gap is a gap, the thread is real, and nobody shoots what they cannot see");
+{
+  const thread41 = fs.readFileSync(path.join(root, "module/thread.mjs"), "utf8");
+  const conditionsCore41 = fs.readFileSync(path.join(root, "module/conditions.mjs"), "utf8");
+  /* 2. Every shield carries a class, as every weapon does. */
+  check("shields with no class, or two",
+    [...content.ITEMS, ...content.NPC_GEAR].filter(i => (i.tags ?? []).includes("shield")
+      && CARDRPG.weaponClasses.filter(k => i.tags.includes(k)).length !== 1).map(i => i.name).join(", ") || "none", "none");
+  check("and the equipment table prints them",
+    ["| **Buckler** | 1 hand, Belt | Shield, Light |", "| **Kite Shield** | 1 hand, Back | Shield, Medium |"]
+      .filter(row => !equipDoc.includes(row)).join(", ") || "none", "none");
+  /* 3. Graven is not timed. */
+  const timed41 = conditionsDoc.slice(conditionsDoc.indexOf("### 1.1 Timed conditions"), conditionsDoc.indexOf("### 1.2 Openings"));
+  const lasting41 = conditionsDoc.slice(conditionsDoc.indexOf("### 1.5 Lasting"), conditionsDoc.indexOf("### 1.6 From an item"));
+  check("Graven sits with the conditions that last, not the timed ones",
+    [timed41.includes("| **Graven** | `graven` |"), lasting41.includes("| **Graven** | `graven` |"),
+      CARDRPG.conditions.graven.noDuration === true].join(","), "false,true,true");
+  /* 4. A spell that names a gap still prints the part the engine does not do. */
+  const hasProse41 = v => !!v && typeof v === "object" && (Array.isArray(v) ? v.some(hasProse41)
+    : Object.entries(v).some(([k, x]) => (k === "text" && typeof x === "string" && x) || hasProse41(x)));
+  check("spells that name a gap and print no prose for it",
+    audited.filter(c => (c.kind === "spell" || (!c.kind && ["mind", "faith"].includes(c.pool)))
+      && c.needs?.length && !hasProse41(c.effect)).map(c => c.name).join(", ") || "none", "none");
+  check("and the Demonology debt is a price, not a gap",
+    audited.filter(c => (c.needs ?? []).some(g => /a debt that (compounds|doubles)/.test(g))).length, 0);
+  /* The First's gift, built. */
+  check("The First's gift gives a miracle's drained Health back",
+    [nodes.find(n => n.id === "faith.first")?.giftRule, typeof CARDRPG.slateRules.drainReturns,
+      /if \(verb === "cast" && item\?\.system\?\.source === "The First"\) \{\s*const gift = ruleSlate\(actor, "drainReturns"\);/.test(resolveSource),
+      /if \(gift && drained > 0\) await resolveHeal\(actor, \{ amount: drained, source: gift\.name, flat: true \}\);/.test(resolveSource)].join(","),
+    "drainReturns,string,true,true");
+  /* Steady the Hand ends Compelled and accuses the figure that put it there. */
+  const steady41 = audited.find(c => c.name === "Steady the Hand")?.effect ?? {};
+  check("Steady the Hand ends Compelled and accuses",
+    [steady41.verb, steady41.condition, steady41.accuses,
+      /if \(lifted && step\.accuses\) await accuse\(actor, lifted\);/.test(traySource),
+      /export async function accuse\(actor, condition\)/.test(resolveSource),
+      /if \(creatorToken\) refreshed\.creatorToken = creatorToken;/.test(conditionsCore41)].join(","),
+    "lift,compelled,true,true,true,true");
+  /* The Driven Out and The Poisoned Well reach what is near them. */
+  check("The Driven Out reaches every enemy in range, and an area of Tainting doses whoever stands in it",
+    [audited.find(c => c.name === "The Driven Out")?.effect?.targets,
+      /case "tainting": \{[\s\S]{0,400}if \(step\.area && step\.areaKind\) \{/.test(traySource)].join(","), "enemiesInRange,true");
+  /* 5. The Whole Thread. */
+  check("The Whole Thread fixes the order and draws in it",
+    [audited.find(c => c.name === "The Whole Thread")?.effect?.foretells,
+      /if \(roundStarting === 1\) await layThread\(combat, deckOf\);\s*const intents = await drawIntents\(combat\);/.test(combatSource),
+      /const threaded=await drawThreaded\(deck,intent\);/.test(combatSource),
+      /export async function drawThreaded/.test(thread41),
+      /if \(step\.foretells\) \{\s*await takeUpThread\(actor, source\);/.test(traySource)].join(","),
+    "true,true,true,true,true");
+  /* 6. A reaction shot does not reach an Invisible enemy. */
+  check("Overwatch and Counter hold against an Invisible mark",
+    [/export async function counter[\s\S]{0,400}if \(unseenBy\(actor, enemy\)\) \{/.test(resolveSource),
+      /if \(unseenBy\(who, mover\)\) \{/.test(resolveSource),
+      conditionsDoc.includes("a reaction shot holds as well")].join(","), "true,true,true");
+  /* And a Sidestep measures from where the documents are, not where the pictures still stand. */
+  check("a Sidestep measures its way out from the documents",
+    [/const at = token\.document \?\? token;/.test(resolveSource), /const them = from\.document \?\? from;/.test(resolveSource)].join(","),
+    "true,true");
 }
 
 section("bonus groups at a glance, and the Items in folders");
@@ -26581,7 +26658,7 @@ check("chat messages the action and harm resolvers create",
   /* 61 the same day: the line The Cup Passes says when the priest takes an ally's Taint. */
   /* 63 the same day: Never Cornered's step and Never Leave Them's follow. */
   /* 64 on 2026-12-27: the line a thrown weapon says as it leaves the hand (`throwAway`). */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "64, 3");
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "66, 3"); /* 66 on 2026-12-27: a reaction held at an Invisible mark, and an accusation with nobody to accuse. */
 
 /* -------------------------------------------- */
 
@@ -30858,7 +30935,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
 /* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
 /* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
-check("files this suite greps by name", readFiles.size, 152); /* 152 on 2026-12-27: the fortieth sweep's `tactics40` and `ritualsDoc40`. 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+check("files this suite greps by name", readFiles.size, 154); /* 154 on 2026-12-27: the forty-first sweep's `thread41` and `conditionsCore41`. 152 on 2026-12-27: the fortieth sweep's `tactics40` and `ritualsDoc40`. 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {

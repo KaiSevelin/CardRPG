@@ -36,6 +36,7 @@ import { growRoots, repairAfterFight, roundStartTactics, houseDoors } from "./ta
 import { hasRule, ruleName, firstRoundOrder } from "./tactic-rules.mjs";
 import { opposed, sideOf } from "./sides.mjs";
 import { surpriseOrder } from "./surprise.mjs";
+import { layThread, drawThreaded } from "./thread.mjs";
 import { rechargeTriggers } from "./charges.mjs";
 import { squaresBetween } from "./board.mjs";
 import { inUseItem } from "./once.mjs";
@@ -285,9 +286,12 @@ export async function onRoundStart(combat, updateData = null) {
   }
 
   const lines = [];
+  /* [BUILT 2026-12-27] The Whole Thread: the order is fixed before the first card is drawn. */
+  /* `roundStarting`, not `combat.round`: at `combatStart` the document has not reached round 1 yet. */
+  if (roundStarting === 1) await layThread(combat, deckOf);
   const intents = await drawIntents(combat);
   for (const [kind] of intents) lines.push(`${kind} intent drawn, face down`);
-  if (combat.round === 1) await spyglassForesee(combat);
+  if (roundStarting === 1) await spyglassForesee(combat);
 
   if (lines.length) {
     await ChatMessage.create({
@@ -341,7 +345,8 @@ export async function drawIntentCard(actor, deck, intent) {
       await move(discard,deck,ids);
       await deck.shuffle({chatNotification:false});
     }
-    const [card]=await moveRandom(deck,intent,1);
+    const threaded=await drawThreaded(deck,intent);
+    const [card]=threaded ? [threaded] : await moveRandom(deck,intent,1);
     if (card?.type!=="taint") return card;
     resolved.add(card.id);
     await (await import("./decks/play.mjs")).applyTaint(actor,card);

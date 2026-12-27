@@ -162,7 +162,7 @@ export const FAITH_SIGNATURES = [
   },
   {
     name: "The Long Night", kind: "spell", node: "faith.first", strength: 3, source: "The First",
-    needs: ["damage that heals the caster"],
+    needs: [],
     description: "<p>Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.</p>",
     /* [RULED 2026-12-27] The Health coming back is the god's gift, said once, on the node. */
     effect: { verb: "cast", range: 1, mod: 3 }
@@ -339,9 +339,10 @@ export const FAITH_POOL = [
   },
   {
     name: "Steady the Hand", strength: 1, pool: "faith", source: "The Eternal God",
-    needs: ["judging whoever applied a condition"],
-    description: "<p>Shakes Compelled off an ally, and accuses whoever put it there.</p>",
-    effect: { verb: "shake", param: 1, condition: "compelled", range: 3 }
+    needs: [],
+    /* [RULED 2026-12-27] It ENDS Compelled, as way-cards prints it, and the accusation is built. */
+    description: "<p>Ends Compelled on an ally, and accuses whoever put it there.</p>",
+    effect: { verb: "lift", condition: "compelled", range: 3, accuses: true }
   },
   {
     name: "Lay On", strength: 1, pool: "faith", source: "The Eternal Spirit", needs: [],
@@ -826,11 +827,13 @@ export const FAITH_POOL = [
   },
   {
     name: "The Driven Out", strength: 4, pool: "faith", source: "Vulpet",
-    needs: ["a condition applied to an area", "Block that counts how many it caught"],
+    needs: ["Block that counts how many it caught"],
     description: "<p>Everything near you wants you and nothing else, and you are better shielded "
       + "for each one of them. It is a good trade and a terrible position.</p>",
     effect: {
-      area: 3, condition: "compelled", duration: 1, saves: { presence: 5, wits: 6 },
+      /* [RULED 2026-12-27] Every enemy within reach of you, Roar's shape: an area with no kind
+       * fell back to whoever was targeted. */
+      targets: "enemiesInRange", range: 3, condition: "compelled", duration: 1, saves: { presence: 5, wits: 6 },
       text: "and you gain Block 3 for each enemy Compelled"
     }
   },
@@ -954,9 +957,9 @@ export const FAITH_POOL = [
   },
   {
     name: "The Grey Hour", strength: 4, pool: "faith", source: "The Grey",
-    /* One gap closed and one left: Halted is the condition that denies a turn, but a trigger
-     * AT THE START of an enemy's turn is still something nothing in the engine offers. */
-    needs: ["a trigger at the start of an enemy's turn"],
+    /* [2026-12-27] Both gaps closed: Halted denies the turn, and a reaction-timed spell is cast
+     * on anybody's turn, which is The Silent Hour's shape one rung down. */
+    needs: [],
     description: "<p>Its whole turn does not happen. Not interrupted &mdash; it simply never "
       + "took place, and the round moves on without it.</p>",
     /* A Lore save 7 since the rules review (C1): a whole lost turn costs the target on its own. */
@@ -993,7 +996,7 @@ export const FAITH_POOL = [
   },
   {
     name: "The Poisoned Well", strength: 4, pool: "faith", source: "The Purple",
-    needs: ["a condition applied to an area"],
+    needs: [],
     description: "<p>A stretch of it, fast. Everything standing in the water carries it away.</p>",
     effect: { verb: "tainting", param: 1, area: 3, areaKind: "blast", text: "fast" }
   },

@@ -1047,7 +1047,9 @@ CARDRPG.slateRules = {
   solidarity: "Miracles on fellow believers stay prepared",
   miracleBurn: "Every miracle costs Burn 1 more",
   miracleHealth: "Every miracle costs at least 1 Health",
-  oneCastPerFight: "Each miracle once a fight"
+  oneCastPerFight: "Each miracle once a fight",
+  /* [BUILT 2026-12-27] The First's gift: a miracle of his that drains Health gives it back. */
+  drainReturns: "A miracle's drained Health comes back to you"
 };
 
 /* -------------------------------------------- */

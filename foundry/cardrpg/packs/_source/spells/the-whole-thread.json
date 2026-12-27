@@ -15,7 +15,7 @@
     "description": "<p>Before it starts. The GM lays the enemy's whole fight out in front of you, and a diviner who leans on this often is in a story they no longer steer.</p>",
     "effect": {
       "timing": "beforeFight",
-      "text": "the GM shows the enemy's intent cards for the whole fight, in order"
+      "foretells": true
     },
     "kind": "formula",
     "prepared": false

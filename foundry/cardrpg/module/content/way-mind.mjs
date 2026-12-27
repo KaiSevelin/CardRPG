@@ -304,7 +304,7 @@ export const MIND_POOL = [
    */
   {
     name: "Grave Chill", strength: 2, pool: "mind", source: "Necromancy", bindsTaint: 1,
-    needs: ["a condition applied to an area"],
+    needs: [],
     description: "<p>The cold that comes off a body, aimed. Everything it touches is slow to "
       + "understand what happened.</p>",
     effect: {
@@ -403,7 +403,7 @@ export const MIND_POOL = [
    */
   {
     name: "The Lesser Name", strength: 1, pool: "mind", source: "Demonology",
-    needs: ["a debt that compounds, which no cost field holds"],
+    needs: [],
     description: "<p>One of its smaller names, said out loud. For a round the thing that hears "
       + "it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a "
       + "small name is worth.</p>",
@@ -416,7 +416,7 @@ export const MIND_POOL = [
      * keeping, it is the terms it has been waiting to be asked for.
      */
     name: "Terms", strength: 1, pool: "mind", source: "Demonology",
-    needs: ["a debt that compounds, which no cost field holds"],
+    needs: [],
     description: "<p>Out of combat: one question to whatever you are indebted to, about what it "
       + "wants. It answers honestly, because honesty costs it nothing.</p>",
     effect: {
@@ -431,7 +431,7 @@ export const MIND_POOL = [
      * the other side of something.
      */
     name: "The Borrowed Hand", strength: 2, pool: "mind", source: "Demonology",
-    needs: ["a debt that compounds, which no cost field holds"],
+    needs: [],
     cost: { taint: 1 },
     description: "<p>Something reaches through for exactly as long as a blow takes, round a shield "
       + "rather than through it, and the hand is not yours &mdash; which is the entire "
@@ -440,7 +440,7 @@ export const MIND_POOL = [
   },
   {
     name: "The Binding Circle", strength: 2, pool: "mind", source: "Demonology",
-    needs: ["a debt that compounds, which no cost field holds"],
+    needs: [],
     description: "<p>Chalk, salt and a name. What is inside it is Grappled and does not leave it. "
       + "A hold is a contract, and a contract wants attending.</p>",
     /* Grappled with a Lore save 7 since the rules review (C3): it was Halted (2) with no save, two
@@ -454,7 +454,7 @@ export const MIND_POOL = [
      * comes through is the weather.
      */
     name: "The Open Door", strength: 4, pool: "mind", source: "Demonology",
-    needs: ["a debt that compounds, which no cost field holds"],
+    needs: [],
     description: "<p>A hand's width of the Third Side, here, for a while. Lava under the "
       + "flagstones: the ground is hard going, and it burns whoever stands in it.</p>",
     effect: {
@@ -469,8 +469,7 @@ export const MIND_POOL = [
      * choosing what the debt costs.
      */
     name: "The Reckoning", strength: 5, pool: "mind", source: "Demonology",
-    needs: ["a debt that compounds, which no cost field holds",
-      "a price the GM collects afterwards, which nothing in the engine can hold"],
+    needs: ["a price the GM collects afterwards, which nothing in the engine can hold"],
     description: "<p>You call in the whole tab at once and something large enough to settle it "
       + "attends to one thing, past armour and past a shield. Then the ledger is settled "
       + "&mdash; out of you, or out of whoever is standing nearest, and the GM chooses "
@@ -625,7 +624,7 @@ export const MIND_POOL = [
   {
     name: "The Shared Cup", strength: 4, pool: "mind", source: "Poison",
     cost: { focus: 4 },
-    needs: ["a condition applied to an area"],
+    needs: [],
     description: "<p>Everyone who drank, for as long as it lasts, and the save is the only mercy "
       + "in the formula.</p>",
     effect: {
@@ -1411,11 +1410,12 @@ export const MIND_POOL = [
      * price in the twelve that the engine does not touch at all.
      */
     name: "The Whole Thread", strength: 5, pool: "mind", source: "Divination",
-    needs: ["an enemy's intent cards, shown in order"],
+    needs: [],
     description: "<p>Before it starts. The GM lays the enemy's whole fight out in front of you, "
       + "and a diviner who leans on this often is in a story they no longer steer.</p>",
     effect: {
-      timing: "beforeFight", text: "the GM shows the enemy's intent cards for the whole fight, in order"
+      /* [BUILT 2026-12-27] The order is fixed and whispered when the next fight starts (thread.mjs). */
+      timing: "beforeFight", foretells: true
     }
   },
 ];
@@ -1473,7 +1473,9 @@ export const MIND_SIGNATURES = [
      */
     name: "The True Name", kind: "spell", node: "mind.demonology", strength: 3,
     source: "Demonology",
-    needs: ["a debt that doubles, which no cost field holds"],
+    /* [RULED 2026-12-27] The debt is the GM's ledger by ruling (way-cards), as Glamour's elven
+     * debt is, so it is not a gap: none of Demonology's formulas names it any more. */
+    needs: [],
     description: "<p>The name it carried before it was ever on the Third Side. The creature you "
       + "name is Compelled: it can spend its primary on nobody but you, and then "
       + "it remembers that you know. The debt doubles.</p>",

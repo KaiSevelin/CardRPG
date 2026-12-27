@@ -188,7 +188,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Reading** | 2 | – | **Read 3.** A few cards down somebody else's luck. Never your own, a diviner who could stack their own deck would be a damage school wearing a robe. |
 | **The Long Look** | 3 | Out of combat | One true answer about the next scene, and the GM writes a prophecy. A prophecy you do not get to read. The price is the better half of the formula. |
 | **The Open Book** | 4 | – | **(every ally) Read 2.** Every ally draws fate with advantage. For a round the whole party is lucky and you can see why: a few cards down each of their decks. |
-| **The Whole Thread** | 5 | Before the fight | The GM shows the enemy's intent cards for the whole fight, in order. Before it starts. The GM lays the enemy's whole fight out in front of you, and a diviner who leans on this often is in a story they no longer steer. |
+| **The Whole Thread** | 5 | Before the fight | **(when the next fight starts, the enemy's intent cards are shown to you, in order).** Before it starts. The GM lays the enemy's whole fight out in front of you, and a diviner who leans on this often is in a story they no longer steer. |
 
 ### The Eternal God
 
@@ -196,7 +196,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Washing of the Dead** | 1 night (ritual) | – | One body laid properly: nothing of them walks or answers. A night's vigil, and the body washed and named. What was taken from them goes back into the ground with them. |
 | **Name the Guilty** | 1 | – | **At range 6 applies Judged (1).** No save. Being named is not something you resist. |
-| **Steady the Hand** | 1 | – | **Shake Off 1 at range 3 (reduce Compelled duration).** Shakes Compelled off an ally, and accuses whoever put it there. |
+| **Steady the Hand** | 1 | – | **Lift at range 3 (remove Compelled) (whoever put it there is Judged).** Ends Compelled on an ally, and accuses whoever put it there. |
 | **The Narrow Path** | 1 | – | **(while your action deck is at its minimum).** Your miracles cost 1 slot less (min 1). Less to carry, less to remember, and the words come easier. A thin deck is the clean body, written as arithmetic. |
 | **The Weight of It** | 2 | – | **At range 6.** A Judged enemy's armour counts 0 against everyone until your next turn. Named, and then weighed. For one round its armour is worth nothing to anybody on the field, which is a gift to the whole line rather than to you. |
 | **The Clean Hand** | 2 | – | **At range 3 (one ally).** An ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a Miss as +0. Promises bind the faithful. This blessing costs one less for an ally who shares your faith. |
@@ -254,7 +254,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Alone on the Road** | 1 | – | **Heal 2 (while no ally is within 2) (again at the start of each of your turns until the fight ends).** The road heals you while you walk it alone. No ally may heal a priest of hers; this is healing that needs nobody. |
 | **Nobody's Friend** | 2 | – | **At range 3 (one enemy).** Until your next turn none of its allies may Heal it, take a hit for it, or redirect a hit from it. One of them is alone now, and none of its own will come near it. Vulpet's priests understand this condition from the inside. |
 | **The Outcast's Due** | 3 | – | **Cast in Blast 1 → Compelled (2) (save with Wits 4 or Presence 3).** Every enemy next to you turns on you, because the outcast is who the crowd turns on. That is not a side effect; it is the prayer. |
-| **The Driven Out** | 4 | – | **In an area of 3 applies Compelled (1) (save with Wits 6 or Presence 5).** And you gain Block 3 for each enemy Compelled. Everything near you wants you and nothing else, and you are better shielded for each one of them. It is a good trade and a terrible position. |
+| **The Driven Out** | 4 | – | **On every enemy within 3 applies Compelled (1) (save with Wits 6 or Presence 5).** And you gain Block 3 for each enemy Compelled. Everything near you wants you and nothing else, and you are better shielded for each one of them. It is a good trade and a terrible position. |
 | **The Land Beneath** | 5 | – | **In an area of 2 (every enemy in range) (at the start of your third turn after this).** Every enemy within 2 is gone until then. You are Prone. The ground opens and takes them, and gives them back when it is ready. You are left lying there, alone, and it is entirely your own doing. |
 
 ### Brendan

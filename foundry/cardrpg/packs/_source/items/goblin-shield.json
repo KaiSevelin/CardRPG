@@ -13,7 +13,8 @@
     "slot": "hands",
     "hands": 1,
     "tags": [
-      "shield"
+      "shield",
+      "medium"
     ],
     "weight": 2,
     "value": 0,

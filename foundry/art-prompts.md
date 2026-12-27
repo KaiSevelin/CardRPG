@@ -8295,7 +8295,7 @@ Draw a mark cut into flesh and holding.
 File: `spells/mind/the-whole-thread.webp`
 
 ```text
-SUBJECT. "The Whole Thread" — strength 5 · the GM shows the enemy's intent cards for the whole fight, in order
+SUBJECT. "The Whole Thread" — strength 5
 
 Before it starts. The GM lays the enemy's whole fight out in front of you, and a diviner who leans on this often is in a story they no longer steer.
 
@@ -8648,11 +8648,11 @@ Draw a thing braced and refusing to give, whatever is leaning on it.
 File: `spells/faith/steady-the-hand.webp`
 
 ```text
-SUBJECT. "Steady the Hand" — strength 1 · Shake 1 range 3 Compelled
+SUBJECT. "Steady the Hand" — strength 1 · Lift range 3 Compelled
 
-Shakes Compelled off an ally, and accuses whoever put it there.
+Ends Compelled on an ally, and accuses whoever put it there.
 
-Draw footing lost, landing 3 squares from the one who threw it; pulled toward something against the will.
+Draw the weight taken off, landing 3 squares from the one who threw it; pulled toward something against the will.
 ```
 
 ### Taste of the Rot
@@ -8756,7 +8756,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-driven-out.webp`
 
 ```text
-SUBJECT. "The Driven Out" — strength 4 · area 3 Compelled (1) and you gain Block 3 for each enemy Compelled
+SUBJECT. "The Driven Out" — strength 4 · range 3 Compelled (1) and you gain Block 3 for each enemy Compelled
 
 Everything near you wants you and nothing else, and you are better shielded for each one of them. It is a good trade and a terrible position.
 
@@ -11544,7 +11544,7 @@ File: `items/buckler.webp`
 ```text
 SUBJECT. "Buckler" — Shield · A fist-sized iron plate. Better than the hand behind it.
 
-Draw a shield, face on and slightly turned, its edge nicked from use.
+Draw a shield, face on and slightly turned, its edge nicked from use; quickness: the object is balanced on almost nothing.
 
 MADE OF. 6gp -- boiled hide and a few iron scales.
 ```
@@ -15289,7 +15289,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**459 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**458 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15317,11 +15317,11 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **5** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` |
 | **5** | 1 | something worn against the skin, shaped by the body that wore it | `features/heavy-bones` `features/loose-joints` `features/sharp-ears` `features/small-hands` `features/strong` |
 | **4** | 1 | worn unevenly, and the wear is the subject | `items/boots-of-the-long-step` `items/couriers-boots` `items/hollow-boots` `items/pilgrims-shoes` |
-| **4** | 1 | a shield, face on and slightly turned, its edge nicked from use | `items/buckler` `items/kite-shield` `items/wooden-shield` `items/npc/goblin-shield` |
 | **4** | 1 | the weapon drawn and held at tension | `items/crossbow` `items/matchlock-pistol` `items/shortbow` `items/npc/goblin-shortbow` |
 | **4** | 1 | made well, by somebody who signed nothing | `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` |
 | **3** | 1 | the shape forming between the hands, thrown with the whole body, nothing held back | `cards/caster-starter/the-long-word` `cards/mind/the-last-word` `cards/mind/the-long-formula` |
 | **3** | 1 | held, and not letting go | `cards/npc/bear-it-down` `cards/trap/caught-by-the-ankle` `signatures/strength/get-a-grip` |
+| **3** | 1 | a shield, face on and slightly turned, its edge nicked from use | `items/kite-shield` `items/wooden-shield` `items/npc/goblin-shield` |
 | **2** | 1 | pulled toward something against the will | `cards/starter/taunt` `signatures/strength/play-to-the-crowd` |
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |

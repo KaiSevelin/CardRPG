@@ -398,9 +398,9 @@ on.
 | **Mail Shirt** | Body | Armor, Medium | 9 | 70 g | Armor 2 |
 | **Brigandine** | Body | Armor, Heavy | 12 | 140 g | Armor 3 · blocks ⚡ Sidestep |
 | **Plate** | Body | Armor, Heavy | 20 | 400 g | Armor 4 · blocks ⚡ Sidestep |
-| **Buckler** | 1 hand, Belt | Shield | 1 | 6 g | Defend 1 |
+| **Buckler** | 1 hand, Belt | Shield, Light | 1 | 6 g | Defend 1 |
 | **Wooden Shield** | 1 hand, Back | Shield, Medium | 3 | 10 g | Strike 1 · Defend 2 |
-| **Kite Shield** | 1 hand, Back | Shield | 4 | 24 g | Defend 2 · **Defend 3 against Ranged** |
+| **Kite Shield** | 1 hand, Back | Shield, Medium | 4 | 24 g | Defend 2 · **Defend 3 against Ranged** |
 | **Tower Shield** | 1 hand | Shield, Heavy | 8 | 45 g | Defend 3 · your Move is **halved** while it is in hand |
 | **Light Helm** | Head | Armor | 1 | 15 g | Armor 1 |
 | **Great Helm** | Head | Armor, Heavy | 3 | 40 g | Armor 1 · **disadvantage** on 👁 Wits checks |
@@ -416,6 +416,11 @@ on.
 > filter is `worn` now, which is a property the slot list already carried — so **head, cloak, neck,
 > fingers and feet can all carry armour**, and five slots that had no item at all have a reason to
 > exist.
+
+> **[RULED 2026-12-27] Every shield has a class too**: light, medium or heavy, the same three tags.
+> The Buckler is light, the Wooden, Kite and Goblin Shields are medium, and the Tower Shield is
+> heavy. Three shields carried no class at all, so a rule that asked a shield's weight skipped them.
+> *Bulwark* still pairs any two shields that are not heavy.
 
 **The Tower Shield is the honest one.** Defend 3 is the best in the game and it halves your Move,
 which costs 29.5 points of win rate's worth of mobility in the fight where mobility matters

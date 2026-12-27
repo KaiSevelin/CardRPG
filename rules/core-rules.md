@@ -1951,8 +1951,8 @@ reason §7 lets a setup be cheap. Which one is not a free choice:
 
 Ten cards were given one on 2026-12-01 — nine an opening, and *The Shut Mouth* a second round to
 halve, because nothing is a lesser Silenced. **Five saves still pay nothing on a Partial**: three of
-them (*Roar*, *Grave Chill*, *The Driven Out*) are waiting on engine work they already name, and two
-are deliberate. *Play to the Crowd*'s primary is a one-round Compelled with no lesser condition, and
+them (*Roar*, *Grave Chill*, *The Driven Out*) reach every enemy in an area and print no lesser
+condition yet, and two are deliberate. *Play to the Crowd*'s primary is a one-round Compelled with no lesser condition, and
 its reaction asks for no save at all. The Bard's *Needle* applies Heckled, which is itself the
 bottom rung, so there is no lesser version of it.
 

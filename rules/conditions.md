@@ -36,15 +36,15 @@ Six kinds, and the kind is what tells you how to write for it.
 ### 1.1 Timed conditions
 
 Most of these take something away, and they are the fighter's vocabulary. Some give instead:
-**Graven**, **Imbued**, **Rallied**, **Unbowed** and **Anchored** are what a tattoo, a god, a
-banner and a priest put on you, and they are timed and written the same way.
+**Imbued**, **Rallied**, **Unbowed** and **Anchored** are what a god, a banner and a priest put on
+you, and they are timed and written the same way. **Graven**, the tattoo's, is not timed: it is in
+§1.5, with the conditions that last.
 
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
 | **Dazed** | `dazed` | surprised | You can't play a secondary. |
 | **Slowed** | `slowed` | tortoise | All Move values are halved, rounding down. Two halvings are one. |
 | **Stunned** | `stunned` | brain-freeze | You can't play reactions. |
-| **Graven** | `graven` | aura | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
 | **Imbued** | `imbued` | electric | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does &mdash; and then the god takes its price. |
 | **Halted** | `halted` | hourglass | **Your turn does not happen.** Not interrupted &mdash; it never took place, and the round moves on without you. |
 | **Heckled** | `heckled` | thumb-down | You draw fate with **disadvantage**. |
@@ -236,8 +236,8 @@ rather than combo material ([way-cards.md](way-cards.md) §1.6).
 ### 1.5 Lasting  **[2026-12-25]**
 
 No duration. Each lasts until one named thing ends it: a full Cleansing, a long rest, the
-controller's concentration, or Health above 0. They used to sit in the timed table, which said
-something false about each of them.
+controller's concentration, or Health above 0. Graven is the exception, because nothing ends it
+(§9.1). They used to sit in the timed table, which said something false about each of them.
 
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
@@ -245,6 +245,7 @@ something false about each of them.
 | **Controlling** | `controlling` | aura | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
 | **Toxicity** | `toxicity` | vomiting | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. See [rituals](rituals-v0.4.md). |
 | **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
+| **Graven** | `graven` | aura | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
 
 ### 1.6 From an item  **[RULED 2026-12-25]**
 
@@ -586,7 +587,7 @@ the tray: the price and the effect are two separate steps.
 | **Poisoned**'s Dazed | **yes** | the same `blocksSecondary` flag Dazed uses, so it cost no code |
 | **Immune** | **yes** | derived from the items in use, the potions drunk, the Tactic, the features, the prepared spells whose state holds and the conditions that keep one off (`immunities` on the character); `resolveCondition` refuses the named condition with a line in chat, and `noSecondary` waives it and what `carries` it |
 | **Prone** | **yes** | melee advantage; *"standing up costs Move 1"* is not modelled, because Move is not |
-| **Invisible** | **yes** | `resolveAttack` refuses a single target that carries it, naming the condition, **before the fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
+| **Invisible** | **yes** | a reaction shot holds as well **[2026-12-27]**: an Overwatch or a Counter (a set spear) at an Invisible enemy is not fired, the chat says so, and nothing is spent. `resolveAttack` refuses a single target that carries it, naming the condition, **before the fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
 | **Compelled** | **yes, for a character** **[2026-12-27]** | the tray refuses a primary that neither Strikes or Casts at the compeller nor moves; a creature's tray tells the GM whom its attack goes at |
 | **Blessed** / **Cursed** | **yes** | applying one shuffles a temporary Critical or Miss into the target's fate deck, off the `temporaryFate` flag; `drawFate` has always removed it when drawn |
 | **Burdened** / **Overloaded** | **yes** | derived from weight every time the sheet recomputes; since 2026-12-27 `disadvantageOn` gives Agility and Shadow checks disadvantage (`conditionSway`) |

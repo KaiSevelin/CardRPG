@@ -493,6 +493,8 @@ function half(steps, { spell = false } = {}) {
     if (s.doubleOnOpening) bits.push("(double damage against a target with an opening or that has not acted yet)");
     if (s.steals) bits.push("(on a hit, take one item the target carries and is not wearing)");
     if (s.drawUp) bits.push("(then draw back up to your action hand size)");
+    if (s.accuses) bits.push("(whoever put it there is Judged)");
+    if (s.foretells) bits.push("(when the next fight starts, the enemy's intent cards are shown to you, in order)");
     if (s.lookOnly) bits.push("(seeing only)");
     /* [2026-12-29] The gate and the repeat are the step's own words, so a description need not
      * say them with a number: *Alone on the Road* printed "near" for a gate of 2. */

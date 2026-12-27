@@ -93,6 +93,8 @@ import { burnRelief, takeBurnRelief } from "./once.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
 import { sparedByOwnBlast, reachesAnyAlly, cannotTarget } from "./tactic-rules.mjs";
 import { bookRepeat } from "./repeats.mjs";
+import { takeUpThread } from "./thread.mjs";
+import { accuse } from "./resolve.mjs";
 import { fleeing, skirmishStep } from "./creature-tactics.mjs";
 import {
   readChallenge, drawTwist, twistCounts,
@@ -2534,6 +2536,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if (step.steals) notes.push("On a hit, take one item the target carries and is not wearing.");
     if (step.drawUp) notes.push("Then draw back up to your action hand size.");
+    if (step.accuses) notes.push("Whoever put it there is Judged.");
+    if (step.foretells) notes.push("When the next fight starts, the enemy's intent cards are shown to you, in the order they will come.");
     if (step.lookOnly) notes.push("Seeing only: you look at the cards and bin none.");
 
     /*
@@ -4374,6 +4378,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      */
     if (step.read) await resolveRead(actor, { step, targets });
 
+    /* [BUILT 2026-12-27] *The Whole Thread*: the next fight's intent cards, in order (thread.mjs). */
+    if (step.foretells) {
+      await takeUpThread(actor, source);
+      return;
+    }
+
     switch (step.verb) {
       case "swapPlaces": {
         const plan = swap ?? planTradePlaces(actor, step, targets);
@@ -4543,13 +4553,30 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * because a dose with nobody named is a dose you took yourself -- *Hold to the Bargain* and
        * the obediences spend Taint on the caster -- while corroding nobody's armour is nothing.
        */
-      case "tainting":
-        for (const t of targets.length ? targets : [actor]) {
+      case "tainting": {
+        /* [BUILT 2026-12-27] An area of Tainting reaches whoever stands in it, as an area condition
+         * does (*The Poisoned Well*); with nobody targeted it is aimed at a square. */
+        let dosed = targets;
+        if (step.area && step.areaKind) {
+          const point = targets.length ? null : (this.aimAt ?? await pickSquare());
+          this.aimAt = null;
+          if (!targets.length && !point) return;
+          dosed = areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor, point }) ?? targets;
+          if (step.areaKind !== "aimed" && sparedByOwnBlast(actor)) {
+            dosed = dosed.filter(t => t !== actor && t.id !== actor.id);
+          }
+          if (!dosed.length) {
+            ui.notifications.info("Nobody stands in it.");
+            break;
+          }
+        }
+        for (const t of dosed.length ? dosed : [actor]) {
           await resolveGearEffect(actor, {
             step, target: t, source: source?.name ?? "", school: source?.system?.source ?? ""
           });
         }
         break;
+      }
 
       case "corrode":
       case "blunt":
@@ -4624,7 +4651,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           modal: true,
           rejectClose: false
         });
+        const lifted = key ? options.find(c => c.key === key) : null;
         if (key) await liftCondition(actor, { target: who, key });
+        /* [BUILT 2026-12-27] `accuses`: whoever put it there is Judged (*Steady the Hand*). */
+        if (lifted && step.accuses) await accuse(actor, lifted);
         break;
       }
 

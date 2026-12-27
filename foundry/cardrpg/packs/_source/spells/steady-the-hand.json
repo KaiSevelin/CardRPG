@@ -12,12 +12,12 @@
   "system": {
     "strength": 1,
     "source": "The Eternal God",
-    "description": "<p>Shakes Compelled off an ally, and accuses whoever put it there.</p>",
+    "description": "<p>Ends Compelled on an ally, and accuses whoever put it there.</p>",
     "effect": {
-      "verb": "shake",
-      "param": 1,
+      "verb": "lift",
       "condition": "compelled",
-      "range": 3
+      "range": 3,
+      "accuses": true
     },
     "kind": "miracle",
     "prepared": false

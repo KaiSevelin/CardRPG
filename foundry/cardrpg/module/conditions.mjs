@@ -18,7 +18,7 @@ export const DURATION_CEILING = 3;
  * is standing in them: that is the same condition **continuing**, not a second one arriving, so it
  * keeps the larger duration rather than adding -- or standing in a fire would grow its own clock.
  */
-export function applyCondition(conditions, incoming, { creatorId = "", round = null, renew = false } = {}) {
+export function applyCondition(conditions, incoming, { creatorId = "", creatorToken = "", round = null, renew = false } = {}) {
   const opposes = CARDRPG.conditions[incoming.key]?.cancels ?? [];
   const cancelled = conditions.filter(condition => opposes.includes(condition.key))
     .map(condition => condition.key);
@@ -31,7 +31,7 @@ export function applyCondition(conditions, incoming, { creatorId = "", round = n
 
   const index = conditions.findIndex(condition => condition.key === incoming.key);
   if (index < 0) {
-    return { conditions: [...conditions, { ...incoming, creatorId, round }], cancelled };
+    return { conditions: [...conditions, { ...incoming, creatorId, round, ...(creatorToken ? { creatorToken } : {}) }], cancelled };
   }
 
   const existing = conditions[index];
@@ -48,6 +48,10 @@ export function applyCondition(conditions, incoming, { creatorId = "", round = n
     creatorId,
     round
   };
+  /* [BUILT 2026-12-27] The figure that put it there, which `creatorId` cannot tell apart in a pack
+   * of goblins that share one actor. A new creator with no token leaves none behind. */
+  if (creatorToken) refreshed.creatorToken = creatorToken;
+  else delete refreshed.creatorToken;
   if (incoming.value != null) refreshed.value = Math.max(existing.value ?? 0, incoming.value);
   if (incoming.bonus) refreshed.bonus = incoming.bonus;
   if (incoming.pact) refreshed.pact = incoming.pact;

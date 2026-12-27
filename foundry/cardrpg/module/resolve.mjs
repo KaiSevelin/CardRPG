@@ -3878,9 +3878,17 @@ export async function sidestep(actor, enemy, option) {
   if (!token || !from || !canvas?.ready) return null;
 
   const size = canvas.grid.size;
+  /*
+   * **Where the documents say, not where the pictures are.**  **[FIXED 2026-12-27]** An arrival is
+   * answered from the `updateToken` hook, and a placeable's own x and y can still show the square
+   * the enemy left: a Sniper measured its way out from there and, now and then, stepped to a
+   * square still beside the enemy. The live suite caught it about one run in three.
+   */
+  const at = token.document ?? token;
+  const them = from.document ?? from;
   const taken = new Set(canvas.tokens.placeables
     .filter(t => t.id !== token.id)
-    .map(t => `${t.x},${t.y}`));
+    .map(t => `${t.document?.x ?? t.x},${t.document?.y ?? t.y}`));
 
   // How far: one square a card unless the card printed a number (`Roll With It`: Sidestep 2).
   const span = options.reduce((sum, o) => sum + Math.max(1, o.param ?? 1), 0);
@@ -3888,9 +3896,9 @@ export async function sidestep(actor, enemy, option) {
   for (let dx = -span; dx <= span; dx++) {
     for (let dy = -span; dy <= span; dy++) {
       if (!dx && !dy) continue;
-      const sq = { x: token.x + dx * size, y: token.y + dy * size };
+      const sq = { x: at.x + dx * size, y: at.y + dy * size };
       if (taken.has(`${sq.x},${sq.y}`)) continue;
-      const away = Math.max(Math.abs(sq.x - from.x), Math.abs(sq.y - from.y)) / size;
+      const away = Math.max(Math.abs(sq.x - them.x), Math.abs(sq.y - them.y)) / size;
       if (away <= 1) continue;              // still in its reach: the card would buy nothing
       legal.push(sq);
     }
@@ -3944,6 +3952,11 @@ async function reactionStrike(actor, enemy, option, halved = "") {
 
 export async function counter(actor, enemy, option, { halved = "" } = {}) {
   if (!option || !enemy) return null;
+  /* [RULED 2026-12-27] An Invisible enemy cannot be targeted, by a set spear either. */
+  if (unseenBy(actor, enemy)) {
+    await holdsFire(actor, enemy, option);
+    return null;
+  }
 
   const result = await reactionStrike(actor, enemy, option, halved);
   if (!result) return null;
@@ -4059,8 +4072,16 @@ export async function answerWatch(mover, point, from = null, { halved = "", skip
   if (!watchers.length) return null;
   /* **Every watcher, every card.**  **[RULED 2026-12-11]** It was the first watcher's one shot. */
   let first = null;
+  const blind = new Set();
   for (const { who, shot } of watchers) {
     if ((mover.system?.health?.value ?? 0) <= 0) break;
+    /* [RULED 2026-12-27] An Invisible mover is not shot at: said once for the move, nothing spent. */
+    if (unseenBy(who, mover)) {
+      if (!blind.has(who.id)) await holdsFire(who, mover, shot);
+      blind.add(who.id);
+      skip?.add?.(who.id);
+      continue;
+    }
     const fired = await overwatchShot(who, mover, shot, { halved });
     if (fired) skip?.add?.(who.id);
     first ??= fired;
@@ -5162,6 +5183,61 @@ export function disarmedOf(actor) {
   return (actor?.system?.conditions ?? []).find(c => c.key === "disarmed")?.item ?? "";
 }
 
+/**
+ * **Invisible to this figure.**  **[RULED 2026-12-27]** Spiritualism's Tactic and the Silvered Head
+ * hear an Invisible enemy within their reach (`seesInvisible`). One reading, so an attack and a
+ * reaction shot -- an Overwatch, a Counter -- cannot disagree about who can be seen.
+ */
+export function unseenBy(actor, target) {
+  if (!carries(target, "invisible")) return false;
+  const listening = actor?.system?.seesInvisible ?? 0;
+  return !(listening > 0 && (squaresBetween(actor, target) ?? Infinity) <= listening);
+}
+
+/** A reaction shot held because its mark cannot be seen: said, and nothing is spent. */
+async function holdsFire(actor, enemy, option) {
+  await ChatMessage.create({
+    speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> holds `
+      + `${option?.item?.name ?? "the reaction"}: <strong>${enemy.name}</strong> is Invisible, `
+      + "and a reaction does not reach what it cannot see. Nothing is spent.</p></div>"
+  });
+}
+
+/**
+ * **Whoever put a condition there, as the figure on the board.**  **[BUILT 2026-12-27]**
+ *
+ * The token the condition kept, when it kept one. Otherwise the figure that actor is, when only one
+ * of it is placed, and the actor itself when none is; a pack that shares the id and kept no token
+ * names nobody, because guessing which goblin it was would accuse the wrong one.
+ */
+export function causeOf(condition) {
+  const token = condition?.creatorToken ? globalThis.fromUuidSync?.(condition.creatorToken) : null;
+  if (token?.actor) return token.actor;
+  const id = condition?.creatorId;
+  if (!id) return null;
+  const placed = (globalThis.canvas?.tokens?.placeables ?? []).filter(t => t.actor?.id === id);
+  if (placed.length === 1) return placed[0].actor;
+  return placed.length ? null : (game.actors?.get(id) ?? null);
+}
+
+/**
+ * **An accusation: whoever put this condition there is Judged (1).**  **[BUILT 2026-12-27]**
+ * *Steady the Hand*. Only an enemy is accused; the line says so when there is nobody to accuse.
+ */
+export async function accuse(actor, condition) {
+  const cause = causeOf(condition);
+  if (!cause || cause === actor || !opposed(actor, cause)) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> accuses nobody: whoever `
+        + "put it there is not an enemy on the field.</p></div>"
+    });
+    return null;
+  }
+  return resolveCondition(actor, { step: { condition: "judged", duration: 1 }, target: cause });
+}
+
 /** Who compelled this figure, as an actor, or null. */
 export function compellerOf(actor) {
   const id = (actor?.system?.conditions ?? []).find(c => c.key === "compelled")?.creatorId;
@@ -5287,9 +5363,7 @@ export async function resolveAttack(actor, {
      * reaching for it here would have been a ReferenceError that only fires on a real attack --
      * which `node --check` cannot see and a live probe can. */
     /* [RULED 2026-12-27] Spiritualism's Tactic: within its reach, an Invisible enemy is not. */
-    const listening = actor?.system?.seesInvisible ?? 0;
-    const heard = t => listening > 0 && (squaresBetween(actor, t) ?? Infinity) <= listening;
-    const unseen = targets.find(t => carries(t, "invisible") && !heard(t));
+    const unseen = targets.find(t => unseenBy(actor, t));
     if (unseen) {
       ui.notifications?.warn(`${unseen.name} is Invisible and cannot be targeted. `
         + "An area reaches them; a single target does not.");
@@ -5705,6 +5779,17 @@ export async function resolveAttack(actor, {
   await attackCard(actor, {
     verb, item, base, joined, mod, bonuses, fate, mode, reasons, rows, nocked, crit, landed
   });
+
+  /*
+   * **The First's gift.**  **[BUILT 2026-12-27]** *His miracles return what they take*: the Health
+   * a miracle of his drains from its targets comes back to the caster, as much as it took. Read off
+   * the gift's slate, so the sheet says it and a priest who renounces him stops healing.
+   */
+  if (verb === "cast" && item?.system?.source === "The First") {
+    const gift = ruleSlate(actor, "drainReturns");
+    const drained = rows.reduce((sum, row) => sum + (row.dealt ?? 0), 0);
+    if (gift && drained > 0) await resolveHeal(actor, { amount: drained, source: gift.name, flat: true });
+  }
 
   /*
    * **What the hit carries besides its number.**  **[BUILT 2026-12-02]**
@@ -7190,6 +7275,7 @@ export async function resolveCondition(actor, {
     }
     const { conditions, cancelled } = applyCondition(stored, landed, {
       creatorId: creatorId ?? actor.id,
+      creatorToken: creatorId ? "" : (actor.token?.uuid ?? actor.getActiveTokens?.()[0]?.document?.uuid ?? ""),
       round: game.combat?.round ?? null
     });
     /* [RULED 2026-12-27] Disarmed records what it knocked away: the weapon in hand that Strikes. */

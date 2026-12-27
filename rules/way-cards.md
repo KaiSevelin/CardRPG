@@ -2030,7 +2030,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 > **What is not broken: *Gambler's Coin*** ([equipment.md](equipment.md)) does *Read 3* on your own
 > fate deck, and that stands. The ban is on **a divination of yours**, not on a thing you carry — and
 > the Gambler is a different node with a different price.
-| **The Whole Thread** | 5 | Before the fight, the GM shows you the enemy's **intent cards for the whole fight, in order**. The GM writes **three** prophecies. |
+| **The Whole Thread** | 5 | Before the fight: when it starts, you are shown the enemy's **intent cards for the whole fight, in the order they will come**, and they come in that order. In Foundry the order is whispered to you and the GM, and again whenever a deck is reshuffled. The GM writes **three** prophecies. |
 | **The Night Chart** | ritual | **Two nights.** Name one question about the days ahead. The GM answers it truthfully, as far as it is settled. |
 
 > **The prophecy is the price, and it is the only one that is paid later.** *The Long Look* buys a

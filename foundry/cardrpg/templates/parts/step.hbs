@@ -401,6 +401,14 @@
       <input type="checkbox" name="{{path}}.drawUp" {{#if step.drawUp}}checked{{/if}}
              data-tooltip="Then draw back up to your action hand size.">
     </label>
+    <label>Accuses
+      <input type="checkbox" name="{{path}}.accuses" {{#if step.accuses}}checked{{/if}}
+             data-tooltip="Whoever put the lifted condition there is Judged.">
+    </label>
+    <label>Foretells the next fight
+      <input type="checkbox" name="{{path}}.foretells" {{#if step.foretells}}checked{{/if}}
+             data-tooltip="When the next fight starts, the enemy's intent cards are shown to the caster, in the order they will come.">
+    </label>
     <label>Secondary Strike requires any of these target conditions
       <select name="{{path}}.requiresTarget" multiple size="3">
         {{selectOptions config.conditions selected=step.requiresTarget labelAttr="label" localize=true}}
