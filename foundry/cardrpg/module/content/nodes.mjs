@@ -704,6 +704,7 @@ export const NODES = [
     id: "shade.scout", name: "Scout", after: ["shade.patience"], title: "Scout",
     axis: "Support", resource: "being alone",
     signature: "Point Man", tactic: "Furthest Forward",
+    tacticGrants: { rules: ["furthestForward"] },
     grants: { skill: ["Dead Ground"], card: "Point Man" },
     lore:
       "The one who is already a mile ahead and has been since dawn. A scout is not a sneak: the job "
@@ -716,6 +717,7 @@ export const NODES = [
     id: "shade.duellist", name: "Duellist", after: ["shade.patience"], title: "Duellist",
     axis: "Reactions", resource: "halves",
     signature: "Named", tactic: "One at a Time",
+    tacticGrants: { rules: ["oneAtATime"] },
     /*
      * **The price, measured and built.**  **[RULED 2026-12-13]** *No shield, ever*, and one card
      * whose weak half is still a weapon. Re-measured once shields started stacking with parries
@@ -755,6 +757,7 @@ export const NODES = [
     after: ["shade.thief.shadowing", "shade.thief.crowds"], title: "Assassin",
     axis: "Tempo", resource: "Spent",
     signature: "One Opening", tactic: "From Behind",
+    tacticGrants: { rules: ["fromBehind"] },
     grants: { card: "One Opening" },
     lore:
       "The last thing learned on this road, and the trade with the shortest working day. An "
@@ -860,6 +863,7 @@ export const NODES = [
     title: "Trapmaker",
     axis: "Preparation", resource: "a turn spent early",
     signature: "Set", tactic: "The Ground You Chose",
+    tacticGrants: { rules: ["trail"] },
     grants: { card: "Set" },
     lore:
       "Patience as a weapon. A trapmaker does not win the fight they are in; they win the one they "
@@ -922,6 +926,7 @@ export const NODES = [
     id: "shade.bard", name: "Bard", after: ["shade.duellist.politician"], title: "Bard",
     axis: "Reactions", resource: "someone else's turn",
     signature: "Needle", tactic: "The Running Commentary",
+    tacticGrants: { rules: ["commentary"] },
     grants: { card: "Needle" },
     lore:
       "A fighter who talks. The Bard is the one title here that works on the other side's "
@@ -963,6 +968,7 @@ export const NODES = [
     id: "shade.gambler", name: "Gambler", after: ["shade.duellist.cards"],
     title: "Gambler", axis: "Deck shape", resource: "the fate deck",
     signature: "Double or Nothing", tactic: "The Long Odds",
+    tacticGrants: { rules: ["longOdds"] },
     grants: { card: "Double or Nothing" },
     lore:
       "The player who has read the fate deck and knows what is left in it. A gambler is not "
@@ -1131,6 +1137,7 @@ export const NODES = [
     id: "strength.infantry", name: "Infantry", after: ["strength.scars"], title: "Infantry",
     axis: "Position", resource: "an ally",
     signature: "Shoulder to Shoulder", tactic: "The Line",
+    tacticGrants: { rules: ["theLine"] },
     grants: { skill: ["Shoulder to It"], card: "Shoulder to Shoulder" },
     lore:
       "The line. Not a hero -- a person standing next to another person, which is the whole of what "
@@ -1237,6 +1244,7 @@ export const NODES = [
     id: "strength.artillerist", name: "Artillerist", after: ["strength.infantry.siege"],
     title: "Artillerist", axis: "Position", resource: "ground",
     signature: "Ranging Shot", tactic: "Ranging",
+    tacticGrants: { rules: ["ranging"] },
     grants: { card: "Ranging Shot" },
     lore:
       "Engines. Bombards, swivel guns and the Furnace's leftovers -- an artillerist thinks in arcs "
@@ -1279,6 +1287,7 @@ export const NODES = [
     id: "strength.knight", name: "Knight", after: ["strength.exec.stable"], title: "Knight",
     axis: "Position", resource: "gear you can lose",
     signature: "The Lance", tactic: "The Charge",
+    tacticGrants: { rules: ["charge"] },
     grants: { card: "The Lance" },
     lore:
       "A charge, a lance and about four hundred pounds of trained animal. The Knight is the Core "
@@ -1321,6 +1330,7 @@ export const NODES = [
     after: ["strength.exec.fury", "strength.cross.rage"], title: "Berserker",
     axis: "Deck shape", resource: "Spent",
     signature: "Red Mist", tactic: "Forward Only",
+    tacticGrants: { rules: ["forwardOnly"] },
     grants: { card: "Red Mist" },
     lore:
       "Forward only. The Berserker is not angry for effect; the anger is the mechanism and it does "
@@ -1344,7 +1354,7 @@ export const NODES = [
     signature: "Loaded Before the Bell", tactic: "The Firing Step",
     grants: { feature: "Loaded Before the Bell" },
     /* [RULED 2026-12-27] The half of the Tactic the engine has a rule for. */
-    tacticGrants: { pointBlank: true },
+    tacticGrants: { pointBlank: true, rules: ["noCloseStrike"] },
     lore:
       "Powder and a long reload. The best firearms on the continent come off Wolf Peak, and a "
       + "musketeer's whole discipline is the thirty seconds before anybody needs them.\n\nYou spend "
@@ -1571,6 +1581,7 @@ export const NODES = [
     id: "mind.engineer", name: "Engineer", after: ["mind.guild.tolerances"], title: "Engineer",
     axis: "Support", resource: "weight",
     signature: "Shim and Wedge", tactic: "Nothing Is Scrap",
+    tacticGrants: { rules: ["nothingIsScrap"] },
     /*
      * **No `spellSlots` here and none anywhere on the branch.** Every other title in this Way
      * hands over a formula; this one hands over a card, and the Signature is a card for the same
@@ -1639,6 +1650,7 @@ export const NODES = [
     id: "mind.blood", name: "Blood Magic", after: ["mind.vigil"], title: "Blood Magic",
     axis: "Tempo", resource: "your own Health",
     signature: "Blood Price", tactic: "Your Own Blood Is Nearest",
+    tacticGrants: { rules: ["bloodNearest"] },
     /* **Demonic**, because blood is the currency it is spoken in: the demons hold the Third Side
      * and let the necromancers use it *in exchange for human sacrifices* (Firma.md). The school
      * whose price is its own Health is the school that can afford the conversation. */
@@ -1653,6 +1665,7 @@ export const NODES = [
     id: "mind.elemental", name: "Elemental Magic", after: ["mind.vigil"], title: "Elemental Magic",
     axis: "Position", resource: "reagents",
     signature: "Wall of the Sphere", tactic: "The Sphere Holds",
+    tacticGrants: { rules: ["sphereHolds"] },
     grants: { slotLimit: 1, skill: ["The Shape of It"], spell: "Wall of the Sphere" },
     lore:
       "The physical school. Fire, water, stone and air, worked by formula rather than by bargain, "
@@ -1691,6 +1704,7 @@ export const NODES = [
     id: "mind.necromancy", name: "Necromancy", after: ["mind.blood.anatomy"], title: "Necromancy",
     axis: "Preparation", resource: "a bound Taint",
     signature: "Call the Unquiet", tactic: "The Dead Are Furniture",
+    tacticGrants: { rules: ["deadFurniture"] },
     /* **Reversed** is *reversed elvish used by undead* (Firma.md), so it is the one language in
      * the world that is a derivation rather than a tongue -- and the school that calls the unquiet
      * is the only one with anybody to practise it on. */
@@ -1712,6 +1726,7 @@ export const NODES = [
     id: "mind.asceticism", name: "Asceticism", after: ["mind.blood.silence"], title: "Asceticism",
     axis: "Deck shape", resource: "an empty hand",
     signature: "Nothing Left to Take", tactic: "The Still Point",
+    tacticGrants: { rules: ["stillPoint"] },
     grants: { slotLimit: 1, spell: "Nothing Left to Take" },
     lore:
       "The school that gives things up. An ascetic's power is in what they are not "
@@ -1749,6 +1764,7 @@ export const NODES = [
     id: "mind.demonology", name: "Demonology", after: ["mind.vigil"], title: "Demonology",
     axis: "Control", resource: "a compounding debt",
     signature: "The True Name", tactic: "The Terms Are Binding",
+    tacticGrants: { rules: ["bindingTerms"] },
     grants: { slotLimit: 1, spell: "The True Name", expertise: "presence" },
     lore:
       "The Third Side had no school, which is the strangest gap in the Way: Glamour answers the "
@@ -1772,6 +1788,7 @@ export const NODES = [
     id: "mind.poison", name: "Poison", after: ["mind.blood.measures"], title: "Poison",
     axis: "Control", resource: "Focus",
     signature: "Wither", tactic: "The Patient Hand",
+    tacticGrants: { rules: ["patientHand"] },
     grants: { slotLimit: 1, spell: "Wither" },
     lore:
       "Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a "
@@ -1840,6 +1857,7 @@ export const NODES = [
     id: "mind.shadow", name: "Shadow Magic", after: ["mind.elem.dark"], title: "Shadow Magic",
     axis: "Position", resource: "a Wild until you sleep",
     signature: "Step Through", tactic: "At Home in the Dark",
+    tacticGrants: { rules: ["homeInDark"] },
     grants: { slotLimit: 1, spell: "Step Through" },
     lore:
       "Stepping through. Shadow magic is the school that moves you, and it pays in your own "
@@ -1912,6 +1930,7 @@ export const NODES = [
     id: "mind.glamour", name: "Glamour", after: ["mind.spirit.debts"], title: "Glamour",
     axis: "Control", resource: "an elven debt",
     signature: "Not Here", tactic: "Never Quite There",
+    tacticGrants: { rules: ["neverQuiteThere"] },
     grants: { slotLimit: 1, spell: "Not Here" },
     lore:
       "Elven work, done by somebody who is not one. Glamour is not illusion exactly -- it is the "
@@ -2039,6 +2058,7 @@ export const NODES = [
     title: "The Eternal God", exclusive: "faith", creed: "eternal-god",
     axis: "Control", resource: "deck size",
     signature: "The Clean Hand", tactic: "No Shelter for the Guilty",
+    tacticGrants: { rules: ["noShelter"] },
     /* [RULED 2026-12-25] The vow forgets action cards down to twelve as it is sworn (`pruneTo`),
      * since every starter deck holds more and twelve is also the floor. */
     obedience: "Your action deck holds no more than 12 cards. Swearing forgets action cards until "
@@ -2089,6 +2109,7 @@ export const NODES = [
     title: "The Eternal Spirit", exclusive: "faith", creed: "eternal-spirit",
     axis: "Reactions", resource: "weight",
     signature: "Breath of the Spirit", tactic: "Where the Air Goes",
+    tacticGrants: { rules: ["airGoes"] },
     /* [RULED 2026-12-28] Light body armour only, by the class body armour carries now; a helm is
      * not body armour. */
     obedience: "You must stay Unburdened, and wear only light body armour.",
@@ -2120,6 +2141,7 @@ export const NODES = [
     exclusive: "faith", creed: "vax",
     axis: "Position", resource: "Health",
     signature: "The Club and the Line", tactic: "The Line of Vax",
+    tacticGrants: { rules: ["lineOfVax"] },
     obedience: "Every miracle costs at least 1 Health, and the card may ask more.",
     /* [RULED 2026-12-27] Paid by the engine: a miracle's Health cost is at least 1 (`spellPrice`). */
     obedienceRule: "miracleHealth",
@@ -2255,7 +2277,7 @@ export const NODES = [
     obedienceRule: "miracleBurn",
     grants: { slotLimit: 1, spell: "The Drum" },
     /* [RULED 2026-12-29] No Defend half, no Block, no Parry. */
-    tacticGrants: { noGuard: true },
+    tacticGrants: { noGuard: true, rules: ["drum"] },
     lore:
       "The drum. Valtor is the Five's war god and the only one whose worship is audible from the "
       + "next valley.\n\nThe resource is **Burn**, spent in a rhythm rather than a burst, and the "
@@ -2271,6 +2293,7 @@ export const NODES = [
     exclusive: "faith", creed: "five",
     axis: "Control", resource: "Spent",
     signature: "The Borrowed Face", tactic: "Nobody Remembers Your Face",
+    tacticGrants: { rules: ["firstAttacker"] },
     obedience: "Each miracle may be cast once per fight. A trick works once.",
     /* [RULED 2026-12-27] Warned of, never blocked: a second cast in one fight is announced. */
     obedienceRule: "oneCastPerFight",
@@ -2292,6 +2315,7 @@ export const NODES = [
     exclusive: "faith", creed: "five",
     axis: "Preparation", resource: "an ally",
     signature: "The Outcast's Due", tactic: "Alone and Unafraid",
+    tacticGrants: { rules: ["aloneUnafraid"] },
     obedience: "You may not accept help: no ally may Heal you, take a hit for you, or Shake a "
       + "condition off you.",
     /* [RULED 2026-12-27] An ally's automatic Bodyguard or Mend passes you over. */
@@ -2320,6 +2344,7 @@ export const NODES = [
     exclusive: "faith", creed: "five",
     axis: "Support", resource: "a turn spent early",
     signature: "Out of Barren Ground", tactic: "Roots",
+    tacticGrants: { rules: ["roots"] },
     obedience: "Nothing he gives arrives on the turn you ask for it: every miracle resolves at "
       + "the start of your next turn at the earliest.",
     grants: { slotLimit: 1, spell: "Out of Barren Ground" },
@@ -2339,6 +2364,7 @@ export const NODES = [
     exclusive: "faith", creed: "grey",
     axis: "Reactions", resource: "range",
     signature: "The Silent Hour", tactic: "Close Enough to Touch",
+    tacticGrants: { rules: ["closeTouch"] },
     obedience: "Adjacent only. Every miracle of The Grey reaches one square and no further.",
     grants: { slotLimit: 1, spell: "The Silent Hour" },
     lore:
@@ -2358,6 +2384,7 @@ export const NODES = [
     exclusive: "faith", creed: "grey",
     axis: "Control", resource: "Taint",
     signature: "The First Taste", tactic: "The Cup Passes",
+    tacticGrants: { rules: ["cupPasses"] },
     /* [RULED 2026-12-26] Paid by the engine on the first miracle of each fight (`purpleTaste`). */
     obedience: "The first miracle you cast each fight gives you 1 Body Taint. You are the first to "
       + "taste it, always.",
@@ -2380,6 +2407,7 @@ export const NODES = [
     exclusive: "faith", creed: "grey",
     axis: "Preparation", resource: "halves",
     signature: "The Rumour", tactic: "Nobody Knows Where You Are",
+    tacticGrants: { rules: ["nobodyKnows"] },
     /* [RULED 2026-12-27] Every miracle that outlasts your turn, whichever of the three gave it:
      * four of his own already print the upkeep, so the vow is what reaches the Grey's and the
      * Purple's. */
@@ -2547,6 +2575,7 @@ export const NODES = [
     title: "Inquisitor", exclusive: "order", creed: "circle",
     axis: "Control", resource: "a secret",
     signature: "The Writ", tactic: "Nobody Lies Twice",
+    tacticGrants: { rules: ["nobodyLies"] },
     obedience: "You hold one thing about every ally that the others do not know, and the order "
       + "may ask you for it.",
     grants: { slotLimit: 1, card: "The Writ" },
@@ -2576,6 +2605,7 @@ export const NODES = [
      */
     axis: "Support", resource: "ground",
     signature: "The Order's Shield", tactic: "Nobody Falls Beside You",
+    tacticGrants: { rules: ["nobodyFalls"] },
     /* [RULED 2026-12-28] *Forward* and *the enemy*, said: the Scout's own measure. */
     obedience: "You may not give ground: while an ally is nearer the nearest enemy than you are, "
       + "you may not end a move farther from that enemy.",
@@ -2609,6 +2639,7 @@ export const NODES = [
     title: "Flagellant", exclusive: "order", creed: "drums",
     axis: "Tempo", resource: "a permanent Wild",
     signature: "The Scourge", tactic: "Past Caring",
+    tacticGrants: { rules: ["pastCaring"] },
     obedience: "One Wild stays in your fate deck for good. An ecstasy is not a thing you put "
       + "down.",
     /* [RULED 2026-12-26] Put in the deck as the vow is sworn (graph.mjs, `fate`). */

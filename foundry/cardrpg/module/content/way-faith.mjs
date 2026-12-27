@@ -1101,8 +1101,10 @@ export const FAITH_POOL = [
  * exists to refuse, so way-cards 2.5 now prints the names below.
  */
 export const FAITH_TACTICS = {
+  /* [RULED 2026-12-30] Cover is declared, one mark for figures and obstacles alike, so the rule
+   * is said in what the engine can tell apart: every cover, against your reaching attacks. */
   "No Shelter for the Guilty":
-    "Enemies get no cover from figures against you.",
+    "Enemies get no cover against your ranged attacks and Casts.",
   /* [RULED 2026-12-27] The gift already carries his miracles past range and cover; the Tactic
    * carries everything else you heal or help with. */
   "Where the Air Goes":
@@ -1153,7 +1155,9 @@ export const FAITH_TACTICS = {
   "The Empty Cell":
     "You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks "
     + "against your will. What your own cloister keeps, you gave.",
+  /* [RULED 2026-12-30] Leaving is free in this game, so the old second half answered nothing; a
+   * Tactic may grant advantage and never a number, so the pain buys advantage. */
   "Past Caring":
-    "While your Health is half or less you cannot be Compelled or Heckled, and leaving a square "
-    + "adjacent to an enemy never sets off a reaction."
+    "While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have "
+    + "advantage."
 };

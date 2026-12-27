@@ -166,6 +166,13 @@ export function stepField() {
        * ground and nothing more.
        */
       ofElement: new fields.BooleanField({ required: false, initial: false }),
+      /*
+       * **The ground stands until the caster's next turn.**  **[RULED 2026-12-30]** A round is
+       * the wrong clock for a wall: cast late in the order, a one-round wall was gone before the
+       * enemies who act ahead of you ever met it. This is the clock `onCancel` already keeps,
+       * the start of the caster's own next turn.
+       */
+      untilNextTurn: new fields.BooleanField({ required: false, initial: false }),
 
       /*
        * **What the trap does to you if it CATCHES you.**  **[BUILT 2026-12-03]**

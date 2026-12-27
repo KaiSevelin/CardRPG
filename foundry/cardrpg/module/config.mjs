@@ -1473,6 +1473,52 @@ CARDRPG.readDecks = {
  * heals again at the start of each of the caster's turns until the fight ends; `repeats.mjs` books
  * it at the cast and collects it at each turn start, and the fight's end clears it.
  */
+CARDRPG.tacticRules = {
+  /*
+   * **The Tactics the engine plays by name.**  **[BUILT 2026-12-30]**
+   *
+   * A title's `tacticGrants.rules` lists these keys, read off the deepest title only, as every
+   * Tactic's grant is (`grantsOf`, graph.mjs): a deeper title that replaces the Tactic takes its
+   * rule with it. The value is the Tactic the rule belongs to, which is also what chat says when
+   * the rule does something. One list rather than thirty-three flags, because each rule is read in
+   * exactly one place (tactic-rules.mjs) and a flag apiece would be thirty-three copies of the
+   * same four lines.
+   */
+  furthestForward: "Furthest Forward",
+  oneAtATime: "One at a Time",
+  fromBehind: "From Behind",
+  trail: "The Ground You Chose",
+  commentary: "The Running Commentary",
+  longOdds: "The Long Odds",
+  theLine: "The Line",
+  ranging: "Ranging",
+  charge: "The Charge",
+  forwardOnly: "Forward Only",
+  noCloseStrike: "The Firing Step",
+  bloodNearest: "Your Own Blood Is Nearest",
+  deadFurniture: "The Dead Are Furniture",
+  sphereHolds: "The Sphere Holds",
+  patientHand: "The Patient Hand",
+  neverQuiteThere: "Never Quite There",
+  stillPoint: "The Still Point",
+  homeInDark: "At Home in the Dark",
+  bindingTerms: "The Terms Are Binding",
+  nothingIsScrap: "Nothing Is Scrap",
+  noShelter: "No Shelter for the Guilty",
+  airGoes: "Where the Air Goes",
+  drum: "The Drum Does Not Stop",
+  firstAttacker: "Nobody Remembers Your Face",
+  aloneUnafraid: "Alone and Unafraid",
+  roots: "Roots",
+  closeTouch: "Close Enough to Touch",
+  cupPasses: "The Cup Passes",
+  nobodyKnows: "Nobody Knows Where You Are",
+  lineOfVax: "The Line of Vax",
+  nobodyLies: "Nobody Lies Twice",
+  nobodyFalls: "Nobody Falls Beside You",
+  pastCaring: "Past Caring"
+};
+
 CARDRPG.repeats = {
   turnStart: "CARDRPG.Repeat.TurnStart"
 };

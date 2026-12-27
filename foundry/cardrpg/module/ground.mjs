@@ -81,11 +81,27 @@ export function regionContainsPoint(region, point) {
  * standing in a fire, and a rule that added them would make two cards worth more than the sum of
  * what either says.
  */
-export function groundAt(scene, point, level = globalThis.canvas?.level?.id) {
+/**
+ * **Whether a zone is ground for this figure at all.**  **[BUILT 2026-12-30]**
+ *
+ * Three Tactics lay ground that only one side feels: the Trapmaker's trail and Brendan's *Roots*
+ * are difficult ground **for your enemies**, and *Roots* is high ground **for you**. A zone with
+ * `only` names its owner and which of them it is for; a zone without one is everybody's, and a
+ * question asked about nobody in particular sees every zone.
+ */
+export function zoneAppliesTo(ground, who = null) {
+  if (!ground?.only || !who) return true;
+  if (ground.only === "owner") return who.id === ground.owner;
+  if (ground.only === "enemies") return who.type !== ground.ownerType && who.id !== ground.owner;
+  return true;
+}
+
+export function groundAt(scene, point, level = globalThis.canvas?.level?.id, who = null) {
   const answer = { effects: new Set(), damage: 0, zones: [] };
   if (!scene || !point) return answer;
   for (const { region, ground } of zonesOn(scene)) {
     if (!regionContainsPoint(region, point)) continue;
+    if (!zoneAppliesTo(ground, who)) continue;
     answer.zones.push({ region, ground });
     for (const key of ground.effects ?? []) {
       if (key in CARDRPG.groundEffects) answer.effects.add(key);
@@ -136,7 +152,7 @@ export function groundFor(actor, which = null) {
   const here = groundAt(doc.parent ?? canvas?.scene, {
     x: doc.x + (size * (doc.width ?? 1)) / 2,
     y: doc.y + (size * (doc.height ?? 1)) / 2
-  }, doc.level);
+  }, doc.level, actor ?? doc.actor ?? null);
   const blind = new Set(actor?.system?.ignoresGround ?? []);
   const ignored = new Set([...here.effects].filter(key => blind.has(key)));
   for (const key of ignored) here.effects.delete(key);
@@ -260,11 +276,15 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
    */
   lasts = 0,
   intensity = null, origin = null, radius = 1, facing = "", until = null, nextTurn = null, by = "", name = "",
+  /* [2026-12-30] Squares named outright, for ground a Tactic lays where a figure walked, and the
+   * side the zone is for (`zoneAppliesTo`): `only` is `owner` or `enemies`, of `owner`. */
+  squares = null, only = "", owner = "", ownerType = "",
   /* **Whether a trap here springs once.** See the step schema: *Set* says *the first* enemy and
    * *Spoil the Ground* says it *stays* one, and this is that difference. */
   once = true } = {}) {
-  if (!scene || !shape) return null;
-  const { rects, placed } = squaresFor(scene, { shape, origin, radius, facing });
+  if (!scene || !(shape || squares?.length)) return null;
+  const { rects, placed } = squares?.length ? { rects: squares, placed: true }
+    : squaresFor(scene, { shape, origin, radius, facing });
   if (!placed || !rects.length) return null;
   const [region] = await scene.createEmbeddedDocuments("Region", [{
     name: name || `Ground: ${effects?.join(", ") || shape}`,
@@ -273,6 +293,7 @@ export async function layGround(scene, { shape, effects, damage = null, conditio
     flags: { cardrpg: { [FLAG]: {
       effects: [...(effects ?? [])], damage, condition, catches, burst, lasts, intensity, saves,
       until, ...(nextTurn ? { nextTurn } : {}), by, once: !!once,
+      ...(only ? { only, owner, ownerType } : {}),
       /*
        * **Who made it, which decides what the end of a fight is allowed to delete.**
        *
@@ -333,7 +354,9 @@ export async function layStepGround(actor, step, { by = "", facing = "", at = ac
     : from;
   const combat = game.combat;
   const round = combat?.round ?? null;
-  const caster = g.onCancel && combat?.started
+  /* The caster's own next turn is the clock for a cancelled condition's ground and for a wall
+   * that says so (`untilNextTurn`, ruled 2026-12-30). */
+  const caster = (g.onCancel || g.untilNextTurn) && combat?.started
     ? combat.combatants.find(entry => entry.actor?.uuid === actor.uuid)
     : null;
   const nextTurn = caster
@@ -467,7 +490,9 @@ export function crossingCost(effects) {
  */
 async function syncCrossing(region, ground) {
   if (!region) return;
-  const walk = crossingCost(ground?.effects);
+  /* Foundry's movement cost is everybody's, so ground for one side is charged by this system's own
+   * reachable-square highlight (board.mjs) and not by the ruler. */
+  const walk = ground?.only ? 0 : crossingCost(ground?.effects);
   const mine = (region.behaviors ?? []).filter(b => b.getFlag?.("cardrpg", "crossing"));
   if (!walk) {
     const ids = mine.map(b => b.id);

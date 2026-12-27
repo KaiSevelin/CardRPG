@@ -1031,6 +1031,26 @@ arithmetic the engine knows.
 > `tacticGrants` on the title's node, read off the **deepest** title only, so a deeper title that
 > replaces the tactic takes its rule away too. **[2026-12-27]** *The Firing Step* and *The Empty Cell* joined them
 > (below).
+>
+> **[BUILT 2026-12-30] Forty-four of the fifty-four now, thirty-one of them by name.** A title's `tacticGrants.rules`
+> names the Tactics the engine plays (`CARDRPG.tacticRules`), and `tactic-rules.mjs` reads each in
+> one place: the advantage, disadvantage and cover a position gives, who forced movement cannot
+> move, which conditions are kept off while a position holds, whose reactions are silenced, a
+> Strike nobody may answer, a target nobody may single out, and ground for one side only. Ten
+> stay the table's, because each is a movement or a judgement a person makes: *Light Fingers*,
+> *Never Cornered*, *The Door*, *No Second Thought*, *The Call*, *The Alley*, *Never Leave Them*,
+> *The House Helps*, *Already Seen* and *The Tide Comes In*; and so are the halves of *Through
+> the Window*, *The Dead Are Furniture* and *Nobody Falls Beside You* that are about obstacles or
+> cover from figures.
+>
+> **What two Tactics do to each other** is settled by one order, because each figure has one
+> Tactic and a fight puts several on the board at once. Advantage and disadvantage from both
+> sides are gathered first and cancel as any two do; *The Running Commentary* then takes away
+> whatever advantage is left. A Tactic that ignores cover goes through cover a Tactic gave. A
+> Strike nobody may answer is answered by nobody, a Gladiator's Parry included. A condition kept
+> off is kept off whoever brings it, so a Berserker with two enemies beside them walks up to a
+> priest of the Purple undazed. Two Tactics that make the same ground difficult make it difficult
+> once, because ground is a set of properties and not a sum.
 
 Two of the fifty-two are engine rules, and they are the two with a different shape: **they set a rule
 aside rather than describing a position.** *Nothing to Prepare* and *One Hand Free* grant
@@ -1047,6 +1067,8 @@ which is what the next paragraph is about.
 > ranged-in-melee penalty) and the load half of *The Empty Cell* (`immune`, never Burdened or
 > Overloaded). What stays prose is what is **conditional** -- *Forward Only*, *Past Caring*,
 > *Alone and Unafraid*, *The Line*, *The Still Point*, *The Crowd Wants Blood* -- because a rule
+> (**[BUILT 2026-12-30]** all six are built now: the condition is asked of the board when it
+> matters, not derived and stored)
 > that holds only while two enemies are adjacent needs a condition that comes and goes with the
 > board, and nothing derives one yet. **A reaction budget does not exist**:
 > `noReactions` is a blanket per-actor flag, so *an extra reaction* and *cannot be answered by a
@@ -1092,14 +1114,14 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | Node | Tactic | |
 |---|---|---|
 | **Thief** | **Never Where You Looked** | When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. |
-| **Scout** | **Furthest Forward** | While no ally is nearer the enemy than you, you are in cover from figures whether or not anyone stands in the line. |
+| **Scout** | **Furthest Forward** | While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks. |
 | **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. |
 | **Cutpurse** | **Light Fingers** | The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
-| **Trapmaker** | **The Ground You Chose** | Every square you have occupied this fight is difficult ground for your enemies. |
-| **Acrobat** | **Never Cornered** | When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
+| **Trapmaker** | **The Ground You Chose** | Every square you have occupied since your last turn began is difficult ground for your enemies. |
+| **Acrobat** | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
 | **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. |
 | **Half-mage** | **One Hand Free** | Casting never needs a hand free. |
@@ -1122,11 +1144,11 @@ sight, and their own Blast. Every tactic here is about that.
 | Node | Tactic | |
 |---|---|---|
 | **Engineer** | **Nothing Is Scrap** | Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no kit. |
-| **Blood Magic** | **Your Own Blood Is Nearest** | You may always Cast on yourself whatever the spell's range, and never take disadvantage for it. |
+| **Blood Magic** | **Your Own Blood Is Nearest** | You never take disadvantage for casting with an enemy adjacent. |
 | **Elemental Magic** | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | **Something Is Always Listening** | An enemy within 6 of you is never Invisible to you. |
 | **Necromancy** | **The Dead Are Furniture** | Corpses are cover for you and difficult ground for your enemies. |
-| **Asceticism** | **The Still Point** | If you did not Move this turn, forced movement never moves you and attacks against you have disadvantage. |
+| **Asceticism** | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. |
 | **Demonology** | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Poison** | **The Patient Hand** | An enemy you have put a condition on this fight has disadvantage against you. |
 | **Shadow Magic** | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
@@ -1151,7 +1173,7 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 
 | Node | Tactic | |
 |---|---|---|
-| **The Eternal God** | **No Shelter for the Guilty** | Enemies get no cover from figures against you. |
+| **The Eternal God** | **No Shelter for the Guilty** | Enemies get no cover against your ranged attacks and Casts. |
 | **The Eternal Spirit** | **Where the Air Goes** | An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
 | **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
 | **The First** | **What Is Left** | At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
@@ -1176,7 +1198,7 @@ same bargain one layer down.
 | **Inquisitor** | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes. |
 | **Anchorite** | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. |
-| **Flagellant** | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
+| **Flagellant** | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. |
 
 <!-- /generated: tactics-orders -->
 

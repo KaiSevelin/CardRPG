@@ -89,6 +89,7 @@ import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unl
 import { commitEquipment } from "./triggers.mjs";
 import { burnRelief, takeBurnRelief } from "./once.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
+import { sparedByOwnBlast, reachesAnyAlly } from "./tactic-rules.mjs";
 import { bookRepeat } from "./repeats.mjs";
 import {
   readChallenge, drawTwist, twistCounts,
@@ -4807,10 +4808,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             if (!point) return;
           }
           if (step.ground?.onCancel && targets.length !== 1) return ui.notifications.warn("Select one target.");
-          const affected = step.area && step.areaKind
+          let affected = step.area && step.areaKind
             ? areaTargets(targets[0], step.area, { aimed: step.areaKind === "aimed", actor, point })
               ?? targets
             : targets;
+          /* [BUILT 2026-12-30] The Sphere Holds: your own Blast spares you, and only you. */
+          if (step.area && step.areaKind !== "aimed" && sparedByOwnBlast(actor)) {
+            affected = affected.filter(t => t !== actor && t.id !== actor.id);
+          }
           /* [BUILT 2026-12-27] Out of reach is said, as a Strike's is, and still resolves. */
           if (!step.area && !["self", "enemiesInRange"].includes(step.targets)) {
             await this.#sayOutOfReach(affected, step.range ?? 1);
@@ -4871,7 +4876,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * the rope. What the GM reading the log needs is the distance.
    */
   async #sayOutOfReach(targets, reach) {
+    /* [BUILT 2026-12-30] Where the Air Goes: no ally is out of reach of the Eternal Spirit's help. */
+    const spirit = reachesAnyAlly(this.actor);
     const far = targets.map(target => ({ target, away: squaresBetween(this.actor, target) }))
+      .filter(({ target }) => !(spirit && target.type === this.actor.type))
       .filter(({ away }) => away !== null && away > reach);
     if (!far.length) return;
     await ChatMessage.create({
@@ -4939,7 +4947,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const { region, named, until } = await layStepGround(this.actor, step,
       { facing: facingOf(this.actor) });
 
-    const lasts = until === null ? "until the fight ends" : `through round ${until}`;
+    const lasts = g.untilNextTurn && until !== null ? `until ${this.actor.name}'s next turn`
+      : until === null ? "until the fight ends" : `through round ${until}`;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
       content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> `

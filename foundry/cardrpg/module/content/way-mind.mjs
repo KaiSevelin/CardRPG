@@ -1519,8 +1519,10 @@ export const MIND_SIGNATURES = [
     /* **[RULED 2026-12-13]** And the wall is made of it: `ofElement` puts your element's
      * condition on the ground, which a figure takes when it enters or starts a turn there. */
     effect: {
-      range: 3, area: 3, duration: 1,
-      ground: { shape: "line", effects: ["cover", "difficult"], ofElement: true },
+      /* [RULED 2026-12-30] Until your next turn, not to the end of the round: a wall cast late in
+       * the order was gone before anybody acting ahead of you had met it. */
+      range: 3, area: 3,
+      ground: { shape: "line", effects: ["cover", "difficult"], ofElement: true, untilNextTurn: true },
       text: "whoever enters it or starts a turn in it takes your element's condition"
     }
   },
@@ -1649,9 +1651,9 @@ export const MIND_SIGNATURES = [
  * power creep (way-cards 2.5, rule 2).
  */
 export const MIND_TACTICS = {
+  /* [RULED 2026-12-30] Range never mattered to a spell on yourself; an adjacent enemy did. */
   "Your Own Blood Is Nearest":
-    "You may always Cast on yourself whatever the spell's range, and never take disadvantage "
-    + "for it.",
+    "You never take disadvantage for casting with an enemy adjacent.",
   "The Dead Are Furniture":
     "Corpses are cover for you and difficult ground for your enemies.",
   "The Sphere Holds":
@@ -1663,9 +1665,10 @@ export const MIND_TACTICS = {
   "Nothing to Prepare":
     "You may Cast with both hands full, and Silenced does not stop you -- your spells are on your "
     + "skin, not in your mouth.",
+  /* [RULED 2026-12-30] Asked on somebody else's turn, so the clock is your own last turn. */
   "The Still Point":
-    "If you did not Move this turn, forced movement never moves you and attacks against you have "
-    + "disadvantage.",
+    "If you have not Moved since your last turn began, forced movement never moves you and attacks "
+    + "against you have disadvantage.",
   "At Home in the Dark":
     "While you stand in a shadowed square, enemies more than 2 squares away cannot target you "
     + "at all.",

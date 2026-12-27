@@ -370,6 +370,20 @@ export function reachFrom(actor, budget, token = null, moves = null) {
     }
   }
 
+  /*
+   * **[BUILT 2026-12-30] What two Tactics do to a square's price.** Necromancy's *The Dead Are
+   * Furniture* makes a corpse's square difficult ground for that school's enemies, and The Grey's
+   * *Close Enough to Touch* lets its priest into a square beside an enemy at no extra cost.
+   */
+  const living = o => (o.actor?.system?.health?.value ?? 1) > 0;
+  const corpseFeared = figures.some(o => o.actor && o.actor.type !== actor?.type && living(o)
+    && o.actor.system?.tacticRules?.includes?.("deadFurniture"));
+  const closeTouch = !!actor?.system?.tacticRules?.includes?.("closeTouch");
+  const besideEnemy = to => figures.some(o => {
+    if (!o.actor || o.actor.type === actor?.type || !living(o)) return false;
+    const at = grid.getOffset({ x: o.x, y: o.y });
+    return Math.max(Math.abs(at.i - to.i), Math.abs(at.j - to.j)) <= 1;
+  });
   const passage = Boolean(moves?.some(move => move.passThrough));
   const moveIcon = CARDRPG.verbs.move.icon;
   if (passage && (actor?.system?.noTurn
@@ -385,8 +399,14 @@ export function reachFrom(actor, budget, token = null, moves = null) {
   const costTo = (from, to) => {
     const centre = grid.getCenterPoint(to);
     if (passage && stepBlocked(grid.getCenterPoint(from), centre)) return Infinity;
-    const { effects } = groundAt(scene, centre);
+    const { effects } = groundAt(scene, centre, undefined, actor ?? null);
     for (const seen of blind) effects.delete(seen);
+    /* [2026-12-30] Two Tactics change what a square costs one figure. */
+    const key = squareKey(to);
+    if (corpseFeared && (taken.get(key) ?? []).some(o => !((o.actor?.system?.health?.value ?? 1) > 0))) {
+      effects.add("difficult");
+    }
+    if (closeTouch && besideEnemy(to)) effects.delete("difficult");
     return Math.max(1, crossingCost(effects));
   };
   let ends = new Map([[squareKey(start), { ...start, spent: 0 }]]);

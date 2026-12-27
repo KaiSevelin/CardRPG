@@ -834,6 +834,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.anyHitReacts = !!fromNodes.anyHitReacts;
     this.missOpens = !!fromNodes.missOpens;
     this.noGuard = !!fromNodes.noGuard;
+    /* [BUILT 2026-12-30] The Tactics the engine plays by name, read in tactic-rules.mjs. */
+    this.tacticRules = [...(fromNodes.rules ?? [])];
     /*
      * **The ground this character does not feel.**  [2026-11-16] Ground phase 4. Read by
      * `groundFor` in ground.mjs, which is the one place that answers what a square is doing to

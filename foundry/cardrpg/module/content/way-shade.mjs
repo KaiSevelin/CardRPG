@@ -474,8 +474,7 @@ export const TACTICS = {
     "When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance "
     + "until the end of your next turn.",
   "Furthest Forward":
-    "While no ally is nearer the enemy than you, you are in cover from figures whether or not "
-    + "anyone stands in the line.",
+    "While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks.",
   "One at a Time":
     "While exactly one enemy is adjacent to you, it has disadvantage against you and you have "
     + "advantage against it.",
@@ -497,10 +496,12 @@ export const TACTICS = {
   "Overwatch":
     "An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like "
     + "any reaction: one upright card from your hand.",
+  /* [RULED 2026-12-30] A trail that follows you, not a map that fills up. */
   "The Ground You Chose":
-    "Every square you have occupied this fight is difficult ground for your enemies.",
+    "Every square you have occupied since your last turn began is difficult ground for your enemies.",
+  /* [RULED 2026-12-30] Once a round: a step out of reach answers any blade, so it is rationed. */
   "Never Cornered":
-    "When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like "
+    "Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like "
     + "any reaction: one upright card from your hand. If that takes you out of the attacker's "
     + "reach, the attack misses you.",
   "The Running Commentary":

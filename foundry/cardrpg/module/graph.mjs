@@ -685,6 +685,8 @@ export function grantsOf(owned) {
      * moves you.* A flag rather than a list because there is one kind of being shoved.
      */
     immovable: false,
+    /* **[BUILT 2026-12-30] The Tactics the engine plays by name** (`CARDRPG.tacticRules`). */
+    rules: [],
     /* [RULED 2026-12-29] Three Tactics the engine plays: The Crowd Wants Blood (Parry and Block on
      * any hit from an adjacent enemy), Never Where You Looked (a miss leaves the attacker
      * Off-Balance) and The Drum Does Not Stop (no Defend half, no Block, no Parry). */
@@ -778,6 +780,9 @@ function setAside(out, g) {
   }
   for (const key of [g.ignoresGround ?? []].flat()) {
     if (!out.ignoresGround.includes(key)) out.ignoresGround.push(key);
+  }
+  for (const key of [g.rules ?? []].flat()) {
+    if (!out.rules.includes(key)) out.rules.push(key);
   }
 }
 

@@ -38,6 +38,9 @@ import { registerDownTrigger } from "./module/harm.mjs";
 /* The reachable squares come off the board when the board changes under them; see board.mjs. */
 import { registerBoardHooks } from "./module/board.mjs";
 import { registerFateShow } from "./module/fateshow.mjs";
+import { notePath } from "./module/moved.mjs";
+import { arrivesUnanswered } from "./module/tactic-rules.mjs";
+import { trailWalked, passCup } from "./module/tactic-board.mjs";
 import { buildThirdLanding, buildThirdLandingTrial, openThirdLanding } from "./module/third-landing.mjs";
 import { registerCheckHooks } from "./module/checks.mjs";
 import { registerObedienceHooks } from "./module/obediences.mjs";
@@ -718,7 +721,7 @@ Hooks.once("ready", async () => {
     if (destination.x === from.x && destination.y === from.y) return;
     const runnerTurn = sceneUseTurn(token);
     await oneArrivalAtATime(async () => {
-      await onArrival(mover, from, token, destination);
+      await onArrival(mover, from, token, destination, { forced: !!options.cardrpgForced });
       if (runnerTurn) await finishSceneUseRunner(token, runnerTurn, destination);
     });
   });
@@ -764,7 +767,7 @@ function oneArrivalAtATime(work) {
  * one square has not arrived, and answering that would cost a card for nothing -- the simulator
  * measures both readings and this is the one it measures by default (`sidestep_mode`).
  */
-async function onArrival(mover, from, moved = null, to = null) {
+async function onArrival(mover, from, moved = null, to = null, { forced = false } = {}) {
   const size = canvas.grid.size;
   const reach = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / size <= 1;
   /*
@@ -796,13 +799,26 @@ async function onArrival(mover, from, moved = null, to = null) {
   const middle = d =>
     ({ x: d.x + (size * (d.width ?? 1)) / 2, y: d.y + (size * (d.height ?? 1)) / 2 });
 
+  /*
+   * **[BUILT 2026-12-30] What a few Tactics make of a move.** The walk goes on the turn's record
+   * (*The Charge*, *The Drum Does Not Stop*, *Roots*), and a Trapmaker leaves it behind as ground.
+   * The Grey's priest arriving beside an enemy is answered by nobody, which is the whole of
+   * *Close Enough to Touch*; a shove is not the figure's own move and keeps every answer.
+   */
+  await notePath(mover, from, now, { forced });
+  await trailWalked(mover, from, now);
+  const quiet = !forced && arrivesUnanswered(mover, now);
+
   for (const placed of canvas.tokens.placeables) {
     const doc = placed.document;
     const who = placed.actor;
     if (!doc || !who || who.id === mover.id || who.type === mover.type) continue;
     if (!reach(doc, now) || reach(doc, from)) continue;      // not an arrival, for this one
+    if (quiet) continue;
     await answerArrival(who, mover);
   }
+  /* The Cup Passes: an enemy that ends its own move beside a priest of the Purple is Dazed. */
+  if (!forced) await passCup(mover, now);
 
   /*
    * **And then the held shots, which are a different question.**
@@ -840,6 +856,12 @@ async function onArrival(mover, from, moved = null, to = null) {
    * under it before anybody chose to shoot.
    */
   // Overwatch measures both squares from their grid origins and traces to the centre itself.
+  if (quiet) {
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: mover }),
+      content: `<div class="cardrpg"><p><strong>${mover.name}</strong> comes close enough to touch, `
+        + `and nothing answers it (<em>Close Enough to Touch</em>).</p></div>` });
+    return;
+  }
   await answerWatch(mover, now, from);
 }
 

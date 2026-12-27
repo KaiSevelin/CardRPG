@@ -157,6 +157,10 @@
       <input type="checkbox" name="{{path}}.ground.ofElement" {{#if step.ground.ofElement}}checked{{/if}}>
       of your element
     </label>
+    <label data-tooltip="The ground stands until the start of the caster's next turn, rather than for a number of rounds.">
+      <input type="checkbox" name="{{path}}.ground.untilNextTurn" {{#if step.ground.untilNextTurn}}checked{{/if}}>
+      until your next turn
+    </label>
   </div>
 
   <div class="cr-step__row cr-step__row--wrap">

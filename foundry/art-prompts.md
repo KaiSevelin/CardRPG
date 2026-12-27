@@ -10606,7 +10606,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Ger
 File: `features/tactics/furthest-forward.webp`
 
 ```text
-SUBJECT. "Furthest Forward" — While no ally is nearer the enemy than you, you are in cover from figures whether or not anyone stands in the line. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
+SUBJECT. "Furthest Forward" — While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10642,7 +10642,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/tactics/never-cornered.webp`
 
 ```text
-SUBJECT. "Never Cornered" — When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. · The Tactic of Acrobat. An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.
+SUBJECT. "Never Cornered" — Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. · The Tactic of Acrobat. An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10702,7 +10702,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Hor
 File: `features/tactics/no-shelter-for-the-guilty.webp`
 
 ```text
-SUBJECT. "No Shelter for the Guilty" — Enemies get no cover from figures against you. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling straight through the shield a guilty man hides behind.
+SUBJECT. "No Shelter for the Guilty" — Enemies get no cover against your ranged attacks and Casts. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling straight through the shield a guilty man hides behind.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10822,7 +10822,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/past-caring.webp`
 
 ```text
-SUBJECT. "Past Caring" — While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. · The Tactic of Flagellant. A bloodied flagellant walking straight through a ring of jeering enemies, eyes half-closed, untouched by any of it.
+SUBJECT. "Past Caring" — While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. · The Tactic of Flagellant. A bloodied flagellant walking straight through a ring of jeering enemies, eyes half-closed, untouched by any of it.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10990,7 +10990,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `features/tactics/the-ground-you-chose.webp`
 
 ```text
-SUBJECT. "The Ground You Chose" — Every square you have occupied this fight is difficult ground for your enemies. · The Tactic of Trapmaker. A trapmaker's boot stepping back off a patch of loose earth where a thin wire glints, the ground ahead already laid with snares.
+SUBJECT. "The Ground You Chose" — Every square you have occupied since your last turn began is difficult ground for your enemies. · The Tactic of Trapmaker. A trapmaker's boot stepping back off a patch of loose earth where a thin wire glints, the ground ahead already laid with snares.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11098,7 +11098,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `features/tactics/the-still-point.webp`
 
 ```text
-SUBJECT. "The Still Point" — If you did not Move this turn, forced movement never moves you and attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.
+SUBJECT. "The Still Point" — If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11170,7 +11170,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/tactics/your-own-blood-is-nearest.webp`
 
 ```text
-SUBJECT. "Your Own Blood Is Nearest" — You may always Cast on yourself whatever the spell's range, and never take disadvantage for it. · The Tactic of Blood Magic. A blood mage pressing a palm to their own chest, a faint red glow spreading under the hand.
+SUBJECT. "Your Own Blood Is Nearest" — You never take disadvantage for casting with an enemy adjacent. · The Tactic of Blood Magic. A blood mage pressing a palm to their own chest, a faint red glow spreading under the hand.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 

@@ -62,6 +62,10 @@ import { noteHelp, noteRecast } from "./obediences.mjs";
 import { ruleSlate } from "./rule-slates.mjs";
 import { isMounted } from "./mount-link.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
+import {
+  attackTactics, castsInMelee, cannotTarget, sparedByOwnBlast, noteAttacked, notePoisoned,
+  silenced, unanswerable, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly
+} from "./tactic-rules.mjs";
 /* Re-exported so a probe that holds the resolver holds these too. */
 export { movedThisTurn, noteMoved };
 import { slateData } from "./setup.mjs";
@@ -1124,11 +1128,16 @@ export function conditionSway(actor, { approach = "", save = false } = {}) {
  * @returns {{mode: number, reasons: string[]}}
  */
 export function advantageFor(actor, target, {
-  ranged = false, area = false, cast = false, when = null, ignoresCover = false, afterMove = 0
+  ranged = false, area = false, cast = false, when = null, ignoresCover = false, afterMove = 0, verb = ""
 } = {}) {
   const reasons = [];
   let advantage = false;
   let disadvantage = false;
+  /* [BUILT 2026-12-30] What the attacker's and the target's Tactics say (tactic-rules.mjs). */
+  const tactics = attackTactics(actor, target, { ranged, area, cast, verb });
+  if (tactics.advantage.length) { advantage = true; reasons.push(...tactics.advantage); }
+  if (tactics.disadvantage.length) { disadvantage = true; reasons.push(...tactics.disadvantage); }
+  if (tactics.ignoresCover) ignoresCover = true;
 
   const conditionsOf = a => (a?.system.activeConditions ?? []).map(c => c.key);
   const targetConditions = conditionsOf(target);
@@ -1187,7 +1196,8 @@ export function advantageFor(actor, target, {
    * its target advantage on the save instead (`resolveCondition`'s `cast`).
    */
   /* [RULED 2026-12-27] The Firing Step: the Musketeer's ranged attacks never take this penalty. */
-  if ((ranged || area || cast) && !(ranged && actor?.system?.pointBlank) && actorHasAdjacentEnemy(actor)) {
+  if ((ranged || area || cast) && !(ranged && actor?.system?.pointBlank)
+      && !(cast && castsInMelee(actor)) && actorHasAdjacentEnemy(actor)) {
     disadvantage = true;
     reasons.push(cast && !ranged && !area ? "casting with an enemy adjacent"
       : "ranged or area with an enemy adjacent");
@@ -1226,25 +1236,26 @@ export function advantageFor(actor, target, {
   const covered = groundFor(target).effects.has("cover");
   /* [RULED 2026-12-26] Shield Wall: a creature with the tactic covers the allies beside it. */
   const walled = !covered && !target?.system?.cover && shieldWalled(target);
-  const inCover = !!target?.system?.cover || covered || walled;
+  const inCover = !!target?.system?.cover || covered || walled || !!tactics.cover;
   if ((ranged || area) && inCover && !ignoresCover) {
     disadvantage = true;
     reasons.push(walled ? `target is behind ${walled}'s Shield Wall`
+      : tactics.cover && !covered && !target?.system?.cover ? `target is in cover: ${tactics.cover}`
       : covered && !target?.system?.cover ? "target is standing in cover" : "target is in cover");
   }
-  if (inCover && ignoresCover) reasons.push("cover ignored");
+  if (inCover && ignoresCover) reasons.push(tactics.ignoresCover ? `cover ignored: ${tactics.ignoresCover}` : "cover ignored");
 
   /*
    * **[RULED 2026-12-26] A creature's tactics that are a draw**, core-rules 9: Pack Tactics on a
    * Strike with an ally beside the target, and an Ambusher against a figure that has not acted
    * yet this fight. The rest of the table's tactics are the GM's.
    */
-  const tactics = actor?.system?.tactics ?? [];
-  if (target && !cast && tactics.includes("packTactics") && alliesBeside(actor, target) > 0) {
+  const creature = actor?.system?.tactics ?? [];
+  if (target && !cast && creature.includes("packTactics") && alliesBeside(actor, target) > 0) {
     advantage = true;
     reasons.push("Pack Tactics: an ally is beside the target");
   }
-  if (target && tactics.includes("ambusher") && notYetActed(target)) {
+  if (target && creature.includes("ambusher") && notYetActed(target)) {
     advantage = true;
     reasons.push("Ambusher: the target has not acted yet");
   }
@@ -1259,6 +1270,11 @@ export function advantageFor(actor, target, {
   if (claim) {
     if (claim.mode > 0) advantage = true; else disadvantage = true;
     reasons.push(edgeLine(claim));
+  }
+  /* The Running Commentary goes last: it takes away whatever advantage everything else gave. */
+  if (advantage && tactics.cancels) {
+    advantage = false;
+    reasons.push(`advantage taken away: ${tactics.cancels}`);
   }
 
   if (advantage && disadvantage) {
@@ -1395,6 +1411,9 @@ export async function forceMove(mover, target, squares = 1, { token = null, from
   const shoved = asDoc(token) ?? asDoc(target.getActiveTokens?.()[0]);
   if (!standing || !shoved) return { moved: 0, why: "not on the map" };
   if (target.system?.immovable) return { moved: 0, why: `${target.name} cannot be moved` };
+  /* [BUILT 2026-12-30] The Line, The Line of Vax, Nobody Falls Beside You, The Still Point. */
+  const held = heldInPlace(target);
+  if (held) return { moved: 0, why: held };
 
   const size = canvas.grid.size;
   const toward = Math.sign(want);
@@ -1428,7 +1447,7 @@ export async function forceMove(mover, target, squares = 1, { token = null, from
     y = ny;
     moved++;
   }
-  if (moved) await shoved.update({ x, y });
+  if (moved) await shoved.update({ x, y }, { cardrpgForced: true });
   return { moved, why };
 }
 
@@ -1603,6 +1622,12 @@ export async function liftCondition(actor, { target, key }) {
   }
   const conditions = (target.system.toObject().conditions ?? []).map(c => ({ ...c }));
   if (!conditions.some(c => c.key === key)) return null;
+  const bound = bindsOwnRemoval(actor, target, conditions.find(c => c.key === key));
+  if (bound) {
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot lift it: <em>${bound}</em>.</p></div>` });
+    return null;
+  }
 
   const label = game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
   await target.update({ "system.conditions": conditions.filter(c => c.key !== key) });
@@ -2586,6 +2611,13 @@ export async function resolveShake(actor, { amount = 1, target = actor, key, all
     ui.notifications.warn(`${target.name} has nothing of that kind to shake off.`);
     return null;
   }
+  /* [BUILT 2026-12-30] The Terms Are Binding: not by the bound figure's own hand. */
+  const bound = bindsOwnRemoval(actor, target, found);
+  if (bound) {
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot shake it: <em>${bound}</em>.</p></div>` });
+    return null;
+  }
   await noteHelp(actor, target, "help shaking a condition");
 
   const label = game.i18n.localize(CARDRPG.conditions[key]?.label ?? key);
@@ -3041,6 +3073,8 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
   // is why this is tested here and not through `blockedReactions`, which names what gear takes.
   if (!canReact(actor)) return [];
   if (globalThis.game?.combat?.started && actor.getFlag?.("cardrpg","working")?.ritual) return [];
+  /* [BUILT 2026-12-30] Nobody Lies Twice: an opening the Inquisitor put on you is no time to answer. */
+  if (silenced(actor, attacker ?? mover)) return [];
   const off = actor.system.blockedReactions ?? new Set();
   const equipped = (actor.items ?? []).filter(i =>
     usableEquipment(i));
@@ -3739,7 +3773,7 @@ export async function counter(actor, enemy, option) {
  *     reaches you is a card spent for nothing, and two disadvantages are still one.
  */
 export async function answerArrival(actor, enemy) {
-  const options = reactionsFor(actor, "arrival");
+  const options = reactionsFor(actor, "arrival", { mover: enemy });
   if (!options.length) return null;
   const answered = [];
 
@@ -4376,7 +4410,8 @@ const AURA_REACH = {
 /** Which allies a step covers. Nobody, for a step that names no allies. */
 export function alliesCovered(actor, step = {}) {
   const reach = ALLY_REACH[step.targets ?? ""];
-  return reach ? alliesOf(actor, { within: reach(step) }) : [];
+  /* [BUILT 2026-12-30] Where the Air Goes: a heal or a help reaches any ally, whatever the range. */
+  return reach ? alliesOf(actor, { within: reachesAnyAlly(actor) ? null : reach(step) }) : [];
 }
 
 /* -------------------------------------------- */
@@ -5039,10 +5074,21 @@ export async function resolveAttack(actor, {
         + "An area reaches them; a single target does not.");
       return null;
     }
+    /* [BUILT 2026-12-30] The Firing Step and At Home in the Dark refuse a target outright. */
+    const refused = targets.map(t => cannotTarget(actor, t, { verb })).find(Boolean);
+    if (refused) {
+      ui.notifications?.warn(refused);
+      return null;
+    }
   }
   if (areaSize) {
     const caught = areaTargets(aim, areaSize, { aimed, actor, point: square });
     if (caught) targets = caught.filter(target => meetsTargetRequirement(target, step));
+    /* [BUILT 2026-12-30] The Sphere Holds: your own Blast spares you, and only you. */
+    if (caught && !aimed && sparedByOwnBlast(actor)) {
+      const me = actor?.getActiveTokens?.()[0]?.actor ?? actor;
+      targets = targets.filter(target => target !== me && target.id !== actor.id);
+    }
   }
   /*
    * **Which row in the footprint is the caster, and it is not an `===` on what was passed in.**
@@ -5068,10 +5114,12 @@ export async function resolveAttack(actor, {
   const first = aim ?? targets[0] ?? null;
   const { mode, reasons } = advantageFor(actor, first, {
     ranged, area, cast: verb === "cast", when, ignoresCover: effect === "ignoresCover",
-    afterMove: step.advantageAfterMove ?? 0
+    afterMove: step.advantageAfterMove ?? 0, verb
   });
   const fate = await drawFate(actor, step.noDamage ? 0 : before, mode,
     { why: item ? `${verb} with ${item.name}` : verb });
+  /* Nobody Remembers Your Face: the first enemy to attack is spent the moment it draws. */
+  await noteAttacked(actor, targets);
   /* The shot is gone the moment it is drawn for, hit or miss. */
   if (verb === "strike") await spendShot(actor, item);
   /* Spent by the action it was claimed for. The reason is already in `reasons`, so the record
@@ -5211,7 +5259,13 @@ export async function resolveAttack(actor, {
      * Nobody has to step in front of a blow that is no longer arriving.
      */
     const sent = missed ? null : await deflectHit(actor, target, against(target).incoming);
-    const guard = (missed || sent) ? null
+    /* [BUILT 2026-12-30] The Charge and The Drum Does Not Stop: nobody answers this Strike. */
+    const unanswered = verb === "strike" ? unanswerable(actor, target) : "";
+    if (unanswered && !missed) {
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<div class="cardrpg"><p>No reaction answers it: <em>${unanswered}</em>.</p></div>` });
+    }
+    const guard = (missed || sent || unanswered) ? null
       : await redirectHit(actor, target, against(target).incoming);
     const taker = sent?.actor ?? guard?.actor ?? target;
     if (!missed && when?.allyMove && taker.system.health.value > 0
@@ -5230,7 +5284,7 @@ export async function resolveAttack(actor, {
      * would turn it sideways for nothing and the player would never learn why. Parry is left
      * alone on purpose -- this ignores Block, and a Parry is not a Block.
      */
-    const answers = reactionsFor(taker, "hit", { melee: !ranged })
+    const answers = unanswered ? [] : reactionsFor(taker, "hit", { melee: !ranged, attacker: actor })
       .filter(option => !(rounded && option.key === "block"));
     const chosen = (missed || guard?.actor)
       ? []
@@ -6629,6 +6683,16 @@ export async function resolveCondition(actor, {
     });
     return null;
   }
+  /* [BUILT 2026-12-30] Forward Only, Alone and Unafraid, Past Caring: kept off while they hold. */
+  const shrugged = keepsOff(target, key);
+  if (shrugged) {
+    if (announce) await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: target }),
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot be `
+        + `${game.i18n.localize(CARDRPG.conditions[key]?.label ?? key)}: <em>${shrugged}</em>.</p></div>`
+    });
+    return null;
+  }
   /*
    * **[RULED 2026-12-25] Steady refuses one Dazed a fight.** It printed *you don't become Dazed*
    * and nothing read it. It is an active slate, so the refusal drains it, and the fight's end
@@ -6679,7 +6743,7 @@ export async function resolveCondition(actor, {
 
   if (hasSave(step)) {
     const when = harderSave(step, need => carries(target, need));
-    const crowded = cast && target !== actor && actorHasAdjacentEnemy(actor);
+    const crowded = cast && target !== actor && !castsInMelee(actor) && actorHasAdjacentEnemy(actor);
     const {score,dc,approach:chosen,carried,draw,used,swing,result,outcome}=await makeSave(target,
       saveTargets(step,when),label(key),{
         advantage:crowded, failure:label(key),
@@ -6809,6 +6873,7 @@ export async function resolveCondition(actor, {
         creatorId:creatorId??actor.id,round:game.combat?.round??null,duration:landed.duration});
     }
     await target.update({ "system.conditions": conditions });
+    if (landed) await notePoisoned(actor, target);
     if (step.ground?.shape && cancelled.includes(step.ground.onCancel)) {
       const { region, named } = await layStepGround(actor, step, { at: target });
       line += region ? ` Their square provides <strong>${named}</strong> until the caster’s next turn.`

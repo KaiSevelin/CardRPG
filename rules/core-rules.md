@@ -4312,8 +4312,8 @@ The rest are still waiting, and on three things rather than on ground:
 | What they want | Who | State |
 |---|---|---|
 | **forced movement** | *The Line*, *The Door*, *Nobody Falls Beside You* and four more | **built 2026-11-16** — `forceMove` and the `shove` field, and `immovable` refuses it, which is the Ironclad's half. This row read *no representation at all* two screens below the note that built it |
-| **cover from figures** | *Furthest Forward*, *No Shelter for the Guilty*, *The Line of Vax* | deliberately absent **from the engine**, which declares cover rather than tracing it. The simulator has traced it for the monsters' shots since its first commit — see the correction under *Cover* above |
-| **a zone that is difficult for its maker's enemies only** | *The Ground You Chose*, *The Dead Are Furniture*, *Roots* | the zone has no owner, and giving it one is a day's work rather than a phase |
+| **cover from figures** | *Furthest Forward*, *No Shelter for the Guilty*, *The Line of Vax* | deliberately absent **from the engine**, which declares cover rather than tracing it. **[RULED 2026-12-30]** So the three are said in what it can tell apart: *Furthest Forward* and *The Line of Vax* put you **in cover against ranged attacks**, and *No Shelter for the Guilty* takes **every** cover from enemies against your ranged attacks and Casts. All three are built (`tactic-rules.mjs`) |
+| **a zone that is difficult for its maker's enemies only** | *The Ground You Chose*, *The Dead Are Furniture*, *Roots* | **built 2026-12-30.** A zone may name its owner and say it is ground only for the owner or only for the owner's enemies (`zoneAppliesTo`). Foundry's ruler charges everybody alike, so a one-sided zone is charged by this system's reachable-square highlight instead. The trail lasts until the Trapmaker's next turn, *Roots* for the fight, and a corpse is difficult ground for a necromancer's enemies wherever it lies |
 
 Phases 0 to 2 needed no movement machinery at all, which is what made them the sweet spot: they
 are most of the card content, and the rule this document already states about **forced movement

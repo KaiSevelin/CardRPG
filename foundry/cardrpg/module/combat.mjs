@@ -30,6 +30,8 @@ import { DYING_FLAG, STANDING_FLAG, drawForDying, dyingState, recoverStabilized,
 import { runMoment } from "./triggers.mjs";
 import { endDraughts } from "./draughts.mjs";
 import { endRepeats, runRepeats } from "./repeats.mjs";
+import { noteOwnTurn } from "./moved.mjs";
+import { trailAtTurnStart, growRoots, repairAfterFight } from "./tactic-board.mjs";
 import { rechargeTriggers } from "./charges.mjs";
 import { squaresBetween } from "./board.mjs";
 import { inUseItem } from "./once.mjs";
@@ -170,6 +172,8 @@ export async function onRoundStart(combat, updateData = null) {
    * round that is starting, from the update: this hook fires before the combat document has it. */
   const roundStarting = updateData?.round ?? combat.round;
   for (const combatant of combat.combatants) await whatIsLeftRunsOut(combatant.actor, { round: roundStarting });
+  /* [BUILT 2026-12-30] Roots: a square held through the round that ended takes root. */
+  await growRoots(combat, roundStarting);
 
   /* Step 1, for everyone, before the monsters decide anything. The key is the turn that is
    * STARTING, which is also the key the acting figure's own refill will compare against, so the
@@ -487,6 +491,10 @@ export async function onTurnStart(combat, updateData = null) {
     startingTurns.delete(key);
   }
   await expireGround(combat.scene ?? canvas?.scene, round, { combatId: combat.id, combatantId: combatant.id, index });
+  /* [BUILT 2026-12-30] Their own turn begins: The Still Point's clock restarts, and a Trapmaker's
+   * new trail starts on the square underfoot (tactic-board.mjs). */
+  await noteOwnTurn(actor);
+  await trailAtTurnStart(actor);
 
   await actor.update({ "system.block": 0, "system.blockPersists": false });
 
@@ -870,6 +878,8 @@ export async function onCombatEnd(combat) {
   if (!(game.users?.activeGM?.isSelf ?? game.user.isGM)) return;
   /* Including the ones that said *all fight*, which is this and not a round comparison. */
   await clearGround(combat.scene ?? canvas?.scene);
+  /* [BUILT 2026-12-30] Nothing Is Scrap, while the figures are still where the fight left them. */
+  await repairAfterFight(combat);
   const { afterCombat } = await import("./decks.mjs");
   const restored=new Set();
 

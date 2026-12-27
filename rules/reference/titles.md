@@ -147,14 +147,14 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | Title | Leans on | Spends | Signature | Tactic |
 |---|---|---|---|---|
 | **Thief** | Control | a slot kept free | The Opening | **Never Where You Looked.** When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. |
-| **Scout** | Support | being alone | Point Man | **Furthest Forward.** While no ally is nearer the enemy than you, you are in cover from figures whether or not anyone stands in the line. |
+| **Scout** | Support | being alone | Point Man | **Furthest Forward.** While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks. |
 | **Duellist** | Reactions | halves | Named | **One at a Time.** While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against any enemy that is adjacent to one of your allies. |
 | **Cutpurse** | Position | a slot kept free | Up the Sleeve | **Light Fingers.** The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
-| **Trapmaker** | Preparation | a turn spent early | Set | **The Ground You Chose.** Every square you have occupied this fight is difficult ground for your enemies. |
-| **Acrobat** | Position | weight | Over and Past | **Never Cornered.** When you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
+| **Trapmaker** | Preparation | a turn spent early | Set | **The Ground You Chose.** Every square you have occupied since your last turn began is difficult ground for your enemies. |
+| **Acrobat** | Position | weight | Over and Past | **Never Cornered.** Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
 | **Bard** | Reactions | someone else's turn | Needle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | Deck shape | the fate deck | Double or Nothing | **The Long Odds.** While two or more enemies are adjacent to you, you draw fate with advantage. |
 | **Half-mage** | Preparation | spell slots | One Trick | **One Hand Free.** Casting never needs a hand free. |
@@ -167,7 +167,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Scout** -- ***Point Man*** (card): Foresee · Move 1 · ⚡ Sidestep. While no ally is nearer the nearest enemy than you, Foresee one extra type.
 
-**Information bought with exposure.** Foresee reads what the enemy intends, an extra type while you are furthest forward, and *Furthest Forward* puts you in cover from figures while you are the one out in front. It spends **being alone**: the moment an ally gets ahead of you, both halves of the build switch off.
+**Information bought with exposure.** Foresee reads what the enemy intends, an extra type while you are furthest forward, and *Furthest Forward* puts you in cover against ranged attacks while you are the one out in front. It spends **being alone**: the moment an ally gets ahead of you, both halves of the build switch off.
 
 **Duellist** -- ***Named*** (card): Strike · Applies Marked (1) · ⚡ Parry. Against a Marked enemy, your Parry also Strikes for 1.
 
@@ -191,11 +191,11 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Trapmaker** -- ***Set*** (card): Ready → Slowed (2) · Ready · ⚡ Overwatch. Place a trap on an adjacent square.
 
-**Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square that Slows whoever walks into it and deals your Strike value, and *The Ground You Chose* makes every square you have stood in difficult for the enemy. It spends **a turn spent early**, which is a turn in which you did nothing to anybody.
+**Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square that Slows whoever walks into it and deals your Strike value, and *The Ground You Chose* makes every square you have stood in since your turn began difficult for the enemy. It spends **a turn spent early**, which is a turn in which you did nothing to anybody.
 
 **Acrobat** -- ***Over and Past*** (card): Move 3 · Move 1 · ⚡ Sidestep. You may move through enemy squares.
 
-**Never where the blow lands.** *Over and Past* moves you through enemy squares, and *Never Cornered* steps you aside as a reaction before damage is worked out, so a blow that can no longer reach you misses. It spends **weight**: this is all Move, which means no armour worth the name.
+**Never where the blow lands.** *Over and Past* moves you through enemy squares, and *Never Cornered* steps you aside as a reaction before damage is worked out, once a round, so a blow that can no longer reach you misses. It spends **weight**: this is all Move, which means no armour worth the name.
 
 **Bard** -- ***Needle*** (card): At range 3 applies Heckled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Heckle. Heckled: the target draws fate with disadvantage.
 
@@ -242,11 +242,11 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | Title | Leans on | Spends | Signature | Tactic |
 |---|---|---|---|---|
 | **Engineer** | Support | weight | Shim and Wedge | **Nothing Is Scrap.** Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no kit. |
-| **Blood Magic** | Tempo | your own Health | Blood Price | **Your Own Blood Is Nearest.** You may always Cast on yourself whatever the spell's range, and never take disadvantage for it. |
+| **Blood Magic** | Tempo | your own Health | Blood Price | **Your Own Blood Is Nearest.** You never take disadvantage for casting with an enemy adjacent. |
 | **Elemental Magic** | Position | reagents | Wall of the Sphere | **The Sphere Holds.** Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | Preparation | a pact | The Bargain | **Something Is Always Listening.** An enemy within 6 of you is never Invisible to you. |
 | **Necromancy** | Preparation | a bound Taint | Call the Unquiet | **The Dead Are Furniture.** Corpses are cover for you and difficult ground for your enemies. |
-| **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you did not Move this turn, forced movement never moves you and attacks against you have disadvantage. |
+| **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. |
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Poison** | Control | Focus | Wither | **The Patient Hand.** An enemy you have put a condition on this fight has disadvantage against you. |
 | **Shadow Magic** | Position | a Wild until you sleep | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
@@ -264,9 +264,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Blood Magic** -- ***Blood Price*** (spell): strength 2 · Cast 4 base damage (ignores armour) at range 3 · 2 Health. Damage at a distance, and nothing between you and it matters. The Health it costs is not a drawback; it is the school.
 
-**Damage that armour does not stop.** *Blood Price* is damage at range that **ignores armour**, which answers the problem armour sets every other caster, and *Your Own Blood Is Nearest* lets you target yourself at any range without penalty. It spends **your own Health**, which no slot or token pays back.
+**Damage that armour does not stop.** *Blood Price* is damage at range that **ignores armour**, which answers the problem armour sets every other caster, and *Your Own Blood Is Nearest* lets you cast with an enemy beside you at no disadvantage. It spends **your own Health**, which no slot or token pays back.
 
-**Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In a line of 3 at range 3 leaving cover and difficult ground made of your element (until the end of the round) · whoever enters it or starts a turn in it takes your element's condition. A line of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
+**Elemental Magic** -- ***Wall of the Sphere*** (spell): strength 2 · In a line of 3 at range 3 leaving cover and difficult ground made of your element (until your next turn) · whoever enters it or starts a turn in it takes your element's condition. A line of whichever sphere is yours. Stand behind it and the ground in front of you is no longer anybody's.
 
 **Terrain, made on the spot.** *Wall of the Sphere* lays a line of cover and difficult ground where there was none, and *The Sphere Holds* means your own Blast spares you. It spends **reagents**, and the wall does not stay up for long.
 
@@ -280,7 +280,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Asceticism** -- ***Nothing Left to Take*** (spell): strength 1 · (while your hand is empty) · you cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first.
 
-**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your last point of Health while your hand is empty, and *The Still Point* makes a turn in which you did not move one where forced movement never moves you and attacks against you have disadvantage. It spends **an empty hand**: no cards is no actions, so the build is strongest when it can do least.
+**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your last point of Health while your hand is empty, and *The Still Point* makes a stretch in which you have not moved since your turn began one where forced movement never moves you and attacks against you have disadvantage. It spends **an empty hand**: no cards is no actions, so the build is strongest when it can do least.
 
 **Demonology** -- ***The True Name*** (spell): strength 3 · (ignores cover) at range 4 applies Compelled (3) (save with Wits 6 or Presence 5). The name it carried before it was ever on the Third Side. The creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles.
 
@@ -338,7 +338,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 | Title | Leans on | Spends | Signature | Tactic |
 |---|---|---|---|---|
-| **The Eternal God** | Control | deck size | The Clean Hand | **No Shelter for the Guilty.** Enemies get no cover from figures against you. |
+| **The Eternal God** | Control | deck size | The Clean Hand | **No Shelter for the Guilty.** Enemies get no cover against your ranged attacks and Casts. |
 | **The Eternal Spirit** | Reactions | weight | Breath of the Spirit | **Where the Air Goes.** An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
 | **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
 | **The First** | Deck shape | spell slots | The Long Night | **What Is Left.** At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
@@ -353,13 +353,13 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** Forced movement never moves an ally adjacent to you, and neither of you is ever cover for an attack the other makes. |
 | **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. |
-| **Flagellant** | Tempo | a permanent Wild | The Scourge | **Past Caring.** While your Health is half or less you cannot be Compelled or Heckled, and leaving a square adjacent to an enemy never sets off a reaction. |
+| **Flagellant** | Tempo | a permanent Wild | The Scourge | **Past Caring.** While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. |
 
 #### What each Signature does, and what the build is for
 
 **The Eternal God** -- ***The Clean Hand*** (spell): strength 2 · At range 3 (one ally) · an ordinary failure on the ally's next check becomes a Partial. A kept Fate Miss on a check still fails. On an attack, count a Miss as +0. Promises bind the faithful. This blessing costs one less for an ally who shares your faith.
 
-**A promise to an ally.** *The Clean Hand* can soften a failed check or protect an attack. A Fate Miss still fails a check. *No Shelter for the Guilty* denies every enemy cover from figures against you. It spends **deck size**, and the gift is never yours: this is a title that decides which of your party's rolls is the important one.
+**A promise to an ally.** *The Clean Hand* can soften a failed check or protect an attack. A Fate Miss still fails a check. *No Shelter for the Guilty* denies every enemy cover against your ranged attacks and Casts. It spends **deck size**, and the gift is never yours: this is a title that decides which of your party's rolls is the important one.
 
 **The Eternal Spirit** -- ***Breath of the Spirit*** (card): ⚡ Mend -- The prepared spell's help reaches an ally as a blow is about to drop them rather than on your turn, which is most of what makes it worth a prepared slot.
 
@@ -419,6 +419,6 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Flagellant** -- ***The Scourge*** (card): Strike +2. Burn 1 · Move 2 · ⚡ Parry. Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder.
 
-**Pays first, strikes harder.** *The Scourge* makes you Burn before the blow lands and hits harder and moves further for it, and *Past Caring* makes you immune to Compelled and Heckled and able to leave an enemy's side without setting off a reaction once you are at half Health or less. It spends **a permanent Wild**, which is not a Miss: the action it lands on resolves at its plain value, no bonus and no penalty, and then the table draws Wild Magic. It is Shadow Magic's price paid for the opposite reason -- nothing a Flagellant does to themselves comes back.
+**Pays first, strikes harder.** *The Scourge* makes you Burn before the blow lands and hits harder and moves further for it, and *Past Caring* makes you immune to Compelled and Heckled and gives your Strikes advantage once you are at half Health or less. It spends **a permanent Wild**, which is not a Miss: the action it lands on resolves at its plain value, no bonus and no penalty, and then the table draws Wild Magic. It is Shadow Magic's price paid for the opposite reason -- nothing a Flagellant does to themselves comes back.
 
 <!-- /generated: titles -->

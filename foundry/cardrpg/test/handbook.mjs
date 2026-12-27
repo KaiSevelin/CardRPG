@@ -413,6 +413,7 @@ function groundLaid(s) {
   const where = { adjacent: "on the squares next to you", wholeMap: "over the whole map",
     square: "on one square", underfoot: "underfoot" }[g.shape] ?? "";
   const lasts = (g.effects ?? []).includes("trap") ? ""
+    : g.untilNextTurn ? "until your next turn"
     : Number.isInteger(s.duration) ? (s.duration <= 1 ? "until the end of the round" : `for ${s.duration} rounds`)
     : "until the fight ends";
   return `leaving ${names.join(" and ")}${g.ofElement ? " made of your element" : ""}`

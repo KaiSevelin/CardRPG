@@ -16,14 +16,14 @@
     "effect": {
       "range": 3,
       "area": 3,
-      "duration": 1,
       "ground": {
         "shape": "line",
         "effects": [
           "cover",
           "difficult"
         ],
-        "ofElement": true
+        "ofElement": true,
+        "untilNextTurn": true
       },
       "text": "whoever enters it or starts a turn in it takes your element's condition"
     },

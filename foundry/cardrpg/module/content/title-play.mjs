@@ -105,8 +105,8 @@ export const TITLE_PLAY = [
       + "the opening." },
   { title: "Scout",
     text: "**Information bought with exposure.** Foresee reads what the enemy intends, an extra "
-      + "type while you are furthest forward, and *Furthest Forward* puts you in cover from "
-      + "figures while you are the one out in front. It spends **being alone**: the moment an "
+      + "type while you are furthest forward, and *Furthest Forward* puts you in cover "
+      + "against ranged attacks while you are the one out in front. It spends **being alone**: the moment an "
       + "ally gets ahead of you, both halves of the build switch off." },
   { title: "Duellist",
     text: "**One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against "
@@ -138,11 +138,11 @@ export const TITLE_PLAY = [
   { title: "Trapmaker",
     text: "**Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square "
       + "that Slows whoever walks into it and deals your Strike value, and *The Ground You "
-      + "Chose* makes every square you have stood in difficult for the enemy. It spends **a "
+      + "Chose* makes every square you have stood in since your turn began difficult for the enemy. It spends **a "
       + "turn spent early**, which is a turn in which you did nothing to anybody." },
   { title: "Acrobat",
     text: "**Never where the blow lands.** *Over and Past* moves you through enemy squares, and "
-      + "*Never Cornered* steps you aside as a reaction before damage is worked out, so a blow "
+      + "*Never Cornered* steps you aside as a reaction before damage is worked out, once a round, so a blow "
       + "that can no longer reach you misses. It spends **weight**: this is all Move, which "
       + "means no armour worth the name." },
   { title: "Bard",
@@ -170,7 +170,7 @@ export const TITLE_PLAY = [
   { title: "Blood Magic",
     text: "**Damage that armour does not stop.** *Blood Price* is damage at range that **ignores "
       + "armour**, which answers the problem armour sets every other caster, and *Your Own "
-      + "Blood Is Nearest* lets you target yourself at any range without penalty. It spends "
+      + "Blood Is Nearest* lets you cast with an enemy beside you at no disadvantage. It spends "
       + "**your own Health**, which no slot or token pays back." },
   { title: "Elemental Magic",
     text: "**Terrain, made on the spot.** *Wall of the Sphere* lays a line of cover and difficult "
@@ -188,8 +188,8 @@ export const TITLE_PLAY = [
       + "spends **a bound Taint**, and bound means no cure lifts it." },
   { title: "Asceticism",
     text: "**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your "
-      + "last point of Health while your hand is empty, and *The Still Point* makes a turn in "
-      + "which you did not move one where forced movement never moves you and attacks against you have "
+      + "last point of Health while your hand is empty, and *The Still Point* makes a stretch in "
+      + "which you have not moved since your turn began one where forced movement never moves you and attacks against you have "
       + "disadvantage. It spends **an empty hand**: no cards is no actions, so the build is "
       + "strongest when it can do least." },
   { title: "Demonology",
@@ -237,7 +237,7 @@ export const TITLE_PLAY = [
   { title: "The Eternal God",
     text: "**A promise to an ally.** *The Clean Hand* can soften a failed check or protect an "
       + "attack. A Fate Miss still fails a check. *No Shelter for the Guilty* denies every "
-      + "enemy cover from figures against you. It spends **deck size**, and the gift is never "
+      + "enemy cover against your ranged attacks and Casts. It spends **deck size**, and the gift is never "
       + "yours: this is a title that decides which of your party's rolls is the important one." },
   { title: "The Eternal Spirit",
     text: "**Healing with no range on it.** The Mend reaction answers a blow as it lands, and "
@@ -316,8 +316,7 @@ export const TITLE_PLAY = [
   { title: "Flagellant",
     text: "**Pays first, strikes harder.** *The Scourge* makes you Burn before the blow lands and "
       + "hits harder and moves further for it, and *Past Caring* makes you immune to Compelled "
-      + "and Heckled and able to leave an enemy's side without setting off a reaction once you "
-      + "are at half Health or less. It spends **a permanent Wild**, which is not a Miss: the "
+      + "and Heckled and gives your Strikes advantage once you are at half Health or less. It spends **a permanent Wild**, which is not a Miss: the "
       + "action it lands on resolves at its plain value, no bonus and no penalty, and then the "
       + "table draws Wild Magic. It is Shadow Magic's price paid for the opposite reason -- "
       + "nothing a Flagellant does to themselves comes back." }
