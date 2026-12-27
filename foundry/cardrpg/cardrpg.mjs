@@ -338,6 +338,17 @@ function registerSettings() {
     default: false
   });
 
+  /* [BUILT 2026-12-27] The optional rule *one death refused* (core-rules 8), off unless the table
+   * adopts it before play. */
+  game.settings.register("cardrpg", "deathRefused", {
+    name: "CARDRPG.Settings.DeathRefused.Name",
+    hint: "CARDRPG.Settings.DeathRefused.Hint",
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+
   game.settings.register("cardrpg", "showNpcHealth", {
     name: "CARDRPG.Settings.ShowNpcHealth.Name",
     hint: "CARDRPG.Settings.ShowNpcHealth.Hint",

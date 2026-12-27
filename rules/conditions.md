@@ -621,7 +621,7 @@ cannot fall behind it. A step that Shakes a condition off is not a source of it.
 | **Frozen** | *Frost* (Elemental Magic) · *Frost-dipped Bolt* (item) · *The Winter Lady* (creature) |
 | **Prone** | *Knock It Down* (creature intent) · *Sweep the Leg* (Strength) · *The Long Step* (Wild Magic) |
 | **Unconscious** | 0 Health |
-| **Grappled** | *Bear It Down* (creature intent) · *Bear Trap* (item) · *Caught by the Ankle* (trap deck) · *Drag Down* (creature intent) · *Get a Grip* (Street Fighter) · *Mother Longhand* (minor god) · *Net Bolt* (item) · *Overbear* (Strength) · *Snare Line* (item) · *The Binding Circle* (Demonology) |
+| **Grappled** | *Bear It Down* (creature intent) · *Bear Trap* (item) · *Caught by the Ankle* (trap deck) · *Drag Down* (creature intent) · *Get a Grip* (Street Fighter) · *Mother Longhand* (minor god) · *Net* (item) · *Net Bolt* (item) · *Overbear* (Strength) · *Snare Line* (item) · *The Binding Circle* (Demonology) |
 | **Silenced** | *Hush Stone* (item) · *The Shut Mouth* (Ward Magic) · *The Winter Lady* (minor god) |
 | **Disarmed** | *Beat the Blade* (Strength) · *It Keeps the Blade* (trap deck) |
 | **Compelled** | *Play to the Crowd* (Gladiator) · *Roar* (Strength) · *Taunt* (starter) · *The Driven Out* (Vulpet) · *The Lesser Name* (Demonology) · *The Outcast's Due* (Vulpet) · *The True Name* (Demonology) · *Whistling Shaft* (item) |
@@ -690,7 +690,7 @@ removal in the content, and the gaps are the point.
 | **Off-Balance** | **the duration**, and only the duration — an opening cannot be shaken off, *by design* |
 | **Prone** | also standing up, for Move 1 |
 | **Burdened**, **Overloaded** | dropping weight, and nothing else — no cure touches them |
-| **Invisible** | attacking, which ends it early · **Shake Off**, if you wanted to · the duration |
+| **Invisible** | attacking, which ends it early · the duration. A boon, so not shakeable |
 | **Blessed**, **Cursed** | drawing the card they put in the deck · **Lift** (§9.3) |
 | **Unconscious** | Health above 0, and nothing else — it has no duration to spend |
 | **Dazed**, **Stunned**, **Grappled**, **Silenced**, **Disarmed**, **Compelled**, **Halted** | **Shake Off** (§9.2) · the duration |
@@ -701,10 +701,10 @@ removal in the content, and the gaps are the point.
 | **Toxicity** | **Long rest** |
 | **Graven** | **nothing** |
 | **Immune** | **Taking the item off**, or losing it · for a feature, nothing · for a spell, emptying its state or its slot · for Anchored, the round running out |
-| **Anchored** | **the clock** — one round · **Shake Off** |
+| **Anchored** | **the clock** — one round. A boon, so not shakeable |
 | **Imbued** | **the duration** — three rounds, which is the length of the loan |
-| **Rallied** | **walking out of reach** stops the renewal and lets the duration expire · **Shake Off**, if a man would rather not be led |
-| **Unbowed** | **the clock** — one round, and the god's protection is not something anybody is in a hurry to be rid of · **Shake Off**, which is listed because every timed condition can be and not because anybody will |
+| **Rallied** | **walking out of reach** stops the renewal and lets the duration expire. A boon, so not shakeable: a man who would rather not be led walks away |
+| **Unbowed** | **the clock** — one round, and the god's protection is not something anybody is in a hurry to be rid of. A boon, so not shakeable **[RULED 2026-12-27]**: a Shake Off reaches past every boon to the hindrance under it |
 
 That table is the state **before** a dispel existed, and eight conditions had no answer at all
 beyond waiting a turn. Six cards in the content print a duration of **(2)**, so waiting could mean

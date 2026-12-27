@@ -15260,6 +15260,100 @@ async function probes(page) {
   });
 
   /*
+   * **The thirty-ninth sweep, on real documents.**  **[RULED 2026-12-27]** Off-Balance takes the
+   * holder's own Block and leaves what an ally gave; a Net that lands grapples; and with the world
+   * setting on, the first blow that would kill a dying character stabilizes them instead, once.
+   */
+  await probe("Off-Balance leaves an ally's Block, a Net grapples, and one death is refused", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hurt } = await import("/systems/cardrpg/module/health.mjs");
+      const { dyingState } = await import("/systems/cardrpg/module/dying.mjs");
+      const { hero } = LIVE;
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        await made.update({ "system.conditions": [] });
+        return made;
+      };
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const lines = said => [...game.messages].filter(m => !said.includes(m.id))
+        .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
+      const made = [];
+      const before = game.settings.get("cardrpg", "deathRefused");
+      try {
+        /* 1. Own Block 2 and an ally's 1, Off-Balance: the ally's stands. */
+        const shield = await clean("Probe Off Balance"); made.push(shield);
+        await shield.update({ "system.block": 3, "system.blockOnce": 2,
+          "system.blockGiven": [{ from: "Actor.ally", amount: 1 }],
+          "system.conditions": [{ key: "offBalance", duration: 1 }] });
+        const zeroedNow = shield.system.blockNow;
+        const spends = JSON.stringify(r.spentBlock(shield));
+        await shield.update({ "system.conditions": [] });
+        const uprightNow = shield.system.blockNow;
+
+        /* 2. A Net at a figure whose saves cannot succeed, until one lands. */
+        const thrower = await clean("Probe Retiarius"); made.push(thrower);
+        const caught = await clean("Probe Netted"); made.push(caught);
+        const fate = LIVE.deckOf(caught, "fate");
+        const keep = fate.cards.find(c => c.name === "\u22122")?.id;
+        await fate.deleteEmbeddedDocuments("Card", fate.cards.filter(c => c.id !== keep).map(c => c.id));
+        const def = ITEMS.find(d => d.name === "Net");
+        const [net] = await thrower.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]);
+        await net.update({ "system.equipped": true, "system.equippedTo": "hands" });
+        let netted = false;
+        for (let i = 0; i < 8 && !netted; i++) {
+          if (!thrower.items.get(net.id)?.system.equipped) await net.update({ "system.equipped": true });
+          await r.resolveAttack(thrower, { verb: "strike", item: net, targets: [caught] });
+          await wait(350);
+          netted = (caught.system.conditions ?? []).some(c => c.key === "grappled");
+        }
+
+        /* 3. A dying character, the setting on: refused once, and the next blow kills. */
+        await game.settings.set("cardrpg", "deathRefused", true);
+        const dying = await clean("Probe Refused"); made.push(dying);
+        await dying.update({ "system.health.value": 0 });
+        const wasDying = dyingState(dying);
+        const said = [...game.messages].map(m => m.id);
+        await hurt(dying, 3);
+        await wait(300);
+        const afterFirst = dyingState(dying);
+        const spent = !!dying.getFlag("cardrpg", "deathRefused");
+        const told = /refuses it: stabilized at 0 Health/.test(lines(said));
+        await dying.setFlag("cardrpg", "dyingState", "dying");
+        await hurt(dying, 3);
+        const afterSecond = dyingState(dying);
+        return [
+          ["Off-Balance leaves only the Block an ally gave", zeroedNow, 1],
+          ["and spends none of the one-shot Block it kept out", spends, "{}"],
+          ["upright, the whole Block is back", uprightNow, 3],
+          ["a Net that lands grapples", netted, true],
+          ["a character at 0 is dying", wasDying, "dying"],
+          ["the blow that would kill is refused: stabilized", afterFirst, "stable"],
+          ["the refusal is recorded as spent", spent, true],
+          ["and the chat says so", told, true],
+          ["the next killing blow kills", afterSecond, "dead"]
+        ];
+      } finally {
+        await game.settings.set("cardrpg", "deathRefused", before);
+        for (const a of made) {
+          for (const stack of LIVE.allStacks(a)) await stack.delete();
+          await a.delete();
+        }
+      }
+    });
+  });
+
+  /*
    * **The same mechanism under its second name.**  **[BUILT 2026-12-02]**
    *
    * equipment.md 11.6 said poison was *the same verb a crossbow reloads with* before any of it was

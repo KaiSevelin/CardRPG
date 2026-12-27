@@ -614,7 +614,7 @@ export const WAY_CARDS = [
     name: "Set Spear", copies: 1, way: "strength", reaction: "counter",
     primary: [{ verb: "defend" }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "an enemy ending its move adjacent takes your Strike"
+    text: "an enemy that arrives next to you takes your Strike"
   },
   {
     // Way of Shade 3.3, and the only card in the document that needs a number on its ⚡ row.

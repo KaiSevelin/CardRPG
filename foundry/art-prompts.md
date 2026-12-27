@@ -2915,7 +2915,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `cards/way/set-spear.webp`
 
 ```text
-SUBJECT. "Set Spear" — Defend · / Move 1 · an enemy ending its move adjacent takes your Strike
+SUBJECT. "Set Spear" — Defend · / Move 1 · an enemy that arrives next to you takes your Strike
 
 Draw a spear butt driven into the ground and braced underfoot, the point levelled outward and steady. Nobody is holding it up; the earth is.
 

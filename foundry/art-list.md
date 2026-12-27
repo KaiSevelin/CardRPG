@@ -321,7 +321,7 @@ Written for the reach weapons and shared between Ways.
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Roll With It** | Move 3 · / Move 2 · Sidestep 2, and you may end next to a different enemy | `cards/way/roll-with-it.webp` |
-| ✓ | **Set Spear** | Defend · / Move 1 · an enemy ending its move adjacent takes your Strike | `cards/way/set-spear.webp` |
+| ✓ | **Set Spear** | Defend · / Move 1 · an enemy that arrives next to you takes your Strike | `cards/way/set-spear.webp` |
 
 ## Item cards
 

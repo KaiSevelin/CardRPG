@@ -179,7 +179,7 @@
 
 | Card | What it is | Primary | Secondary | Reaction | Copies |
 |---|---|---|---|---|---|
-| **Set Spear** | Brace the butt in the dirt and let them run onto it. *an enemy ending its move adjacent takes your Strike* | Defend | Move 1 | Counter | 1 |
+| **Set Spear** | Brace the butt in the dirt and let them run onto it. *an enemy that arrives next to you takes your Strike* | Defend | Move 1 | Counter | 1 |
 | **Roll With It** | Go with the blow, and come up somewhere more useful. *Sidestep 2, and you may end next to a different enemy* | Move 3 | Move 2 | Sidestep | 1 |
 
 <!-- /generated: actions -->

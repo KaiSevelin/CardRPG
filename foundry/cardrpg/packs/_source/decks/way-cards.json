@@ -45,7 +45,7 @@
         ],
         "reaction": "counter",
         "costs": {},
-        "text": "an enemy ending its move adjacent takes your Strike"
+        "text": "an enemy that arrives next to you takes your Strike"
       }
     },
     {

@@ -1,3 +1,4 @@
+import { CARDRPG } from "./config.mjs";
 import { drawFate } from "./decks/fate.mjs";
 
 export const DYING_FLAG = "dyingState";
@@ -34,6 +35,30 @@ export function dyingState(actor) {
   return flag ?? "dying";
 }
 
+/**
+ * **One death refused.**  **[BUILT 2026-12-27]** The optional rule (core-rules 8), switched on in
+ * the world settings. Once per character, a death -- a dying draw's Miss, or damage to a dying
+ * character -- leaves them stabilized at 0 instead, with a permanent injury that the GM picks, as a
+ * Miss on the injury draw does. `REFUSED_FLAG` records that it is spent, and it never comes back.
+ */
+export const REFUSED_FLAG = "deathRefused";
+export function canRefuseDeath(actor) {
+  if (actor?.type !== "character" || actor.getFlag?.("cardrpg", REFUSED_FLAG)) return false;
+  try { return !!globalThis.game?.settings?.get?.("cardrpg", "deathRefused"); } catch { return false; }
+}
+
+/** The chat line for a refusal already written, naming the injury categories still open. */
+export async function announceRefusal(actor) {
+  /* Imported when asked: harm.mjs reaches this module through health.mjs. */
+  const { openInjuryCategories } = await import("./harm.mjs");
+  const open = openInjuryCategories(actor)
+    .map(k => game.i18n.localize(CARDRPG.injuryCategories[k].label));
+  await announce(actor, "should have died, and refuses it: stabilized at 0 Health, with a "
+    + "<strong>permanent injury</strong> the GM picks to fit what nearly killed them. "
+    + `Still open: ${open.length ? open.join(", ") : "<em>nothing</em>"}. `
+    + "That is the one refusal this character has.");
+}
+
 export async function stabilize(actor) {
   if (dyingState(actor) !== "dying") return false;
   await actor.setFlag("cardrpg", DYING_FLAG, "stable");
@@ -56,7 +81,12 @@ export async function drawForDying(actor) {
     await announce(actor, "needs a Fate card for their dying draw.");
     return null;
   }
-  if (used.system.special === "miss") await actor.setFlag("cardrpg", DYING_FLAG, "dead");
+  if (used.system.special === "miss") {
+    if (canRefuseDeath(actor)) {
+      await actor.update({ [`flags.cardrpg.${DYING_FLAG}`]: "stable", [`flags.cardrpg.${REFUSED_FLAG}`]: true });
+      await announceRefusal(actor);
+    } else await actor.setFlag("cardrpg", DYING_FLAG, "dead");
+  }
   else if (used.system.special === "crit") {
     await actor.update({ "system.health.value": 1 });
     await announce(actor, "draws Critical and wakes with 1 Health.");

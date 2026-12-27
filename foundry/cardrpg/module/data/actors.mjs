@@ -1136,7 +1136,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
    * where the base is the printed number and the `Now` is what corrosion has left of it.
    */
   get blockNow() {
-    return this.blockZeroed ? 0 : Math.max(0, this.block ?? 0);
+    /* [RULED 2026-12-27] Off-Balance takes your own Block; an ally's shield is the ally's. */
+    const total = Math.max(0, this.block ?? 0);
+    return this.blockZeroed ? Math.min(total, this.blockFromOthers) : total;
   }
 
   /** The part of Block that outlasts the next attack, for the tray's figure. */
@@ -1451,7 +1453,8 @@ export class NpcData extends foundry.abstract.TypeDataModel {
 
   /** And a monster's Block is spent the same way, so it is a stored field here too. */
   get blockNow() {
-    return this.blockZeroed ? 0 : Math.max(0, this.block ?? 0);
+    const total = Math.max(0, this.block ?? 0);
+    return this.blockZeroed ? Math.min(total, this.blockFromOthers) : total;
   }
 
   get blockLasting() {

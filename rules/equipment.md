@@ -1690,7 +1690,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   October; the game handed it back for free.
 
   **And one reaction was added, because two cards in way-cards needed what no key could say.**
-  ⚡ **Counter** — *an enemy ending its move adjacent takes your Strike* (*Set Spear*) — is the only
+  ⚡ **Counter** — *an enemy that arrives next to you takes your Strike* (*Set Spear*) — is the only
   reaction that answers by dealing damage, and the only one with a weapon requirement. *Roll With It*
   needed the other thing: a **number** on the ⚡ row, `Sidestep 2`. Every other reaction cell in that
   document's card pools is one of the five keys, twelve of fourteen, so those five were the right

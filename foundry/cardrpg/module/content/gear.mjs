@@ -151,6 +151,9 @@ export const ITEMS = [
     name: "Net", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "thrown"],
     weight: 1, value: 5, kind: "Weapon",
     blurb: "Weighted at the edges. The other half of a trident.",
+    /* [RULED 2026-12-27] What it prints is what it does: the hit grapples, as a Net Bolt's does. */
+    triggers: [{ at: "hit",
+      step: { condition: "grappled", duration: 1, saves: { might: 3, agility: 4 } } }],
     verbs: { strike: verb(0, { range: 3, text: "Grappled (1) (save with Might 3 or Agility 4)" }) }
   },
   {

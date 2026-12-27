@@ -1,5 +1,6 @@
 import { CARDRPG } from "./config.mjs";
-import { DYING_FLAG, STANDING_FLAG, dyingState, keepsActingAtZero } from "./dying.mjs";
+import { DYING_FLAG, REFUSED_FLAG, STANDING_FLAG, announceRefusal, canRefuseDeath, dyingState,
+  keepsActingAtZero } from "./dying.mjs";
 import { usableEquipment } from "./equipment.mjs";
 import { squaresBetween } from "./board.mjs";
 
@@ -48,15 +49,19 @@ export async function hurt(target, amount, { update = {} } = {}) {
   }
   const state = amount > 0 ? dyingState(target) : null;
   const changes = { "system.health.value": loss.after, ...update };
+  /* One death refused (dying.mjs): the blow that would kill a dying character stabilizes them. */
+  const refused = state === "dying" && canRefuseDeath(target);
   if (state === "stable" || state === "dying") {
-    changes[`flags.cardrpg.${DYING_FLAG}`] = state === "stable" ? "dying" : "dead";
+    changes[`flags.cardrpg.${DYING_FLAG}`] = state === "stable" ? "dying" : refused ? "stable" : "dead";
   }
+  if (refused) changes[`flags.cardrpg.${REFUSED_FLAG}`] = true;
   /* What Is Left (dying.mjs): a fall in a fight is marked with its round, in the same write. */
   const fight = globalThis.game?.combats?.find?.(c => c.started
     && c.combatants.some(cb => cb.actor?.id === target?.id));
   const standing = loss.dropped && fight && keepsActingAtZero(target);
   if (standing) changes[`flags.cardrpg.${STANDING_FLAG}`] = { combat: fight.id, round: fight.round };
   await target.update(changes);
+  if (refused) await announceRefusal(target);
   if (thread) await threadHolds(target, thread);
   if (standing) {
     await ChatMessage.create({

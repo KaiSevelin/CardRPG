@@ -332,8 +332,9 @@ Two things are true of every reaction in the game:
 > cross, and facing stops being a decision. A single 45-degree lane is one square wide at every
 > range, so a bow watching eight squares of corridor catches nobody not already walking down it.
 >
-> **`watch` is a trigger and not a mechanism**, raised where `arrival` is raised: a token ending its
-> move. The two ask different questions of the same event. `arrival` asks *did it stop next to me*,
+> **`watch` is a trigger and not a mechanism**, raised from the same move as `arrival`: `arrival`
+> where the move ends, `watch` on every square of it  **[RULED 2026-12-27]**. The two ask different
+> questions of the same event. `arrival` asks *did it stop next to me*,
 > which is adjacency and has no ranged answer; `watch` asks *did it walk into the ground I am
 > covering*. Entering is what counts in both, so a figure already in the lane that moves within it
 > is not a new shot.
@@ -590,8 +591,8 @@ What each of these is worth depends entirely on **how much the target's position
 > *reaction* path instead. A number taken from that sweep would be a number about nothing.
 >
 > So Off-Balance's Block half is priced by argument rather than by measurement &mdash; and the
-> argument says **its appliers are now mispriced**. Exposed has two appliers in the whole game,
-> both of them a Critical or a brute's two-round setup, and since 2026-11-08 that is a **pinned
+> argument says **its appliers are now mispriced**. Exposed has few appliers, a Critical, a brute's
+> two-round setup or a trap, and since 2026-11-08 that is a **pinned
 > rule rather than a count that happens to be low**: no player card applies it and the validator
 > says so from both ends. Off-Balance has a dozen, several free and
 > unsaveable: a **Flask of Oil at 10 g**, a **Blunt Head arrow at 20 g**, a **Loose Cobble** left
@@ -601,7 +602,8 @@ What each of these is worth depends entirely on **how much the target's position
 >
 > **[RULED 2026-12-13] They stay as they are.** What Off-Balance zeroes is the Block a figure
 > raised with **Defend**, which is a turn spent on a bet; a shield's ⚡ Block *reaction* is not
-> touched. A cheap answer to a bet is fair, and the flask still costs an action and a turn of
+> touched, and **[RULED 2026-12-27]** nor is Block an ally gave you, which is the ally's shield
+> across you and not your footing. A cheap answer to a bet is fair, and the flask still costs an action and a turn of
 > setting up. The choices weighed and declined were one point off rather than all of it, a save on
 > the cheap appliers, and two strengths of the condition. Exposed stays the rare one because
 > armour, unlike a Defend, is never a choice made that turn.
@@ -1177,9 +1179,9 @@ action, so they are **not** bonus-grouped (section 5).
 | Load | | Effect |
 |---|---|---|
 | Up to your limit | **Unburdened** | — |
-| Over it, up to half again (41–60 kg) | **Burdened** | **Slowed**, and disadvantage on 🌀 Agility and 🌑 Shadow checks |
-| Over half again, up to double (61–80 kg) | **Overloaded** | Burdened, **and −2 maximum stamina** for as long as the load is on your back |
-| Over double (81 kg +) | — | You can't pick it up. Make two trips. |
+| Over it, up to half again your limit (41–60 kg at the base 40) | **Burdened** | **Slowed**, and disadvantage on 🌀 Agility and 🌑 Shadow checks |
+| Over half again, up to double your limit (61–80 kg at 40) | **Overloaded** | Burdened, **and −2 maximum stamina** for as long as the load is on your back |
+| Over double your limit (81 kg + at 40) | — | You can't pick it up. Make two trips. |
 
 Neither state has a duration: both last until you drop enough weight. You can shed a load at any
 time, including as a free part of your turn — dropping things is never an action.
@@ -2033,7 +2035,8 @@ turn, which is roughly even, and it stays even however strong the condition is.
 
 | | Shake Off |
 |---|---|
-| the eighteen timed **subtractions** — every condition with a duration that is not an opening, such as Dazed, Slowed, Grappled, Burning, Poisoned or Exposed. [conditions.md](conditions.md) §9.1 lists them all | **yes** |
+| every timed **hindrance** — every condition with a duration that is neither an opening nor a boon, such as Dazed, Slowed, Grappled, Burning, Poisoned or Exposed. [conditions.md](conditions.md) §9.1 lists them all | **yes** |
+| the **boons** — Invisible, Imbued, Rallied, Unbowed, Anchored  **[RULED 2026-12-27]** | **no.** They are given to you, not done to you, and a Shake Off reaches past them to the hindrance under them: a hero Dazed and then Rallied shakes off the Daze |
 | the four **openings** — Wet, Off-Balance, Marked, Judged | **no.** Nothing is being done to you; you are simply wet. An opening is outside this machinery the same way it is outside saving throws |
 | **Blessed**, **Cursed** | **no.** The card is in a deck, not on you |
 | **Burdened**, **Overloaded** | **no.** Drop weight; a spell cannot argue with arithmetic |
@@ -2131,7 +2134,7 @@ Every condition above takes something away. These four take nothing:
 | Opening | Effect |
 |---|---|
 | **Wet** | Nothing by itself. |
-| **Off-Balance** | Your **Block counts 0**. Nothing else. |
+| **Off-Balance** | Your own **Block counts 0**; Block an ally gave you stands. Nothing else. |
 | **Marked** | Nothing by itself. |
 | **Judged** | Nothing by itself. |
 
@@ -2988,11 +2991,9 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 ```
 
 - **You gain Compulsion** from a geas, an obsession, a vow held too tightly, a thing you cannot
-  stop doing. It has no keyword yet; Rage has `enrage` since 2026-12-13.
-- **[RESERVED 2026-12-25] Nothing deals it yet.** No card, creature, item or twist puts a
-  Compulsion in a deck; the card is written so that one can. It is not the **Compelled**
-  condition (section 7), which makes you attack whoever compelled you and runs out with its
-  duration.
+  stop doing. Two injuries deal it  **[CORRECTED 2026-12-27]**: the curse *Compelled Step* and the
+  obligation *The Debt* each put one in your deck. It is not the **Compelled** condition
+  (section 7), which makes you attack whoever compelled you and runs out with its duration.
 - **While it is in your hand you may not Catch Breath.** That is the whole card. It takes an
   **option** rather than a resource, which makes it the cheapest kind of intruder to write and
   the most unpleasant to hold: your stamina *is* the loss condition, and Catch Breath is the
@@ -3276,7 +3277,10 @@ who levels by trimming it will fight better for it.
   say so before play begins. **Once per character**, when a dying draw's **Miss** or further damage
   would kill them, they live instead: they are **stabilized** at 0 Health and take a **permanent
   injury**, chosen by the GM to fit what nearly killed them, exactly as a Miss on the injury draw
-  leaves one (below). Write down that it is spent. The engine does not apply it; the GM does.
+  leaves one (below). **[BUILT 2026-12-27]** In Foundry it is the world setting *One death
+  refused*, off by default: the engine stabilizes them instead of the death, records that the
+  refusal is spent, and says in chat that a permanent injury is due, with the categories still
+  open, for the GM to pick.
 
 #### The injury draw  **[BUILT 2026-11-08]**
 
@@ -3535,7 +3539,7 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 | **Rest tokens** | Spend **1** | Regain all |
 | **Health** | Heal **1** | Heal **5** |
 | **Wounds** | – | Remove **1** |
-| **Rage**, **Compulsion** (reserved) | – | Remove **1** of each |
+| **Rage**, **Compulsion** | – | Remove **1** of each |
 | **Taint** | – | – (needs a cure) |
 
 - **Rest tokens:** each character starts with **1** **[RULED 2026-12-24]**. More are gained through **leveling**, as a benefit on a Way graph node ([leveling.md](leveling.md) §4).
@@ -4227,10 +4231,10 @@ already the strongest axis in the game, so the reward for taking the hill is tha
 shielding your target, not a flat plus.
 
 > **There is no universal flanking rule, and there is not going to be one.** Positional rewards in
-> this game belong to **specializations**, one each: an Assassin has advantage against an enemy that
-> is busy with somebody else, an Archer shoots whatever ends its movement in sight, a Guardian stops
-> an enemy sliding past ([way-cards.md](way-cards.md) §2.5). Forty-eight different tactics reward
-> forty-eight different positions, which adds decisions; one flanking rule would reward every
+> this game belong to the **specializations** where they come naturally: an Assassin has advantage
+> against an enemy that is busy with somebody else, an Archer holds a shot on the ground they watch,
+> a Guardian stops an enemy sliding past ([way-cards.md](way-cards.md) §2.5). Each reward is
+> somebody's and rewards its own position, which adds decisions; one flanking rule would reward every
 > character for the same thing, which only adds power to the axis that already has the most. It is what the **ground** resource a specialization pays in
 actually buys ([leveling.md](leveling.md) §5a.1).
 

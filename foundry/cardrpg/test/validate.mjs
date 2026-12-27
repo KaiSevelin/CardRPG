@@ -154,8 +154,9 @@ check("modules using CARDRPG without importing it",
  * the same +2 and is offered only when it reaches. */
 /* 37 since 2026-12-30: `tactic-rules.mjs` reads `tacticRules` and `openings`.
  * 38 since 2026-12-31: `tactic-asks.mjs` reads `askTimeout`, how long a Tactic's question waits. */
-/* 39 since 2026-12-27: `extended-group.mjs` reads `bonusGroups`, `extendedUses` and `lineGroup`. */
-check("modules that use it at all", importers, 39);
+/* 39 since 2026-12-27: `extended-group.mjs` reads `bonusGroups`, `extendedUses` and `lineGroup`.
+ * 40 the same day: `dying.mjs` reads `injuryCategories` for a death refused. */
+check("modules that use it at all", importers, 40);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -15258,8 +15259,9 @@ for (const entry of everyEntry) {
 /* 411 to 432 on 2026-11-29: the Caster deck joined the sweep, which had never contained it. */
 /* 432 to 434 on 2026-12-01: one step each for *Foul the Air* and *Bear It Down*. */
 /* 526 to 528 on 2026-12-26: The Quenched Blade and The Hungry Blade print their riders as rows. */
-/* 528 on 2026-12-27: The Order's Shield printed a Defend that defended its holder, and lost it. */
-check("steps the timing audit read", everyStep.length, 528);
+/* 528 on 2026-12-27: The Order's Shield printed a Defend that defended its holder, and lost it.
+ * 529 the same day: the Net grapples on a hit, as it prints. */
+check("steps the timing audit read", everyStep.length, 529);
 check("condition counts supply base damage on single-target attacks",
   everyStep.filter(({ st }) => st.damageFromConditions
     && (!["strike", "cast"].includes(st.verb) || st.area || st.noDamage))
@@ -15349,11 +15351,11 @@ const inertPartials = everyStep
  * land*): a Partial on a one-round condition is as good as a Success, which is what a Partial is
  * worth against the one thing a single round cannot be split into.
  */
-check("saves whose Partial can land nothing", inertPartials.length, 13);
+check("saves whose Partial can land nothing", inertPartials.length, 14);
 /* Named as well as counted, so the design decision can be taken card by card rather than
  * from a total. Sorted, because the list order is the content's and would churn. */
 check("and which they are", inertPartials.sort().join("; "),
-  "Grave Chill: dazed; Needle: heckled; Net Bolt: grappled; Play to the Crowd: compelled; "
+  "Grave Chill: dazed; Needle: heckled; Net Bolt: grappled; Net: grappled; Play to the Crowd: compelled; "
   + "Roar: compelled; Scorch: burning; Screaming Shaft: dazed; Smoke in the Lungs: dazed; "
   + "The Driven Out: compelled; The Evil Eye: cursed; The Grey Hour: halted; "
   + "The Lesser Name: compelled; The Silent Hour: dazed");
@@ -18982,6 +18984,56 @@ section("thirty-eighth sweep: the way is walked, the belt strikes, and a thrown 
       coreRules.includes("| **Heavy / Medium / Light tags** | How the thing handles when wielded | Features like *Strong*, and every **extended group** (section 5) |")].join(","),
     "true,false,true,true");
 }
+section("thirty-ninth sweep: a boon is not shaken off, the Net grapples, and one death may be refused");
+{
+  const dying39 = fs.readFileSync(path.join(root, "module/dying.mjs"), "utf8");
+  const health39 = fs.readFileSync(path.join(root, "module/health.mjs"), "utf8");
+  const conditionsDoc39 = fs.readFileSync(path.join(root, "../../rules/conditions.md"), "utf8");
+  /* 1. Off-Balance takes your own Block, and a one-shot Block it kept out is not spent. */
+  check("Off-Balance leaves an ally's Block standing, and spends no Block it zeroed",
+    [/if \(once <= 0 \|\| actor\?\.system\?\.blockZeroed\) return \{\};/.test(resolveSource),
+      coreRules.includes("nor is Block an ally gave you, which is the ally's shield")].join(","), "true,true");
+  /* 2. Boons. */
+  const boons39 = Object.entries(CARDRPG.conditions).filter(([, c]) => c.boon).map(([k]) => k);
+  check("the boons", boons39.join(", "), "invisible, imbued, rallied, unbowed, anchored");
+  check("and none of them is shaken off", boons39.filter(k => CARDRPG.shakeable(k)).join(", ") || "none", "none");
+  check("and the rules say so in both tables",
+    [coreRules.includes("| the **boons** — Invisible, Imbued, Rallied, Unbowed, Anchored"),
+      conditionsDoc39.includes("a Shake Off reaches past every boon to the hindrance under it"),
+      /\*\*Shake Off\*\*, if (you wanted to|a man would rather not be led)/.test(conditionsDoc39)].join(","),
+    "true,true,false");
+  /* 3. Compulsion is dealt, by two injuries. */
+  check("the injuries that deal a Compulsion, and the rules name them",
+    [content.INJURIES.filter(i => i.intruder?.kind === "compulsion").map(i => i.name).sort().join(", "),
+      coreRules.includes("the curse *Compelled Step* and the"),
+      /Compulsion\*\* \(reserved\)|Nothing deals it yet/.test(coreRules)].join(" / "),
+    "Compelled Step, The Debt / true / false");
+  /* 4. The Net grapples on a hit. */
+  const net39 = content.ITEMS.find(i => i.name === "Net");
+  check("the Net grapples on a hit, with the save it prints",
+    JSON.stringify(net39?.triggers?.[0]), JSON.stringify({ at: "hit",
+      step: { condition: "grappled", duration: 1, saves: { might: 3, agility: 4 } } }));
+  /* 5. Counter answers an arrival, on the card and in both documents. */
+  check("Set Spear answers an arrival, everywhere it is printed",
+    [content.WARRIOR_DECK, ...Object.values(content)].flat().filter(c => c?.name === "Set Spear")
+      .every(c => c.text === "an enemy that arrives next to you takes your Strike")
+      && !/ending its move adjacent takes your Strike/.test(waycards + equipDoc) ? "yes" : "no", "yes");
+  /* 6 and 7. No counts that drift, and the notes say what the rules now are. */
+  check("the positional-reward notes count nothing and name the watched ground",
+    [/[Ff]orty-eight different\s+(\n> )?tactics/.test(coreRules + waycards),
+      /an Archer shoots whatever ends its movement in sight/.test(coreRules),
+      /Exposed has two appliers/.test(coreRules),
+      /the eighteen timed \*\*subtractions\*\*/.test(coreRules)].join(","), "false,false,false,false");
+  /* 8. One death refused, in the engine. */
+  check("one death refused is a world setting the dying rules read",
+    [/game\.settings\.register\("cardrpg", "deathRefused"/.test(entry),
+      /if \(canRefuseDeath\(actor\)\) \{/.test(dying39),
+      /state === "stable" \? "dying" : refused \? "stable" : "dead"/.test(health39),
+      !coreRules.includes("The engine does not apply it; the GM does.")].join(","), "true,true,true,true");
+  /* 9. The carrying bands are read off the limit. */
+  check("the carrying bands follow the limit",
+    coreRules.includes("| Over it, up to half again your limit (41–60 kg at the base 40) | **Burdened** |") ? "yes" : "no", "yes");
+}
 
 section("bonus groups at a glance, and the Items in folders");
 {
@@ -22574,8 +22626,9 @@ check("and the derived armour adds it",
  */
 check("and Exposed takes it to nothing, on both models",
   (actorsSource.match(/this\.armorZeroed \? 0 :/g) ?? []).length, 2);
+/* [RULED 2026-12-27] Off-Balance zeroes the holder's own Block; what an ally gave stands. */
 check("and Block likewise, where it is a stored field because it is spent",
-  (actorsSource.match(/this\.blockZeroed \? 0 :/g) ?? []).length, 2);
+  (actorsSource.match(/this\.blockZeroed \? Math\.min\(total, this\.blockFromOthers\) : total;/g) ?? []).length, 2);
 check("and off Block, which is spent and so stays a field",
   (actorsSource.match(/get blockNow\(\)/g) ?? []).length, 2);
 check("and one routine answers for both models",
@@ -25651,8 +25704,9 @@ check("trap faces naming a condition the config has not got",
 const SAYS_NOTHING = ["label", "icon", "valued"];
 const unflagged = Object.entries(CARDRPG.conditions)
   .filter(([, c]) => Object.keys(c).every(k => SAYS_NOTHING.includes(k))).map(([k]) => k);
+/* Imbued and Rallied left this list on 2026-12-27: `boon` keeps a Shake Off off them. */
 check("conditions whose config carries no rule", unflagged.join(", "),
-  "prone, compelled, imbued, rallied");
+  "prone, compelled");
 check("and trap faces that apply one with no payload either",
   trapFaces.filter(d => d.effect?.condition && unflagged.includes(d.effect.condition)
     && !d.effect.bonus && d.effect.value === undefined).map(d => d.name).join(", ") || "none",
@@ -26067,7 +26121,7 @@ check("and two of them cap each other by the condition's key",
  * Graven and Imbued are built -- a standard is Defend +1 and the next aura will be something else.
  */
 check("the condition an aura puts on you",
-  /rallied: \{ label: "CARDRPG\.Condition\.Rallied", icon: "rank-2" \},/.test(configSource)
+  /rallied: \{ label: "CARDRPG\.Condition\.Rallied", icon: "rank-2", boon: true \},/.test(configSource)
     ? "yes" : "no", "yes");
 /*
  * **And the handbook prints what it does**, which is the tenth place `does()` has to read. The
@@ -27169,7 +27223,7 @@ const triggered = content.ITEMS.filter(i => (i.triggers ?? []).length);
  * sentence on two slates.
  */
 check("items that carry a trigger", triggered.map(i => i.name).join(", "),
-  "Smoke Bomb, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Marshal's Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Bear Trap, Snare Line, Hush Stone, Burst Skin, Choke Jar, The Quenched Blade, Cairn Stone, Gorget of the Turned Blade, Reaver's Edge, The Hungry Blade, Blunt Head, Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, Cloak of Nettles, Mnemonic Stone, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
+  "Smoke Bomb, Net, Ring of the Ox, Sword of the Crowned, The Sword of Saag et Haar, The Mourning Blade, Token of the Soot Club, Blood-Tax Seal, Guest Token of Echterhof, Dreamwort Tin, Aecht's Obol, The Purple's Alembic, The Club of Vax, The Bog-Iron Edge, Chitin Gorget, The Rotted Edge, Staff of the Spoken Word, Courier's Boots, The Questioning Sword, Marshal's Field Colours, Flask of Oil, Firepot, Caltrops, Striker Pot, Spike Board, Bear Trap, Snare Line, Hush Stone, Burst Skin, Choke Jar, The Quenched Blade, Cairn Stone, Gorget of the Turned Blade, Reaver's Edge, The Hungry Blade, Blunt Head, Screaming Shaft, Chalked Shaft, Oil-wrapped Shaft, Net Bolt, Whistling Shaft, Frost-dipped Bolt, Wand of the Open Guard, Cloak of Nettles, Mnemonic Stone, Sword of the Closed Hand, Blade Venom, Drowsing Oil, Serpent's Milk, Grave-cap Extract, Assassin's Tincture, Black Lotus");
 const every = triggered.flatMap(i => (i.triggers ?? []).map(t => ({ from: i.name, ...t })));
 /*
  * **A placing row is named by what it puts on the map**, and it is asked before the verb and the
@@ -27185,7 +27239,7 @@ check("and what each one is", every.map(t =>
   `${t.at}:${t.give?.name || (t.give?.kind ? `a chosen ${t.give.kind}` : null)
     || (t.step?.ground?.shape ? `ground(${(t.step.ground.effects ?? []).join("+")})` : null)
     || t.step?.verb || t.step?.condition || t.name || "?"}`).join(" "),
-  "use:invisible equip:Strong equip:Crown of the Quiet Mind equip:The Second Name equip:What the Notches Count equip:Who It Was For hit:cursed turnStart:tainting cast:tainting unequip:cursed check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode defend:blunt hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The Long Study equip:The Marshal's Line use:offBalance use:burning use:ground(difficult+trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(difficult) use:ground(trap) hit:burning use:ground(high) equip:The Turned Blade crit:corrode kill:heal hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen use:offBalance defend:offBalance equip:a chosen skill equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
+  "use:invisible hit:grappled equip:Strong equip:Crown of the Quiet Mind equip:The Second Name equip:What the Notches Count equip:Who It Was For hit:cursed turnStart:tainting cast:tainting unequip:cursed check:tainting down:blessed longRest:Blade Venom attack:marked hit:corrode defend:blunt hit:tainting equip:Scorch equip:The Long Formula equip:Light Feet equip:The Long Study equip:The Marshal's Line use:offBalance use:burning use:ground(difficult+trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(trap) use:ground(difficult) use:ground(trap) hit:burning use:ground(high) equip:The Turned Blade crit:corrode kill:heal hit:offBalance hit:dazed hit:marked hit:burning hit:grappled hit:compelled hit:frozen use:offBalance defend:offBalance equip:a chosen skill equip:cursed hit:poisoned hit:dazed hit:poisoned hit:poisoned hit:poisoned hit:poisoned");
 /* Every moment a piece of content names is one the engine fires, and every name a `give` points at
  * is one the catalogue has -- asked of the engine's own resolver, because there are three
  * catalogues and which one a name lives in depends on the kind. */
@@ -30761,7 +30815,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
 /* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
 /* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
-check("files this suite greps by name", readFiles.size, 147); /* 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+check("files this suite greps by name", readFiles.size, 150); /* 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -30864,7 +30918,7 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
     /\*\*Shake Off N\*\* takes \*\*N off the duration of the last condition put on you/.test(coreRules)
       && !/Shedding is a decision/.test(coreRules) ? "yes" : "no", "yes");
   check("Off-Balance's one effect is written on the openings table",
-    coreRules.includes("| **Off-Balance** | Your **Block counts 0**. Nothing else. |") ? "yes" : "no", "yes");
+    coreRules.includes("| **Off-Balance** | Your own **Block counts 0**; Block an ally gave you stands. Nothing else. |") ? "yes" : "no", "yes");
   check("the Poison school is paid in Focus",
     wayDoc.includes("#### Poison — Control, paid in Focus held back") && !/skill cards set aside/i.test(wayDoc) ? "yes" : "no", "yes");
 }
@@ -31076,6 +31130,14 @@ check("greps a second printer could answer",
  * the sentence does not carry one.
  */
 const absentGreps = [
+  /* 167 to 172 on 2026-12-27: the thirty-ninth sweep. No boon shaken off, no Compulsion held in
+   * reserve, no death refusal left to the GM, and no count of tactics, appliers or hindrances. */
+  String.raw`and the rules say so in both tables :: \*\*Shake Off\*\*, if (you wanted to|a man would rather not be led)`,
+  String.raw`one death refused is a world setting the dying rules read :: The engine does not apply it; the GM does.`,
+  String.raw`the injuries that deal a Compulsion, and the rules name them :: Compulsion\*\* \(reserved\)|Nothing deals it yet`,
+  String.raw`the positional-reward notes count nothing and name the watched ground :: Exposed has two appliers`,
+  String.raw`the positional-reward notes count nothing and name the watched ground :: an Archer shoots whatever ends its movement in sight`,
+  String.raw`the positional-reward notes count nothing and name the watched ground :: the eighteen timed \*\*subtractions\*\*`,
   /* 164 to 166 on 2026-12-27: the thirty-eighth sweep. No Counter on a move that merely ends
    * adjacent, no third-and-last ammunition class, and no belt knife that must be drawn to strike. */
   String.raw`Counter answers an arrival, a Ready does three things, and the tags have two readers :: ending its move adjacent takes your Strike`,
@@ -31343,8 +31405,8 @@ const absentGreps = [
 /* 154 on 2026-12-31: no title says "none" where it means No Tactic. 155: and no reaction is silenced. */
 /* 159 on 2026-12-27: Blocks add, and a reaction reads the best item. */
 /* 163 on 2026-12-27: the thirty-seventh sweep. */
-/* 166 on 2026-12-27: the thirty-eighth sweep. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 166);
+/* 166 on 2026-12-27: the thirty-eighth sweep. 172: the thirty-ninth. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 172);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

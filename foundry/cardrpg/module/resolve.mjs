@@ -6064,7 +6064,8 @@ export function theWall(actor) {
 /** What an attack leaves of a Block it met: the one-shot part goes, the lasting part stays. */
 export function spentBlock(actor) {
   const once = actor?.system?.blockOnce ?? 0;
-  if (once <= 0) return {};
+  /* [RULED 2026-12-27] Off-Balance kept the one-shot part out of this hit, so it is not spent on it. */
+  if (once <= 0 || actor?.system?.blockZeroed) return {};
   return { "system.block": Math.max(0, (actor.system.block ?? 0) - once), "system.blockOnce": 0 };
 }
 

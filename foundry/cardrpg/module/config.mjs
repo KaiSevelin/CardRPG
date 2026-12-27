@@ -298,7 +298,7 @@ CARDRPG.conditions = {
    * than a list every future condition has to remember to fill in.
    */
   invisible: {
-    label: "CARDRPG.Condition.Invisible", icon: "invisible", grantsAdvantage: true,
+    label: "CARDRPG.Condition.Invisible", icon: "invisible", boon: true, grantsAdvantage: true,
     advantageOn: ["shadow"]
   },
   /*
@@ -483,7 +483,7 @@ CARDRPG.conditions = {
    * not of the word. Unlike Graven it HAS a duration, because leaving is part of the arrangement.
    */
   imbued: {
-    label: "CARDRPG.Condition.Imbued",
+    label: "CARDRPG.Condition.Imbued", boon: true,
     icon: "electric"
   },
   /*
@@ -505,7 +505,7 @@ CARDRPG.conditions = {
    * No `opening`, and that is deliberate rather than unconsidered: an opening is a tell an enemy
    * card keys off, and nothing should get a bonus for attacking a man whose sergeant is nearby.
    */
-  rallied: { label: "CARDRPG.Condition.Rallied", icon: "rank-2" },
+  rallied: { label: "CARDRPG.Condition.Rallied", icon: "rank-2", boon: true },
   /*
    * **Unbowed: you cannot be put down while it lasts.**  **[BUILT 2026-12-06, RENAMED 2026-12-25]**
    *
@@ -524,7 +524,7 @@ CARDRPG.conditions = {
    * `floorsHealth` is the number, not a flag, for the same reason `valued` conditions carry one: a
    * floor at 1 is what the card prints and a floor at 2 is a card somebody will write.
    */
-  unbowed: { label: "CARDRPG.Condition.Unbowed", icon: "griffin-shield", floorsHealth: 1 },
+  unbowed: { label: "CARDRPG.Condition.Unbowed", icon: "griffin-shield", boon: true, floorsHealth: 1 },
   /*
    * **Anchored: nothing moves you, knocks you down or turns you.**  [BUILT 2026-12-27]
    *
@@ -534,7 +534,7 @@ CARDRPG.conditions = {
    * `keepsOff` puts Immune on you for Prone and Compelled while it lasts, so the refusal names
    * Anchored in chat.
    */
-  anchored: { label: "CARDRPG.Condition.Anchored", icon: "anvil", immovable: true,
+  anchored: { label: "CARDRPG.Condition.Anchored", icon: "anvil", boon: true, immovable: true,
     keepsOff: ["prone", "compelled"] },
   /*
    * **Immune: what an item keeps off you, for as long as you have the item.**  [RULED 2026-12-25]
@@ -609,7 +609,7 @@ CARDRPG.conditions = {
    * the shield is either across you or it is not.
    *
    * **This one is set far more cheaply than Exposed, and that is the thing to watch.** Exposed has
-   * two appliers in the whole game and both are a Critical or a brute's intent. Off-Balance has a
+   * few appliers, a Critical, a brute's intent or a trap. Off-Balance has a
    * dozen, several of them free and unsaveable -- a Flask of Oil is 10 g, a Blunt Head arrow 20 g,
    * a Loose Cobble sits on the floor. At one point off Block that was a fair trade for a
    * consumable; at *all* of it, a 10 g flask switches off a Tower Shield's Defend. **[RULED
@@ -633,7 +633,9 @@ CARDRPG.conditions = {
  */
 CARDRPG.shakeable = key => {
   const cfg = CARDRPG.conditions[key];
-  return !!cfg && !cfg.opening && !cfg.noDuration;
+  /* [RULED 2026-12-27] Nor a **boon**: what an ally gave you is not being done to you, and a
+   * Shake Off spent on your own Rally was a Shake Off lost. */
+  return !!cfg && !cfg.opening && !cfg.noDuration && !cfg.boon;
 };
 
 /**

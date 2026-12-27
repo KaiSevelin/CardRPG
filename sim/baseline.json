@@ -877,6 +877,7 @@
   "invisible": {
    "label": "CARDRPG.Condition.Invisible",
    "icon": "invisible",
+   "boon": true,
    "grantsAdvantage": true,
    "advantageOn": [
     "shadow"
@@ -969,20 +970,24 @@
   },
   "imbued": {
    "label": "CARDRPG.Condition.Imbued",
+   "boon": true,
    "icon": "electric"
   },
   "rallied": {
    "label": "CARDRPG.Condition.Rallied",
-   "icon": "rank-2"
+   "icon": "rank-2",
+   "boon": true
   },
   "unbowed": {
    "label": "CARDRPG.Condition.Unbowed",
    "icon": "griffin-shield",
+   "boon": true,
    "floorsHealth": 1
   },
   "anchored": {
    "label": "CARDRPG.Condition.Anchored",
    "icon": "anvil",
+   "boon": true,
    "immovable": true,
    "keepsOff": [
     "prone",

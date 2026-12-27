@@ -22,6 +22,19 @@
     "weight": 1,
     "value": 5,
     "blurb": "Weighted at the edges. The other half of a trident.",
+    "triggers": [
+      {
+        "at": "hit",
+        "step": {
+          "condition": "grappled",
+          "duration": 1,
+          "saves": {
+            "might": 3,
+            "agility": 4
+          }
+        }
+      }
+    ],
     "verbs": {
       "strike": {
         "value": 0,

@@ -432,3 +432,30 @@ test("a thrown Spear leaves the hand, a Dagger is a brace, and a flask is not th
   assert.ok(messages.some(m => /Spear is thrown and out of thrower's hand/.test(m.content ?? "")));
   assert.deepEqual(await throwAway(actor, [dagger]), [], "a brace throws and stays");
 });
+
+/* [RULED 2026-12-27] A Shake Off reaches past a boon to the hindrance under it. */
+test("a boon is not shaken off, and a Shake Off finds the Daze under a Rally", async () => {
+  const { lastShakeable } = await import("../module/resolve.mjs");
+  const boons = Object.entries(CARDRPG.conditions).filter(([, c]) => c.boon).map(([k]) => k);
+  assert.deepEqual(boons, ["invisible", "imbued", "rallied", "unbowed", "anchored"]);
+  assert.ok(boons.every(k => !CARDRPG.shakeable(k)));
+  assert.ok(CARDRPG.shakeable("dazed"));
+  const target = { system: { conditions: [{ key: "dazed", duration: 2 }, { key: "rallied", duration: 1 }] } };
+  assert.equal(lastShakeable(target)?.key, "dazed");
+  assert.equal(lastShakeable({ system: { conditions: [{ key: "rallied", duration: 1 }] } }), null);
+});
+
+/* [BUILT 2026-12-27] One death refused, only when the world has adopted it, once per character. */
+test("a death is refused only by a character, only with the setting on, and only once", async t => {
+  const { canRefuseDeath } = await import("../module/dying.mjs");
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "game");
+  t.after(() => { if (saved) Object.defineProperty(globalThis, "game", saved); else delete globalThis.game; });
+  let on = false;
+  globalThis.game = { settings: { get: (scope, key) => scope === "cardrpg" && key === "deathRefused" && on } };
+  const hero = (spent = false) => ({ type: "character", getFlag: (s, k) => k === "deathRefused" ? spent : undefined });
+  assert.equal(canRefuseDeath(hero()), false, "off by default");
+  on = true;
+  assert.equal(canRefuseDeath(hero()), true);
+  assert.equal(canRefuseDeath(hero(true)), false, "spent is spent");
+  assert.equal(canRefuseDeath({ type: "npc", getFlag: () => undefined }), false, "a creature dies");
+});

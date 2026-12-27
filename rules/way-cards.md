@@ -1026,8 +1026,8 @@ Shelter for the Guilty* (the Eternal God's priest sees through cover with Casts 
 > because positioning already swings more than three damage rungs. A tactic looks like the opposite —
 > the Assassin's is flanking in all but name. The difference is that it belongs to **one node**:
 > positional rewards exist in this game, but each is somebody's, so **nobody has them all**. A
-> universal flanking rule would reward every character for the same thing; forty-eight different
-> tactics reward forty-eight different things, which adds decisions rather than power.
+> universal flanking rule would reward every character for the same thing; tactics that each reward
+> their own position reward different things, which adds decisions rather than power.
 
 #### What the engine enforces  **[2026-11-16]**
 
@@ -1420,7 +1420,7 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Sweep the Leg** | ⚔ Strike · **Prone (1)**, save Agility 3 or Shadow 4 — Agility 7 or Shadow 8 vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Overbear** | **Grappled (2)**, save Might 3 or Agility 4 — Might 5 or Agility 6 vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Lock Shields** | 🛡 Defend | 🛡 Defend, and each adjacent ally gains Block 1 | Block | – |
-| **Set Spear** | 🛡 Defend | 👣 Move 1 | an enemy ending its move adjacent takes your Strike | – |
+| **Set Spear** | 🛡 Defend | 👣 Move 1 | an enemy that arrives next to you takes your Strike | – |
 | **Two-Hand It** | ⚔ Strike +2 — both hands | ⇄ Ready | – | – |
 | **Shoulder the Load** | 👣 Move 2 — your load does not halve this Move | ⇄ Ready | – | – |
 | **Armoured Advance** | 👣 Move 3; your armor counts **+1** until your next turn | 👣 Move 1 | Block | – |
