@@ -15354,6 +15354,127 @@ async function probes(page) {
   });
 
   /*
+   * **The five creature tactics about where a creature goes.**  **[BUILT 2026-12-27]** On real
+   * tokens, each asked the way the engine asks it: a Skirmisher's step after a Strike, a
+   * Commander's order at its turn, a Bodyguard and a Sniper out of the reaction budget, and a
+   * Cowardly group that breaks when half of it is down and then runs.
+   */
+  await probe("a creature skirmishes, commands, guards, snipes and flees", async () => {
+    return page.evaluate(async () => {
+      const ct = await import("/systems/cardrpg/module/creature-tactics.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { squaresBetween } = await import("/systems/cardrpg/module/board.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const base = game.actors.find(a => a.type === "npc" && a.system.decks?.intent);
+      const actors = [];
+      const tokens = [];
+      let combat = null;
+      const creature = async (name, tactics, kind = base.system.kind) => {
+        /* No `system.decks`: creation wires the kind's own stacks, and those are shared, so the
+         * probe must never be the one that deletes them. */
+        const data = { ...base.toObject(), _id: null, name, items: [] };
+        delete data.system.decks;
+        data.system.tactics = tactics;
+        data.system.kind = kind;
+        data.system.health.value = data.system.health.max ?? data.system.health.base ?? 10;
+        const made = await Actor.create(data, { keepId: false });
+        actors.push(made);
+        return made;
+      };
+      const place = async (actor, col, row, extra = {}) => {
+        const doc = (await actor.getTokenDocument({ x: col * size, y: row * size, actorLink: true, ...extra })).toObject();
+        const [tok] = await scene.createEmbeddedDocuments("Token", [doc]);
+        tokens.push(tok.id);
+        await LIVE.until(() => !!tok.object);
+        return tok;
+      };
+      const away = (a, b) => squaresBetween(a, b);
+      try {
+        const hero = await LIVE.copyActor(LIVE.hero, "Probe Quarry");
+        actors.push(hero);
+        await hero.update({ "system.conditions": [] });
+
+        /* Skirmisher: beside the hero, it steps back out of reach. */
+        const skirmisher = await creature("Probe Skirmisher", ["skirmisher"]);
+        const sTok = await place(skirmisher, 10, 4, { disposition: -1 });
+        const hTok = await place(hero, 11, 4);
+        await ct.skirmishStep(skirmisher);
+        await LIVE.until(() => away(sTok, hTok) >= 2);
+        const skirmished = away(sTok, hTok);
+
+        /* Commander: the ally nearest the hero steps one square closer. */
+        const commander = await creature("Probe Commander", ["commander"]);
+        const soldier = await creature("Probe Soldier", []);
+        await place(commander, 16, 10, { disposition: -1 });
+        const soldierTok = await place(soldier, 15, 7, { disposition: -1 });
+        await hTok.update({ x: 19 * size, y: 10 * size }, { animate: false, cardrpgPlaced: true });
+        await LIVE.until(() => hTok.x === 19 * size);
+        const before = away(soldierTok, hTok);
+        await ct.commanderOrders(commander);
+        await LIVE.until(() => away(soldierTok, hTok) < before);
+        const ordered = before - away(soldierTok, hTok);
+
+        /* Bodyguard: a lethal blow at the ward lands on the bodyguard instead. */
+        const guard = await creature("Probe Bodyguard", ["bodyguard"]);
+        const ward = await creature("Probe Ward", []);
+        await place(guard, 24, 14, { disposition: -1 });
+        await place(ward, 25, 14, { disposition: -1 });
+        const redirected = await r.redirectHit(hero, ward, 99);
+
+        /* Sniper: the hero walks up beside it, and it steps out of reach. */
+        const sniper = await creature("Probe Sniper", ["sniper"]);
+        const snTok = await place(sniper, 32, 4, { disposition: -1 });
+        await hTok.update({ x: 35 * size, y: 4 * size }, { animate: false, cardrpgPlaced: true });
+        await LIVE.until(() => hTok.x === 35 * size);
+        await hTok.update({ x: 33 * size, y: 4 * size }, { animate: false });
+        await LIVE.until(() => away(snTok, hTok) >= 2, { tries: 100 });
+        const sniped = away(snTok, hTok);
+
+        /* Cowardly: two of a kind in a fight, one goes down, the other breaks and runs. */
+        const kind = "probe-coward";
+        const first = await creature("Probe Coward A", ["cowardly"], kind);
+        const second = await creature("Probe Coward B", ["cowardly"], kind);
+        const aTok = await place(first, 30, 14, { disposition: -1 });
+        const bTok = await place(second, 31, 14, { disposition: -1 });
+        await hTok.update({ x: 32 * size, y: 14 * size }, { animate: false, cardrpgPlaced: true });
+        await LIVE.until(() => hTok.x === 32 * size);
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [aTok, bTok].map((t, i) => ({
+          sceneId: scene.id, tokenId: t.id, actorId: t.actor.id, initiative: 10 - i })));
+        await combat.startCombat();
+        /* Dropping to 0 marks the creature down through the hook, and that reads the group. */
+        await first.update({ "system.health.value": 0 });
+        await LIVE.until(() => ct.fleeing(second), { tries: 100 });
+        const broke = ct.fleeing(second);
+        const gapBefore = away(bTok, hTok);
+        await ct.flee(second);
+        await LIVE.until(() => away(bTok, hTok) > gapBefore, { tries: 100 });
+        const ran = away(bTok, hTok) - gapBefore;
+        return [
+          ["a Skirmisher steps out of reach", skirmished >= 2, true],
+          ["a Commander's soldier steps a square toward the enemy", ordered, 1],
+          ["a Bodyguard takes the blow that would drop its ward", redirected?.actor?.name ?? "nobody", "Probe Bodyguard"],
+          ["a Sniper steps out of reach of whoever arrives", sniped >= 2, true],
+          ["half a Cowardly group down breaks the rest", broke, true],
+          ["and the broken one runs from the enemy", ran > 0, true]
+        ];
+      } finally {
+        if (combat) await combat.delete();
+        await scene.deleteEmbeddedDocuments("Token", tokens.filter(id => scene.tokens.has(id)));
+        /* Stacks go only where they are this probe's own: the hero copy's, and the probe's own
+         * kind's. A real kind's intent and fate decks are shared with every creature of it. */
+        for (const a of actors) {
+          if (a.type === "character" || a.system.kind === "probe-coward") {
+            for (const stack of LIVE.allStacks(a)) await stack.delete();
+          }
+          await a.delete();
+        }
+      }
+    });
+  });
+
+  /*
    * **The same mechanism under its second name.**  **[BUILT 2026-12-02]**
    *
    * equipment.md 11.6 said poison was *the same verb a crossbow reloads with* before any of it was

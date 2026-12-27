@@ -2133,22 +2133,22 @@ export const NPC_GEAR = [
      * hurts: it is what makes a Goblin Warrior worth killing before the spearmen. */
     /* `hands`, like every other shield in the book: there is no `offhand` slot and never was, so
      * the schema refused this one and fell back -- a shield in a slot the game does not have. */
-    name: "Goblin Shield", slot: "hands", hands: 1, tags: ["shield", "natural"],
+    name: "Goblin Shield", slot: "hands", hands: 1, tags: ["shield"],
     weight: 2, value: 0, npcGear: true, kind: "Shield",
     armor: 1, verbs: { defend: verb(2) }
   },
   {
-    name: "Goblin Fetish", slot: "hands", hands: 1, tags: ["arcane", "natural"],
+    name: "Goblin Fetish", slot: "hands", hands: 1, tags: ["arcane"],
     weight: 0, value: 0, npcGear: true, kind: "Focus",
     verbs: { cast: verb(3, { range: 4 }) }
   },
   {
-    name: "Mole Pick", slot: "hands", hands: 1, tags: ["melee", "natural", "heavy"],
+    name: "Mole Pick", slot: "hands", hands: 1, tags: ["melee", "heavy"],
     weight: 2, value: 0, npcGear: true, kind: "Weapon",
     verbs: { strike: verb(4, { ignores: 1 }) }
   },
   {
-    name: "Dark Lantern", slot: "hands", hands: 1, tags: ["arcane", "natural"],
+    name: "Dark Lantern", slot: "hands", hands: 1, tags: ["arcane"],
     weight: 1, value: 0, npcGear: true, kind: "Focus",
     verbs: { cast: verb(4, { range: 3 }) }
   }

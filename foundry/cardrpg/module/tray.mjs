@@ -93,6 +93,7 @@ import { burnRelief, takeBurnRelief } from "./once.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
 import { sparedByOwnBlast, reachesAnyAlly, cannotTarget } from "./tactic-rules.mjs";
 import { bookRepeat } from "./repeats.mjs";
+import { fleeing, skirmishStep } from "./creature-tactics.mjs";
 import {
   readChallenge, drawTwist, twistCounts,
   chooseTwist, forgiveTwist,
@@ -1203,6 +1204,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * target, and that is Foundry's own targeting, exactly as it is for a character.
    */
   static async #onPlayStep(event, target) {
+    if (CardRPGTray.#runs(this.actor)) return;
     const index = Number(target.dataset.index);
     const step = this.#npcStep(index);
     if (!step) return;
@@ -1212,7 +1214,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** The whole sequence, in its printed order -- which is the order the face numbers it in. */
+  /** [BUILT 2026-12-27] A Cowardly creature that has broken runs on its turn and plays no intent. */
+  static #runs(actor) {
+    if (!fleeing(actor)) return false;
+    ui.notifications.info(`${actor.name} is fleeing: its turn is the run, not the intent.`);
+    return true;
+  }
+
   static async #onPlayIntent() {
+    if (CardRPGTray.#runs(this.actor)) return;
     const card = deckOf(this.actor, "intent")?.cards.contents[0];
     if (!card) return;
     await revealIntent(this.actor);
@@ -4448,6 +4458,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         if (contact && step.verb === "strike" && tactics.includes("brute") && !step.shove) {
           await this.#shove({ shove: 1 }, targets);
         }
+        /* [BUILT 2026-12-27] A Skirmisher, hit or miss, steps back a square after it Strikes. */
+        if (attack && step.verb === "strike" && tactics.includes("skirmisher")) await skirmishStep(actor);
         /* A Goad's Rage, on the same contact rule as a condition (core-rules 8). */
         if (step.rage && contact) {
           for (const target of targets) {

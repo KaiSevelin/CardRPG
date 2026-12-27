@@ -868,7 +868,8 @@ half and the preparation, and a cast in a corridor costs the preparation.
 **A reaction spell is excused the half, and nothing else.**  **[RULED 2026-12-05]**
 
 It costs no **half**, because it was never in your hand to play: it fires on a trigger, and a
-trigger is not a turn. It still costs **the card and the preparation**, the same as any other cast.
+trigger is not a turn. It still costs **the card, its 1 stamina and the preparation**, the same as any
+other cast.
 
 > **The excuse used to cover all three prices and the argument only reaches one.** *A trigger is not
 > a turn* is about the **half** — the two-halves turn is the thing a trigger sits outside. The card
@@ -931,9 +932,9 @@ never different.**
 
 Each stage has a goal and an opposition deck. Explain your method and play a primary or a secondary half of an approach card. You may add the other half from a second card, or accept one half offered by a participant. **Ritual Magic adds 1 to every ritual check you lead**, including a dance or a craft. Invoke a relevant tag such as Performance or Demonic Lore for advantage. Knowing the language lets you read or speak it.
 
-Before committing, everyone pays one token per missed sleep. On a strenuous step the lead or the whole group pays one extra, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
+Before committing, everyone pays one **rest token** per missed sleep. On a strenuous step the lead or the whole group pays one extra rest token, as printed. Spend ingredients now. Keep implements. Give offerings only on success. A retry costs another test, with those mandatory costs already paid. Nobody rests during the work. Interruption loses the time and costs already spent.
 
-A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one token to add 2 after the draw. If that reaches a difficulty, the result is a **Partial**: the stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
+A win advances one stage. A Critical also earns a benefit. On an ordinary failure the lead may spend one rest token to add 2 after the draw. If that reaches a difficulty, the result is a **Partial**: the stage succeeds and the GM may draw a Ritual Twist. **A kept Fate Miss always fails.** Count an unpaid failure or Miss against the whole recipe. Exceeding the allowance ends the attempt. Otherwise retry that stage. A ward protects one named attempt at that site and cancels its first matching Twist.
 
 See [Rituals and conjuration](rituals-v0.4.md) and [Recipe Challenges](#recipe-challenges).
 
@@ -1338,7 +1339,7 @@ between rests, once a day.
 |---|---|---|
 | Size of effect | Small | Can be large |
 | Tracking | None | A sideways slate |
-| Examples | *Tough*, *Quick*, *Strong*, *Good Aim*, *Arcane Focus* | *Steady*, *Drilled*, *Faithful* |
+| Examples | *Tough*, *Quick*, *Strong*, *Good Aim*, *Arcane Focus* | *Steady*, *Boots of the Long Step*, *Marked Arrowhead* |
 
 **A big effect must be active.** If a slate would swing a fight on its own, give it a recharge. If
 it's worth a point here and there, leave it passive and let the player forget it exists.
@@ -1496,7 +1497,7 @@ Twelve cards, seven faces:
 |---|---|---|
 | **Full Force** | 4 | Double the damage. |
 | **The Weak Spot** | 2 | **Exposed** &mdash; their armour counts **0** until the end of your next turn. Not doubled, and not this hit. |
-| **Thrown Off** | 2 | **Off-Balance** &mdash; their Block counts **0** until the end of your next turn, and it is an opening. Not doubled, and not this hit. |
+| **Thrown Off** | 2 | **Off-Balance** &mdash; their own Block counts **0** until the end of your next turn, and it is an opening. Not doubled, and not this hit. |
 | **Stopped Cold** | 1 | **Halted** &mdash; their next turn does not happen. Not doubled. |
 | **The Armour Gives** | 1 | **Corrode 1** &mdash; their armour is a point worse until it is repaired. Permanent. Not doubled. |
 | **The Weapon Gives** | 1 | **Blunt 1** &mdash; their weapon strikes for a point less until it is repaired. Permanent. Not doubled. |
@@ -3831,8 +3832,9 @@ can be read off a name, so nothing is claimed.
 breath are all items with a **`natural`** tag: grown rather than carried, so they cannot be
 disarmed, broken or looted. That costs no new mechanism &mdash; the sentence above already says NPCs
 take their Strike from an item &mdash; and it keeps one knob setting how dangerous every monster is.
-Nothing disarms anybody yet; the tag is on the item from the start so that the day somebody writes
-the rule, a dragon does not drop its teeth.
+**A Disarm passes a natural weapon over**  **[RULED 2026-12-27]**: a dragon does not drop its teeth,
+and a Disarm on a figure whose only weapon is its own body lands nothing. Gear a creature carries,
+such as a Goblin Shield or a Mole Pick, is not natural: it can be knocked away or taken.
 
 **NPC weapons are their own items, tuned separately from the ones players carry.** A Goblin Spear and a player's spear can both be called a spear and have different Strike values. This is deliberate: an NPC's weapon is the one knob that sets how dangerous it is, and it shouldn't be tied to what a hero of the same level wields.
 
@@ -3871,11 +3873,24 @@ Starter list of tactic keywords (to grow over time):
 | **Tainting X** | On hit: the target gains X Taint — disease or corruption (section 8). | Avoid its hits, carry a cure. |
 | **Venomous X** | On hit: **Poisoned X** (section 7) — Dazed, and X a turn past armor. | Kill it first, or carry an antidote. |
 
-**[RULED 2026-12-26] Foundry applies the tactics that are a draw, a condition or a push**:
-*Pack Tactics*, *Ambusher* (both halves), *Shield Wall*, *Grappler* and *Brute*, and the chat line
-names the tactic. *Skirmisher*, *Sniper*, *Bodyguard*, *Commander* and *Cowardly* are about where a
-creature goes and what it decides, so the GM plays them. *Tainting* and *Venomous* ride the
-creature's own intent cards.
+**[RULED 2026-12-26] Foundry applies every tactic, and the chat line names it.** *Pack Tactics*,
+*Ambusher* (both halves), *Shield Wall*, *Grappler* and *Brute* are a draw, a condition or a push.
+*Tainting* and *Venomous* ride the creature's own intent cards. **[BUILT 2026-12-27]** The five that
+are about where a creature goes are played the same way:
+
+- **Skirmisher**: after its Strike, hit or miss, it steps 1 square to the free square furthest from
+  its enemies, if one is further than where it stands.
+- **Sniper**: an enemy arriving next to it is answered with a step out of reach, a Sidestep paid
+  from its reaction budget. *Ignores cover from figures* stays the GM's, because cover is declared.
+- **Bodyguard**: the blow that would drop an adjacent ally is taken by the bodyguard instead, paid
+  from its reaction budget, exactly as a player's Bodyguard answers it.
+- **Commander**: at the start of its turn, the ally nearest the enemy nearest the commander, not
+  already beside an enemy, steps 1 square toward that enemy.
+- **Cowardly**: when half or more of its group (every creature of its kind on the scene) is down,
+  the Cowardly ones still up break. Each of their turns is a walk away from the nearest enemy at
+  full speed, and their intent is not played.
+
+Every one of those steps is a real walk, so arrivals, traps, ground and held shots answer it.
 
 Target priorities: **Nearest**, **Weakest** (lowest Health), **Caster** (anyone who Cast last round), **Last attacker**, **Leader** (GM's choice).
 
@@ -4004,7 +4019,6 @@ Examples:
 | **Silenced** (condition) | ✦ Cast |
 | **Disarmed** (condition) | ⇄ Ready, and ⚔ with the disarmed item |
 | **Heavy Armor** (item rule; its price is the weight) | ⚡ Sidestep reactions |
-| **Berserker** (feature) | 🛡 Defend, but +1 on all ⚔ |
 
 ---
 

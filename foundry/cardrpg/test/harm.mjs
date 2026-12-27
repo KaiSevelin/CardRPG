@@ -459,3 +459,26 @@ test("a death is refused only by a character, only with the setting on, and only
   assert.equal(canRefuseDeath(hero(true)), false, "spent is spent");
   assert.equal(canRefuseDeath({ type: "npc", getFlag: () => undefined }), false, "a creature dies");
 });
+
+/* [RULED 2026-12-27] A Disarm passes a natural weapon over. */
+test("a Disarm takes a carried weapon and never a natural one", async () => {
+  const { disarmable } = await import("../module/resolve.mjs");
+  const weapon = (name, tags) => ({ id: name, name, type: "item",
+    system: { equipped: true, equippedSlot: "hands", tags: new Set(tags), verbs: { strike: { value: 3 } } } });
+  const jaws = weapon("Dragon Jaws", ["melee", "heavy", "natural"]);
+  const pick = weapon("Mole Pick", ["melee", "heavy"]);
+  assert.equal(disarmable({ items: [jaws] }), null, "a dragon does not drop its teeth");
+  assert.equal(disarmable({ items: [jaws, pick] })?.name, "Mole Pick");
+});
+
+/* [BUILT 2026-12-27] A broken Cowardly creature flees for the fight it broke in, and no other. */
+test("fleeing is marked by the fight, and lapses with it", async t => {
+  const { fleeing } = await import("../module/creature-tactics.mjs");
+  const saved = Object.getOwnPropertyDescriptor(globalThis, "game");
+  t.after(() => { if (saved) Object.defineProperty(globalThis, "game", saved); else delete globalThis.game; });
+  const goblin = mark => ({ getFlag: (s, k) => k === "fleeing" ? mark : undefined });
+  globalThis.game = { combat: { id: "fight-1" } };
+  assert.equal(fleeing(goblin("fight-1")), true);
+  assert.equal(fleeing(goblin("fight-0")), false, "an old rout is over");
+  assert.equal(fleeing(goblin(undefined)), false);
+});

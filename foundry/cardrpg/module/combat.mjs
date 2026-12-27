@@ -42,6 +42,7 @@ import { inUseItem } from "./once.mjs";
 import { loadEverything, returnToQuiver, usableEquipment } from "./equipment.mjs";
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 import { finishSceneUseRunner, sceneUseTurn } from "./scene-use.mjs";
+import { checkMorale, commanderOrders, flee, fleeing } from "./creature-tactics.mjs";
 
 /* -------------------------------------------- */
 /*  Initiative                                  */
@@ -655,6 +656,11 @@ export async function onTurnStart(combat, updateData = null) {
   if (damage > 0) await applyHarm(actor, damage);
   // An entry made during turn setup goes through the arrival hook, including its reactions.
   if (runnerTurn) await finishSceneUseRunner(token, runnerTurn, startingSquare);
+  /* [BUILT 2026-12-27] A broken Cowardly creature runs; a Commander sends one ally forward. */
+  if (actor.type === "npc" && (actor.system.health?.value ?? 0) > 0) {
+    if (fleeing(actor)) await flee(actor);
+    else await commanderOrders(actor);
+  }
 }
 
 /**
@@ -896,6 +902,8 @@ export async function markDown(actor) {
         + (left.length ? ", and out of the fight" : "")
         + `.</p></div>`
     });
+    /* [BUILT 2026-12-27] And a Cowardly group reads its losses. */
+    await checkMorale(actor);
   }
   return marked || left.length > 0;
 }

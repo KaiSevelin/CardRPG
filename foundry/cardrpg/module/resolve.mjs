@@ -3083,6 +3083,12 @@ function creatureReactions(actor, trigger, { melee = false, off, equipped }) {
     } else if (key === "counter") {
       const item = equipped.find(i => countersWith(i, rule));
       if (item) options.push({ key, creature: true, item, reduce: 0, hits: item.system.verbs.strike.value });
+    } else if (key === "bodyguard" && (actor.system.tactics ?? []).includes("bodyguard")) {
+      /* [BUILT 2026-12-27] A creature Bodyguard takes the blow that would drop an adjacent ally. */
+      options.push({ key, creature: true, reduce: 0 });
+    } else if (key === "sidestep" && (actor.system.tactics ?? []).includes("sniper")) {
+      /* [BUILT 2026-12-27] A Sniper steps out of reach of whoever arrives next to it. */
+      options.push({ key, creature: true, reduce: 0, param: 1 });
     }
   }
   /* The best answer first, because the budget may pay for only one of them. */
@@ -3828,7 +3834,8 @@ export async function redirectHit(attacker, target, incoming) {
     if (!choice) continue;
     if (!option.slate) {
       await noteHelp(who, target, "an Interpose");
-      return { actor: who, for: target, card: cardName(choice.card), reduce: choice.reduce };
+      return { actor: who, for: target, card: choice.creature ? "a reaction" : cardName(choice.card),
+        reduce: choice.reduce };
     }
 
     const step = option.slate.system.effect;
@@ -3903,9 +3910,10 @@ export async function sidestep(actor, enemy, option) {
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sidesteps `
       + `${enemy.name}${span > 1 ? ` ${span} squares` : ""}, spending `
-      + `${paid.map(c => `<em>${cardName(c.card)}</em>`).join(" and ")}. The reach is broken.</p></div>`
+      + `${paid.map(c => `<em>${c.creature ? "a reaction" : cardName(c.card)}</em>`).join(" and ")}. The reach is broken.</p></div>`
   });
-  return { card: cardName(paid[0].card), cards: paid.map(c => cardName(c.card)), to };
+  return { card: paid[0].creature ? "a reaction" : cardName(paid[0].card),
+    cards: paid.map(c => c.creature ? "a reaction" : cardName(c.card)), to };
 }
 
 /**
@@ -5139,6 +5147,17 @@ async function revealOnAttack(actor, verb, targets) {
 }
 
 /** The item a Disarmed took from this figure, or "" (core-rules 7). */
+/**
+ * **What a Disarm can knock away**  **[RULED 2026-12-27]**: the weapon in hand that Strikes, and
+ * never a `natural` one -- a dragon does not drop its teeth. `null` when there is nothing, and then
+ * the Disarmed does not land.
+ */
+export function disarmable(target) {
+  return (target?.items?.contents ?? [...(target?.items ?? [])]).find(i => i.type === "item"
+    && i.system.equipped && i.system.equippedSlot === "hands"
+    && (i.system.verbs?.strike?.value ?? null) !== null && !itemMeets(i, { tag: "natural" })) ?? null;
+}
+
 export function disarmedOf(actor) {
   return (actor?.system?.conditions ?? []).find(c => c.key === "disarmed")?.item ?? "";
 }
@@ -7147,6 +7166,12 @@ export async function resolveCondition(actor, {
     line = `<strong>${named(landed)}</strong>`;
   }
 
+  /* [RULED 2026-12-27] A Disarm on a figure whose only weapon is its own body lands nothing. */
+  if (landed?.key === "disarmed" && !disarmable(target)) {
+    line += " &mdash; but nothing in their hands can be knocked away";
+    landed = null;
+  }
+
   if (landed) {
     const stored = target.system.toObject?.().conditions ?? target.system.conditions ?? [];
     /*
@@ -7170,8 +7195,7 @@ export async function resolveCondition(actor, {
     /* [RULED 2026-12-27] Disarmed records what it knocked away: the weapon in hand that Strikes. */
     const disarm = landed.key === "disarmed" ? conditions.find(c => c.key === "disarmed") : null;
     if (disarm && !disarm.item) {
-      disarm.item = (target.items?.contents ?? []).find(i => i.type === "item" && i.system.equipped
-        && i.system.equippedSlot === "hands" && (i.system.verbs?.strike?.value ?? null) !== null)?.id ?? "";
+      disarm.item = disarmable(target)?.id ?? "";
     }
     if (cancelled.length) {
       line += ` &mdash; and ${cancelled.map(label).join(" and ")} cancel it. Neither lands.`;

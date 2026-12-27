@@ -10,7 +10,7 @@
 | **Controlling** | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
 | **Cursed** | Shuffles a temporary **Miss** into the fate deck. Removed when drawn, or **Lifted**. |
 | **Dazed** | You can't play a secondary. |
-| **Disarmed** | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. |
+| **Disarmed** | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. A natural weapon is never knocked away, so a figure holding nothing else is not Disarmed. |
 | **Exposed** | Your **armor counts 0**. Block is untouched — that is Off-Balance's half. |
 | **Frozen** | **Frozen N**: your Move values are **reduced by N** after any halving, floor 0; the highest Frozen counts. You still play both halves and keep your reactions. **Cancels with Burning**. |
 | **Grappled** | Blocks 👣 Move, and the ⚡ Sidestep reaction. |

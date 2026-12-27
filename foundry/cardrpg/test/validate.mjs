@@ -155,8 +155,9 @@ check("modules using CARDRPG without importing it",
 /* 37 since 2026-12-30: `tactic-rules.mjs` reads `tacticRules` and `openings`.
  * 38 since 2026-12-31: `tactic-asks.mjs` reads `askTimeout`, how long a Tactic's question waits. */
 /* 39 since 2026-12-27: `extended-group.mjs` reads `bonusGroups`, `extendedUses` and `lineGroup`.
- * 40 the same day: `dying.mjs` reads `injuryCategories` for a death refused. */
-check("modules that use it at all", importers, 40);
+ * 40 the same day: `dying.mjs` reads `injuryCategories` for a death refused.
+ * 41 the same day: `creature-tactics.mjs` reads `tactics` and the Move icon. */
+check("modules that use it at all", importers, 41);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -6617,7 +6618,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["extended-group", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
+const LOADS_ANYWHERE = ["extended-group", "creature-tactics", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
@@ -17670,8 +17671,9 @@ section("twenty-second sweep: tactics the engine applies, and words for the tabl
       /contact && step\.verb === "strike" && tactics\.includes\("brute"\) && !step\.shove/.test(traySource)].join(","),
     "true,true");
   const coreRules = fs.readFileSync(path.join(root, "..", "..", "rules", "core-rules.md"), "utf8");
+  /* [BUILT 2026-12-27] Every tactic now, and the five that are about where a creature goes. */
   check("core-rules says which tactics Foundry applies and which are the GM's",
-    /Foundry applies the tactics that are a draw, a condition or a push/.test(coreRules) ? "yes" : "no", "yes");
+    /Foundry applies every tactic, and the chat line names it/.test(coreRules) ? "yes" : "no", "yes");
   check("the Surveyor's Chain speaks of difficulties, not Progress",
     content.ITEMS.find(i => i.name === "Surveyor's Chain")?.text,
     "In a challenge, once a scene, you may reveal a stage's difficulties before anyone commits.");
@@ -19033,6 +19035,47 @@ section("thirty-ninth sweep: a boon is not shaken off, the Net grapples, and one
   /* 9. The carrying bands are read off the limit. */
   check("the carrying bands follow the limit",
     coreRules.includes("| Over it, up to half again your limit (41–60 kg at the base 40) | **Burdened** |") ? "yes" : "no", "yes");
+}
+section("fortieth sweep: every creature tactic is played, and a Disarm leaves the teeth");
+{
+  const tactics40 = fs.readFileSync(path.join(root, "module/creature-tactics.mjs"), "utf8");
+  const ritualsDoc40 = fs.readFileSync(path.join(root, "../../rules/rituals-v0.4.md"), "utf8");
+  /* 1-3. The examples, the critical face and the icon table say what is there. */
+  check("the active examples are slates that exist and are active",
+    ["Steady", "Boots of the Long Step", "Marked Arrowhead"].filter(n =>
+      [...content.FEATURES, ...content.ITEMS].some(x => x.name === n && x.active)).length
+      + (coreRules.includes("*Steady*, *Boots of the Long Step*, *Marked Arrowhead* |") ? 1 : 0), 4);
+  check("Thrown Off takes their own Block, and no Berserker blocks an icon",
+    [coreRules.includes("**Off-Balance** &mdash; their own Block counts **0**"),
+      /\| \*\*Berserker\*\* \(feature\)/.test(coreRules)].join(","), "true,false");
+  /* 4. A Disarm passes natural weapons over, and lands nothing when there is nothing else. */
+  check("a Disarm never takes a natural weapon",
+    [/&& \(i\.system\.verbs\?\.strike\?\.value \?\? null\) !== null && !itemMeets\(i, \{ tag: "natural" \}\)\) \?\? null;/.test(resolveSource),
+      /if \(landed\?\.key === "disarmed" && !disarmable\(target\)\) \{/.test(resolveSource),
+      !/Nothing disarms anybody yet/.test(coreRules)].join(","), "true,true,true");
+  /* 5. Carried creature gear is not natural. */
+  check("the carried creature gear is not natural",
+    ["Goblin Shield", "Goblin Fetish", "Mole Pick", "Dark Lantern"].filter(n =>
+      (content.NPC_GEAR.find(i => i.name === n)?.tags ?? ["natural"]).includes("natural")).join(", ") || "none", "none");
+  /* 6. The five tactics about where a creature goes. */
+  check("Bodyguard and Sniper are creature reactions, paid from the budget",
+    [/key === "bodyguard" && \(actor\.system\.tactics \?\? \[\]\)\.includes\("bodyguard"\)/.test(resolveSource),
+      /key === "sidestep" && \(actor\.system\.tactics \?\? \[\]\)\.includes\("sniper"\)/.test(resolveSource)].join(","), "true,true");
+  check("Skirmisher, Commander and Cowardly are steps the engine takes",
+    [/export async function skirmishStep/.test(tactics40), /export async function commanderOrders/.test(tactics40),
+      /export async function checkMorale/.test(tactics40), /export async function flee/.test(tactics40),
+      /tactics\.includes\("skirmisher"\)\) await skirmishStep\(actor\);/.test(traySource),
+      /if \(fleeing\(actor\)\) await flee\(actor\);\s*else await commanderOrders\(actor\);/.test(combatSource),
+      /await checkMorale\(actor\);/.test(combatSource)].join(","), "true,true,true,true,true,true,true");
+  check("and no tactic is left to the GM in the rules",
+    [/so the GM plays them/.test(coreRules), coreRules.includes("Foundry applies every tactic")].join(","), "false,true");
+  /* 7 and 8. A reaction spell's stamina, and the rest token. */
+  check("a reaction spell's price names the stamina, and a ritual's token is a rest token",
+    [coreRules.includes("It still costs **the card, its 1 stamina and the preparation**"),
+      coreRules.includes("everyone pays one **rest token** per missed sleep"),
+      ritualsDoc40.includes("everyone pays one **rest token** per missed sleep"),
+      /pays one token per missed sleep|restores one token if/.test(coreRules + ritualsDoc40)].join(","),
+    "true,true,true,false");
 }
 
 section("bonus groups at a glance, and the Items in folders");
@@ -30815,7 +30858,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
 /* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
 /* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
-check("files this suite greps by name", readFiles.size, 150); /* 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+check("files this suite greps by name", readFiles.size, 152); /* 152 on 2026-12-27: the fortieth sweep's `tactics40` and `ritualsDoc40`. 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -31130,6 +31173,11 @@ check("greps a second printer could answer",
  * the sentence does not carry one.
  */
 const absentGreps = [
+  /* 173 to 175 on 2026-12-27: the fortieth sweep. No Berserker in the icon table, no rule left
+   * waiting for a Disarm, and no creature tactic left to the GM. */
+  String.raw`Thrown Off takes their own Block, and no Berserker blocks an icon :: \| \*\*Berserker\*\* \(feature\)`,
+  String.raw`a Disarm never takes a natural weapon :: Nothing disarms anybody yet`,
+  String.raw`and no tactic is left to the GM in the rules :: so the GM plays them`,
   /* 167 to 172 on 2026-12-27: the thirty-ninth sweep. No boon shaken off, no Compulsion held in
    * reserve, no death refusal left to the GM, and no count of tactics, appliers or hindrances. */
   String.raw`and the rules say so in both tables :: \*\*Shake Off\*\*, if (you wanted to|a man would rather not be led)`,
@@ -31405,8 +31453,8 @@ const absentGreps = [
 /* 154 on 2026-12-31: no title says "none" where it means No Tactic. 155: and no reaction is silenced. */
 /* 159 on 2026-12-27: Blocks add, and a reaction reads the best item. */
 /* 163 on 2026-12-27: the thirty-seventh sweep. */
-/* 166 on 2026-12-27: the thirty-eighth sweep. 172: the thirty-ninth. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 172);
+/* 166 on 2026-12-27: the thirty-eighth sweep. 172: the thirty-ninth. 175: the fortieth. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 175);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);
