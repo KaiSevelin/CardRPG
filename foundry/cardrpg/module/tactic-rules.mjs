@@ -87,13 +87,20 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
     if (hasRule(actor, "longOdds") && adjacentEnemies(actor).length >= 2) {
       out.advantage.push(`${say("longOdds")}: two or more enemies beside you`);
     }
+    /* [RULED 2026-12-31] Forward Only: the Berserker's Strikes draw with advantage. */
+    if (hasRule(actor, "forwardOnly") && verb === "strike") {
+      out.advantage.push(`${say("forwardOnly")}: the Berserker holds nothing back`);
+    }
     if (hasRule(actor, "pastCaring") && verb === "strike" && halfOrLess(actor)) {
       out.advantage.push(`${say("pastCaring")}: at half Health or less`);
     }
     if (hasRule(actor, "ranging") && ranged && !movedThisTurn(actor)) out.ignoresCover = say("ranging");
     if (hasRule(actor, "noShelter") && cast) out.ignoresCover = say("noShelter");
 
-    /* The target's. */
+    /* The target's. Forward Only: every attack on a Berserker draws with advantage. */
+    if (hasRule(target, "forwardOnly")) {
+      out.advantage.push(`${say("forwardOnly")}: ${target.name} holds nothing back`);
+    }
     if (hasRule(target, "oneAtATime")) {
       const close = adjacentEnemies(target);
       if (close.length === 1 && close[0] === actor) out.disadvantage.push(`${say("oneAtATime")}: the only enemy beside ${target.name}`);
@@ -232,8 +239,11 @@ export function silenced(reactor, opponent) {
   return "";
 }
 
-/** Why this Strike cannot be answered by a reaction, or "". */
-export function unanswerable(actor, target) {
+/**
+ * **[RULED 2026-12-31] Why every reaction answering this Strike reduces half as much, or "".** The
+ * Charge and The Drum Does Not Stop used to forbid an answer; a modifier replaced the wall.
+ */
+export function bluntedReactions(actor, target) {
   if (!actor || !target) return "";
   const path = pathThisTurn(actor);
   if (hasRule(actor, "charge") && path?.straight && (path.length ?? 0) >= 3) {
@@ -289,10 +299,6 @@ function rooted(who) {
 /** Why this condition does not land on this figure right now, or "". */
 export function keepsOff(target, key) {
   if (!target || !key) return "";
-  if (hasRule(target, "forwardOnly") && (key === "dazed" || key === "compelled")
-      && adjacentEnemies(target).length >= 2) {
-    return `${ruleName("forwardOnly")}: two or more enemies beside them`;
-  }
   if (hasRule(target, "aloneUnafraid") && key === "compelled" && !within(alliesOf(target), target, 2).length) {
     return `${ruleName("aloneUnafraid")}: no ally within 2`;
   }

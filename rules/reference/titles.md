@@ -62,8 +62,8 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Ironclad** | Deck shape | weight | Nothing Gets Through | **Immovable.** Forced movement never moves you. |
 | **Artillerist** | Position | ground | Ranging Shot | **Ranging.** If you did not Move this turn, your ranged attacks ignore cover. |
 | **Tactician** | Support | halves | On My Call | **The Call.** At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. |
-| **Knight** | Position | gear you can lose | The Lance | **The Charge.** If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. |
-| **Berserker** | Deck shape | Spent | Red Mist | **Forward Only.** You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. |
+| **Knight** | Position | gear you can lose | The Lance | **The Charge.** If you moved 3 or more squares in a straight line this turn, every reaction that answers your Strike reduces half as much. |
+| **Berserker** | Deck shape | Spent | Red Mist | **Forward Only.** Your Strikes draw fate with advantage, and so does every attack against you. |
 | **Musketeer** | Preparation | range | Loaded Before the Bell | **The Firing Step.** Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | Control | a weapon's value | Get a Grip | **The Alley.** While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
 | **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. |
@@ -100,11 +100,11 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Knight** -- ***The Lance*** (card): Move 3, then Strike (needs the mount) (advantage once you have Moved 2 this turn) · Move 1 · ⚡ Counter
 
-**One charge, unanswerable.** A run and a Strike on the same half, advantage for the run-up, and *The Charge* means no reaction may answer the blow at the end of a straight run. It spends **gear you can lose**: the lance and the horse are both items, the Signature needs the mount, and a straight line is not always available.
+**One charge, hard to turn.** A run and a Strike on the same half, advantage for the run-up, and *The Charge* halves what every reaction takes off the blow at the end of a straight run. It spends **gear you can lose**: the lance and the horse are both items, the Signature needs the mount, and a straight line is not always available.
 
 **Berserker** -- ***Red Mist*** (card): Strike (then draw back up to your action hand size). Spent · Move 1 · ⚡ Counter
 
-**A deck that burns itself for cards.** *Red Mist* Spends the card and refills your hand to full at once, so you trade deck size for tempo in the middle of a fight, and *Forward Only* means you cannot be Dazed or Compelled while more than one enemy is on you. It spends **Spent**, and you may never move away from the nearest enemy.
+**A deck that burns itself for cards.** *Red Mist* Spends the card and refills your hand to full at once, so you trade deck size for tempo in the middle of a fight, and *Forward Only* gives your Strikes advantage. It spends **Spent**, and every attack against you has advantage too.
 
 **Musketeer** -- ***Loaded Before the Bell*** (feature): Your first Strike of each fight with a reload weapon is +2.
 
@@ -147,13 +147,13 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | Title | Leans on | Spends | Signature | Tactic |
 |---|---|---|---|---|
 | **Thief** | Control | a slot kept free | The Opening | **Never Where You Looked.** When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. |
-| **Scout** | Support | being alone | Point Man | **Furthest Forward.** In a fight's first round you act before every enemy. |
+| **Scout** | Support | being alone | Point Man | **Furthest Forward.** In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side was caught. |
 | **Duellist** | Reactions | halves | Named | **One at a Time.** While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against any enemy that is adjacent to one of your allies. |
-| **Cutpurse** | Position | a slot kept free | Up the Sleeve | none |
+| **Cutpurse** | Position | a slot kept free | Up the Sleeve | No Tactic |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
-| **Trapmaker** | Preparation | a turn spent early | Set | none |
+| **Trapmaker** | Preparation | a turn spent early | Set | No Tactic; the skill tag Trapcraft |
 | **Acrobat** | Position | weight | Over and Past | **Never Cornered.** Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
 | **Bard** | Reactions | someone else's turn | Needle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | Deck shape | the fate deck | Double or Nothing | **The Long Odds.** While two or more enemies are adjacent to you, you draw fate with advantage. |
@@ -183,7 +183,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Burglar** -- ***The Kit*** (feature): You may never put it down. Gain +2 Shadow on physical obstacles.
 
-**Through the window.** *The Kit* adds to Shadow on physical obstacles, and *Through the Window* takes difficult ground and blocking figures out of your way, so no building keeps you out and no terrain slows you. It spends **weight** -- the kit may never be put down -- and none of it is damage.
+**Through the window.** *The Kit* adds to Shadow on physical obstacles, and *Through the Window* ignores difficult ground and lets you through a square with an obstacle even when an enemy holds it, so walls and rubble slow you less than anyone. It spends **weight** -- the kit may never be put down -- and none of it is damage.
 
 **Archer** -- ***Loose and Step*** (card): Strike (needs a Ranged item), then Move 1 · Move 1 · ⚡ Sidestep
 
@@ -245,10 +245,10 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Blood Magic** | Tempo | your own Health | Blood Price | **Your Own Blood Is Nearest.** You never take disadvantage for casting with an enemy adjacent. |
 | **Elemental Magic** | Position | reagents | Wall of the Sphere | **The Sphere Holds.** Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | Preparation | a pact | The Bargain | **Something Is Always Listening.** An enemy within 6 of you is never Invisible to you. |
-| **Necromancy** | Preparation | a bound Taint | Call the Unquiet | none |
+| **Necromancy** | Preparation | a bound Taint | Call the Unquiet | No Tactic |
 | **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. |
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
-| **Poison** | Control | Focus | Wither | none |
+| **Poison** | Control | Focus | Wither | No Tactic |
 | **Shadow Magic** | Position | a Wild until you sleep | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
 | **Ward Magic** | Reactions | Spent | Unmake | **The Standing Guard.** Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. |
 | **Household Magic** | Support | a place you know | Hearth and Home | **The House Helps.** Indoors you ignore difficult ground, and you know where every door is before you see it. |
@@ -343,7 +343,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
 | **The First** | Deck shape | spell slots | The Long Night | **What Is Left.** At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
 | **Sessyfyn** | Support | the fate deck | The Tide Knows | **The Tide Comes In.** At the start of each round, move any one willing ally 1 square. |
-| **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** You may never play a Defend or Block half, nor a Block or Parry reaction -- and your Strike against an enemy you moved toward this turn cannot be answered by a reaction. |
+| **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** Every reaction that answers a hit on you reduces half as much -- and so does every reaction that answers your Strike against an enemy you moved toward this turn. |
 | **Fagar** | Control | Spent | The Borrowed Face | **Nobody Remembers Your Face.** The first enemy to attack you each fight draws fate with disadvantage. |
 | **Vulpet** | Preparation | an ally | The Outcast's Due | **Alone and Unafraid.** While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | Support | a turn spent early | Out of Barren Ground | **Roots.** A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. |
@@ -379,7 +379,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Valtor** -- ***The Drum*** (spell): strength 1 · your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms.
 
-**Forward, and nothing else.** *The Drum* puts a large bonus on your next Strike this turn, and *The Drum Does Not Stop* makes a Strike after a step toward the enemy unanswerable by any reaction. It spends **Burn**, and the Tactic forbids you to **Defend at all**: there is no version of this build that holds ground.
+**Forward, and nothing else.** *The Drum* puts a large bonus on your next Strike this turn, and *The Drum Does Not Stop* halves every reaction against a Strike after a step toward the enemy. It spends **Burn**, and the Tactic halves your own reactions too: this build does not hold ground.
 
 **Fagar** -- ***The Borrowed Face*** (spell): strength 3 · At range 3 (one enemy) · one enemy spends this round attacking its own ally. It works once, which is the god.
 

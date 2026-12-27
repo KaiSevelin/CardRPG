@@ -10868,9 +10868,10 @@ async function probes(page) {
           ["chat says Steady held", said, true],
           ["and Steady is spent for the fight", drained, true],
           ["the next Dazed lands", nextDazes, true],
-          ["Valtor's priest carries no guard", priest.system.noGuard, true],
-          ["a Defend or Block half is blocked", icons.has(CONFIG.CARDRPG?.verbs?.defend?.icon ?? "shield-reflect"), true],
-          ["and Block and Parry are taken", ["block", "parry"].every(k => reactions.has(k)), true]
+          /* [RULED 2026-12-31] No Tactic forbids a reaction: Valtor's priest keeps a guard, at half. */
+          ["Valtor's priest carries the Drum", (priest.system.tacticRules ?? []).includes("drum"), true],
+          ["a Defend or Block half is not blocked", icons.has(CONFIG.CARDRPG?.verbs?.defend?.icon ?? "shield-reflect"), false],
+          ["nor are Block and Parry", ["block", "parry"].some(k => reactions.has(k)), false]
         ];
       } finally {
         for (const who of [hero, priest]) {
@@ -10958,6 +10959,63 @@ async function probes(page) {
         const gone = tokens.filter(t => scene.tokens.has(t.id)).map(t => t.id);
         if (gone.length) await scene.deleteEmbeddedDocuments("Token", gone);
         for (const who of [glad, plain, thief, rival, brute]) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-31] A modifier against reactions, never a wall.** A Gladiator sworn to Valtor
+   * still parries the adjacent enemy's hit, and chat says the Drum halves what the Parry takes off.
+   */
+  await probe("a Gladiator sworn to Valtor still parries, at half", async () => {
+    return page.evaluate(async () => {
+      const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const api = foundry.applications.api.DialogV2;
+      const wait = api.wait;
+      api.wait = async () => null;
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const priest = await LIVE.copyActor(LIVE.hero, "Drum probe");
+      const rival = await LIVE.copyActor(LIVE.hero, "Drum rival");
+      await priest.update({ "system.nodes": [...new Set([...reach("strength.gladiator"), ...reach("faith.valtor")])] });
+      const at = (who, x, y) => who.getTokenDocument({ x: x * size, y: y * size, actorLink: true }).then(t => t.toObject());
+      const tokens = await LIVE.createInOrder("actorId", scene, "Token", [await at(priest, 20, 10), await at(rival, 21, 11)]);
+      try {
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const kit = async (who, name) => {
+          const d = pack.find(i => i.name === name).toObject();
+          delete d._id;
+          const [made] = await who.createEmbeddedDocuments("Item", [d]);
+          await made.update({ "system.equipped": true, "system.equippedTo": "hands" });
+          return made;
+        };
+        const sword = await kit(rival, "Dagger");
+        await kit(priest, "Longsword");
+        await LIVE.deckOf(priest, "actionHand").createEmbeddedDocuments("Card", [{ name: "Probe Parry",
+          type: "action", system: { reaction: "parry" } }]);
+        await priest.update({ "system.stamina.value": 5, "system.health.value": priest.system.health.max });
+        await new Promise(r => setTimeout(r, 300));
+        const hits = game.messages.size;
+        await LIVE.plainFateFirst(rival);
+        await resolveAttack(rival, { verb: "strike", item: rival.items.get(sword.id), targets: [priest] });
+        const lines = game.messages.contents.slice(hits)
+          .map(m => (m.content ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
+        return [
+          ["the priest holds both titles' rules", ["anyHitReacts", "drum"].map(k => k === "drum"
+            ? (priest.system.tacticRules ?? []).includes(k) : !!priest.system[k]).join(","), "true,true"],
+          ["the Parry still answers the hit", lines.some(l => l.includes(`damage to ${priest.name}`) && l.includes("Probe Parry spent")), true],
+          ["and chat says the Drum halves it", lines.some(l => l.includes("reduces half as much") && l.includes("The Drum Does Not Stop")), true]
+        ];
+      } finally {
+        api.wait = wait;
+        const gone = tokens.filter(t => scene.tokens.has(t.id)).map(t => t.id);
+        if (gone.length) await scene.deleteEmbeddedDocuments("Token", gone);
+        for (const who of [priest, rival]) {
           for (const stack of LIVE.allStacks(who)) await stack.delete();
           await who.delete();
         }
@@ -11087,13 +11145,13 @@ async function probes(page) {
 
   /*
    * **[RULED 2026-12-30] The Tactics the engine plays: who stays put, and what stays off.** The
-   * Infantry's line holds against a shove, a Berserker between two enemies is not Dazed, a
+   * Infantry's line holds against a shove, a Berserker strikes and is struck with advantage, a
    * Flagellant at half Health is neither Compelled nor slow to strike, a demonologist's condition
    * stays on the creature that tries to shake it, a Musketeer may Strike the goblin beside them
    * (ruled 2026-12-31: the ban went),
-   * and a Knight who came three squares straight is answered by nobody.
+   * and every reaction answering a Knight who came three squares straight reduces half as much.
    */
-  await probe("Tactics hold the line, keep conditions off, and refuse or silence a Strike", async () => {
+  await probe("Tactics hold the line, keep conditions off, and blunt or permit a Strike", async () => {
     return page.evaluate(async () => {
       const resolve = await import("/systems/cardrpg/module/resolve.mjs");
       const rules = await import("/systems/cardrpg/module/tactic-rules.mjs");
@@ -11140,8 +11198,8 @@ async function probes(page) {
 
         const shove = await resolve.forceMove(g[0], infantry, 1);
         const shoveMate = await resolve.forceMove(g[0], mate, 1);
-        await resolve.resolveCondition(g[1], { step: { condition: "dazed", duration: 1 }, target: berserker });
-        const dazed = berserker.system.activeConditions.some(c => c.key === "dazed");
+        const hitsHard = resolve.advantageFor(berserker, g[1], { verb: "strike" });
+        const struck = resolve.advantageFor(g[1], berserker, { verb: "strike" });
         await flagellant.update({ "system.health.value": Math.floor(flagellant.system.health.max / 2) });
         await resolve.resolveCondition(g[3], { step: { condition: "compelled", duration: 1 }, target: flagellant });
         const compelled = flagellant.system.activeConditions.some(c => c.key === "compelled");
@@ -11155,18 +11213,19 @@ async function probes(page) {
 
         const kdoc = knight.getActiveTokens()[0].document;
         await notePath(knight, { x: kdoc.x - 3 * size, y: kdoc.y }, { x: kdoc.x, y: kdoc.y });
-        const charge = rules.unanswerable(knight, g[6]);
+        const charge = rules.bluntedReactions(knight, g[6]);
         await notePath(knight, { x: kdoc.x, y: kdoc.y }, { x: kdoc.x, y: kdoc.y + size });
-        const kinked = rules.unanswerable(knight, g[6]);
+        const kinked = rules.bluntedReactions(knight, g[6]);
         return [
           ["a shove does not move the Infantry beside an ally", `${shove?.moved} ${/The Line/.test(shove?.why ?? "")}`, "0 true"],
           ["nor the ally beside them", `${shoveMate?.moved} ${/The Line/.test(shoveMate?.why ?? "")}`, "0 true"],
-          ["a Berserker between two enemies is not Dazed", dazed, false],
+          ["a Berserker strikes with advantage", `${hitsHard.mode} ${hitsHard.reasons.some(r => r.includes("Forward Only"))}`, "1 true"],
+          ["and is struck with advantage", `${struck.mode} ${struck.reasons.some(r => r.includes("Forward Only"))}`, "1 true"],
           ["a Flagellant at half Health is not Compelled", compelled, false],
           ["and strikes with advantage", `${fury.mode} ${fury.reasons.some(r => r.includes("Past Caring"))}`, "1 true"],
           ["a creature cannot shake the demonologist's condition", `${shaken} ${kept}`, "null true"],
           ["a Musketeer may Strike an adjacent enemy", refused, ""],
-          ["a Knight who came three squares straight is answered by nobody", /The Charge/.test(charge), true],
+          ["every reaction to a Knight who came three squares straight is halved", /The Charge/.test(charge), true],
           ["and one who turned aside is", kinked, ""]
         ];
       } finally {

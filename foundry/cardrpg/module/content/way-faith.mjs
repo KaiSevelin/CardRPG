@@ -1114,9 +1114,10 @@ export const FAITH_TACTICS = {
   "The Tide Comes In":
     "At the start of each round, move any one willing ally 1 square.",
   "The Drum Does Not Stop":
-    /* [RULED 2026-12-29] No guard at all, and the engine enforces it (`noGuard`). */
-    "You may never play a Defend or Block half, nor a Block or Parry reaction -- and your Strike "
-    + "against an enemy you moved toward this turn cannot be answered by a reaction.",
+    /* [RULED 2026-12-29] No guard at all. [RULED 2026-12-31] A modifier now, both ways: the drummer's
+     * own reactions and the reactions against the drummer's advance reduce half as much. */
+    "Every reaction that answers a hit on you reduces half as much -- and so does every reaction "
+    + "that answers your Strike against an enemy you moved toward this turn.",
   "Nobody Remembers Your Face":
     "The first enemy to attack you each fight draws fate with disadvantage.",
   "Alone and Unafraid":

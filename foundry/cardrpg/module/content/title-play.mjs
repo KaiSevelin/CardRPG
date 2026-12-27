@@ -69,15 +69,15 @@ export const TITLE_PLAY = [
       + "*The Call* hands advantage to whoever reaches the square you named. It spends "
       + "**halves**, and every point of it lands on somebody else: solo it is nothing." },
   { title: "Knight",
-    text: "**One charge, unanswerable.** A run and a Strike on the same half, advantage for the "
-      + "run-up, and *The Charge* means no reaction may answer the blow at the end of a "
+    text: "**One charge, hard to turn.** A run and a Strike on the same half, advantage for the "
+      + "run-up, and *The Charge* halves what every reaction takes off the blow at the end of a "
       + "straight run. It spends **gear you can lose**: the lance and the horse are both items, "
       + "the Signature needs the mount, and a straight line is not always available." },
   { title: "Berserker",
     text: "**A deck that burns itself for cards.** *Red Mist* Spends the card and refills your "
       + "hand to full at once, so you trade deck size for tempo in the middle of a fight, and "
-      + "*Forward Only* means you cannot be Dazed or Compelled while more than one enemy is on "
-      + "you. It spends **Spent**, and you may never move away from the nearest enemy." },
+      + "*Forward Only* gives your Strikes advantage. It spends **Spent**, and every attack "
+      + "against you has advantage too." },
   { title: "Musketeer",
     text: "**The first shot of the fight.** Your first shot of each fight with a reload weapon "
       + "hits harder, and *The Firing Step* removes the penalty other shooters take with an "
@@ -125,8 +125,8 @@ export const TITLE_PLAY = [
       + "for it." },
   { title: "Burglar",
     text: "**Through the window.** *The Kit* adds to Shadow on physical obstacles, and *Through "
-      + "the Window* takes difficult ground and blocking figures out of your way, so no "
-      + "building keeps you out and no terrain slows you. It spends **weight** -- the kit may "
+      + "the Window* ignores difficult ground and lets you through a square with an obstacle "
+      + "even when an enemy holds it, so walls and rubble slow you less than anyone. It spends **weight** -- the kit may "
       + "never be put down -- and none of it is damage." },
   { title: "Archer",
     text: "**Shoot, then step.** The Signature fires and moves on the same half, and *Overwatch* "
@@ -256,9 +256,9 @@ export const TITLE_PLAY = [
       + "what you hand out comes off your own draws." },
   { title: "Valtor",
     text: "**Forward, and nothing else.** *The Drum* puts a large bonus on your next Strike this "
-      + "turn, and *The Drum Does Not Stop* makes a Strike after a step toward the enemy "
-      + "unanswerable by any reaction. It spends **Burn**, and the Tactic forbids you to "
-      + "**Defend at all**: there is no version of this build that holds ground." },
+      + "turn, and *The Drum Does Not Stop* halves every reaction against a Strike after a "
+      + "step toward the enemy. It spends **Burn**, and the Tactic halves your own reactions "
+      + "too: this build does not hold ground." },
   { title: "Fagar",
     text: "**One turn, stolen.** *The Borrowed Face* spends the card to make an enemy use its "
       + "whole round attacking its own ally, and *Nobody Remembers Your Face* gives the first "

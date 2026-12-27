@@ -689,7 +689,6 @@ export function grantsOf(owned) {
      * Off-Balance) and The Drum Does Not Stop (no Defend half, no Block, no Parry). */
     anyHitReacts: false,
     missOpens: false,
-    noGuard: false,
     /* The sources a character has been offered a choice from, which is not the same as what they
      * chose: the spell itself is a document and is counted by the book, not by this. */
     choices: [],
@@ -764,7 +763,6 @@ function setAside(out, g) {
   if (g.pointBlank) out.pointBlank = true;
   if (g.anyHitReacts) out.anyHitReacts = true;
   if (g.missOpens) out.missOpens = true;
-  if (g.noGuard) out.noGuard = true;
   if (g.seesInvisible) out.seesInvisible = Math.max(out.seesInvisible, g.seesInvisible);
   for (const key of [g.immune ?? []].flat()) {
     if (!out.immune.includes(key)) out.immune.push(key);

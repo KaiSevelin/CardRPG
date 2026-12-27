@@ -498,12 +498,13 @@ export const STRENGTH_TACTICS = {
     + "advantage on their next action.",
   "No Second Thought":
     "When an enemy drops to 0 Health from your Strike, Move 1 at once.",
+  /* [RULED 2026-12-31] A modifier, not a wall: the blow is answered, and answered badly. */
   "The Charge":
-    "If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by "
-    + "a reaction.",
+    "If you moved 3 or more squares in a straight line this turn, every reaction that answers your "
+    + "Strike reduces half as much.",
+  /* [RULED 2026-12-31] More damage, less protection, and nothing else. */
   "Forward Only":
-    "You may never move away from the nearest enemy -- and while two or more enemies are adjacent "
-    + "to you, you cannot be Dazed or Compelled.",
+    "Your Strikes draw fate with advantage, and so does every attack against you.",
   "The Firing Step":
     "Your ranged attacks never take the ranged-in-melee penalty.",
   "The Crowd Wants Blood":

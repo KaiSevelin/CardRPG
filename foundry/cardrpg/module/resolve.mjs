@@ -65,7 +65,7 @@ import { isMounted } from "./mount-link.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
 import {
   attackTactics, castsInMelee, cannotTarget, sparedByOwnBlast, noteAttacked, conditionSaveTactics,
-  silenced, unanswerable, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly, hasRule, ruleName, cupBearer,
+  silenced, bluntedReactions, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly, hasRule, ruleName, cupBearer,
   steadyMind
 } from "./tactic-rules.mjs";
 /* Re-exported so a probe that holds the resolver holds these too. */
@@ -5272,13 +5272,10 @@ export async function resolveAttack(actor, {
      * Nobody has to step in front of a blow that is no longer arriving.
      */
     const sent = missed ? null : await deflectHit(actor, target, against(target).incoming);
-    /* [BUILT 2026-12-30] The Charge and The Drum Does Not Stop: nobody answers this Strike. */
-    const unanswered = verb === "strike" ? unanswerable(actor, target) : "";
-    if (unanswered && !missed) {
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="cardrpg"><p>No reaction answers it: <em>${unanswered}</em>.</p></div>` });
-    }
-    const guard = (missed || sent || unanswered) ? null
+    /* [RULED 2026-12-31] The Charge and The Drum Does Not Stop: every reaction answering this
+     * Strike reduces half as much. A modifier, not a wall, so the Bodyguard may still step in. */
+    const blunted = verb === "strike" && !missed ? bluntedReactions(actor, target) : "";
+    const guard = (missed || sent) ? null
       : await redirectHit(actor, target, against(target).incoming);
     const taker = sent?.actor ?? guard?.actor ?? target;
     if (!missed && when?.allyMove && taker.system.health.value > 0
@@ -5297,7 +5294,7 @@ export async function resolveAttack(actor, {
      * would turn it sideways for nothing and the player would never learn why. Parry is left
      * alone on purpose -- this ignores Block, and a Parry is not a Block.
      */
-    const answers = unanswered ? [] : reactionsFor(taker, "hit", { melee: !ranged, attacker: actor })
+    const answers = reactionsFor(taker, "hit", { melee: !ranged, attacker: actor })
       .filter(option => !(rounded && option.key === "block"));
     const chosen = (missed || guard?.actor)
       ? []
@@ -5309,9 +5306,18 @@ export async function resolveAttack(actor, {
       const paid = await spendReaction(taker, option);
       if (paid) spent.push(paid);
     }
-    const reduced = spent.filter(r => r.key !== "use").reduce((sum, r) => sum + (r.reduce ?? 0), 0);
+    /* And the drummer's own guard: a Valtor priest's reactions reduce half as much as well. */
+    const halving = [blunted, hasRule(taker, "drum") ? `${ruleName("drum")}: ${taker.name} keeps no guard` : ""]
+      .filter(Boolean);
+    const halve = n => halving.length ? Math.floor(n / 2) : n;
+    const reduced = halve(spent.filter(r => r.key !== "use").reduce((sum, r) => sum + (r.reduce ?? 0), 0));
+    if (halving.length && (spent.some(r => r.key !== "use") || guard?.actor)) {
+      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<div class="cardrpg"><p>Every reaction that answers it reduces half as much: `
+          + `<em>${halving.join("; ")}</em>.</p></div>` });
+    }
 
-    const damage = Math.max(0, incoming - (guard?.actor ? (guard.reduce ?? 0) : reduced));
+    const damage = Math.max(0, incoming - (guard?.actor ? halve(guard.reduce ?? 0) : reduced));
 
     // A Defend secondary or reaction covers one attack, so it is spent whatever it stopped; a
     // primary holds until the start of the defender's next turn and is cleared there instead.
@@ -6706,7 +6712,7 @@ export async function resolveCondition(actor, {
     });
     return null;
   }
-  /* [BUILT 2026-12-30] Forward Only, Alone and Unafraid, Past Caring: kept off while they hold. */
+  /* [BUILT 2026-12-30] Alone and Unafraid, Past Caring: kept off while they hold. */
   const shrugged = keepsOff(target, key);
   if (shrugged) {
     if (announce) await ChatMessage.create({

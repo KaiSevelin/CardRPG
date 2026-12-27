@@ -2285,7 +2285,7 @@ export const NODES = [
     obedienceRule: "miracleBurn",
     grants: { slotLimit: 1, spell: "The Drum" },
     /* [RULED 2026-12-29] No Defend half, no Block, no Parry. */
-    tacticGrants: { noGuard: true, rules: ["drum"] },
+    tacticGrants: { rules: ["drum"] },
     lore:
       "The drum. Valtor is the Five's war god and the only one whose worship is audible from the "
       + "next valley.\n\nThe resource is **Burn**, spent in a rhythm rather than a burst, and the "

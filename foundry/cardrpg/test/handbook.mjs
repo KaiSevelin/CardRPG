@@ -1176,9 +1176,10 @@ function titleChapter() {
     }
     out.push("| Title | Leans on | Spends | Signature | Tactic |", "|---|---|---|---|---|");
     for (const n of ts) {
+      /* [RULED 2026-12-31] A title with no Tactic says so, and names the skill tag it has instead. */
       const tactic = n.tactic
         ? `**${n.tactic}.** ${cell(ALL_TACTICS[n.tactic] ?? "")}`
-        : "none";
+        : n.grants?.skillTag ? `No Tactic; the skill tag ${cell(n.grants.skillTag)}` : "No Tactic";
       out.push(`| **${n.title}** | ${n.axis} | ${cell(n.resource)} `
         + `| ${cell(n.signature ?? "none")} | ${tactic} |`);
     }

@@ -3679,7 +3679,7 @@ check("redirection resolves before reduction",
 /* Three steps now, and a Miss has to skip all three: deflect, redirect, reduce. */
 check("a Miss is answered by nothing",
   /const sent = missed \? null : await deflectHit/.test(attackBody)
-  && /const guard = \(missed \|\| sent \|\| unanswered\) \? null/.test(attackBody)
+  && /const guard = \(missed \|\| sent\) \? null/.test(attackBody)
   && /\(missed \|\| guard\?\.actor\)\s*\?\s*\[\]/.test(attackBody) ? "yes" : "no", "yes");
 /* And a deflect settles before a bodyguard: nobody steps in front of a blow going elsewhere. */
 check("a deflect resolves before a bodyguard",
@@ -3710,7 +3710,7 @@ check("and every card that reacted is named",
     .test(resolveSource) ? "yes" : "no", "yes");
 /* **They stack.**  **[RULED 2026-12-11]** Every reduction that answers a serious hit fires. */
 check("the reductions add up",
-  /const reduced = spent\.filter\(r => r\.key !== "use"\)\.reduce\(\(sum, r\) => sum \+ \(r\.reduce \?\? 0\), 0\);/
+  /const reduced = halve\(spent\.filter\(r => r\.key !== "use"\)\.reduce\(\(sum, r\) => sum \+ \(r\.reduce \?\? 0\), 0\)\);/
     .test(resolveSource) ? "yes" : "no", "yes");
 
 /*
@@ -9303,7 +9303,6 @@ const rewardKeys = {
   anyHitReacts: "A rule set aside (the serious hit)",
   rules: "A Tactic the engine plays by name (CARDRPG.tacticRules)",
   missOpens: "A rule set aside (a miss is only a miss)",
-  noGuard: "A rule set aside (your guard)",
   /* 2026-12-13: a reaction a Tactic hands over (the Archer's Overwatch), paid like any reaction. */
   reaction: "A reaction granted",
   /* Section 4's longest-open row, closed 2026-11-13. It deals into the SKILL deck, which is why
@@ -9387,7 +9386,7 @@ check("the rewards only one or two nodes grant",
   /* 2026-12-13: and the skill hand at two, the Way of Mind and Way of Faith nodes -- two on
    * purpose, since the cap is six and a character in both Ways is the one who reaches it. */
   /* 2026-12-27: Something Is Always Listening hears the Invisible, on one Tactic. */
-  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (a miss is only a miss) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the free hand) 2, A rule set aside (the ground) 1, A rule set aside (the serious hit) 1, A rule set aside (your guard) 1, Hand size 1, Skill hand size 2, Stamina 1");
+  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (a miss is only a miss) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the free hand) 2, A rule set aside (the ground) 1, A rule set aside (the serious hit) 1, Hand size 1, Skill hand size 2, Stamina 1");
   /* the free hand 2 on 2026-12-31: Vax and the Half-mage; Tattoo Magic keeps Silenced only. */
   /* the ground 1 on 2026-12-31: the Ironclad walks mud as anyone does; the Burglar alone sets it aside. */
 /*
@@ -18181,7 +18180,7 @@ section("thirtieth sweep: one bonus a group, and three Tactics the engine plays"
 
   const tacticOf = id => nodes.find(n => n.id === id)?.tacticGrants ?? {};
   check("three Tactics the engine plays, each off its own title",
-    [tacticOf("strength.gladiator").anyHitReacts, tacticOf("shade.thief").missOpens, tacticOf("faith.valtor").noGuard].join(","),
+    [tacticOf("strength.gladiator").anyHitReacts, tacticOf("shade.thief").missOpens, (tacticOf("faith.valtor").rules ?? []).includes("drum")].join(","),
     "true,true,true");
   check("the Gladiator's Parry and Block answer an adjacent enemy's every hit",
     [content.TACTICS?.["The Crowd Wants Blood"] ?? content.STRENGTH_TACTICS["The Crowd Wants Blood"],
@@ -18195,10 +18194,10 @@ section("thirtieth sweep: one bonus a group, and three Tactics the engine plays"
   check("a miss on the Thief, or nothing dealt, leaves the attacker Off-Balance",
     /if \(taker\.system\.missOpens && \(missed \|\| dealt === 0\) && actor && opposed\(actor, taker\)/.test(resolveSource)
       ? "yes" : "no", "yes");
-  check("a priest of Valtor keeps no guard",
-    [/if \(system\.noGuard\) for \(const key of \["block", "parry"\]\) blocked\.add\(key\);/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")),
-      /if \(this\.noGuard\) blocked\.add\(CARDRPG\.verbs\.defend\.icon\);/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")),
-      CARDRPG.verbs.defend.icon === CARDRPG.effects.block.icon].join(","), "true,true,true");
+  /* [RULED 2026-12-31] No Tactic forbids a reaction: a priest of Valtor still guards, at half. */
+  check("a priest of Valtor keeps a guard, and it reduces half as much",
+    [/noGuard/.test(fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")),
+      resolveSource.includes('hasRule(taker, "drum") ? `${ruleName("drum")}: ${taker.name} keeps no guard` : ""')].join(","), "false,true");
 
   /* [RULED 2026-12-31] Cover from figures is declared, so the half that named it read nothing. */
   check("the Shieldsworn's second half is a guard the engine can see",
@@ -18331,7 +18330,7 @@ section("thirty-second sweep: the Tactics the engine plays");
       text("Your Own Blood Is Nearest") === "You never take disadvantage for casting with an enemy adjacent.",
       text("The Still Point").startsWith("If you have not Moved since your last turn began,"),
       /* [RULED 2026-12-31] Furthest Forward is the first round now, and The Ground You Chose is gone. */
-      text("Furthest Forward") === "In a fight's first round you act before every enemy.",
+      text("Furthest Forward").startsWith("In a fight's first round you act before every enemy."),
       !("The Ground You Chose" in graph.ALL_TACTICS),
       text("Never Cornered").startsWith("Once a round, when you are attacked,"),
       /* 2026-12-31: Casts only, so Ranging is not inside it. */
@@ -18344,10 +18343,14 @@ section("thirty-second sweep: the Tactics the engine plays");
     inOrder(resolveSource, ["const tactics = attackTactics(actor, target, { ranged, area, cast, verb });",
       "const claim = readEdge(actor);", "if (advantage && tactics.cancels) {",
       'return { mode: 0, reasons: [...reasons, "advantage and disadvantage cancel"] };']), "in order");
-  check("a Strike nobody may answer skips the bodyguard and the target's reactions",
-    inOrder(resolveSource, ['const unanswered = verb === "strike" ? unanswerable(actor, target) : "";',
-      "const guard = (missed || sent || unanswered) ? null",
-      'const answers = unanswered ? [] : reactionsFor(taker, "hit", { melee: !ranged, attacker: actor })']), "in order");
+  /* [RULED 2026-12-31] A modifier against reactions, never a ban: the bodyguard and the target's
+   * own cards still fire, and every one of them reduces half as much. */
+  check("a blunted Strike halves the bodyguard and the target's reactions",
+    inOrder(resolveSource, ['const blunted = verb === "strike" && !missed ? bluntedReactions(actor, target) : "";',
+      "const guard = (missed || sent) ? null",
+      'const answers = reactionsFor(taker, "hit", { melee: !ranged, attacker: actor })',
+      "const halve = n => halving.length ? Math.floor(n / 2) : n;",
+      "const damage = Math.max(0, incoming - (guard?.actor ? halve(guard.reduce ?? 0) : reduced));"]), "in order");
   check("forced movement asks the Tactics after Immovable",
     inOrder(resolveSource, ["if (target.system?.immovable) return { moved: 0,", "const held = heldInPlace(target);",
       "await shoved.update({ x, y }, { cardrpgForced: true });"]), "in order");
@@ -18485,6 +18488,30 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
         rules.cupBearer(near, cup)?.name ?? "not their own cup"].join(","),
       "cup,none,own price,the priest's own,not their own cup");
 
+    /* [RULED 2026-12-31] Forward Only: more damage, less protection, so advantage both ways. */
+    const berserker = figure("berserker", "character", 500, 500, { rules: ["forwardOnly"] });
+    const ogre = figure("ogre", "npc", 600, 500);
+    lay(berserker, ogre);
+    check("Forward Only: the Berserker's Strike and every attack on the Berserker draw with advantage",
+      [rules.attackTactics(berserker, ogre, { verb: "strike" }).advantage.some(r => r.startsWith("Forward Only")),
+        rules.attackTactics(berserker, ogre, { verb: "cast", cast: true }).advantage.some(r => r.startsWith("Forward Only")),
+        rules.attackTactics(ogre, berserker, { ranged: true }).advantage.some(r => r.startsWith("Forward Only"))].join(","),
+      "true,false,true");
+
+    /* [RULED 2026-12-31] A modifier against reactions: The Charge and The Drum halve them. */
+    const knight = figure("knight", "character", 500, 500,
+      { rules: ["charge"], flags: { path: { turn: "f:undefined:undefined", straight: true, length: 3, start: { x: 200, y: 500 } } } });
+    const shortKnight = figure("short", "character", 500, 500,
+      { rules: ["charge"], flags: { path: { turn: "f:undefined:undefined", straight: true, length: 2, start: { x: 300, y: 500 } } } });
+    const drummer = figure("drummer", "character", 500, 500,
+      { rules: ["drum"], flags: { path: { turn: "f:undefined:undefined", straight: false, length: 2, start: { x: 300, y: 500 } } } });
+    const foe = figure("foe", "npc", 600, 500), behind = figure("behind", "npc", 200, 500);
+    lay(knight, shortKnight, drummer, foe, behind);
+    check("The Charge blunts reactions after 3 straight squares, The Drum after a step toward",
+      [rules.bluntedReactions(knight, foe).startsWith("The Charge"), rules.bluntedReactions(shortKnight, foe),
+        rules.bluntedReactions(drummer, foe).startsWith("The Drum Does Not Stop"),
+        rules.bluntedReactions(drummer, behind)].join(","), "true,,true,");
+
     const priest = figure("priest", "character", 500, 500,
       { rules: ["roots"], flags: { roots: { combat: "f", grown: [{ x: 500, y: 500 }] } } });
     lay(priest);
@@ -18526,7 +18553,7 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
   check("the reworded Tactics say what the engine plays",
     [said("The Door").startsWith("An enemy that begins its move adjacent to you ends that move as soon as it enters"),
       said("The Alley").includes("may not leave the squares adjacent to you except by forced movement"),
-      said("The Drum Does Not Stop").endsWith("your Strike against an enemy you moved toward this turn cannot be answered by a reaction."),
+      said("The Drum Does Not Stop").endsWith("your Strike against an enemy you moved toward this turn."),
       said("Roots") === "A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it.",
       /* 2026-12-31: The Dead Are Furniture is cut; The Cup Passes takes its place here. */
       said("The Cup Passes") === "Taint another figure would put on an ally adjacent to you comes to you instead."].join(","),
@@ -18596,6 +18623,46 @@ section("thirty-fourth sweep: Tactics that fit their titles");
  * other time. A Tactic every one of whose effects another Tactic already gives is a dead purchase,
  * and the check names it. A new Tactic must be entered here, or the first check fails.
  */
+/*
+ * **Thirty-fifth sweep, 2026-12-31.** Forward Only is simply more damage and less protection; The
+ * Charge and The Drum Does Not Stop halve reactions where they used to forbid them; a Scout acts
+ * first in a surprise round; and five lines of text say what the rules already did.
+ */
+section("thirty-fifth sweep: a modifier against reactions, never a wall");
+{
+  const tacticText = name => graph.ALL_TACTICS[name];
+  check("Forward Only is advantage both ways and nothing else",
+    [tacticText("Forward Only"), JSON.stringify(nodes.find(n => n.title === "Berserker")?.tacticGrants)].join(" | "),
+    'Your Strikes draw fate with advantage, and so does every attack against you. | {"rules":["forwardOnly"]}');
+  check("no Tactic says a reaction cannot answer",
+    Object.entries(graph.ALL_TACTICS).filter(([, t]) => /cannot be answered|no reaction/i.test(t)).map(([n]) => n).join(", ") || "none", "none");
+  check("The Charge and The Drum say half as much",
+    [tacticText("The Charge"), tacticText("The Drum Does Not Stop")].filter(t => !t.includes("reduces half as much")).length, 0);
+  check("the halving is said in chat, and a bodyguard's reduction is halved too",
+    inOrder(resolveSource, ["const halving = [blunted,", "const reduced = halve(",
+      "Every reaction that answers it reduces half as much", "guard?.actor ? halve(guard.reduce ?? 0) : reduced"]), "in order");
+  check("noGuard is gone from the engine",
+    ["module/graph.mjs", "module/data/actors.mjs", "module/resolve.mjs", "module/tactic-rules.mjs"]
+      .filter(f => /noGuard|unanswerable/.test(fs.readFileSync(path.join(root, f), "utf8"))).join(", ")
+      + (JSON.stringify(nodes).includes("noGuard") ? " nodes" : "") || "none", "none");
+  check("Furthest Forward takes the surprise round, whichever side was caught",
+    tacticText("Furthest Forward").endsWith("you act first in that round instead, whichever side was caught."), true);
+  check("the rules say initiative holds unless a Tactic changes it, and the Scout's surprise round",
+    [/The order then stays the same for the whole fight, unless a\s+Tactic changes it/.test(coreDoc),
+      coreDoc.includes("**A Scout acts first in a surprise round**, whichever side was caught, and that uses up *Furthest Forward*")].join(","),
+    "true,true");
+  check("Fear is not forced movement, and no Tactic forbids a reaction",
+    [coreDoc.includes("Fear is not forced movement."), wayDoc.includes("No Tactic forbids a reaction outright.")].join(","), "true,true");
+  check("the Handbook's Berserker, Thief and Valtor",
+    ["**Berserker** hits harder and is easier to hit.",
+      "**Thief** leaves an enemy who misses off balance and open to a blow.",
+      "**Valtor** blunts the guard on both sides of an unrelenting advance."]
+      .filter(line => !handbook.includes(line)).join(" | ") || "none", "none");
+  const titlesDoc = fs.readFileSync(path.join(root, "../../rules/reference/titles.md"), "utf8");
+  check("a title without a Tactic says so in the table",
+    [/\| none \|/.test(titlesDoc), titlesDoc.includes("| No Tactic; the skill tag Trapcraft |")].join(","), "false,true");
+}
+
 section("no Tactic sits wholly inside another");
 {
   const EFFECTS = {
@@ -18615,8 +18682,8 @@ section("no Tactic sits wholly inside another");
     "Ranging": ["ranged-ignores-cover@not-moved"],
     "The Call": ["ally-advantage@called-square"],
     "No Second Thought": ["free-move@dropped-enemy"],
-    "The Charge": ["unanswerable-strike@straight-charge"],
-    "Forward Only": ["never-retreat@always", "immune-dazed@two-enemies-beside", "immune-compelled@two-enemies-beside"],
+    "The Charge": ["halved-reactions@straight-charge"],
+    "Forward Only": ["strike-advantage@always", "advantage-on-you@always"],
     "The Firing Step": ["no-ranged-in-melee-penalty@always"],
     "The Crowd Wants Blood": ["reactions-on-any-hit@adjacent-attacker"],
     "The Alley": ["hold-enemy-beside@hands-empty"],
@@ -18636,7 +18703,7 @@ section("no Tactic sits wholly inside another");
     "No Shelter for the Guilty": ["cast-ignores-cover@always"],
     "Where the Air Goes": ["help-reaches@ally-in-sight"],
     "The Tide Comes In": ["move-ally@round-starts"],
-    "The Drum Does Not Stop": ["never-guard@always", "unanswerable-strike@moved-toward"],
+    "The Drum Does Not Stop": ["own-reactions-halved@always", "halved-reactions@moved-toward"],
     "Nobody Remembers Your Face": ["disadvantage-on-you@first-attacker"],
     "Alone and Unafraid": ["immune-compelled@alone", "disadvantage-on-you@alone"],
     "Roots": ["difficult-for-enemies@rooted", "immovable@rooted"],
@@ -21414,7 +21481,7 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
 /* **[2026-12-25] 30**: `immunities`, what an item in use keeps off you (the Immune condition). */
 /* 34 on 2026-12-29: anyHitReacts, missOpens and noGuard. 35 on 2026-12-30: tacticRules. */
-check("derived values on the character", assigned.length, 35); /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
+check("derived values on the character", assigned.length, 34); /* 34 again on 2026-12-31: noGuard is gone. */ /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -24432,7 +24499,7 @@ const grantKeys = Object.keys(graph.grantsOf(new Set([graph.ROOT])));
 /* **24 on 2026-12-13**: `reactions`, the Archer's Overwatch off the Tactic. */
 /* **25 the same day**: `skillHandSize`, the skill hand that levelling can raise. */
 /* 34 on 2026-12-29: anyHitReacts, missOpens and noGuard. 35 on 2026-12-30: rules. */
-check("keys the grants accumulator carries", grantKeys.length, 35); /* +2 on 2026-12-27: immune, pointBlank. +1 the same day: seesInvisible. */
+check("keys the grants accumulator carries", grantKeys.length, 34); /* 34 again on 2026-12-31: noGuard is gone. */ /* +2 on 2026-12-27: immune, pointBlank. +1 the same day: seesInvisible. */
 /* And the two that were added for it, which is the half of skill-rules 8 that a node can express:
  * an expertise asks the player which card to raise, a mastery is a number read off the owned set. */
 check("the two the skill side gained",
@@ -30201,7 +30268,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
 /* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
 /* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
-check("files this suite greps by name", readFiles.size, 134); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+check("files this suite greps by name", readFiles.size, 135); /* 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -30731,6 +30798,7 @@ const absentGreps = [
   String.raw`the handbook says every title is kept :: Your deepest title supplies the active Tactic.`,
   /* 2026-12-31: The Cup Passes asks nothing of a move. */
   String.raw`a shove is not the figure's own move :: passCup`,
+  String.raw`a title without a Tactic says so in the table :: \| none \|`,
 ].sort().join(" | ");
 /* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
  * combat.mjs. */
@@ -30762,7 +30830,8 @@ const absentGreps = [
 /* 148 on 2026-12-28: the twenty-eighth sweep. The Yellow's upkeep is not only on its own miracles. */
 /* 150 on 2026-12-29: the twenty-ninth sweep's two. */
 /* 152 on 2026-12-31: no deepest title in leveling or the Handbook. 153: and no cup passed on a move. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 153);
+/* 154 on 2026-12-31: no title says "none" where it means No Tactic. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 154);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

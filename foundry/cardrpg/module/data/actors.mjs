@@ -445,8 +445,6 @@ function blockedReactionsOf(system) {
     if (!usableEquipment(slate)) continue;
     for (const key of slate.system.blocksReactions ?? []) blocked.add(key);
   }
-  /* [RULED 2026-12-29] The Drum Does Not Stop: no guard at all. */
-  if (system.noGuard) for (const key of ["block", "parry"]) blocked.add(key);
   return blocked;
 }
 
@@ -830,10 +828,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.pointBlank = !!fromNodes.pointBlank;
     /* [RULED 2026-12-27] Something Is Always Listening: an Invisible enemy this near is targeted. */
     this.seesInvisible = fromNodes.seesInvisible ?? 0;
-    /* [RULED 2026-12-29] The Crowd Wants Blood, Never Where You Looked, The Drum Does Not Stop. */
+    /* [RULED 2026-12-29] The Crowd Wants Blood and Never Where You Looked. */
     this.anyHitReacts = !!fromNodes.anyHitReacts;
     this.missOpens = !!fromNodes.missOpens;
-    this.noGuard = !!fromNodes.noGuard;
     /* [BUILT 2026-12-30] The Tactics the engine plays by name, read in tactic-rules.mjs. */
     this.tacticRules = [...(fromNodes.rules ?? [])];
     /*
@@ -1025,8 +1022,6 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       if (this.exemptFrom?.has(c.key)) continue;
       for (const icon of CARDRPG.conditions[c.key]?.blocks ?? []) blocked.add(icon);
     }
-    /* [RULED 2026-12-29] The Drum Does Not Stop: a Defend half is never played. */
-    if (this.noGuard) blocked.add(CARDRPG.verbs.defend.icon);
     return blocked;
   }
 

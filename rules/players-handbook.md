@@ -250,7 +250,7 @@ Start as a **Warrior**. Where you stand can decide who gets home. Which person o
 - **Artillerist** chooses a position early and makes distant cover less useful.
 - **Tactician** marks the square where a companion could turn the fight.
 - **Knight** needs a clear lane to deliver a charge.
-- **Berserker** presses forward and thrives when surrounded.
+- **Berserker** hits harder and is easier to hit.
 - **Musketeer** keeps distant targets in reach even in a crowded fight.
 - **Street Fighter** uses empty hands to keep foes close.
 - **Bodyguard** follows a moving ally through the crowd.
@@ -259,7 +259,7 @@ Start as a **Warrior**. Where you stand can decide who gets home. Which person o
 
 Start as a **Shade**. A snapped rope, a moment of distraction and an open window can be worth a dozen allies.
 
-- **Thief** slips away from an enemy who misses.
+- **Thief** leaves an enemy who misses off balance and open to a blow.
 - **Scout** gets ahead of the company and acts before every enemy as a fight begins.
 - **Duellist** isolates one opponent to gain the upper hand.
 - **Assassin** exploits the distraction a nearby ally creates.
@@ -300,7 +300,7 @@ Start as **Sworn**. Read the obligations of a creed or order before you promise 
 - **Vax** rewards allies who close ranks and stand together.
 - **The First** lets the fallen finish the round on their feet.
 - **Sessyfyn** moves a willing ally with the rhythm of the tide.
-- **Valtor** trades defence for an unrelenting advance.
+- **Valtor** blunts the guard on both sides of an unrelenting advance.
 - **Fagar** lends a borrowed face that confuses the first attacker.
 - **Vulpet** protects an outcast when allies are far away.
 - **Brendan** puts down roots where you stand long enough.

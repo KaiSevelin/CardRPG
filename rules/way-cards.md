@@ -1067,6 +1067,14 @@ arithmetic the engine knows.
 > rather than a still body: Heckled and Compelled never take the Anchorite, and every dose of
 > Fear, Doubt, Rage, Compulsion or Confusion another figure deals them is one card smaller.
 >
+> **[RULED 2026-12-31] No Tactic forbids a reaction outright.** *The Charge* and *The Drum Does
+> Not Stop* made a Strike unanswerable; now every reaction that answers it reduces half as much,
+> rounded down, so a shield still helps and a Bodyguard may still step in. Valtor's price is the
+> same modifier turned round: the priest's own reactions reduce half as much, and the old ban on
+> Defend halves and Block and Parry reactions is gone, so a Gladiator who swears to Valtor keeps a
+> working Signature. *Forward Only* is the Berserker's whole trade in one line: Strikes with
+> advantage, and every attack against them with advantage too.
+>
 > **[RULED 2026-12-31] Sides are the token's.** A character is always the party's; an npc is the
 > party's when its token is Friendly, nobody's when Neutral, and the opposition's when Hostile or
 > Secret (`sides.mjs`). A creature somebody controls turns Friendly while it is held, so it no
@@ -1136,8 +1144,8 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | **Ironclad** | **Immovable** | Forced movement never moves you. |
 | **Artillerist** | **Ranging** | If you did not Move this turn, your ranged attacks ignore cover. |
 | **Tactician** | **The Call** | At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. |
-| **Knight** | **The Charge** | If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. |
-| **Berserker** | **Forward Only** | You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. |
+| **Knight** | **The Charge** | If you moved 3 or more squares in a straight line this turn, every reaction that answers your Strike reduces half as much. |
+| **Berserker** | **Forward Only** | Your Strikes draw fate with advantage, and so does every attack against you. |
 | **Musketeer** | **The Firing Step** | Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | **The Alley** | While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
 | **Bodyguard** | **Never Leave Them** | When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. |
@@ -1151,7 +1159,7 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | Node | Tactic | |
 |---|---|---|
 | **Thief** | **Never Where You Looked** | When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. |
-| **Scout** | **Furthest Forward** | In a fight's first round you act before every enemy. |
+| **Scout** | **Furthest Forward** | In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side was caught. |
 | **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. |
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
@@ -1211,7 +1219,7 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 | **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
 | **The First** | **What Is Left** | At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
 | **Sessyfyn** | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. |
-| **Valtor** | **The Drum Does Not Stop** | You may never play a Defend or Block half, nor a Block or Parry reaction -- and your Strike against an enemy you moved toward this turn cannot be answered by a reaction. |
+| **Valtor** | **The Drum Does Not Stop** | Every reaction that answers a hit on you reduces half as much -- and so does every reaction that answers your Strike against an enemy you moved toward this turn. |
 | **Fagar** | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. |
 | **Vulpet** | **Alone and Unafraid** | While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | **Roots** | A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. |

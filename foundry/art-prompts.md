@@ -10582,7 +10582,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/tactics/forward-only.webp`
 
 ```text
-SUBJECT. "Forward Only" — You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. · The Tactic of Berserker. A berserker wading forward between two enemies, chest to the blades, no step back in him.
+SUBJECT. "Forward Only" — Your Strikes draw fate with advantage, and so does every attack against you. · The Tactic of Berserker. A berserker wading forward between two enemies, chest to the blades, no step back in him.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10606,7 +10606,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Ger
 File: `features/tactics/furthest-forward.webp`
 
 ```text
-SUBJECT. "Furthest Forward" — In a fight's first round you act before every enemy. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
+SUBJECT. "Furthest Forward" — In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side was caught. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10882,7 +10882,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `features/tactics/the-charge.webp`
 
 ```text
-SUBJECT. "The Charge" — If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. · The Tactic of Knight. A knight on foot in full stride down a straight line, lance-like spear level, the ground churned behind in a single track.
+SUBJECT. "The Charge" — If you moved 3 or more squares in a straight line this turn, every reaction that answers your Strike reduces half as much. · The Tactic of Knight. A knight on foot in full stride down a straight line, lance-like spear level, the ground churned behind in a single track.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10930,7 +10930,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/the-drum-does-not-stop.webp`
 
 ```text
-SUBJECT. "The Drum Does Not Stop" — You may never play a Defend or Block half, nor a Block or Parry reaction -- and your Strike against an enemy you moved toward this turn cannot be answered by a reaction. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
+SUBJECT. "The Drum Does Not Stop" — Every reaction that answers a hit on you reduces half as much -- and so does every reaction that answers your Strike against an enemy you moved toward this turn. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 

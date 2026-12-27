@@ -95,7 +95,9 @@ a card turned sideways does.
 
 ### Initiative
 
-Drawn **once** at the start of combat. The order then stays the same for the whole fight.
+Drawn **once** at the start of combat. The order then stays the same for the whole fight, unless a
+Tactic changes it: the Scout's *Furthest Forward* acts before every enemy in the first round, and
+the Diviner's *Already Seen* may swap places with a willing ally at the start of any round.
 
 1. **Everyone draws one fate card** — players from their own fate decks, every NPC from its type's fate deck (*NPC fate decks*, section 6). Each goblin draws for itself.
 2. **Highest card acts first**, then down the order. Miss is lowest, Critical highest.
@@ -173,6 +175,8 @@ worse.
 If one side has clearly caught the other — an ambush, a sprung trap, a charge into an unaware camp — the surprising side takes a full round of turns before the loser of the surprise acts at all. Then the normal order begins. This is the GM's call, and it replaces the initiative draw for round 1.
 
 **A figure that cannot be surprised** (the *Helm of the Watchful*, *Already Seen*) takes its turn in the surprise round even when its side was caught, after the surprising side has acted.
+
+**A Scout acts first in a surprise round**, whichever side was caught, and that uses up *Furthest Forward*: from the first drawn round on, the Scout keeps the place they drew.
 
 ### Your turn
 
@@ -2362,7 +2366,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 > |---|---|---|---|---|
 > | **Wound** | action | nothing — it sits dead in your hand until the end of your turn | yes | back to the discard, until a rest or treatment lifts it |
 > | **Taint** | either | 1 damage, past armour | yes **[RULED 2026-12-25]** | back to the discard, until a cure or Cleansing lifts it |
-> | **Fear** | action | one square away from the nearest enemy | yes | **gone** — spent the moment it is drawn |
+> | **Fear** | action | one square away from the nearest enemy, your own step and not forced movement | yes | **gone** — spent the moment it is drawn |
 > | **Doubt** | **skill** | nothing — it sits dead in your approach hand until the scene ends | at the next scene | back to the skill discard, until a short or long rest lifts it |
 > | **Rage** | action | a Strike 4 at the nearest ally within reach, or nothing | yes | back to the discard, until a long rest lifts it |
 > | **Compulsion** | action | nothing — but you may not Catch Breath while you hold it | yes | back to the discard, until a long rest lifts it |
@@ -4180,6 +4184,8 @@ does not choose the path and the **moved** does not spend Move.
 - It **is** movement for everything that cares: it can set off a *Sidestep*, and it ends a turn's
   worth of standing still.
 - It **ignores difficult ground** — you are being thrown across the rubble, not walking it.
+- **Fear is not forced movement.** The square a Fear card sends you is your own step, so a Tactic
+  that stops forced movement (*Immovable*, *The Line*, *Roots*) does not stop it.
 - It cannot push a figure into a wall or another figure. It stops in the last square it can reach.
 
 *Undertow* (way-cards §3.5) is the first miracle that does this, and it was written before the rule
@@ -4194,8 +4200,9 @@ was.
 > does not use the ruler; and it **stops in the last square it can reach**, which is a result and
 > not a refusal — the chat line says it moved two of three and what stopped it.
 >
-> **`immovable` is the one thing that refuses it**, and that completes the Ironclad's *Immovable*:
-> *forced movement never moves you, and difficult ground costs you nothing* now holds both halves.
+> **`immovable` is the one thing that refuses it**, and that completes the Ironclad's *Immovable*.
+> **[SUPERSEDED 2026-12-31]** It once read *and difficult ground costs you nothing* as well; that
+> half was cut, and *Immovable* is forced movement only.
 >
 > *Shield Bash* draws Fate for a Strike without damage. On contact it **pushes 2**. The striker
 > can use a separate Move to step into the vacated square. *Undertow* moves everything in its area

@@ -474,7 +474,8 @@ export const TACTICS = {
     + "until the end of your next turn.",
   /* [RULED 2026-12-31] Already a mile ahead: the round the fight starts in is the Scout's. */
   "Furthest Forward":
-    "In a fight's first round you act before every enemy.",
+    "In a fight's first round you act before every enemy. If the fight opens with a surprise round, "
+    + "you act first in that round instead, whichever side was caught.",
   "One at a Time":
     "While exactly one enemy is adjacent to you, it has disadvantage against you and you have "
     + "advantage against it.",
