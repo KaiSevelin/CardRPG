@@ -1,0 +1,17 @@
+{
+  "_id": "oJ7YDd2c5fQFhOak",
+  "_key": "!folders!oJ7YDd2c5fQFhOak",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Tools",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 7,
+  "color": null,
+  "flags": {}
+}

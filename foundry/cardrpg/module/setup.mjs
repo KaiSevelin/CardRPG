@@ -28,6 +28,8 @@ import {
 
 /* One spelling of the tag, shared with the folders that file what it marks. */
 import { STACK_TAG as FLAG, stackFolder, placeForTag } from "./decks/folders.mjs";
+import { itemFolder } from "./item-folders.mjs";
+import { shelfOf } from "./shelves.mjs";
 /**
  * **What setup last built into a stack**, which is the field that lets a re-run tell a content
  * change from a game in progress.
@@ -386,7 +388,7 @@ export async function createStarterContent() {
   const slateDefs = [...ITEMS, ...NPC_GEAR, ...FEATURES, ...FORMULAS, ...SHADOW_FORMULAS,
     ...NATURAL_WEAPONS].map(definition => {
     const entry = contentEntryFor(definition);
-    return starterSlate(entry, `${entry.kind}.${definition.name}`);
+    return Object.assign(starterSlate(entry, `${entry.kind}.${definition.name}`), { shelf: shelfOf(entry) });
   });
 
   const slates = new Map();
@@ -398,7 +400,10 @@ export async function createStarterContent() {
       made.reused++;
       continue;
     }
-    toCreate.push(def);
+    /* [BUILT 2026-12-27] Into its folder: Gear / Weapons, Features, Formulas / <school> (shelves.mjs). */
+    const { shelf, ...data } = def;
+    const folder = await itemFolder(shelf);
+    toCreate.push(folder ? { ...data, folder } : data);
   }
   if (toCreate.length) {
     for (const doc of await Item.createDocuments(toCreate)) {
@@ -869,7 +874,9 @@ export async function buildMonster(name) {
     if (!entry) continue;
     const found = findExisting(game.items, `item.${gearName}`);
     if (found) { slates[gearName] = found; continue; }
-    const [made] = await Item.createDocuments([starterSlate(entry, `item.${gearName}`)]);
+    const folder = await itemFolder(shelfOf(entry));
+    const data = starterSlate(entry, `item.${gearName}`);
+    const [made] = await Item.createDocuments([folder ? { ...data, folder } : data]);
     slates[gearName] = made;
   }
 

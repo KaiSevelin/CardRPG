@@ -1,0 +1,30 @@
+{
+  "_id": "2BwmMgIxyBvbk329",
+  "_key": "!items!2BwmMgIxyBvbk329",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Bulwark",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/bulwark.webp",
+  "system": {
+    "extendedGroup": {
+      "enabled": true,
+      "group": "tool",
+      "uses": [
+        "defend",
+        "block"
+      ],
+      "requiredTags": [
+        "shield"
+      ],
+      "prohibitedTags": [
+        "heavy"
+      ]
+    },
+    "text": "A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

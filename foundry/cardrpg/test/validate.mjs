@@ -152,8 +152,10 @@ check("modules using CARDRPG without importing it",
  * was settled by. */
 /* 36 since 2026-12-24: `challenges/saves.mjs` reads `tokenBoost`, because a token on a save is
  * the same +2 and is offered only when it reaches. */
-/* 37 since 2026-12-30: `tactic-rules.mjs` reads `tacticRules` and `openings`. */
-check("modules that use it at all", importers, 37);
+/* 37 since 2026-12-30: `tactic-rules.mjs` reads `tacticRules` and `openings`.
+ * 38 since 2026-12-31: `tactic-asks.mjs` reads `askTimeout`, how long a Tactic's question waits. */
+/* 39 since 2026-12-27: `extended-group.mjs` reads `bonusGroups`, `extendedUses` and `lineGroup`. */
+check("modules that use it at all", importers, 39);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -693,7 +695,8 @@ for (const m of configSource.matchAll(/halfIcons\s*=\s*\{[^}]*\}/gs)) {
 }
 
 /* 85 on 2026-12-13: Fear's `terror`, and Breaking, Curse and Obligation off their placeholders. */
-check("icon files on disk", onDisk.size, 86);
+/* 93 on 2026-12-27: an icon for each of the seven bonus groups. */
+check("icon files on disk", onDisk.size, 93);
 const absent = [...iconKeys].filter(k => !onDisk.has(k)).sort();
 check("config icons present as files", absent.length ? absent.join(", ") : "all", "all");
 
@@ -3718,7 +3721,7 @@ check("the reductions add up",
  * the reaction goes back to being the word on a card it was before 30 October.
  */
 check("an arrival fires it",
-  /await answerArrival\(who, mover\)/.test(entry) ? "yes" : "no", "yes");
+  /await answerArrival\(who, mover, \{ halved: touch \}\)/.test(entry) ? "yes" : "no", "yes");
 check("arriving means a new square out of reach",
   /!reach\(doc, now\) \|\| reach\(doc, from\)/.test(entry) ? "yes" : "no", "yes");
 /*
@@ -6611,7 +6614,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
+const LOADS_ANYWHERE = ["extended-group", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
@@ -6622,6 +6625,10 @@ const LOADS_ANYWHERE = ["advancement", "advancement-lock", "ally-support", "art"
   "moved",
   /* [BUILT 2026-12-30] The Tactics the engine plays: board questions and their beats, when called. */
   "tactic-rules", "tactic-board", "sides",
+  /* [BUILT 2026-12-31] A Tactic's question to its holder, and the surprise round: both when called. */
+  "tactic-asks", "surprise",
+  /* [BUILT 2026-12-27] Where a slate is filed: a pure table, and the world folders made when called. */
+  "shelves", "item-folders",
   /* [BUILT 2026-12-21] The insert-link macros' editor tracking reads nothing at load. */
   "journal-insert",
   /* [BUILT 2026-12-24] The result card builder touches Foundry only when it posts. */
@@ -7142,7 +7149,8 @@ check("Way roots carrying one",
 const sigDrift2 = [];
 for (const node of titled) {
   /* The Signature is the FIRST thing granted; a node may hand over more after it. */
-  const granted = grantList(node.grants?.card)[0] ?? node.grants?.feature ?? node.grants?.item
+  /* [2026-12-27] A feature list too: Guardian grants The Wall, then Bulwark. */
+  const granted = grantList(node.grants?.card)[0] ?? grantList(node.grants?.feature)[0] ?? node.grants?.item
     ?? node.grants?.spell ?? null;
   if (granted !== node.signature) {
     sigDrift2.push(`${node.id}: says "${node.signature}", grants ${granted ?? "nothing"}`);
@@ -11058,7 +11066,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 1006); /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("pieces of content that take art", artable.length, 1013); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11622,7 +11630,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 1017); /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+  + backs.filter(([k]) => backOfLive(k)).length, 1024); /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11648,7 +11656,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 1017); /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("art paths the game would hand Foundry", artable.length + backs.length, 1024); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -12007,7 +12015,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 1006); /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("briefs the check actually read", briefs.length, 1013); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13678,11 +13686,13 @@ check("the tactics whose rule the engine sets aside",
   /* 2026-12-29: Gladiator, Thief and Valtor, whose Tactics the engine now plays. */
   /* 2026-12-30: and thirty-one more by name (`tacticGrants.rules`, CARDRPG.tacticRules). */
   /* 2026-12-31: Executioner, Guardian and Street Fighter, whose walks the engine now holds. */
-  "Anchorite, Archer, Artillerist, Asceticism, Assassin, Bard, Berserker, Blood Magic, Brendan, Burglar, "
-  + "Demonology, Duellist, Elemental Magic, Engineer, Executioner, Fagar, Flagellant, Gambler, Gladiator, Glamour, "
+  /* 2026-12-31: and the six that are a choice: Acrobat, Bodyguard, Divination, Household Magic,
+   * Sessyfyn and Tactician. */
+  "Acrobat, Anchorite, Archer, Artillerist, Asceticism, Assassin, Bard, Berserker, Blood Magic, Bodyguard, Brendan, Burglar, "
+  + "Demonology, Divination, Duellist, Elemental Magic, Engineer, Executioner, Fagar, Flagellant, Gambler, Gladiator, Glamour, "
   /* 2026-12-31: Necromancy, Poison and the Trapmaker hold no Tactic now. */
-  + "Guardian, Half-mage, Infantry, Inquisitor, Ironclad, Knight, Musketeer, Scout, Shadow Magic, "
-  + "Shieldsworn, Spiritualism, Street Fighter, Tattoo Magic, The Eternal God, The Eternal Spirit, The Grey, The Purple, "
+  + "Guardian, Half-mage, Household Magic, Infantry, Inquisitor, Ironclad, Knight, Musketeer, Scout, Sessyfyn, Shadow Magic, "
+  + "Shieldsworn, Spiritualism, Street Fighter, Tactician, Tattoo Magic, The Eternal God, The Eternal Spirit, The Grey, The Purple, "
   + "The Yellow, Thief, Valtor, Vax, Vulpet");
 check("an Ironclad alone cannot be moved",
   graph.grantsOf(["strength.ironclad"]).immovable, true);
@@ -14597,7 +14607,7 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
  * saying there is no skin is the contradiction the refusal was made of. */
 /* 297 since 2026-12-27: The Turned Blade. */
 /* 351 since 2026-12-27: the fifty-four Tactics, each a person standing a way. */
-check("cards, signatures and features given an assigned person", castLines.length, 347); /* -4 on 2026-12-31. */
+check("cards, signatures and features given an assigned person", castLines.length, 354); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -14664,7 +14674,8 @@ check("western ancestries among them, which had nearly vanished",
    * 100 again [2026-12-27]: *Heave* became *Shoulder the Load*, a new key, and its cast moved from
    * Germanic to Persian. The drawn picture is a load on a shoulder, read from behind. */
   /* 119 of 351 [2026-12-27]: 33.9% against 100 of 297, 33.7% -- the fifty-four Tactics held the ratio. */
-  castLines.filter(m => EURO.has(m[2])).length, 119);
+  /* 121 of 354 on 2026-12-27, 34.2%, against 119 of 348, 34.2%: six features, two westerners. */
+  castLines.filter(m => EURO.has(m[2])).length, 121);
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -14957,7 +14968,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 1006); /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("file paths in the brief", rows.length, 1013); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -16328,7 +16339,10 @@ const library = await import("../module/content/challenges.mjs");
 check("compendium packs", planned.length, 11);
 check("and what each one holds",
   planned.map(p => `${p.name}:${p.docs.length}`).join(" "),
-  "creatures:119 characters:1 items:228 features:33 spells:153 injuries:14 signatures:31 "
+  /* items 228 to 249, features 33 to 37 and spells 153 to 179 on 2026-12-27: the folders they are
+   * filed in (module/shelves.mjs). */
+  /* features 38 on 2026-12-27: Two Blades. */
+  "creatures:119 characters:1 items:249 features:44 spells:179 injuries:14 signatures:31 "
   /* macros 1 to 4 on 2026-12-21: Table Board, Insert challenge link and Insert save link. */
   /* opposition 14 to 17 and challenges 41 to 75 on 2026-12-21: three decks, twenty-three common
    * challenges and the eleven folders they are shelved in. opposition 17 to 23 and challenges 75 to
@@ -16380,8 +16394,9 @@ const everyPackDoc = planned.flatMap(p => p.docs);
 const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.cards ?? []));
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
 /* +7 on 2026-12-23: six decks, one for each kind of check, and the lock split three ways. */
-/* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
-check("documents the stamp sweep read", everyPackDoc.length, 699);
+/* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. 750 the same day: the folders
+ * the gear, features and spells are filed in. */
+check("documents the stamp sweep read", everyPackDoc.length, 757); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
@@ -16515,9 +16530,10 @@ check("and the vow keeps the deck to it after every new action card",
   /* [RULED 2026-12-27] Read off the vow's slate, not the node. */
   /hasRule\(actor, "deckVow"\)\) \{\s*\n\s*await keepDeckTo\(actor, VOW_SIZE,/.test(graphSource) ? "yes" : "no", "yes");
 /* Two Signatures whose sentences nothing read. */
+/* [RULED 2026-12-27] Read by addBlock now, as a duration: every Block adds, The Wall makes it last. */
 check("The Wall is read by the Defend",
-  /const wall = actor\.items\?\.some\?\.\(i => i\.type === "feature" && i\.name === "The Wall"[\s\S]{0,120}const block = wall \? current \+ value : Math\.max\(current, value\);/
-    .test(resolveSource) ? "yes" : "no", "yes");
+  /export async function addBlock\(actor, amount = 0, \{ lasting = false \} = \{\}\) \{\s*\n\s*const lasts = lasting \|\| theWall\(actor\);/
+    .test(resolveSource) && /i\.name === "The Wall" && !i\.system\.drained/.test(resolveSource) ? "yes" : "no", "yes");
 check("Loaded Before the Bell is read by the Strike, once a fight",
   /name: "Loaded Before the Bell", value: 2, group: "training"/.test(resolveSource)
     && /getFlag\?\.\("cardrpg", "firstShot"\) !== game\.combat\?\.id/.test(resolveSource)
@@ -16966,7 +16982,7 @@ check("the item slate's own fields, and none of its verb line's",
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo reload loaded quiver verbs "
   + "armor corroded blunted grants consumed vessel vesselForm borrowedDawn immune quickHand lightRadius lit ammoFor shot shotEffect identified "
   + "unidentifiedName "
-  + "ritual curse group bonus approachDrawback noUnequip noDiscard triggers aura text npcGear kind blurb "
+  + "ritual curse group extendedGroup bonus approachDrawback noUnequip noDiscard triggers aura text npcGear kind blurb "
   + "description "
   + "active drained drainedFor lentBy");
 check("models the field sweep could not find at all",
@@ -16997,7 +17013,7 @@ for (const p of planned) {
 }
 /* +43 on 2026-12-23: the six decks of a kind of check, their 36 cards and one challenge more. */
 /* 1308 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
-check("documents the text sweep read", storedDocs.length, 1308);
+check("documents the text sweep read", storedDocs.length, 1315); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 /* Item/feature 31 to 34 on 2026-12-27: the three tattoos print a rule line of their own. */
@@ -17006,7 +17022,8 @@ check("and the stored texts among them", (() => {
   for (const d of storedDocs) if (d.system?.text) by[`${d.kind}/${d.type}`] = (by[`${d.kind}/${d.type}`] ?? 0) + 1;
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
   /* Card/action 57 on 2026-12-27: eight cards' prose became step fields, and two kept a line. 54 the same day: Roar, Vanish and Smoke and Go. */
-})(), "Card/action:54 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:34 Item/injury:14 Item/item:91");
+  /* Item/feature 35 on 2026-12-27: Two Blades. */
+})(), "Card/action:54 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:41 Item/injury:14 Item/item:91");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -17033,7 +17050,9 @@ const packedFromContent = {
   characters: 1,
   /* Plus the four ritual recipes, which are items: a recipe is a thing you find. */
   items: content.ITEMS.length + content.NPC_GEAR.length + content.NATURAL_WEAPONS.length
-    + content.RITUALS.length,
+    + content.RITUALS.length
+    /* [BUILT 2026-12-27] Gear and its seventeen kinds, Creature gear, Natural weapons, Recipes. */
+    + 21,
   /*
    * Features, plus the eight a school teaches that are neither Signatures nor in `FEATURES`: seven
    * of Tattoo Magic and one of Asceticism's two renunciations. They were in the spells pack until
@@ -17042,9 +17061,13 @@ const packedFromContent = {
    */
   features: content.FEATURES.length
     + graph.TEACHINGS.filter(t => graph.teachingKind(t) === "feature"
-      && !graph.SIGNATURES.some(g => g.name === t.name)).length,
+      && !graph.SIGNATURES.some(g => g.name === t.name)).length
+    /* [BUILT 2026-12-27] Features, Teachings, and a folder for each of the two schools. */
+    + 4,
   spells: [...graph.SPELLS.values()]
-    .filter(s => !graph.SIGNATURES.some(g => g.kind === "spell" && g.name === s.name)).length,
+    .filter(s => !graph.SIGNATURES.some(g => g.kind === "spell" && g.name === s.name)).length
+    /* [BUILT 2026-12-27] Formulas and Miracles, and a folder for each school and god. */
+    + 26,
   injuries: content.INJURIES.length,
   signatures: graph.SIGNATURES.filter(s => s.kind !== "card").length,
   /* The library and its folders: the shelves, plus a folder per common kind. */
@@ -17059,7 +17082,7 @@ const packedFromContent = {
  * pack that lost half its entries would otherwise agree with itself* -- and a break test pointed the
  * derivation at the pack and passed, which is exactly that failure with the comment still above it.
  */
-check("features the content holds", packedFromContent.features, 33);
+check("features the content holds", packedFromContent.features, 44); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
 /* Same reason, for the two this build moved: a literal beside each derivation. */
 check("injuries the content holds", packedFromContent.injuries, 14);
 check("and recipes among the items", content.RITUALS.length, 7);
@@ -17099,8 +17122,8 @@ check("pack sources that disagree with the content",
   stale.length ? `${stale.length}: ${stale.slice(0, 4).join(", ")}` : "none", "none");
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
-  /* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
-  planned.reduce((n, p) => n + p.docs.length, 0), 699);
+  /* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. 750: the item folders. */
+  planned.reduce((n, p) => n + p.docs.length, 0), 757); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -17135,8 +17158,8 @@ check("ids that are not the hash of their key, malformed, or shared",
   idFaults.length ? idFaults.slice(0, 4).join("; ") : "none", "none");
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 /* +43 on 2026-12-23, the same documents and cards. */
-/* 1319 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
-check("ids the rule actually read", everyId.size, 1319);
+/* 1319 on 2026-12-27: Treat a Serious Wound left the Common shelf. 1370: the item folders. */
+check("ids the rule actually read", everyId.size, 1377); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -17195,7 +17218,12 @@ for (const pack of planned) {
   }
 }
 check("pack documents filed in a folder their pack has not got", folderFaults.join(", ") || "none", "none");
-check("folders the packs hold", planned.map(p => p.docs.filter(isPackFolder).length).reduce((a, b) => a + b, 0), 11);
+/* 62 on 2026-12-27: twenty-one in Items, four in Features and twenty-six in Spells. */
+check("folders the packs hold", planned.map(p => p.docs.filter(isPackFolder).length).reduce((a, b) => a + b, 0), 62);
+check("and every gear, feature and spell is in one",
+  planned.filter(p => ["items", "features", "spells"].includes(p.name))
+    .flatMap(p => p.docs.filter(d => !isPackFolder(d) && !d.folder).map(d => `${p.name}/${d.name}`)).join(", ") || "none",
+  "none");
 check("and every challenge is in one",
   planned.find(p => p.name === "challenges").docs.filter(d => !isPackFolder(d) && !d.folder).length, 0);
 check("and the builder reads every pack back through Foundry's own packer",
@@ -18322,7 +18350,8 @@ section("thirty-second sweep: the Tactics the engine plays");
   /* 2026-12-31: 47, with No Second Thought, The Door and The Alley. 44 the same day: Necromancy,
    * Poison and the Trapmaker hold no Tactic. */
   check("the Tactics that have engine behind them",
-    nodes.filter(n => n.tactic && (n.tacticGrants || ["What Is Left", "The Standing Guard"].includes(n.tactic))).length, 44);
+    /* 50 on 2026-12-31: the six that are a choice, asked of their holder. */
+    nodes.filter(n => n.tactic && (n.tacticGrants || ["What Is Left", "The Standing Guard"].includes(n.tactic))).length, 50);
 
   const text = name => graph.ALL_TACTICS[name];
   check("the seven reworded Tactics say what the board can answer",
@@ -18348,17 +18377,22 @@ section("thirty-second sweep: the Tactics the engine plays");
   check("a blunted Strike halves the bodyguard and the target's reactions",
     inOrder(resolveSource, ['const blunted = verb === "strike" && !missed ? bluntedReactions(actor, target) : "";',
       "const guard = (missed || sent) ? null",
-      'const answers = reactionsFor(taker, "hit", { melee: !ranged, attacker: actor })',
+      /* [RULED 2026-12-31] Known before the choice, so a card worth nothing halved is kept. */
       "const halve = n => halving.length ? Math.floor(n / 2) : n;",
+      'const answers = reactionsFor(taker, "hit", { melee: !ranged, attacker: actor })',
+      "halved: halving.length > 0 });",
       "const damage = Math.max(0, incoming - (guard?.actor ? halve(guard.reduce ?? 0) : reduced));"]), "in order");
   check("forced movement asks the Tactics after Immovable",
     inOrder(resolveSource, ["if (target.system?.immovable) return { moved: 0,", "const held = heldInPlace(target);",
       "await shoved.update({ x, y }, { cardrpgForced: true });"]), "in order");
   check("a shove is not the figure's own move",
-    [/onArrival\(mover, from, token, destination, \{ forced: !!options\.cardrpgForced \}\)/.test(entry),
+    [/onArrival\(mover, from, token, destination, \{ forced: !!options\.cardrpgForced, placed: !!options\.cardrpgPlaced \}\)/.test(entry),
       /* [RULED 2026-12-31] The Cup Passes takes Taint now, and asks nothing of a move. */
       !/passCup/.test(entry),
-      /const quiet = !forced && arrivesUnanswered\(mover, now\);/.test(entry)].join(","), "true,true,true");
+      /const touch = forced \? "" : closeTouchArrival\(mover, now\);/.test(entry),
+      /* [BUILT 2026-12-31] The Call and Never Leave Them answer a walk, never a shove or a placing. */
+      /if \(!forced && !placed\) \{\s*\n\s*await answerCall\(mover, now\);\s*\n\s*await followAlly\(mover, from, now\);/.test(entry)].join(","),
+    "true,true,true,true");
 
   const { zoneAppliesTo } = await import("../module/ground.mjs");
   const trail = { only: "enemies", owner: "trap", ownerType: "character" };
@@ -18541,9 +18575,10 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
     [/if \(!options\.cardrpgForced && !options\.cardrpgPlaced && !options\.cardrpgMount && token\.actor && canvas\?\.ready\) \{/.test(entrySource),
       /if \(held\.refuse\) \{\s*\n\s*ui\.notifications\?\.warn\(held\.why \+ "\."\);\s*\n\s*return false;/.test(entrySource),
       /setTimeout\(\(\) => token\.update\(stop, \{ cardrpgPlaced: true \}\)/.test(entrySource),
+      /* 5 on 2026-12-31: Never Cornered's step and Never Leave Them's follow are placings too. */
       (resolveSource.match(/cardrpgPlaced: true/g) ?? []).length,
       /update\(\{ x: to\.x, y: to\.y \}, \{ cardrpgPlaced: true \}\)/.test(fs.readFileSync(path.join(root, "module/decks/play.mjs"), "utf8"))].join(","),
-    "true,true,true,3,true");
+    "true,true,true,5,true");
   check("No Second Thought is said when a Strike drops an enemy",
     /if \(!missed && dropped && verb === "strike" && hasRule\(actor, "secondThought"\) && opposed\(taker, actor\)/.test(resolveSource), true);
   check("Roots lays no high ground",
@@ -18636,8 +18671,9 @@ section("thirty-fifth sweep: a modifier against reactions, never a wall");
     'Your Strikes draw fate with advantage, and so does every attack against you. | {"rules":["forwardOnly"]}');
   check("no Tactic says a reaction cannot answer",
     Object.entries(graph.ALL_TACTICS).filter(([, t]) => /cannot be answered|no reaction/i.test(t)).map(([n]) => n).join(", ") || "none", "none");
-  check("The Charge and The Drum say half as much",
-    [tacticText("The Charge"), tacticText("The Drum Does Not Stop")].filter(t => !t.includes("reduces half as much")).length, 0);
+  check("The Charge, The Drum and Nobody Lies Twice halve the reduction, rounded down",
+    [tacticText("The Charge"), tacticText("The Drum Does Not Stop"), tacticText("Nobody Lies Twice")]
+      .filter(t => !t.includes("halved, rounded down")).length, 0);
   check("the halving is said in chat, and a bodyguard's reduction is halved too",
     inOrder(resolveSource, ["const halving = [blunted,", "const reduced = halve(",
       "Every reaction that answers it reduces half as much", "guard?.actor ? halve(guard.reduce ?? 0) : reduced"]), "in order");
@@ -18661,6 +18697,294 @@ section("thirty-fifth sweep: a modifier against reactions, never a wall");
   const titlesDoc = fs.readFileSync(path.join(root, "../../rules/reference/titles.md"), "utf8");
   check("a title without a Tactic says so in the table",
     [/\| none \|/.test(titlesDoc), titlesDoc.includes("| No Tactic; the skill tag Trapcraft |")].join(","), "false,true");
+}
+
+/*
+ * **Thirty-sixth sweep, 2026-12-31.** The last two Tactics that forbade a reaction halve one
+ * instead; halving keeps a card that would take off nothing; the six Tactics that are a choice are
+ * played and ask their holder; the surprise round is a call on the tracker; The Line of Vax is its
+ * cover; and two texts say what the engine already did.
+ */
+/*
+ * **Only a bonus group caps stacking.**  **[RULED 2026-12-27]** Everything in different groups or in
+ * none adds. Block was the one thing that took *the highest*, with *The Wall* its exception, so a
+ * second shield, a second Defend or an ally's Block added nothing; now they all add, each part for
+ * its own duration, and *The Wall* is how long a Block lasts rather than whether it stacks.
+ */
+/*
+ * **Extended group: one more from a bonus group in one action.**  **[BUILT 2026-12-27]** Five
+ * fields a GM can read (enabled, group, for, required tags, prohibited tags), on a feature or an
+ * item in use; always one more, never a number. An item's own Strike and Defend lines are in Tool,
+ * so the cap two-weapon fighting widens already exists. Nothing in the rule knows what a weapon is.
+ */
+section("extended group: one more from a group, when the tags allow it");
+{
+  const extSource37 = fs.readFileSync(path.join(root, "module/extended-group.mjs"), "utf8");
+  const slate37 = fs.readFileSync(path.join(root, "templates/item-slate.hbs"), "utf8");
+  const sheet37 = fs.readFileSync(path.join(root, "module/sheets.mjs"), "utf8");
+  const selection37 = fs.readFileSync(path.join(root, "module/challenges/selection.mjs"), "utf8");
+  check("the field is the five a GM sets, and no count",
+    /export function extendedGroupField\(\) \{\s*return new fields\.SchemaField\(\{\s*enabled: new fields\.BooleanField\(\{ initial: false \}\),\s*group: pick\(CARDRPG\.bonusGroups\),\s*uses: new fields\.SetField\(oneOf\(CARDRPG\.extendedUses\)\),\s*requiredTags: new fields\.SetField\(oneOf\(CARDRPG\.itemTags\)\),\s*prohibitedTags: new fields\.SetField\(oneOf\(CARDRPG\.itemTags\)\)\s*\}\);/
+      .test(fieldsSource) ? "yes" : "no", "yes");
+  check("carried by an item and by a feature",
+    (itemSource.match(/extendedGroup: extendedGroupField\(\),/g) ?? []).length, 2);
+  check("and it may be for a verb that reads a line, a reaction that does, or an approach",
+    Object.keys(CARDRPG.extendedUses).join(" "),
+    ["strike", "defend", "parry", "block", ...Object.keys(CARDRPG.approaches).filter(k => k !== "any")].join(" "));
+  check("an item's own Strike and Defend lines are Tool", CARDRPG.lineGroup, "tool");
+  check("the sheet offers all five, under its own heading, with the rule written out",
+    ["<h3>Extended group</h3>", 'name="system.extendedGroup.enabled"', 'name="system.extendedGroup.group"',
+      '<multi-checkbox name="system.extendedGroup.uses">', '<multi-checkbox name="system.extendedGroup.requiredTags">',
+      '<multi-checkbox name="system.extendedGroup.prohibitedTags">', "{{extendedSentence}}"]
+      .filter(bit => !slate37.includes(bit)).join(" | ") || "all", "all");
+  check("and the sentence is made from the fields, not typed",
+    /extendedSentence: describeExtendedGroup\(slate\.system\.extendedGroup\),/.test(sheet37) ? "yes" : "no", "yes");
+  check("every reader goes through the one module",
+    [/extensionFor\(actor, bonus\.group, use, \[held\[0\]\.source \?\? null, bonus\.source \?\? null\]\)/.test(resolveSource),
+      (resolveSource.match(/lineExtra\(actor, (key|"strike"|"defend"), item/g) ?? []).length,
+      /lineExtra\(this\.actor, step\.verb, item, \{ spent: this\.#spentFor\(half, step\.verb, step\.followup\) \}\)/.test(traySource),
+      /extensionFor\(actor, a\.system\.group, useOf\(b, approaches\), \[a, b\]\)/.test(selection37)].join(","),
+    "true,4,true,true");
+  check("a line is read from an item in hand, and a carried rule only while it is in use",
+    [/i\.type === "item" && inHand\(i\) && !i\.system\.drained/.test(resolveSource),
+      /if \(slate\.type === "item" && !inUse\(slate\)\) continue;/.test(extSource37)].join(","), "true,true");
+  check("and nothing in it names a weapon",
+    /weapon|sword|dagger/i.test(extSource37.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")) ? "yes" : "no", "no");
+  /* Every rule the content writes names a real group, real uses and real tags. */
+  const authored37 = [...content.FEATURES, ...content.ITEMS, ...graph.SIGNATURES].filter(d => d.extendedGroup);
+  check("every authored extended group is one the field would keep",
+    authored37.filter(d => {
+      const e = d.extendedGroup;
+      return !CARDRPG.bonusGroups[e.group] || (e.uses ?? []).some(u => !CARDRPG.extendedUses[u])
+        || [...(e.requiredTags ?? []), ...(e.prohibitedTags ?? [])].some(t => !CARDRPG.itemTags.includes(t))
+        || "count" in e || "by" in e;
+    }).map(d => d.name).join(", ") || "none", "none");
+  const { describeExtendedGroup: say37 } = await import("../module/extended-group.mjs");
+  const blades = content.FEATURES.find(f => f.name === "Two Blades");
+  check("Two Blades is two-weapon fighting written in the five fields",
+    say37(blades?.extendedGroup, { localize: k => ({ "CARDRPG.Group.Tool": "Tool", "CARDRPG.Verb.Strike": "Strike" }[k] ?? k) }),
+    "One action may take one more from the Tool group, for Strike or Parry. One of the two must be Light. Nothing used may be Heavy.");
+  /* [RULED 2026-12-27] Each on the node whose kit it pairs, and Two Blades on the shieldless Duellist. */
+  const placed37 = ["Two Blades", "Bulwark", "A Knife in Each Hand", "Master's Bench", "Light Fingers", "Dressed for It", "Pilgrim's Bundle"]
+    .map(name => `${name}: ${content.NODES.filter(n => [n.grants?.feature].flat().includes(name)).map(n => n.id).join(", ") || "none"}`);
+  check("the seven extended groups, each on the node whose kit it pairs", placed37.join(" | "),
+    "Two Blades: shade.duellist | Bulwark: strength.guardian | A Knife in Each Hand: shade.scout.ranges | "
+      + "Master's Bench: mind.guild.steady | Light Fingers: shade.thief | Dressed for It: background.vintner | "
+      + "Pilgrim's Bundle: faith.pilgrimage");
+  /* And each names a group one of its node's own items is in, so it pairs something real. */
+  check("and each is written in the five fields, a real group and real tags",
+    content.FEATURES.filter(f => f.extendedGroup).map(f => `${f.name}=${f.extendedGroup.group}`).join(" "),
+    "Two Blades=tool Bulwark=tool A Knife in Each Hand=tool Master's Bench=tool Light Fingers=tool "
+      + "Dressed for It=station Pilgrim's Bundle=power");
+  check("the core rules say it, with the five fields and the examples",
+    [coreRules.includes("#### Extended group"), coreRules.includes("| **Prohibited tags** | Nothing used may carry any tag listed. |"),
+      coreRules.includes("| Tool · for Strike, Parry · required *Light* · prohibited *Heavy* | A Medium and a Light weapon, or two Light ones | *Two Blades*, Duellist |"),
+      coreRules.includes("**An item's own Strike and Defend lines are in the Tool group**")].join(","), "true,true,true,true");
+  /* [RULED 2026-12-27] The second item served its Strike too: a later half cannot use it, and a
+   * Followup, which swings the primary's weapons again, swings the pair. */
+  check("the second item counts as used by the half it joined, except on a Followup",
+    [/const joined = used && \(verb === "strike" \|\| verb === "defend"\)\s*\? lineExtra\(this\.actor, verb, used, \{ spent: taken \}\) : null;\s*if \(joined\) taken\.add\(joined\.item\.id\);/.test(traySource),
+      /#spentFor\(half, verb, followup = false\) \{\s*return followup \? new Set\(\) : this\.#claimed\(half, verb\);/.test(traySource),
+      (traySource.match(/spent: this\.#spentFor\(half, (step\.verb|"defend")/g) ?? []).length,
+      /!spent\?\.has\?\.\(i\.id\)/.test(resolveSource)].join(","), "true,true,3,true");
+  check("and the core rules say so",
+    coreRules.includes("**The second item has served its Strike too.**") && coreRules.includes("exception it always was: it swings the primary's weapons again, and that is the pair"), true);
+  check("and a weapon or shield wears the Tool rim on the tray",
+    (traySource.match(/group: lineGroupOf\(i\),/g) ?? []).length, 2);
+}
+
+section("only a bonus group caps stacking: Blocks add");
+{
+  check("the core rules say it once, where the groups are",
+    [coreRules.includes("**Only a bonus group caps stacking.**"), coreRules.includes("**Blocks add.**"),
+      /Blocks from different sources don't stack/.test(coreRules)].join(","), "true,true,false");
+  check("and highest-wins is gone from Block",
+    /Blocks from different sources don't stack/.test(coreRules) ? "yes" : "no", "no");
+  check("each part of a Block keeps its own duration: one stored part goes after one attack",
+    [(actorsSource.match(/blockOnce: new fields\.NumberField\(\{ required: true, integer: true, min: 0, initial: 0 \}\)/g) ?? []).length,
+      /export function spentBlock\(actor\)/.test(resolveSource),
+      (resolveSource.match(/update: block \? spentBlock\((enemy|taker)\) : \{\}/g) ?? []).length].join(","), "2,true,2");
+  check("and nothing stores whether a Block persists",
+    [resolveSource, actorsSource, trayTemplate, combatSource].some(s => /blockPersists/.test(s)) ? "yes" : "no", "no");
+  check("the tray says how much goes after the next attack",
+    /\{\{#if system\.blockOnce\}\}\{\{system\.blockOnce\}\} of it is gone after the next attack/.test(trayTemplate)
+      ? "yes" : "no", "yes");
+  const wall37 = sigs.find(sg => sg.name === "The Wall");
+  check("The Wall is how long, not whether",
+    [/until the start of your next turn/.test(wall37?.text ?? ""), /stack/i.test(wall37?.text ?? ""),
+      /\*\*every Block you raise on yourself holds until the start of your next turn\*\*/.test(waycards)].join(","),
+    "true,false,true");
+  check("a Parry or Block reaction reads the best item in hand",
+    (resolveSource.match(/const item = bestDefender\(equipped, rule, !melee\);/g) ?? []).length, 2);
+  check("and never the first one found",
+    /equipped\.find\(i => \(i\.system\.verbs\?\.defend\?\.value/.test(resolveSource) ? "yes" : "no", "no");
+  check("two Kite Shields add against a shot, as anything outside a group does",
+    /\.reduce\(\(sum, i\) => sum \+ rangedGuard\(i, true\), 0\)/.test(resolveSource) ? "yes" : "no", "yes");
+  check("and the simulator adds a Defend to what is up",
+    simSource.includes("self.block += cfg.shield_def"), true);
+}
+
+section("bonus groups at a glance, and the Items in folders");
+{
+  /* [BUILT 2026-12-27] A rim all the way round, and the group's icon in the corner. */
+  const iconsOnDisk = new Set(fs.readdirSync(path.join(root, "icons")).map(f => f.replace(/\.svg$/, "")));
+  check("every bonus group names an icon, and the icon is a file",
+    Object.entries(CARDRPG.bonusGroups).filter(([, g]) => !g.icon || !iconsOnDisk.has(g.icon))
+      .map(([k]) => k).join(", ") || "none", "none");
+  check("and no two groups share one",
+    new Set(Object.values(CARDRPG.bonusGroups).map(g => g.icon)).size, Object.keys(CARDRPG.bonusGroups).length);
+  check("both kinds of tray card wear the group's mark",
+    (trayTemplate.match(/\{\{crGroup this\.group\}\}/g) ?? []).length, 2);
+  const main36 = fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8");
+  check("and the mark is a helper that reads the group's icon",
+    /registerHelper\("crGroup"[\s\S]{0,400}CARDRPG\.bonusGroups\?\.\[key\]/.test(main36) ? "yes" : "no", "yes");
+  check("a tray card's group rim goes all the way round, not down one edge",
+    [/border-left: 4px solid var\(--cardrpg-group/.test(css),
+      /\.cr-card--spread\[data-group\]:not\(\[data-group=""\]\) \{ border-color: var\(--cr-group-ink\); \}/.test(css)]
+      .join(","), "false,true");
+  check("and the mark sits in the bottom-right corner",
+    /\.cardrpg \.cr-card__group \{\s*position: absolute;\s*right: 3px;\s*bottom: 3px;/.test(css) ? "yes" : "no", "yes");
+
+  /* Where a slate is filed: one table for the compendiums and the world. */
+  const { shelfOf: shelf36, GEAR_SHELVES: kinds36, OTHER_GEAR: other36 } = await import("../module/shelves.mjs");
+  const cat36 = await import("../module/catalogue.mjs");
+  const at = (kind, name, source) => shelf36(cat36.contentEntry(kind, name, { source })).join("/");
+  check("gear is filed by its kind",
+    [at("item", "Longsword", "gear"), at("item", "Wooden Shield", "gear"), at("item", "Lockpicks", "gear"),
+      at("item", "Goblin Spear", "npcGear"), at("item", "Claws", "naturalWeapon")].join(" | "),
+    "Gear/Weapons | Gear/Shields | Gear/Tools | Creature gear | Natural weapons");
+  check("and every kind of gear has a folder of its own",
+    cat36.CATALOGUE.filter(e => e.source === "gear" && shelf36(e)[1] === other36)
+      .map(e => `${e.definition.name} (${e.definition.kind})`).join(", ") || "none", "none");
+  check("with no gear kind listed twice",
+    new Set(kinds36.map(([kind]) => kind)).size, kinds36.length);
+  check("features, teachings, formulas and miracles each have theirs",
+    [at("feature", "Strong", "plainFeature"),
+      shelf36(cat36.CATALOGUE.find(e => e.source === "teaching" && e.kind === "feature")).length,
+      shelf36(cat36.CATALOGUE.find(e => e.source === "teaching" && e.definition.pool === "faith"))[0],
+      shelf36(cat36.CATALOGUE.find(e => e.source === "teaching" && e.kind === "spell" && e.definition.pool === "mind"))[0]]
+      .join(" | "), "Features | 2 | Miracles | Formulas");
+  check("setup files each slate it makes, and existing worlds are filed once",
+    [/const folder = await itemFolder\(shelf\);/.test(setupSource),
+      /const folder = await itemFolder\(shelfOf\(entry\)\);/.test(setupSource),
+      /registerItemFolders\(\);/.test(main36)].join(","), "true,true,true");
+  const folders36 = fs.readFileSync(path.join(root, "module/item-folders.mjs"), "utf8");
+  check("and a GM's own folder, or a challenge in play, is never moved",
+    [/if \(item\.folder\) continue;/.test(folders36),
+      /return item\.getFlag\?\.\(ns, "runId"\) \? \[\] : \["Challenges"\];/.test(folders36)].join(","), "true,true");
+}
+
+section("thirty-sixth sweep: every Tactic played, and no wall left");
+{
+  const said36 = name => graph.ALL_TACTICS[name];
+  /* [FOUND 2026-12-31] A gridless scene still measures in squares; a step refused there was every
+   * step refused, because the live scene is gridless. */
+  {
+    const { freeStep: step36 } = await import("../module/board.mjs");
+    const was = globalThis.canvas;
+    const other = { id: "b", x: 900, y: 800, width: 1, height: 1 };
+    const scene = { tokens: [other], dimensions: { sceneRect: { x: 0, y: 0, width: 3840, height: 1920 } } };
+    const me = { id: "a", x: 800, y: 800, width: 1, height: 1, parent: scene };
+    globalThis.canvas = { grid: { size: 100, isGridless: true }, scene };
+    try {
+      check("a single step is judged on a gridless scene too",
+        [step36(me, { x: 800, y: 900 }), step36(me, { x: 900, y: 800 }), step36(me, { x: 1000, y: 800 }),
+          step36(me, { x: 800, y: -100 })].join(","), "true,false,false,false");
+    } finally { globalThis.canvas = was; }
+  }
+  check("no Tactic forbids a reaction any more",
+    Object.entries(graph.ALL_TACTICS)
+      .filter(([, t]) => /cannot be answered|no reaction|may not take a reaction|never sets off a reaction/i.test(t))
+      .map(([n]) => n).join(", ") || "none", "none");
+  check("Nobody Lies Twice and Close Enough to Touch are modifiers",
+    [said36("Nobody Lies Twice"), said36("Close Enough to Touch")].join(" | "),
+    "When an enemy carrying an opening you put there answers your attack with a reaction, its reduction is "
+      + "halved, rounded down. | Moving into a square adjacent to an enemy ignores difficult ground, and a Strike "
+      + "your arrival sets off deals half damage, rounded down.");
+  const { chooseReactions: choose36 } = await import("../module/resolve.mjs");
+  const blow = { incoming: 9, health: 9 };
+  const parries = (...values) => values.map((reduce, i) => ({ key: "parry", reduce, id: i }));
+  check("halved, a card that would take off nothing is kept in the hand",
+    [choose36(parries(1), { ...blow, halved: true }).length,
+      choose36(parries(1, 1), { ...blow, halved: true }).length,
+      choose36(parries(2, 1), { ...blow, halved: true }).map(o => o.reduce).join("+"),
+      choose36(parries(3, 1), { ...blow, halved: true }).map(o => o.reduce).join("+"),
+      choose36(parries(1), blow).length].join(","), "0,2,2,3+1,1");
+  check("and the attack asks for the halving before it chooses",
+    inOrder(resolveSource, ["liesTwice(taker, actor)].filter(Boolean);", "chooseReactions(answers,",
+      "halved: halving.length > 0 });"]), "in order");
+  const { liesTwice: lies36 } = await import("../module/tactic-rules.mjs");
+  const inquisitor = { id: "inq", name: "Inquisitor", type: "character", system: { tacticRules: ["nobodyLies"] } };
+  const opened = { id: "o", name: "Opened", type: "npc", prototypeToken: { disposition: -1 },
+    system: { activeConditions: [{ key: "offBalance", creatorId: "inq" }] } };
+  const closed = { id: "c", name: "Closed", type: "npc", prototypeToken: { disposition: -1 },
+    system: { activeConditions: [{ key: "offBalance", creatorId: "someone else" }] } };
+  check("Nobody Lies Twice reads an opening the Inquisitor put there, and only that",
+    [lies36(opened, inquisitor).startsWith("Nobody Lies Twice"), lies36(closed, inquisitor)].join(","), "true,");
+  check("and the reaction list no longer asks it",
+    /silenced\(/.test(resolveSource), false);
+  check("a Strike The Grey's arrival sets off is halved, Counter and Overwatch both",
+    [/const damage = halved \? Math\.floor\(full \/ 2\) : full;/.test(resolveSource),
+      /await answerArrival\(who, mover, \{ halved: touch \}\)/.test(entry),
+      /await answerWatch\(mover, now, from, \{ halved: touch \}\)/.test(entry)].join(","), "true,true,true");
+
+  check("the six that are a choice carry a rule the engine reads",
+    ["Acrobat", "Bodyguard", "Tactician", "Household Magic", "Divination", "Sessyfyn"]
+      .map(t => (nodes.find(n => n.title === t)?.tacticGrants?.rules ?? []).join("")).join(","),
+    "neverCornered,neverLeave,theCall,houseHelps,alreadySeen,tide");
+  const asks36 = fs.readFileSync(path.join(root, "module/tactic-asks.mjs"), "utf8");
+  check("a Tactic's question goes to the owner, and a silence is a no",
+    [/owner\.query\(QUERY, request, \{ timeout: askTimeout\(\) \}\)/.test(asks36),
+      /typeof answer === "string" && answer !== "none" \? answer : null/.test(asks36)].join(","), "true,true");
+  check("Never Cornered and Never Leave Them pay as a reaction does",
+    /return \(await spendReaction\(actor, \{ key: "tactic", card \}\)\) \? card : null;/.test(resolveSource), true);
+  check("a step out of reach is a miss, said in chat",
+    [/if \(stepped\?\.escaped\) \{/.test(resolveSource), /is out of reach: the \$\{verb\} misses them/.test(resolveSource)].join(","),
+    "true,true");
+  const board36 = fs.readFileSync(path.join(root, "module/tactic-board.mjs"), "utf8");
+  check("the round's three questions are queued, not awaited",
+    [/^  roundStartTactics\(combat, roundStarting\);$/m.test(fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8")),
+      /asking = asking\.then\(\(\) => askAtRoundStart\(combat, round\)\)/.test(board36)].join(","), "true,true");
+  check("Already Seen trades only with an ally who has not acted, and keeps the turn where it is",
+    /const later = c => combat\.turns\.indexOf\(c\) > \(combat\.turn \?\? -1\);/.test(board36), true);
+  check("The House Helps reads a scene marked indoors, on the walk and where a figure stands",
+    [/includes\?\.\("houseHelps"\) && scene\?\.getFlag\?\.\("cardrpg", "indoors"\)\) blind\.add\("difficult"\)/
+      .test(fs.readFileSync(path.join(root, "module/board.mjs"), "utf8")),
+      /includes\?\.\("houseHelps"\) && \(doc\.parent \?\? canvas\?\.scene\)\?\.getFlag\?\.\("cardrpg", "indoors"\)/
+        .test(fs.readFileSync(path.join(root, "module/ground.mjs"), "utf8"))].join(","), "true,true");
+
+  const { surpriseOrder: order36 } = await import("../module/surprise.mjs");
+  const fig = (id, side, extra = {}) => ({ id, side, ...extra });
+  const laid = order36([fig("o", "foe"), fig("p", "party"), fig("s", "party", { scout: true }), fig("d", "party", { seer: true }),
+    fig("w", "foe")], { leads: c => !!c.scout, surprising: c => c.side === "foe", watchful: c => !!c.seer });
+  check("the surprise round: Scouts, the surprising side, the watchful, then the caught",
+    [laid.order.map(c => c.id).join(""), [...laid.caught].map(c => c.id).join("")].join(" "), "sowdp p");
+  const combatSource36 = fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8");
+  check("the caught have no turn and no reaction, and round two takes the drawn order back",
+    [/if \(this\.round === 1 && next\?\.getFlag\("cardrpg", "caught"\)\) return this\.nextRound\(\);/.test(combatSource36),
+      /!actor\.system\.exhausted && !caughtNow\(actor\);/.test(resolveSource),
+      /"flags\.cardrpg\.drawnInitiative": null, "flags\.cardrpg\.caught": null/.test(combatSource36)].join(","),
+    "true,true,true");
+  check("who cannot be surprised: Already Seen, the Helm of the Watchful, a feature that says so",
+    /hasRule\(actor, "alreadySeen"\) \|\| inUseItem\(actor, "Helm of the Watchful"\)/.test(combatSource36), true);
+
+  check("The Line of Vax is its cover, and nothing holds a figure still for it",
+    [said36("The Line of Vax"), /lineOfVax[^\n]*holds the line/.test(fs.readFileSync(path.join(root, "module/tactic-rules.mjs"), "utf8"))].join(" | "),
+    "While two or more allies are adjacent to you, each of you is in cover against ranged attacks. | false");
+  check("Never Quite There and Nobody Remembers Your Face say what is played",
+    [said36("Never Quite There"), said36("Nobody Remembers Your Face")].join(" | "),
+    "Ranged attacks against you from more than 3 squares have disadvantage. | "
+      + "The first attack an enemy makes on you each fight draws fate with disadvantage.");
+  check("The Call, Never Leave Them and Already Seen say what is played",
+    [said36("The Call").endsWith("draws fate with advantage on their next attack."),
+      said36("Never Leave Them").startsWith("When an ally adjacent to you moves away,")].join(","), "true,true");
+  check("the rules say how the GM calls a surprise in Foundry, and why the walls came down",
+    [coreDoc.includes("the GM picks *Opens with surprise* on the combat tracker before starting the fight"),
+      wayDoc.includes("**[RULED 2026-12-31] And the last two walls came down.**")].join(","), "true,true");
+  check("the Handbook's Inquisitor and Grey",
+    ["**Inquisitor** exploits an opening to blunt a reaction.",
+      "**The Grey** closes the last few steps to an enemy and blunts the blow that meets them."]
+      .filter(line => !handbook.includes(line)).join(" | ") || "none", "none");
 }
 
 section("no Tactic sits wholly inside another");
@@ -18687,7 +19011,7 @@ section("no Tactic sits wholly inside another");
     "The Firing Step": ["no-ranged-in-melee-penalty@always"],
     "The Crowd Wants Blood": ["reactions-on-any-hit@adjacent-attacker"],
     "The Alley": ["hold-enemy-beside@hands-empty"],
-    "Never Leave Them": ["reaction-follow@ally-moves"],
+    "Never Leave Them": ["reaction-follow@ally-beside-leaves"],
     "Your Own Blood Is Nearest": ["cast-beside-enemy@always"],
     "The Sphere Holds": ["own-blast-spares@always"],
     "Never Quite There": ["disadvantage-on-ranged@from-far"],
@@ -18707,12 +19031,12 @@ section("no Tactic sits wholly inside another");
     "Nobody Remembers Your Face": ["disadvantage-on-you@first-attacker"],
     "Alone and Unafraid": ["immune-compelled@alone", "disadvantage-on-you@alone"],
     "Roots": ["difficult-for-enemies@rooted", "immovable@rooted"],
-    "Close Enough to Touch": ["ignore-difficult@arriving-beside-enemy", "no-reaction-on-arrival@arriving-beside-enemy"],
+    "Close Enough to Touch": ["ignore-difficult@arriving-beside-enemy", "halved-reaction-strike@arriving-beside-enemy"],
     "The Cup Passes": ["take-ally-taint@ally-beside"],
     "Nobody Knows Where You Are": ["disadvantage-on-ranged@moved-this-round"],
-    "The Line of Vax": ["immovable@two-allies-beside", "ally-immovable@two-allies-beside", "ranged-cover@two-allies-beside"],
+    "The Line of Vax": ["ranged-cover@two-allies-beside"],
     "What Is Left": ["act-at-zero@falling"],
-    "Nobody Lies Twice": ["silence-reactions@opening-yours"],
+    "Nobody Lies Twice": ["halved-reactions@opening-yours"],
     "Nobody Falls Beside You": ["ally-immovable@ally-beside", "disadvantage-on-ally@ally-beside"],
     "The Empty Cell": ["immune-heckled@always", "immune-compelled@always", "smaller-mind-dose@always"],
     "Past Caring": ["immune-compelled@half-health", "immune-heckled@half-health", "strike-advantage@half-health"]
@@ -20731,7 +21055,7 @@ check("the verb is compared against the line's own",
     ? "yes" : "no", "yes");
 check("callers that say which verb they are asking about",
   ((traySource + resolveSource).match(/rangeOnLine\??\.?\([^)]*, (step\.verb|v|"strike")\)/g)
-    ?? []).length, 7); // 2026-12-13: + the Tactic's Overwatch in reactionsFor
+    ?? []).length, 8); // 2026-12-13: + the Tactic's Overwatch in reactionsFor. 2026-12-27: + lineExtra's reach.
 /*
  * The authored gear that prints Strike range uses a ranged or thrown tag. The live probe also
  * checks the bare-hands fallback, which prints range 1 without either tag.
@@ -21178,7 +21502,9 @@ const FOUNDRY_HOOKS = new Set([
   "preUpdateToken", "updateToken", "controlToken", "targetToken",
   /* `deleteToken` takes back the stacks that belonged to one creature. See `privateDeck`. */
   "deleteToken",
-  "combatStart", "combatTurn", "combatRound", "updateCombat", "deleteCombat"
+  "combatStart", "combatTurn", "combatRound", "updateCombat", "deleteCombat",
+  /* [BUILT 2026-12-31] The tracker carries the GM's surprise call. */
+  "renderCombatTracker"
 ]);
 const hookSources = ["cardrpg.mjs", "module/combat.mjs", "module/tray.mjs", "module/sheets.mjs",
   "module/levelup.mjs", "module/decks.mjs", "module/lights.mjs", "module/resolve.mjs"]
@@ -21189,7 +21515,8 @@ const strayHooks = hooksUsed.filter(h => !FOUNDRY_HOOKS.has(h));
 check("hooks nobody will ever call", strayHooks.length ? strayHooks.join(", ") : "none", "none");
 /* 16 to 17 on 2026-12-01: a creature can be given a deck of its own, and the deck belongs to the
  * token -- so deleting the token is what takes it back. */
-check("hooks the system listens on", hooksUsed.length, 19);
+/* 20 on 2026-12-31: `renderCombatTracker`, for the surprise round. */
+check("hooks the system listens on", hooksUsed.length, 20);
 
 /*
  * **A deck of one's own lasts as long as the individual does.**  **[BUILT 2026-12-01]**
@@ -21289,7 +21616,8 @@ const apiShorthand = [...apiBlock.matchAll(/^ {4}([a-zA-Z]+),$/gm)].map(m => m[1
 check("and the shorthand members beside them", apiShorthand.join(", "),
   /* editRulesNumbers since 2026-12-13: the rules-numbers menu, for a macro as much as the panel. */
   /* The Table Board and its two link macros, and stack filing, since 2026-12-21. */
-  "openTableBoard, insertChallengeLink, insertSaveLink, fileStacks, "
+  /* fileItems since 2026-12-27: the world's Items into folders. */
+  "openTableBoard, insertChallengeLink, insertSaveLink, fileStacks, fileItems, "
   + "createStarterContent, rebuildWorldContent, repairCharacters, editRulesNumbers, clearAdvancementLock, decks, buildMonster, "
   + "buildThirdLanding, buildThirdLandingTrial, openThirdLanding, endTransformation");
 
@@ -21998,7 +22326,7 @@ check("mind Taint is resolved before it moves to the skill discard",
   ]), "in order");
 check("counter and overwatch share the post-defense hit consequences",
   ["counter", "overwatchShot"].every(name =>
-    bodyOf(resolveSource, `export async function ${name}(`).includes("await reactionStrike(actor, enemy, option)"))
+    bodyOf(resolveSource, `export async function ${name}(`).includes("await reactionStrike(actor, enemy, option, halved)"))
     && /await applyHarm\(enemy, damage,\s*\{ hit: true,/.test(bodyOf(resolveSource, "async function reactionStrike")), true);
 /* And the floor is content: a flag on a condition, set by one card, worth a number rather than a
  * boolean so that a floor at 2 is a row in the table. */
@@ -23463,7 +23791,8 @@ const approachGear=content.ITEMS.filter(i=>i.bonus?.approach);
 check("ordinary checks have no training requirement",approachGear.filter(i=>i.bonus.training).map(i=>i.name).join(", "),"");
 check("only the Burglar's Kit exceeds one",approachGear.filter(i=>i.bonus.value>1).map(i=>i.name).join(", "),"The Kit");
 /* [RULED 2026-12-25] One item per bonus group, no tool or worn kind, and no cap but the group. */
-check("one item per group",selectionSource.includes('requireRule(!filled.has(g),"One item per group: "')
+/* [BUILT 2026-12-27] Or two, where an extended group admits the pair (extended-group.mjs). */
+check("one item per group",selectionSource.includes('requireRule(!held.length || second,"One item per group: "')
   && selectionSource.includes("match.bonus += Math.max(0, (b.value ?? 0) - had);")
   && !/Math\.min\(1,\s*b\.value\)/.test(selectionSource),true);
 /* Occupations only (2026-12-31): the Trapmaker's Trapcraft is a title's tag, not a background's. */
@@ -25992,7 +26321,8 @@ check("chat messages the action and harm resolvers create",
    * lift the Terms Are Binding refuse. */
   /* 60 on 2026-12-31: the Tactics a condition's save heard, and No Second Thought's step. */
   /* 61 the same day: the line The Cup Passes says when the priest takes an ally's Taint. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "61, 3");
+  /* 63 the same day: Never Cornered's step and Never Leave Them's follow. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "63, 3");
 
 /* -------------------------------------------- */
 
@@ -26954,15 +27284,15 @@ check("its icon is a file that exists",
   fs.existsSync(path.join(root, `icons/${CARDRPG.effects.block.icon}.svg`)) ? "yes" : "no", "yes");
 
 /*
- * Highest wins and the longer duration survives. That is not a new rule -- `resolveDefend` has
- * settled Block that way since it was written -- and the only honest way to grant it to somebody
- * else is to settle it identically, or a card handing an ally Block 1 would downgrade the Block 3
- * they are already holding.
+ * **It adds, and it lasts.**  **[RULED 2026-12-27]** It was *highest wins and the longer duration
+ * survives*, settled the way `resolveDefend` settled it. Only a bonus group caps stacking now, so
+ * both settle through `addBlock`: a card handing an ally Block 1 beside their Block 3 leaves them 4,
+ * and the part it adds lasts until the giver's next turn, as every card printing it says.
  */
-check("the grant keeps the highest",
-  /const block = Math\.max\(current, amount\);/.test(resolveSource) ? "yes" : "no", "yes");
-check("and never shortens what is held",
-  /const persists = amount > current \? true : amount < current \? held : true;/.test(resolveSource)
+check("the grant adds to what is held",
+  /const \{ block \} = await addBlock\(other\.actor, amount, \{ lasting: true \}\);/.test(resolveSource) ? "yes" : "no", "yes");
+check("and the Defend settles through the same door",
+  /const \{ block, once, lasting \} = await addBlock\(actor, value, \{ lasting: half === "primary" \}\);/.test(resolveSource)
     ? "yes" : "no", "yes");
 /* Allies only, and it needs no field: nothing in the game protects an enemy. */
 check("it reaches your own side only",
@@ -30002,9 +30332,10 @@ check("and no probe waits out a render on the clock",
   /render\([^)]*\);\s*\n\s*await new Promise\(r(es|esolve)? => setTimeout\(/.test(liveSource)
     ? "still there" : "gone", "gone");
 /* The journal test uses Playwright locators for the card, push and commitment controls. */
-/* 34 to 35 on 2026-12-26: *Fade hides the creature and strikes nobody* waits for its rows. */
+/* 34 to 35 on 2026-12-26: *Fade hides the creature and strikes nobody* waits for its rows. 36 on
+ * 2026-12-27: the grouped card waits for its corner mark. */
 check("probes that wait for what they are about to read",
-  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 35);
+  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 36);
 /*
  * **One helper, widened, rather than a second one beside it.** The gap was never the mechanism --
  * it was that a predicate is four lines of ceremony to ask *is this on the screen yet* and a sleep
@@ -30268,7 +30599,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
 /* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
 /* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
-check("files this suite greps by name", readFiles.size, 135); /* 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+check("files this suite greps by name", readFiles.size, 144); /* 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -30799,6 +31130,12 @@ const absentGreps = [
   /* 2026-12-31: The Cup Passes asks nothing of a move. */
   String.raw`a shove is not the figure's own move :: passCup`,
   String.raw`a title without a Tactic says so in the table :: \| none \|`,
+  String.raw`and the reaction list no longer asks it :: silenced\(`,
+  String.raw`a tray card's group rim goes all the way round, not down one edge :: border-left: 4px solid var\(--cardrpg-group`,
+  /* 2026-12-27: only a bonus group caps stacking, so Block takes no highest. */
+  String.raw`the core rules say it once, where the groups are :: Blocks from different sources don't stack`,
+  String.raw`and highest-wins is gone from Block :: Blocks from different sources don't stack`,
+  String.raw`and never the first one found :: equipped\.find\(i => \(i\.system\.verbs\?\.defend\?\.value`,
 ].sort().join(" | ");
 /* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
  * combat.mjs. */
@@ -30830,8 +31167,9 @@ const absentGreps = [
 /* 148 on 2026-12-28: the twenty-eighth sweep. The Yellow's upkeep is not only on its own miracles. */
 /* 150 on 2026-12-29: the twenty-ninth sweep's two. */
 /* 152 on 2026-12-31: no deepest title in leveling or the Handbook. 153: and no cup passed on a move. */
-/* 154 on 2026-12-31: no title says "none" where it means No Tactic. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 154);
+/* 154 on 2026-12-31: no title says "none" where it means No Tactic. 155: and no reaction is silenced. */
+/* 159 on 2026-12-27: Blocks add, and a reaction reads the best item. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 159);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

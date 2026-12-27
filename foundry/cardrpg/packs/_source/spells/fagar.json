@@ -1,0 +1,17 @@
+{
+  "_id": "fVrEzaM2qi0YXQtF",
+  "_key": "!folders!fVrEzaM2qi0YXQtF",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Fagar",
+  "type": "Item",
+  "description": "",
+  "folder": "VkDI1bry2EvxDqLy",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

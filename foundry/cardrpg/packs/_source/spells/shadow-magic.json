@@ -1,0 +1,17 @@
+{
+  "_id": "IdKnU4BSxIBWu1Uw",
+  "_key": "!folders!IdKnU4BSxIBWu1Uw",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Shadow Magic",
+  "type": "Item",
+  "description": "",
+  "folder": "V1lKLRGIfocI0Et4",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

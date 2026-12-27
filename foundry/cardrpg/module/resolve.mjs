@@ -58,14 +58,17 @@ import { slateCounts, steeledAgainst } from "./grants.mjs";
  * not reaching back into the resolver, and that one is untouched.
  */
 import { runMoment, runTriggers } from "./triggers.mjs";
-import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing } from "./board.mjs";
+import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing, freeStep } from "./board.mjs";
+import { caughtNow } from "./surprise.mjs";
+import { askOwner } from "./tactic-asks.mjs";
 import { noteHelp, noteRecast } from "./obediences.mjs";
 import { ruleSlate } from "./rule-slates.mjs";
+import { extensionFor, extraFor, inHand } from "./extended-group.mjs";
 import { isMounted } from "./mount-link.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
 import {
   attackTactics, castsInMelee, cannotTarget, sparedByOwnBlast, noteAttacked, conditionSaveTactics,
-  silenced, bluntedReactions, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly, hasRule, ruleName, cupBearer,
+  liesTwice, bluntedReactions, calledUp, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly, hasRule, ruleName, cupBearer,
   steadyMind
 } from "./tactic-rules.mjs";
 /* Re-exported so a probe that holds the resolver holds these too. */
@@ -181,19 +184,65 @@ export const BARE_HANDS = Object.freeze({
 /*  Bonuses                                     */
 /* -------------------------------------------- */
 
-function capBonusGroups(candidates) {
-  const groups = new Set();
+/*
+ * One per group, best first -- or two, where an **extended group** the actor holds admits the pair
+ * for this use (extended-group.mjs). `source` is the slate a bonus came from, for its tags; it is
+ * dropped from what is returned, which is printed and stored.
+ */
+function capBonusGroups(candidates, { actor = null, use = "" } = {}) {
+  const groups = new Map();
   const applied = [];
   const blocked = [];
+  const bare = ({ source, ...bonus }) => bonus;
   for (const bonus of candidates.sort((a, b) => b.value - a.value)) {
     if (bonus.group && groups.has(bonus.group)) {
-      blocked.push(bonus);
+      const held = groups.get(bonus.group);
+      const ext = held.length === 1 && actor
+        ? extensionFor(actor, bonus.group, use, [held[0].source ?? null, bonus.source ?? null]) : null;
+      if (ext) {
+        held.push(bonus);
+        applied.push({ ...bare(bonus), extended: ext.slate.name });
+        continue;
+      }
+      blocked.push(bare(bonus));
       continue;
     }
-    if (bonus.group) groups.add(bonus.group);
-    applied.push(bonus);
+    if (bonus.group) groups.set(bonus.group, [bonus]);
+    applied.push(bare(bonus));
   }
   return { total: applied.reduce((sum, bonus) => sum + bonus.value, 0), applied, blocked };
+}
+
+/**
+ * **The second item an action reads, through an extended group.**  **[BUILT 2026-12-27]**
+ *
+ * An item's own Strike and Defend lines are in the Tool group (core-rules 5), so a Strike swings one
+ * weapon and a Defend, Parry or Block reads one item -- unless the actor holds an extended group
+ * for that use whose tags admit the pair. Then the best other item in hand adds its own line.
+ *
+ * **It adds only what it could have done alone**: in use, not Drained, meeting the reaction's own
+ * tag (a Block needs a shield), and for a Strike reaching as far as the weapon it joins, not
+ * Disarmed and not a weapon that must be loaded -- one Strike spends one shot.
+ *
+ * **And not one an earlier half of this turn already used.**  **[RULED 2026-12-27]** A weapon
+ * serves one Strike a turn (the tray's `#claimed`), and the one that joins a Strike has served it.
+ * `spent` is what earlier halves took, the tray's answer; a Followup passes none, because it swings
+ * the primary's weapons again -- the pair, the second blade with the first.
+ */
+export function lineExtra(actor, use, item, { needsTag = "", ranged = false, spent = null } = {}) {
+  const verb = use === "strike" ? "strike" : "defend";
+  if (!actor || !item || (item.system?.verbs?.[verb]?.value ?? null) === null) return null;
+  const reach = i => actor.system?.rangeOnLine?.(i.system.verbs.strike, i, "strike") ?? i.system.verbs.strike?.range ?? 1;
+  const all = actor.items?.contents ?? [...(actor.items ?? [])];
+  const candidates = all.filter(i => i.type === "item" && inHand(i) && !i.system.drained && !spent?.has?.(i.id)
+    && (!needsTag || i.system.tags?.has?.(needsTag))
+    && (verb !== "strike" || (!reloads(i) && disarmedOf(actor) !== i.id
+      && !(i.system.tags?.has?.("mounted") && !isMounted(actor)) && reach(i) >= reach(item))));
+  return extraFor(actor, {
+    group: CARDRPG.lineGroup, use, main: item, candidates,
+    worth: i => (i.system.valueFor?.(verb) ?? i.system.verbs?.[verb]?.value ?? 0)
+      + (verb === "defend" ? rangedGuard(i, ranged) : 0)
+  });
 }
 
 /**
@@ -275,7 +324,8 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
     candidates.push({
       name: slate.name,
       value: bonus.value,
-      group: slate.system.group || null
+      group: slate.system.group || null,
+      source: slate
     });
   }
   /*
@@ -288,7 +338,7 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
     candidates.push({ name: "Loaded Before the Bell", value: 2, group: "training" });
   }
 
-  return capBonusGroups(candidates);
+  return capBonusGroups(candidates, { actor, use: verb });
 }
 
 /**
@@ -316,14 +366,14 @@ export function collectSkillBonuses(actor, approach) {
     if (!bonus?.value) continue;
     if (bonus.approach !== approach && bonus.approach !== "any") continue;
     if (slate.system.drained) continue;
-    candidates.push({ name: slate.name, value: bonus.value, group: slate.system.group || null });
+    candidates.push({ name: slate.name, value: bonus.value, group: slate.system.group || null, source: slate });
   }
   /* [RULED 2026-12-25] A potion drunk for the scene, through its own group like any bonus. */
   for (const d of draughtsOn(actor)) {
     if (d.value && d.approach === approach) candidates.push({ name: d.name, value: d.value, group: d.group ?? null });
   }
 
-  return capBonusGroups(candidates);
+  return capBonusGroups(candidates, { actor, use: approach });
 }
 
 /* -------------------------------------------- */
@@ -1786,6 +1836,23 @@ export function rangedGuard(item, ranged) {
 }
 
 /**
+ * **The item a Parry or a Block reads: the best one in hand.**  **[FIXED 2026-12-27]** It was the
+ * first equipped item with a Defend line, so a dagger held ahead of a sword parried for the dagger
+ * and a buckler ahead of a tower shield blocked for the buckler. A tie keeps the first, so the
+ * order a player equipped things still decides between equals.
+ */
+export function bestDefender(equipped, rule = {}, ranged = false) {
+  let best = null, bestValue = 0;
+  for (const i of equipped ?? []) {
+    const value = i.system?.verbs?.defend?.value ?? 0;
+    if (value <= 0 || (rule.needsTag && !i.system.tags?.has?.(rule.needsTag))) continue;
+    const worth = value + rangedGuard(i, ranged);
+    if (worth > bestValue) { best = i; bestValue = worth; }
+  }
+  return best;
+}
+
+/**
  * **The Eternal God's gift.**  **[RULED 2026-12-26]** His miracles cast on a brother or sister in
  * faith -- another character who holds Solidarity -- keep their preparation. Read off the gift's
  * slate rather than the node (ruled 2026-12-27), and it answers with that slate so the chat can
@@ -2985,9 +3052,10 @@ function creatureReactions(actor, trigger, { melee = false, off, equipped }) {
   for (const [key, rule] of Object.entries(CARDRPG.reactions)) {
     if (rule.spell || rule.trigger !== trigger || off.has(key) || (rule.melee && !melee)) continue;
     if (key === "parry" || key === "block") {
-      const item = equipped.find(i => (i.system.verbs?.defend?.value ?? 0) > 0
-        && (!rule.needsTag || i.system.tags?.has?.(rule.needsTag)));
-      if (item) options.push({ key, creature: true, item, reduce: item.system.verbs.defend.value });
+      const item = bestDefender(equipped, rule, !melee);
+      const joined = item ? lineExtra(actor, key, item, { needsTag: rule.needsTag, ranged: !melee }) : null;
+      if (item) options.push({ key, creature: true, item, joined: joined?.item.name ?? "",
+        reduce: item.system.verbs.defend.value + (joined?.value ?? 0) });
     } else if (key === "counter") {
       const item = equipped.find(i => countersWith(i, rule));
       if (item) options.push({ key, creature: true, item, reduce: 0, hits: item.system.verbs.strike.value });
@@ -3058,7 +3126,8 @@ export function quickHandReady(actor) {
 }
 
 function canReact(actor) {
-  return !!actor?.system && !actor.system.noReactions && !actor.system.exhausted;
+  /* [BUILT 2026-12-31] A figure caught by a surprise answers nothing until the surprise round ends. */
+  return !!actor?.system && !actor.system.noReactions && !actor.system.exhausted && !caughtNow(actor);
 }
 
 function readyReactionSpell(slate) {
@@ -3086,8 +3155,6 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
   // is why this is tested here and not through `blockedReactions`, which names what gear takes.
   if (!canReact(actor)) return [];
   if (globalThis.game?.combat?.started && actor.getFlag?.("cardrpg","working")?.ritual) return [];
-  /* [BUILT 2026-12-30] Nobody Lies Twice: an opening the Inquisitor put on you is no time to answer. */
-  if (silenced(actor, attacker ?? mover)) return [];
   const off = actor.system.blockedReactions ?? new Set();
   const equipped = (actor.items ?? []).filter(i =>
     usableEquipment(i));
@@ -3186,13 +3253,15 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
       // nothing more. **[RULED 2026-12-11]** The Block used to add one "for being a shield", so one
       // Wooden Shield blocked 2 as a stance and 3 as a reaction; now every Block reads the same
       // number off the item, and with no shield equipped there is nothing to read and the card is kept.
-      const item = equipped.find(i => (i.system.verbs?.defend?.value ?? 0) > 0
-        && (!rule.needsTag || i.system.tags?.has?.(rule.needsTag)));
+      const item = bestDefender(equipped, rule, !melee);
       /* [RULED 2026-12-27] A Block card that prints its own number blocks that much, shield or
        * not: the Gorget of the Turned Blade's card is the first. With a shield too, the better. */
       const own = key === "block" ? (card.system.reactionParam ?? 0) : 0;
-      const shield = item ? item.system.verbs.defend.value + rangedGuard(item, !melee) : 0;
-      if (item || own) printed = { key, card, item: own > shield ? null : item, reduce: Math.max(own, shield) };
+      /* [BUILT 2026-12-27] And a second item's line, through an extended group. */
+      const joined = item ? lineExtra(actor, key, item, { needsTag: rule.needsTag, ranged: !melee }) : null;
+      const shield = item ? item.system.verbs.defend.value + rangedGuard(item, !melee) + (joined?.value ?? 0) : 0;
+      if (item || own) printed = { key, card, item: own > shield ? null : item, reduce: Math.max(own, shield),
+        joined: own > shield ? "" : joined?.item.name ?? "" };
     } else if (live && key === "use") {
       /* [FIXED 2026-12-25] Only what heals answers a hit, best first. It took the first usable thing
        * on the belt, so an Antidote ahead of the potion answered nothing and a Firepot burned you. */
@@ -3461,9 +3530,9 @@ export function seriousHit({ incoming = 0, health = 0, floor = 0 } = {}) {
  * Wound or drop you, and a scratch spends nothing. A **Use** is not a reduction -- it is drunk after
  * the blow -- so it keeps its own test, and one fires at most, since one belt item is drunk once.
  */
-export function chooseReactions(options, { incoming = 0, health = 0, floor = 0, anyHit = false } = {}) {
+export function chooseReactions(options, { incoming = 0, health = 0, floor = 0, anyHit = false, halved = false } = {}) {
   if (!options?.length || incoming <= 0) return [];
-  const chosen = [];
+  let chosen = [];
   /* [RULED 2026-12-29] *The Crowd Wants Blood*: an adjacent attacker's every hit is answered. */
   const because = seriousHit({ incoming, health, floor }) || (anyHit ? "the crowd wants blood" : "");
   if (because) {
@@ -3472,9 +3541,23 @@ export function chooseReactions(options, { incoming = 0, health = 0, floor = 0, 
       if ((option.reduce ?? 0) > 0) chosen.push({ ...option, because });
     }
   }
+  /*
+   * **[RULED 2026-12-31] Halved, a card that would take off nothing is kept.** The reductions add up
+   * and the sum is halved, rounded down, so a lone 1 is worth nothing: the smallest go back to the
+   * hand while leaving them out does not lower the half.
+   */
+  const total = list => list.reduce((sum, option) => sum + (option.reduce ?? 0), 0);
+  if (halved && chosen.length) {
+    const kept = [...chosen].sort((a, b) => (b.reduce ?? 0) - (a.reduce ?? 0));
+    for (let i = kept.length - 1; i >= 0; i--) {
+      const without = total(kept) - (kept[i].reduce ?? 0);
+      if (Math.floor(without / 2) === Math.floor(total(kept) / 2)) kept.splice(i, 1);
+    }
+    chosen = chosen.filter(option => kept.includes(option));
+  }
   /* Judged on what still gets through once the reductions have fired: a potion is drunk against
    * the blow you actually took, not the one your shield already stopped. */
-  const through = incoming - chosen.reduce((sum, option) => sum + (option.reduce ?? 0), 0);
+  const through = incoming - (halved ? Math.floor(total(chosen) / 2) : total(chosen));
   const drink = chooseReaction(options.filter(option => option.key === "use"),
     { incoming: through, health, floor });
   if (drink) chosen.push(drink);
@@ -3498,6 +3581,80 @@ function paidWith(choice) {
   if (choice?.guard) return " (free, by The Standing Guard)";
   const card = choice?.slate && choice?.card ? cardName(choice.card) : "";
   return card ? ` (${card} spent)` : "";
+}
+
+/**
+ * **A Tactic's reaction, paid like any reaction.**  **[BUILT 2026-12-31]** One upright card from the
+ * hand and the stamina a reaction costs -- the price *Never Cornered* and *Never Leave Them* print.
+ * The first upright card goes, as it does for the Archer's Overwatch.
+ */
+export async function payTacticReaction(actor) {
+  const [card] = canReact(actor) ? uprightCards(actor) : [];
+  if (!card) return null;
+  /* Through `spendReaction`, so a Tactic's answer pays exactly what a printed one does. */
+  return (await spendReaction(actor, { key: "tactic", card })) ? card : null;
+}
+
+/**
+ * **[BUILT 2026-12-31] Never Cornered**: once a round, an Acrobat who is attacked may Move 1 as a
+ * reaction before the damage is worked out. A step out of the attacker's reach makes the attack
+ * miss them; a step that stays in reach is only a card spent.
+ */
+async function neverCornered(actor, target, reach) {
+  if (!hasRule(target, "neverCornered") || !actor || !opposed(actor, target) || !canReact(target)) return null;
+  const combat = globalThis.game?.combat;
+  if (!combat?.started) return null;
+  const mark = `${combat.id}:${combat.round}`;
+  if (target.getFlag?.("cardrpg", "cornered") === mark || !uprightCards(target).length) return null;
+  const token = target.getActiveTokens?.(false, true)?.[0];
+  if (!token) return null;
+  const square = await askOwner(target, { kind: "square",
+    prompt: `${ruleName("neverCornered")}: click a free square beside ${target.name} to step before `
+      + `${actor.name}'s blow lands. Escape stands.` });
+  if (!square || !freeStep(token, square)) return null;
+  const card = await payTacticReaction(target);
+  if (!card) return null;
+  await target.setFlag("cardrpg", "cornered", mark);
+  await token.update({ x: square.x, y: square.y }, { cardrpgPlaced: true });
+  const away = squaresBetween(actor, { x: square.x, y: square.y, width: token.width, height: token.height,
+    parent: token.parent });
+  const escaped = away !== null && reach !== null && away > reach;
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: target }),
+    content: `<div class="cardrpg"><p><strong>${target.name}</strong> steps aside, spending `
+      + `<em>${cardName(card)}</em> (<em>${ruleName("neverCornered")}</em>)`
+      + (escaped ? `: out of ${actor.name}'s reach, and the attack misses.` : ", and is still within reach.")
+      + "</p></div>" });
+  return { escaped, away, reach, card };
+}
+
+/**
+ * **[BUILT 2026-12-31] Never Leave Them**: when an ally beside a Bodyguard walks away, the Bodyguard
+ * may Move 1 as a reaction to follow, paid with any upright card. A walk only: a shove or the
+ * engine's own placing is not an ally leaving.
+ */
+export async function followAlly(mover, from, to) {
+  if (!mover || !from || !to || !canvas?.ready || !game.combat?.started) return [];
+  const size = canvas.grid.size;
+  const near = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / size <= 1;
+  const followed = [];
+  for (const placed of canvas.tokens.placeables) {
+    const doc = placed.document;
+    const who = placed.actor;
+    if (!doc || !who || who.id === mover.id || !hasRule(who, "neverLeave") || !allied(placed, mover)) continue;
+    if ((who.system?.health?.value ?? 0) <= 0 || !canReact(who) || !uprightCards(who).length) continue;
+    if (!near(doc, from) || near(doc, to)) continue;
+    const square = await askOwner(who, { kind: "square",
+      prompt: `${ruleName("neverLeave")}: click a free square beside ${who.name} to follow ${mover.name}. Escape stays.` });
+    if (!square || !freeStep(doc, square)) continue;
+    const card = await payTacticReaction(who);
+    if (!card) continue;
+    await doc.update({ x: square.x, y: square.y }, { cardrpgPlaced: true });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: who }),
+      content: `<div class="cardrpg"><p><strong>${who.name}</strong> follows ${mover.name}, spending `
+        + `<em>${cardName(card)}</em> (<em>${ruleName("neverLeave")}</em>).</p></div>` });
+    followed.push(who);
+  }
+  return followed;
 }
 
 export async function spendReaction(actor, choice) {
@@ -3739,22 +3896,24 @@ export async function sidestep(actor, enemy, option) {
  * arriving enemy does not Parry it -- because a reaction answering a reaction never ends, and a
  * rule is a better floor than a recursion counter.
  */
-async function reactionStrike(actor, enemy, option) {
+async function reactionStrike(actor, enemy, option, halved = "") {
   const choice = await spendReaction(actor, option);
   if (!choice) return null;
   await spendShot(actor, option.item);
   const armor = enemy.system.armor ?? 0;
   const block = enemy.system.blockNow ?? enemy.system.block ?? 0;
-  const damage = Math.max(0, (option.hits ?? 0) - armor - block);
+  /* [RULED 2026-12-31] Close Enough to Touch: a Strike The Grey's arrival sets off deals half. */
+  const full = Math.max(0, (option.hits ?? 0) - armor - block);
+  const damage = halved ? Math.floor(full / 2) : full;
   const { dealt, dropped } = await applyHarm(enemy, damage,
-    { hit: true, update: block && !enemy.system.blockPersists ? { "system.block": 0 } : {} });
+    { hit: true, update: block ? spentBlock(enemy) : {} });
   return { armor, block, dealt, dropped, card: choice.creature ? "a reaction" : cardName(choice.card) };
 }
 
-export async function counter(actor, enemy, option) {
+export async function counter(actor, enemy, option, { halved = "" } = {}) {
   if (!option || !enemy) return null;
 
-  const result = await reactionStrike(actor, enemy, option);
+  const result = await reactionStrike(actor, enemy, option, halved);
   if (!result) return null;
   const { armor, block, dealt, dropped, card } = result;
 
@@ -3765,6 +3924,7 @@ export async function counter(actor, enemy, option) {
       + `${option.hits}`
       + (armor ? ` &minus; ${armor} armour` : "")
       + (block ? ` &minus; ${block} Block` : "")
+      + (halved ? `, halved (<em>${halved}</em>)` : "")
       + ` = <strong>${dealt}</strong> damage`
       + (dropped ? ` &mdash; <strong>down</strong>` : "")
       + `.</p></div>`
@@ -3785,14 +3945,14 @@ export async function counter(actor, enemy, option) {
  *  3. **One Heckle**, and only if you did not step away: a spoiled draw on an attack that no longer
  *     reaches you is a card spent for nothing, and two disadvantages are still one.
  */
-export async function answerArrival(actor, enemy) {
+export async function answerArrival(actor, enemy, { halved = "" } = {}) {
   const options = reactionsFor(actor, "arrival", { mover: enemy });
   if (!options.length) return null;
   const answered = [];
 
   for (const set of options.filter(o => o.key === "counter")) {
     if ((enemy?.system?.health?.value ?? 0) <= 0) break;
-    const struck = await counter(actor, enemy, set);
+    const struck = await counter(actor, enemy, set, { halved });
     if (struck) answered.push(struck);
   }
   if (enemy && (enemy.system?.health?.value ?? 0) <= 0) return answered[0] ?? null;
@@ -3811,10 +3971,10 @@ export async function answerArrival(actor, enemy) {
  *
  * Overwatch and Counter share the damage calculation. Neither draws fate or triggers a reply.
  */
-export async function overwatchShot(actor, enemy, option) {
+export async function overwatchShot(actor, enemy, option, { halved = "" } = {}) {
   if (!option || !enemy) return null;
 
-  const result = await reactionStrike(actor, enemy, option);
+  const result = await reactionStrike(actor, enemy, option, halved);
   if (!result) return null;
   const { armor, block, dealt, dropped, card } = result;
   await ChatMessage.create({
@@ -3824,6 +3984,7 @@ export async function overwatchShot(actor, enemy, option) {
       + `<em>${card}</em>: ${option.hits}`
       + (armor ? ` &minus; ${armor} armour` : "")
       + (block ? ` &minus; ${block} Block` : "")
+      + (halved ? `, halved (<em>${halved}</em>)` : "")
       + ` = <strong>${dealt}</strong> damage`
       + (dropped ? ", <strong>down</strong>" : "")
       + ".</p></div>"
@@ -3835,7 +3996,7 @@ export async function overwatchShot(actor, enemy, option) {
  * The first eligible watcher in initiative answers the enemy's entry with one shot.
  * A selective card takes priority over an ordinary watch card in the same hand.
  */
-export async function answerWatch(mover, point, from = null) {
+export async function answerWatch(mover, point, from = null, { halved = "" } = {}) {
   if (!mover || !canvas?.ready) return null;
   const order = game.combat?.turns ?? [];
   const place = who => {
@@ -3867,7 +4028,7 @@ export async function answerWatch(mover, point, from = null) {
   let first = null;
   for (const { who, shot } of watchers) {
     if ((mover.system?.health?.value ?? 0) <= 0) break;
-    const fired = await overwatchShot(who, mover, shot);
+    const fired = await overwatchShot(who, mover, shot, { halved });
     first ??= fired;
   }
   return first;
@@ -4964,7 +5125,7 @@ export function compellerOf(actor) {
 
 export async function resolveAttack(actor, {
   verb = "strike", item, mod = 0, targets = [], step = {}, ammo = null, payload = null,
-  using = null, aimAt = null, plain = false
+  using = null, aimAt = null, plain = false, spent = null
 }) {
   if (refusesAction(actor, { what: `a ${verb}` })) return null;
   if (step.damageFromConditions && targets.length !== 1) {
@@ -5027,7 +5188,9 @@ export async function resolveAttack(actor, {
    * condition of the attacker's adds to. */
   const bonuses = plain ? { total: 0, applied: [], blocked: [] }
     : collectBonuses(actor, verb, item, { using });
-  const before = base + mod + (shot?.mod ?? 0) + bonuses.total;
+  /* [BUILT 2026-12-27] A second weapon, through an extended group: it adds its own Strike line. */
+  const joined = plain || step.damageFromConditions || verb !== "strike" ? null : lineExtra(actor, "strike", item, { spent });
+  const before = base + (joined?.value ?? 0) + mod + (shot?.mod ?? 0) + bonuses.total;
 
   const ranged = isRangedAttack(actor, { item, line, step, target: targets[0] ?? null });
   const areaSize = Number(line.area || step.area || shot?.area || 0);
@@ -5138,6 +5301,10 @@ export async function resolveAttack(actor, {
   /* Spent by the action it was claimed for. The reason is already in `reasons`, so the record
    * survives the claim. */
   await clearEdge(actor);
+  /* [BUILT 2026-12-31] The Call's advantage is spent by the attack it helped. */
+  if (calledUp(actor) && reasons.some(reason => reason.includes(ruleName("theCall")))) {
+    await actor.setFlag("cardrpg", "calledUp", null);
+  }
   await revealOnAttack(actor, verb, targets);
   // A Miss is a shot that went wide: nothing arrives, so nothing the piece promised arrives either.
   const missed = fate.used?.system.special === "miss";
@@ -5227,9 +5394,11 @@ export async function resolveAttack(actor, {
       const ownBlast = !!areaSize && !aimed && (who === myself || who === actor);
       const hadArmor = ownBlast ? 0 : (who.system.armor ?? 0);
       const held = who.system.blockNow ?? who.system.block ?? 0;
-      /* [RULED 2026-12-26] A Kite Shield in hand: a Block counts one more against a ranged hit. */
+      /* [RULED 2026-12-26] A Kite Shield in hand: a Block counts one more against a ranged hit.
+       * [RULED 2026-12-27] Two add, as everything outside a bonus group does. */
       const hadBlock = held > 0 && ranged
-        ? held + Math.max(0, ...(who.items ?? []).filter(i => usableEquipment(i)).map(i => rangedGuard(i, true)))
+        ? held + (who.items?.contents ?? [...(who.items ?? [])]).filter(i => usableEquipment(i))
+          .reduce((sum, i) => sum + rangedGuard(i, true), 0)
         : held;
       const { armor, block, pierced, rounded } =
         defencesAgainst({ armor: hadArmor, block: hadBlock, pierce, step, when, opening });
@@ -5271,6 +5440,17 @@ export async function resolveAttack(actor, {
      * sides: a bodyguard steps in front of it and a deflect sends it somewhere else entirely.
      * Nobody has to step in front of a blow that is no longer arriving.
      */
+    /* [BUILT 2026-12-31] Never Cornered: the Acrobat may step before the blow lands, and a step
+     * out of the attacker's reach makes it miss them. */
+    if (!missed && against(target).incoming > 0) {
+      const stepped = await neverCornered(actor, target, step.range ?? actor.system.rangeOnLine?.(line, item, verb) ?? 1);
+      if (stepped?.escaped) {
+        rows.push({ name: target.name, armor: 0, block: 0, combo: 0, dealt: 0, away: stepped.away,
+          reach: stepped.reach, beyond: false, pierced: 0, rounded: 0, opening: null, doubled: false,
+          down: false, wound: false, guard: null, reactions: [], escaped: ruleName("neverCornered") });
+        continue;
+      }
+    }
     const sent = missed ? null : await deflectHit(actor, target, against(target).incoming);
     /* [RULED 2026-12-31] The Charge and The Drum Does Not Stop: every reaction answering this
      * Strike reduces half as much. A modifier, not a wall, so the Bodyguard may still step in. */
@@ -5294,22 +5474,25 @@ export async function resolveAttack(actor, {
      * would turn it sideways for nothing and the player would never learn why. Parry is left
      * alone on purpose -- this ignores Block, and a Parry is not a Block.
      */
+    /* And the drummer's own guard: a Valtor priest's reactions reduce half as much as well, and so
+     * does an answer from a figure carrying an opening the Inquisitor put there (Nobody Lies
+     * Twice). Known before the reactions are chosen, so a card that would take off nothing stays. */
+    const halving = [blunted, hasRule(taker, "drum") ? `${ruleName("drum")}: ${taker.name} keeps no guard` : "",
+      liesTwice(taker, actor)].filter(Boolean);
+    const halve = n => halving.length ? Math.floor(n / 2) : n;
     const answers = reactionsFor(taker, "hit", { melee: !ranged, attacker: actor })
       .filter(option => !(rounded && option.key === "block"));
     const chosen = (missed || guard?.actor)
       ? []
       : chooseReactions(answers,
         { incoming, health: taker.system.health.value, floor: healthFloor(taker),
-          anyHit: !!taker.system.anyHitReacts && !!actor && isAdjacent(actor, taker) });
+          anyHit: !!taker.system.anyHitReacts && !!actor && isAdjacent(actor, taker),
+          halved: halving.length > 0 });
     const spent = [];
     for (const option of chosen) {
       const paid = await spendReaction(taker, option);
       if (paid) spent.push(paid);
     }
-    /* And the drummer's own guard: a Valtor priest's reactions reduce half as much as well. */
-    const halving = [blunted, hasRule(taker, "drum") ? `${ruleName("drum")}: ${taker.name} keeps no guard` : ""]
-      .filter(Boolean);
-    const halve = n => halving.length ? Math.floor(n / 2) : n;
     const reduced = halve(spent.filter(r => r.key !== "use").reduce((sum, r) => sum + (r.reduce ?? 0), 0));
     if (halving.length && (spent.some(r => r.key !== "use") || guard?.actor)) {
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
@@ -5323,7 +5506,7 @@ export async function resolveAttack(actor, {
     // primary holds until the start of the defender's next turn and is cleared there instead.
     const { dealt, dropped, woundReason, wounded } = await applyHarm(taker, damage, {
       hit: true,
-      update: block && !taker.system.blockPersists ? { "system.block": 0 } : {}
+      update: block ? spentBlock(taker) : {}
     });
     /* *Cleave to the Bone*: the wound is the individual's, the lost round is its kind's. */
     if (wounded && taker.type === "npc"
@@ -5390,6 +5573,7 @@ export async function resolveAttack(actor, {
       wound: !!woundReason,
       guard: guard?.actor ? { name: guard.actor.name, forName: target.name, card: guard.card,
         reduce: guard.reduce } : null,
+      halved: halving.length > 0, reducedBy: reduced,
       reactions: spent.map(reaction => ({ key: reaction.key,
         card: reaction.creature ? "a reaction" : cardName(reaction.card),
         reduce: reaction.key === "use" ? 0 : (reaction.reduce ?? 0),
@@ -5472,7 +5656,7 @@ export async function resolveAttack(actor, {
    * and the function reads perfectly.
    */
   await attackCard(actor, {
-    verb, item, base, mod, bonuses, fate, mode, reasons, rows, nocked, crit, landed
+    verb, item, base, joined, mod, bonuses, fate, mode, reasons, rows, nocked, crit, landed
   });
 
   /*
@@ -5603,13 +5787,16 @@ function reactionName(key) {
 
 /** The chat card. Shows the whole chain, because a hidden calculation is an unauditable one. */
 async function attackCard(actor, info) {
-  const { verb, item, base, mod, bonuses, fate, mode, reasons, rows, nocked, crit, landed } = info;
+  const { verb, item, base, joined, mod, bonuses, fate, mode, reasons, rows, nocked, crit, landed } = info;
 
   const chain = [`${item.name} ${verb} <strong>${base}</strong>`];
+  if (joined) chain.push(`${joined.item.name} +${joined.value} (${joined.ext.slate.name})`);
   if (mod) chain.push(`card ${mod > 0 ? "+" : ""}${mod}`);
   // A shot that adds a number has to say so in the chain, like everything else that does.
   if (nocked?.mod) chain.push(`${nocked.name} ${nocked.mod > 0 ? "+" : ""}${nocked.mod}`);
-  for (const bonus of bonuses.applied) chain.push(`${bonus.name} +${bonus.value}`);
+  for (const bonus of bonuses.applied) {
+    chain.push(`${bonus.name} +${bonus.value}` + (bonus.extended ? ` (${bonus.extended})` : ""));
+  }
 
   const modeLabel = mode > 0 ? " with advantage" : mode < 0 ? " with disadvantage" : "";
   // The special's own name, from config, so a fourth one needs no case here -- Wild needed none.
@@ -5660,6 +5847,12 @@ async function attackCard(actor, info) {
   }
 
   for (const row of rows) {
+    /* [BUILT 2026-12-31] A target that stepped out of reach was never hit. */
+    if (row.escaped) {
+      parts.push(`<p><strong>${row.name}</strong> is out of reach: the ${verb} misses them `
+        + `(<em>${row.escaped}</em>).</p>`);
+      continue;
+    }
     /*
      * Redirection first, because it changed who the rest of the line is about. A reaction nobody
      * was asked about still has to be read: automatic is not the same as hidden, and a card spent
@@ -5681,8 +5874,13 @@ async function attackCard(actor, info) {
       + (row.pierced ? ` (${row.pierced} armour ignored)` : "")
       + (row.block ? ` &minus; ${row.block} Block` : "")
       + (row.rounded ? ` (${row.rounded} Block ignored)` : "")
-      + (row.reactions ?? []).filter(r => r.reduce)
-        .map(r => ` &minus; ${r.reduce} ${reactionName(r.key)}`).join("")
+      /* [RULED 2026-12-31] Halved reductions say what they were halved from. */
+      + (row.halved
+        ? ((row.reactions ?? []).some(r => r.reduce) ? ` &minus; ${row.reducedBy} (half of `
+          + (row.reactions ?? []).filter(r => r.reduce).map(r => `${r.reduce} ${reactionName(r.key)}`).join(" + ")
+          + ")" : "")
+        : (row.reactions ?? []).filter(r => r.reduce)
+        .map(r => ` &minus; ${r.reduce} ${reactionName(r.key)}`).join(""))
       + ` = <strong>${row.dealt}</strong> damage`
       + (row.wound ? ` &mdash; <em>a Wound</em>` : "")
       + (row.down ? ` &mdash; <strong>down</strong>` : "") + `</p>`);
@@ -5748,51 +5946,78 @@ async function attackCard(actor, info) {
  * Defend gives Block X. Played as a primary it holds against every attack until your next turn;
  * as a secondary or a reaction it covers one attack only.
  */
-export async function resolveDefend(actor, { item, half = "primary" }) {
+export async function resolveDefend(actor, { item, half = "primary", spent = null }) {
   if (refusesAction(actor, { half, what: "a Defend" })) return null;
-  const value = item?.system.verbs?.defend?.value;
-  if (!value) {
+  const own = item?.system.verbs?.defend?.value;
+  if (!own) {
     ui.notifications.warn(`${item?.name ?? "That item"} has no defend line.`);
     return null;
   }
+  /* [BUILT 2026-12-27] A second item's Defend line, through an extended group. */
+  const joined = lineExtra(actor, "defend", item, { spent });
+  const value = own + (joined?.value ?? 0);
 
-  // Blocks from different sources don't stack: use the highest -- and keep the duration of
-  // whichever source won, or a Defend secondary played behind a Defend primary would silently
-  // downgrade a round-long stance to a one-shot and make the extra card a downgrade.
-  const current = actor.system.block ?? 0;
-  const held = !!actor.system.blockPersists;
-  const incoming = half === "primary";
-  /* [RULED 2026-12-25] The Wall (Guardian): your Defends add, and the total lasts as long as the
-   * longer of the two. It printed that and nothing read it. */
-  const wall = actor.items?.some?.(i => i.type === "feature" && i.name === "The Wall" && !i.system.drained);
-  const block = wall ? current + value : Math.max(current, value);
-  const persists = wall ? incoming || held
-    : value > current ? incoming
-    : value < current ? held
-    : incoming || held;            // a tie: either source would serve, so take the longer one
-  await actor.update({ "system.block": block, "system.blockPersists": persists });
+  // [RULED 2026-12-27] Blocks add, each for as long as it was played to last (addBlock).
+  const { block, once, lasting } = await addBlock(actor, value, { lasting: half === "primary" });
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> defends with `
-      + `${item.system.tableName}: `
-      + `Block <strong>${block}</strong>`
-      + (persists
-        ? ` against every attack until the start of their next turn.`
-        : ` against the next attack.`)
-      + `</p></div>`
+      + `${item.system.tableName}`
+      + (joined ? ` and ${joined.item.system.tableName ?? joined.item.name} (${joined.ext.slate.name})` : "")
+      + `: +${value}, Block <strong>${block}</strong>`
+      + blockLasts(block, once) + `</p></div>`
   });
-  return { block, persists };
+  return { block, persists: lasting, once };
+}
+
+/**
+ * **Blocks add.**  **[RULED 2026-12-27]** Only a bonus group caps stacking (core-rules 5), and Block
+ * is in none, so every Block you are given adds to the one you hold. It used to be *the highest
+ * wins*, with *The Wall* the Guardian's one exception; the exception is now the rule.
+ *
+ * **Each part keeps its own duration**, which is why one stored number became two: `block` is the
+ * whole of it and `blockOnce` the part that goes after the next attack. A Defend primary of 3 and a
+ * secondary of 2 meet the next attack with 5 and every attack after it with 3 -- summing into one
+ * number with one duration would have had to lie in one direction or the other.
+ *
+ * *The Wall* (Guardian) now says how long: every Block you raise on yourself lasts until the start
+ * of your next turn, so a Defend secondary holds like a primary.
+ */
+export async function addBlock(actor, amount = 0, { lasting = false } = {}) {
+  const lasts = lasting || theWall(actor);
+  const block = (actor.system.block ?? 0) + Math.max(0, amount);
+  const once = Math.min(block, (actor.system.blockOnce ?? 0) + (lasts ? 0 : Math.max(0, amount)));
+  await actor.update({ "system.block": block, "system.blockOnce": once });
+  return { block, once, lasting: lasts };
+}
+
+/** *The Wall*: the Guardian's Signature, read wherever a Block is raised on its holder. */
+export function theWall(actor) {
+  return !!actor?.items?.some?.(i => i.type === "feature" && i.name === "The Wall" && !i.system.drained);
+}
+
+/** What an attack leaves of a Block it met: the one-shot part goes, the lasting part stays. */
+export function spentBlock(actor) {
+  const once = actor?.system?.blockOnce ?? 0;
+  if (once <= 0) return {};
+  return { "system.block": Math.max(0, (actor.system.block ?? 0) - once), "system.blockOnce": 0 };
+}
+
+/** How long a Block reads in chat, said in the order a player meets it. */
+function blockLasts(block, once) {
+  const lasting = block - once;
+  if (!once) return ` against every attack until the start of their next turn.`;
+  if (!lasting) return ` against the next attack.`;
+  return ` against the next attack, then ${lasting} against every attack until the start of their next turn.`;
 }
 
 /**
  * Give Block to the people standing with you (core-rules 5).
  *
- * **Highest wins and the longer duration survives**, which is not a new rule: `resolveDefend` has
- * settled Block that way since it was written, and the only honest way to grant Block to somebody
- * else is to settle it the same way. So this is the same four lines, applied to a set of actors
- * rather than to one -- a card that hands an ally Block 1 cannot downgrade the Block 3 they are
- * already holding, and cannot shorten it either.
+ * **It adds to what they hold**  **[RULED 2026-12-27]**, settled by `addBlock` exactly as the
+ * holder's own Defend is: a card that hands an ally Block 1 beside their Block 3 leaves them 4,
+ * and the part it adds lasts until the giver's next turn, as every card printing this says.
  *
  * `radius` is in squares, 1 being adjacent, measured the way everything else is: Chebyshev on the
  * placed tokens. An unplaced fight has no geometry, so nothing happens rather than something
@@ -5814,25 +6039,18 @@ export async function resolveDefend(actor, { item, half = "primary" }) {
  * shield* -- so a Block step with no `area` goes on whoever plays it, and one with an `area` goes
  * on the allies within it, as before.
  *
- * **One attack, as the card's note says**: *one-shot where Shield Up is persistent.* Against a
- * Block already held the larger wins and keeps its own duration, as `resolveDefend` does.
+ * **One attack, as the card's note says**: *one-shot where Shield Up is persistent.* It adds to a
+ * Block already held, which keeps its own duration (`addBlock`, **[RULED 2026-12-27]**).
  */
 export async function raiseOwnBlock(actor, amount = 0) {
   if (!actor || amount <= 0) return null;
-  const current = actor.system.block ?? 0;
-  const held = !!actor.system.blockPersists;
-  const raised = Math.max(current, amount);
-  const persists = amount > current ? false : held;
-  if (raised !== current || persists !== held) {
-    await actor.update({ "system.block": raised, "system.blockPersists": persists });
-  }
+  const { block, once, lasting } = await addBlock(actor, amount);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> raises Block `
-      + `<strong>${raised}</strong>${persists ? " against every attack until the start of their next turn."
-        : " against the next attack."}</p></div>`
+    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> raises Block by ${amount}: `
+      + `<strong>${block}</strong>${blockLasts(block, once)}</p></div>`
   });
-  return { block: raised, persists };
+  return { block, persists: lasting, once };
 }
 
 export async function grantBlock(actor, { amount = 0, radius = 1, includeSelf = false } = {}) {
@@ -5852,15 +6070,9 @@ export async function grantBlock(actor, { amount = 0, radius = 1, includeSelf = 
 
   const given = [];
   for (const other of within) {
-    const who = other.actor;
-    const current = who.system.block ?? 0;
-    const held = !!who.system.blockPersists;
-    /* Until your next turn, which is what every card printing this says, so it persists. */
-    const block = Math.max(current, amount);
-    const persists = amount > current ? true : amount < current ? held : true;
-    if (block === current && persists === held) continue;     // nothing to say
-    await who.update({ "system.block": block, "system.blockPersists": persists });
-    given.push({ actor: who, block });
+    /* Until your next turn, which is what every card printing this says, so it lasts. */
+    const { block } = await addBlock(other.actor, amount, { lasting: true });
+    given.push({ actor: other.actor, block });
   }
   return given;
 }

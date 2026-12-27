@@ -1,0 +1,17 @@
+{
+  "_id": "bcDj2yM5xTmLFsk8",
+  "_key": "!folders!bcDj2yM5xTmLFsk8",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Teachings",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "m",
+  "sort": 6,
+  "color": null,
+  "flags": {}
+}

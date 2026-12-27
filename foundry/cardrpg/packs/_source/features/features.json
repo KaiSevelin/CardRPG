@@ -1,0 +1,17 @@
+{
+  "_id": "EFvJ1BagdaFC5iq4",
+  "_key": "!folders!EFvJ1BagdaFC5iq4",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Features",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "m",
+  "sort": 5,
+  "color": null,
+  "flags": {}
+}

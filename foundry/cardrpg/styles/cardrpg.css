@@ -1267,14 +1267,41 @@
   font-weight: 600;
 }
 
-/* A group border always means a bonus group, so a spread card carries it too. */
-.cardrpg .cr-card--spread[data-group="body"] { border-left: 4px solid var(--cardrpg-group-1); }
-.cardrpg .cr-card--spread[data-group="training"] { border-left: 4px solid var(--cardrpg-group-2); }
-.cardrpg .cr-card--spread[data-group="tool"] { border-left: 4px solid var(--cardrpg-group-3); }
-.cardrpg .cr-card--spread[data-group="make"] { border-left: 4px solid var(--cardrpg-group-4); }
-.cardrpg .cr-card--spread[data-group="power"] { border-left: 4px solid var(--cardrpg-group-5); }
-.cardrpg .cr-card--spread[data-group="station"] { border-left: 4px solid var(--cardrpg-group-6); }
-.cardrpg .cr-card--spread[data-group="wonder"] { border-left: 4px solid var(--cardrpg-group-7); }
+/*
+ * **A group border always means a bonus group, so a spread card carries it too -- all the way
+ * round.**  **[FIXED 2026-12-27]** It was a strip down the left edge only, which is the slate's rim
+ * cut to a quarter. The whole rim now takes the group's colour and the same line style a slate's
+ * does, and the group's icon sits in the bottom-right corner, so a grey Tool rim is never read as
+ * no group at all.
+ */
+.cardrpg .cr-card[data-group="body"] { --cr-group-ink: var(--cardrpg-group-1); }
+.cardrpg .cr-card[data-group="training"] { --cr-group-ink: var(--cardrpg-group-2); }
+.cardrpg .cr-card[data-group="tool"] { --cr-group-ink: var(--cardrpg-group-3); }
+.cardrpg .cr-card[data-group="make"] { --cr-group-ink: var(--cardrpg-group-4); }
+.cardrpg .cr-card[data-group="power"] { --cr-group-ink: var(--cardrpg-group-5); }
+.cardrpg .cr-card[data-group="station"] { --cr-group-ink: var(--cardrpg-group-6); }
+.cardrpg .cr-card[data-group="wonder"] { --cr-group-ink: var(--cardrpg-group-7); }
+.cardrpg .cr-card--spread[data-group]:not([data-group=""]) { border-color: var(--cr-group-ink); }
+.cardrpg .cr-card--spread:is([data-group="training"], [data-group="make"], [data-group="wonder"]) {
+  border-style: double;
+}
+.cardrpg .cr-card--spread[data-group="station"] { border-style: dashed; }
+.cardrpg .cr-card__group {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--cardrpg-paper);
+  box-shadow: 0 0 0 2px var(--cr-group-ink, var(--cardrpg-ink));
+  color: var(--cr-group-ink, var(--cardrpg-ink));
+  font-size: 1rem;
+  text-shadow: none;
+}
 
 /* Every card in the hand is the deck's size, so a dealt card reads as the same object. */
 .cr-hud-layer .cr-hud__hand .cr-card {
@@ -3039,3 +3066,13 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
   font-size: 0.85em;
   font-style: italic;
 }
+
+/* [BUILT 2026-12-27] An extended group that is switched off reads as switched off. */
+.cardrpg .cr-extended .cr-vitals { align-items: flex-start; }
+/* Every choice visible as a box, so a GM reads what is ticked without opening anything. */
+.cardrpg .cr-extended__list { flex: 1 1 100%; }
+.cardrpg .cr-extended__list multi-checkbox { display: grid; grid-template-columns: repeat(4, max-content); gap: 2px 14px; }
+.cardrpg .cr-extended__list multi-checkbox input[type="checkbox"] { width: 14px; height: 14px; flex: none; margin: 0; }
+.cardrpg .cr-extended__list multi-checkbox label.checkbox { display: inline-flex; align-items: center; gap: 3px; font-weight: normal; }
+.cardrpg .cr-extended--off .cr-vitals,
+.cardrpg .cr-extended--off [data-extended-sentence] { opacity: 0.55; }

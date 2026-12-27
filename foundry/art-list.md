@@ -1,6 +1,6 @@
 # Art list
 
-**1017 pieces**, of which **1017** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1024 pieces**, of which **1017** are drawn and **7** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1006 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1013 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -642,7 +642,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Red Mist** | Strike · / Move 1 | `signatures/strength/red-mist.webp` |
 | ✓ | **Shoulder to Shoulder** | Strike, Block 1 area 1 · / Move 1 | `signatures/strength/shoulder-to-shoulder.webp` |
 | ✓ | **The Lance** | Move 3, Strike · / Move 1 | `signatures/strength/the-lance.webp` |
-| ✓ | **The Wall** | Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two. | `signatures/strength/the-wall.webp` |
+| ✓ | **The Wall** | Every Block you raise on yourself holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary. | `signatures/strength/the-wall.webp` |
 
 ## Signatures — Way of Mind
 
@@ -964,22 +964,28 @@ So each of these is **the thing that compensates, the thing that no longer works
 
 Always on, so a feature's picture is on the sheet for the character's whole life.
 
-**24 pieces**, 24 wired up. Suggested path: `cardrpg/art/features/`
+**31 pieces**, 24 wired up. Suggested path: `cardrpg/art/features/`
 
 | | Name | What it is | File |
 |---|---|---|---|
+|   | **A Knife in Each Hand** | A Light thrown weapon in your other hand joins your Strike and adds its own Strike line. Nothing Medium or Heavy in either hand. | `features/a-knife-in-each-hand.webp` |
 | ✓ | **Agility Mastery** | +1 on Agility checks and saves. Where to put a foot, decided before you need it. | `features/light-step.webp` |
 | ✓ | **Alert** | You draw with advantage on initiative. | `features/alert.webp` |
 | ✓ | **Arcane Focus** | +1 to all Cast values. | `features/arcane-focus.webp` |
 | ✓ | **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. | `features/bare-knuckle.webp` |
+|   | **Bulwark** | A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy. | `features/bulwark.webp` |
+|   | **Dressed for It** | Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two marks of station speak for you together, and both are counted. | `features/dressed-for-it.webp` |
 | ✓ | **Good Aim** | +2 range on Ranged and Thrown items. | `features/good-aim.webp` |
 | ✓ | **Good Name** | +1 on Presence checks and saves. People have heard of you, and most of it was good. | `features/good-name.webp` |
 | ✓ | **Heavy Bones** | +1 on Might checks and saves. Not practice -- there is simply more of you than of other people. | `features/heavy-bones.webp` |
+|   | **Light Fingers** | Picks between the fingers, a shim in the palm. On an Agility or Shadow check both tools work the lock at once, and each adds what it prints. | `features/light-fingers.webp` |
 | ✓ | **Loose Joints** | +1 on Agility checks and saves. You bend where other people brace. | `features/loose-joints.webp` |
 | ✓ | **Lore Mastery** | +1 on Lore checks and saves. Somebody has written this down, and you have read them. | `features/well-read.webp` |
+|   | **Master's Bench** | Your bench is laid out before the work begins. On a Lore or Wits check a second tool lies ready beside the first, and its bonus counts as well. | `features/masters-bench.webp` |
 | ✓ | **Might Mastery** | +1 on Might checks and saves. Lifting, breaking, and not letting go. | `features/hard-hands.webp` |
 | ✓ | **No Worse Than That** | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. | `features/no-worse-than-that.webp` |
 | ✓ | **Packhorse** | +20 kg carry allowance. | `features/packhorse.webp` |
+|   | **Pilgrim's Bundle** | A token on a cord and a symbol in the fist, carried down the same road. On a Lore check the two are held up together, and the second's blessing cou... | `features/pilgrims-bundle.webp` |
 | ✓ | **Presence Mastery** | +1 on Presence checks and saves. You have said this before, to a worse room. | `features/well-spoken.webp` |
 | ✓ | **Quick** | Action hand size +1, max Stamina -1. | `features/quick.webp` |
 | ✓ | **Ritual Magic** | +1 to every ritual check you lead, including mundane stages. | `features/ritual-magic.webp` |
@@ -991,6 +997,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Strong** | +1 damage on Strike with Heavy items. | `features/strong.webp` |
 | ✓ | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
 | ✓ | **Tough** | +4 max Health. | `features/tough.webp` |
+|   | **Two Blades** | A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one. Neither ... | `features/two-blades.webp` |
 | ✓ | **Wits Mastery** | +1 on Wits checks and saves. You notice the thing that is about to happen. | `features/quick-eye.webp` |
 
 ## Obediences and gifts
@@ -1033,21 +1040,21 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Alone and Unafraid** | While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. · The Tactic of Vulpet. A lone priest standing on a w... | `features/tactics/alone-and-unafraid.webp` |
 | ✓ | **Already Seen** | You are never surprised, and at the start of any round you may swap your place in the initiative order with a willing ally's. · The Tactic of Divin... | `features/tactics/already-seen.webp` |
 | ✓ | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. · The Tactic of Shadow Magic. A shadow mage half m... | `features/tactics/at-home-in-the-dark.webp` |
-| ✓ | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. · The Tactic of The Grey. A grey-robed priest gli... | `features/tactics/close-enough-to-touch.webp` |
+| ✓ | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival sets off deals half damage, rounded down. · The Tacti... | `features/tactics/close-enough-to-touch.webp` |
 | ✓ | **Forward Only** | Your Strikes draw fate with advantage, and so does every attack against you. · The Tactic of Berserker. A berserker wading forward between two enem... | `features/tactics/forward-only.webp` |
 | ✓ | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. · The Tactic of Assassin. A hand on a dagger hilt at the edge of a mel... | `features/tactics/from-behind.webp` |
 | ✓ | **Furthest Forward** | In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side ... | `features/tactics/furthest-forward.webp` |
 | ✓ | **Immovable** | Forced movement never moves you. · The Tactic of Ironclad. An armoured figure with heels dug into the ground, a charging beast's horns broken again... | `features/tactics/immovable.webp` |
 | ✓ | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your h... | `features/tactics/never-cornered.webp` |
-| ✓ | **Never Leave Them** | When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move.... | `features/tactics/never-leave-them.webp` |
-| ✓ | **Never Quite There** | Ranged attacks against you from more than 3 squares always have disadvantage. · The Tactic of Glamour. A glamoured figure blurring into three faint... | `features/tactics/never-quite-there.webp` |
+| ✓ | **Never Leave Them** | When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. · The Tac... | `features/tactics/never-leave-them.webp` |
+| ✓ | **Never Quite There** | Ranged attacks against you from more than 3 squares have disadvantage. · The Tactic of Glamour. A glamoured figure blurring into three faint copies... | `features/tactics/never-quite-there.webp` |
 | ✓ | **Never Where You Looked** | When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. · The Tactic of Thief... | `features/tactics/never-where-you-looked.webp` |
 | ✓ | **No Second Thought** | When an enemy drops to 0 Health from your Strike, Move 1 at once. · The Tactic of Executioner. An executioner already stepping over a fallen foe, a... | `features/tactics/no-second-thought.webp` |
 | ✓ | **No Shelter for the Guilty** | Enemies get no cover against your Casts. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling straight ... | `features/tactics/no-shelter-for-the-guilty.webp` |
 | ✓ | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally. · The Tactic of Shieldsworn. ... | `features/tactics/nobody-falls-beside-you.webp` |
 | ✓ | **Nobody Knows Where You Are** | Ranged attacks and Casts against you have disadvantage if you have moved since the round began. · The Tactic of The Yellow. A yellow-scarfed figure... | `features/tactics/nobody-knows-where-you-are.webp` |
-| ✓ | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. · The Tactic of Inquisitor. An inquisitor's level stare across a ta... | `features/tactics/nobody-lies-twice.webp` |
-| ✓ | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd... | `features/tactics/nobody-remembers-your-face.webp` |
+| ✓ | **Nobody Lies Twice** | When an enemy carrying an opening you put there answers your attack with a reaction, its reduction is halved, rounded down. · The Tactic of Inquisi... | `features/tactics/nobody-lies-twice.webp` |
+| ✓ | **Nobody Remembers Your Face** | The first attack an enemy makes on you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood i... | `features/tactics/nobody-remembers-your-face.webp` |
 | ✓ | **Nothing Is Scrap** | Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no ... | `features/tactics/nothing-is-scrap.webp` |
 | ✓ | **Nothing to Prepare** | Silenced does not stop you -- your spells are on your skin, not in your mouth. · The Tactic of Tattoo Magic. A tattooed mage with both hands grippi... | `features/tactics/nothing-to-prepare.webp` |
 | ✓ | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. · The Tactic of Duellist. A duellist... | `features/tactics/one-at-a-time.webp` |
@@ -1058,17 +1065,17 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Roots** | A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. · The Tactic of Bren... | `features/tactics/roots.webp` |
 | ✓ | **Something Is Always Listening** | An enemy within 6 of you is never Invisible to you. · The Tactic of Spiritualism. A spiritualist with eyes closed and head tilted, faint pale wisps... | `features/tactics/something-is-always-listening.webp` |
 | ✓ | **The Alley** | While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. · The Tactic of Stre... | `features/tactics/the-alley.webp` |
-| ✓ | **The Call** | At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. · The Tactic of Tactic... | `features/tactics/the-call.webp` |
-| ✓ | **The Charge** | If you moved 3 or more squares in a straight line this turn, every reaction that answers your Strike reduces half as much. · The Tactic of Knight. ... | `features/tactics/the-charge.webp` |
+| ✓ | **The Call** | At the start of a round, name a square. The first ally to end a move there draws fate with advantage on their next attack. · The Tactic of Tacticia... | `features/tactics/the-call.webp` |
+| ✓ | **The Charge** | If you moved 3 or more squares in a straight line this turn, the reductions of reactions that answer your Strike are halved, rounded down. · The Ta... | `features/tactics/the-charge.webp` |
 | ✓ | **The Crowd Wants Blood** | Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. · The Tactic of Gladiator. A gladiator in the sand with arms... | `features/tactics/the-crowd-wants-blood.webp` |
 | ✓ | **The Cup Passes** | Taint another figure would put on an ally adjacent to you comes to you instead. · The Tactic of The Purple. A priest drinking from a dark cup while... | `features/tactics/the-cup-passes.webp` |
 | ✓ | **The Door** | An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop the... | `features/tactics/the-door.webp` |
-| ✓ | **The Drum Does Not Stop** | Every reaction that answers a hit on you reduces half as much -- and so does every reaction that answers your Strike against an enemy you moved tow... | `features/tactics/the-drum-does-not-stop.webp` |
+| ✓ | **The Drum Does Not Stop** | The reductions of reactions that answer a hit on you are halved, rounded down -- and so are those of reactions that answer your Strike against an e... | `features/tactics/the-drum-does-not-stop.webp` |
 | ✓ | **The Empty Cell** | You cannot be Heckled or Compelled, and every dose of Fear, Doubt, Rage, Compulsion or Confusion another figure deals you is one card smaller. · Th... | `features/tactics/the-empty-cell.webp` |
 | ✓ | **The Firing Step** | Your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A musketeer stepping back from a lunging blade to put a barr... | `features/tactics/the-firing-step.webp` |
 | ✓ | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. · The Tactic of Household Magic. A household mage striding... | `features/tactics/the-house-helps.webp` |
 | ✓ | **The Line** | While an ally is adjacent to you, forced movement never moves either of you. · The Tactic of Infantry. Two soldiers shoulder to shoulder with shiel... | `features/tactics/the-line.webp` |
-| ✓ | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. · The Tac... | `features/tactics/the-line-of-vax.webp` |
+| ✓ | **The Line of Vax** | While two or more allies are adjacent to you, each of you is in cover against ranged attacks. · The Tactic of Vax. Three warriors back to back arou... | `features/tactics/the-line-of-vax.webp` |
 | ✓ | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemie... | `features/tactics/the-long-odds.webp` |
 | ✓ | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mo... | `features/tactics/the-running-commentary.webp` |
 | ✓ | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. · The Tactic of Elemental Magic. A mage standing untouched in the eye of their own blast, ... | `features/tactics/the-sphere-holds.webp` |

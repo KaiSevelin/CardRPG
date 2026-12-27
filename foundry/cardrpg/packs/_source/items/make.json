@@ -1,0 +1,17 @@
+{
+  "_id": "6HX7HoxULRstWMpC",
+  "_key": "!folders!6HX7HoxULRstWMpC",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Make",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 8,
+  "color": null,
+  "flags": {}
+}

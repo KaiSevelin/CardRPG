@@ -4,7 +4,8 @@ import { CARDRPG } from "../module/config.mjs";
 import { MIND_POOL, SHADE_POOL, STRENGTH_POOL } from "../module/content.mjs";
 import { available, dealSkillHand, harmCardData, refill } from "../module/decks.mjs";
 import { registerDownTrigger } from "../module/harm.mjs";
-import { counter, overwatchShot, resolveAttack, resolveTaint, resolveUse, worthAnswering } from "../module/resolve.mjs";
+import { addBlock, bestDefender, counter, overwatchShot, raiseOwnBlock, resolveAttack, resolveDefend, resolveTaint, resolveUse,
+  spentBlock, worthAnswering } from "../module/resolve.mjs";
 
 class Collection extends Map {
   get contents() { return [...this.values()]; }
@@ -72,7 +73,7 @@ function fixture(t) {
   }
 
   function figure(id, {
-    health = 10, armor = 0, block = 0, blockPersists = false, unbowed = false, handSize = 2
+    health = 10, armor = 0, block = 0, blockOnce = 0, unbowed = false, handSize = 2
   } = {}) {
     const slots = {};
     for (const [name, type] of [
@@ -83,7 +84,7 @@ function fixture(t) {
     slots.fate.add({ name: "Neutral", type: "fate", system: { value: 0, special: "" } });
     const actor = {
       id, name: id, type: "character", items: [],
-      system: { health: { value: health, max: 10 }, armor, block, blockPersists,
+      system: { health: { value: health, max: 10 }, armor, block, blockOnce,
         activeConditions: unbowed ? [{ key: "unbowed" }] : [], handSize: { max: handSize },
         stamina: { value: 3 }, decks: Object.fromEntries(Object.entries(slots).map(([name, value]) => [name, value.id])) },
       async update(changes) {
@@ -194,7 +195,7 @@ for (const judged of [false, true]) {
     const { figure } = fixture(t);
     const { actor: attacker } = figure("attacker");
     const { actor: ally, slots: allySlots } = figure("ally", { health: 2 });
-    const { actor: guard, slots } = figure("guard", { armor: 1, block: 1 });
+    const { actor: guard, slots } = figure("guard", { armor: 1, block: 1, blockOnce: 1 });
     const card = STRENGTH_POOL.find(({ name }) => name === "Take the Blow");
     attacker.type = "npc";
     attacker.system.activeConditions = judged ? [{ key: "judged" }] : [];
@@ -272,14 +273,15 @@ test("Unbowed stops drawn Taint damage and still draws a replacement", async t =
   assert.doesNotMatch(taintLog, /\b1(?:<\/strong>)? damage/i);
 });
 
-for (const [reaction, fire, health, hit, blockPersists, left] of [
-  ["Counter", counter, 5, 8, false, 0],
-  ["Overwatch", overwatchShot, 7, 7, true, 2]
+/* [RULED 2026-12-27] A Block's one-shot part goes with the attack, its lasting part stays. */
+for (const [reaction, fire, health, hit, blockOnce, left] of [
+  ["Counter", counter, 5, 8, 1, 0],
+  ["Overwatch", overwatchShot, 7, 7, 0, 2]
 ]) {
   test(`${reaction} applies one Wound after armor and Block without offering a reply`, async t => {
     const { figure, draws } = fixture(t);
     const { actor, slots } = figure("striker");
-    const { actor: target, slots: targetSlots } = figure("target", { health, armor: 1, block: 1, blockPersists });
+    const { actor: target, slots: targetSlots } = figure("target", { health, armor: 1, block: 1, blockOnce });
     const payment = slots.actionHand.add({ name: reaction, type: "action" });
     const reply = targetSlots.actionHand.add({ name: "Ready to Brace", type: "action" });
 
@@ -288,7 +290,7 @@ for (const [reaction, fire, health, hit, blockPersists, left] of [
 
     assert.equal(result.dealt, 5);
     assert.equal(target.system.health.value, left);
-    assert.equal(target.system.block, blockPersists ? 1 : 0);
+    assert.equal(target.system.block, blockOnce ? 0 : 1);
     assert.ok(slots.actionDiscard.cards.has(payment.id));
     assert.equal(actor.system.stamina.value, 2);
     assert.ok(targetSlots.actionHand.cards.has(reply.id));
@@ -342,4 +344,49 @@ test("a healing item used as a reaction uses its printed heal", async t => {
   assert.equal(actor.system.health.value, 5);
   assert.deepEqual(draws, []);
   assert.ok(spent);
+});
+
+/*
+ * **Blocks add, and each part keeps its own duration.**  **[RULED 2026-12-27]** Only a bonus group
+ * caps stacking (core-rules 5) and Block is in none, so a second Defend, a second shield and a card
+ * that prints Block all add to what is held. `blockOnce` is the part that goes after one attack.
+ */
+test("Blocks add, a primary's part lasting and a secondary's going after one attack", async t => {
+  const { figure } = fixture(t);
+  const { actor } = figure("guard");
+  const tower = { name: "Tower Shield", system: { tableName: "Tower Shield", verbs: { defend: { value: 3 } } } };
+  const wood = { name: "Wooden Shield", system: { tableName: "Wooden Shield", verbs: { defend: { value: 2 } } } };
+  await resolveDefend(actor, { item: tower, half: "primary" });
+  await resolveDefend(actor, { item: wood, half: "secondary" });
+  assert.deepEqual([actor.system.block, actor.system.blockOnce], [5, 2], "two shields, two Defends, their sum");
+  await actor.update(spentBlock(actor));
+  assert.deepEqual([actor.system.block, actor.system.blockOnce], [3, 0], "the stance outlasts the next attack");
+  assert.deepEqual(spentBlock(actor), {}, "and a Block with no one-shot part is not touched");
+  await raiseOwnBlock(actor, 2);
+  assert.deepEqual([actor.system.block, actor.system.blockOnce], [5, 2], "a printed Block adds too, for one attack");
+});
+
+test("The Wall makes every Block its holder raises last until their next turn", async t => {
+  const { figure } = fixture(t);
+  const { actor } = figure("guardian");
+  actor.items = [{ type: "feature", name: "The Wall", system: {} }];
+  const wood = { name: "Wooden Shield", system: { tableName: "Wooden Shield", verbs: { defend: { value: 2 } } } };
+  await resolveDefend(actor, { item: wood, half: "secondary" });
+  await addBlock(actor, 1);
+  assert.deepEqual([actor.system.block, actor.system.blockOnce], [3, 0]);
+  assert.deepEqual(spentBlock(actor), {});
+});
+
+test("a Parry or Block reaction reads the best item in hand, not the first", () => {
+  const item = (name, value, tags = []) => ({ name, system: { verbs: { defend: { value } }, tags: new Set(tags) } });
+  const buckler = item("Buckler", 1, ["shield"]);
+  const tower = item("Tower Shield", 3, ["shield"]);
+  const kite = item("Kite Shield", 2, ["shield"]);
+  const wood = item("Wooden Shield", 2, ["shield"]);
+  const dagger = item("Dagger", 1);
+  assert.equal(bestDefender([buckler, tower]), tower);
+  assert.equal(bestDefender([wood, kite], {}, true)?.name, "Kite Shield", "a Kite Shield is worth one more against a shot");
+  assert.equal(bestDefender([wood, kite], {}, false)?.name, "Wooden Shield", "and a tie keeps the first");
+  assert.equal(bestDefender([tower, dagger], { needsTag: "parry" }), null, "a tag the rule needs still decides");
+  assert.equal(bestDefender([]), null);
 });

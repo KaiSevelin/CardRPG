@@ -28,6 +28,7 @@ import {
   CATALOGUE, contentEntry, contentEntryFor, contentDocument
 } from "../module/catalogue.mjs";
 import { expandRoster } from "../module/monsters.mjs";
+import { shelfOf, shelfSort } from "../module/shelves.mjs";
 import {
   actionCardData, twistCardData, critCardData, trapCardData, npcCardData,
   artIn, backOf,
@@ -293,15 +294,15 @@ const PACK_PLAN = [
   },
   {
     name: "items", label: "Items", type: "Item", folder: "Card RPG",
-    docs: () => ITEMS.map(entry => itemDoc(entry, "items"))
+    docs: () => shelvedDocs(ITEMS, "items")
   },
   {
     name: "features", label: "Features", type: "Item", folder: "Card RPG",
-    docs: () => FEATURES.map(entry => itemDoc(entry, "features"))
+    docs: () => shelvedDocs(FEATURES, "features")
   },
   {
     name: "spells", label: "Formulas and Miracles", type: "Item", folder: "Card RPG",
-    docs: () => SPELLS.map(entry => itemDoc(entry, "spells"))
+    docs: () => shelvedDocs(SPELLS, "spells")
   },
   /*
    * **The GM draws from this one.** ideas.md says which injury you take is picked *"from an injury
@@ -433,6 +434,38 @@ const MACROS = [
   { name: "Insert save link", img: "systems/cardrpg/icons/griffin-shield.svg",
     command: "game.cardrpg.insertSaveLink();" }
 ];
+
+/*
+ * **Gear, features and spells, in folders.**  **[BUILT 2026-12-27]**
+ *
+ * The Items pack was a hundred and ninety weapons, rings, potions and claws in one list. Each entry
+ * goes into the folder `shelfOf` names (module/shelves.mjs) -- the same folders setup files the
+ * world's copies into, so a thing is in the same place in either. A pack whose entries all share
+ * one top folder drops it: the Features pack needs no *Features* folder inside it.
+ */
+function shelvedDocs(entries, pack) {
+  const paths = entries.map(shelfOf);
+  const tops = new Set(paths.map(path => path[0]).filter(Boolean));
+  const skip = tops.size === 1 ? 1 : 0;
+  const folders = new Map();
+  const folder = path => {
+    if (!path.length) return null;
+    const key = path.join("/");
+    if (!folders.has(key)) {
+      const parent = folder(path.slice(0, -1));
+      /* The pack's own id rule, `<pack>:<name>`, as the challenge folders keep it: a folder named
+       * like a document would share its id, and the suite's id check would say so. */
+      const _id = id16(`${pack}:${path.at(-1)}`);
+      const full = [...[...tops].slice(0, skip), ...path];
+      folders.set(key, { _id, _key: `!folders!${_id}`, _stats: { ...STATS }, name: path.at(-1), type: "Item",
+        description: "", folder: parent, sorting: full.length === 1 || full[0] === "Gear" ? "m" : "a",
+        sort: shelfSort(full), color: null, flags: {} });
+    }
+    return folders.get(key)._id;
+  };
+  const docs = entries.map((entry, i) => ({ ...itemDoc(entry, pack), folder: folder(paths[i].slice(skip)) }));
+  return [...folders.values(), ...docs];
+}
 
 /*
  * **The challenge library, in folders.**  **[BUILT 2026-12-21]**

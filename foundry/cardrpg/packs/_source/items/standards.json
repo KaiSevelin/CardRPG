@@ -1,0 +1,17 @@
+{
+  "_id": "6aNC2xQObPty8UHp",
+  "_key": "!folders!6aNC2xQObPty8UHp",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Standards",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 17,
+  "color": null,
+  "flags": {}
+}

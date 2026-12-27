@@ -61,12 +61,12 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Guardian** | Reactions | a slot kept free | The Wall | **The Door.** An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop them getting past. |
 | **Ironclad** | Deck shape | weight | Nothing Gets Through | **Immovable.** Forced movement never moves you. |
 | **Artillerist** | Position | ground | Ranging Shot | **Ranging.** If you did not Move this turn, your ranged attacks ignore cover. |
-| **Tactician** | Support | halves | On My Call | **The Call.** At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. |
-| **Knight** | Position | gear you can lose | The Lance | **The Charge.** If you moved 3 or more squares in a straight line this turn, every reaction that answers your Strike reduces half as much. |
+| **Tactician** | Support | halves | On My Call | **The Call.** At the start of a round, name a square. The first ally to end a move there draws fate with advantage on their next attack. |
+| **Knight** | Position | gear you can lose | The Lance | **The Charge.** If you moved 3 or more squares in a straight line this turn, the reductions of reactions that answer your Strike are halved, rounded down. |
 | **Berserker** | Deck shape | Spent | Red Mist | **Forward Only.** Your Strikes draw fate with advantage, and so does every attack against you. |
 | **Musketeer** | Preparation | range | Loaded Before the Bell | **The Firing Step.** Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | Control | a weapon's value | Get a Grip | **The Alley.** While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
-| **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. |
+| **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. |
 
 #### What each Signature does, and what the build is for
 
@@ -82,9 +82,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A lightning rod that bites.** The Signature wants you hit: its Block fires as you are struck and Compels the one who struck you with no save, and *The Crowd Wants Blood* lets your reactions answer every blow rather than only the dangerous ones. It spends **Health**, which is exactly what standing in front of people costs.
 
-**Guardian** -- ***The Wall*** (feature): Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two.
+**Guardian** -- ***The Wall*** (feature): Every Block you raise on yourself holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary.
 
-**A door, in one square.** *The Wall* makes your Defends add instead of the highest one winning, so two defensive halves are worth their sum, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage of its own: the title holds a corridor and leaves the killing to the deck you brought into it.
+**A door, in one square.** *The Wall* keeps every Block you raise up until your next turn, so a Defend secondary holds as long as a stance and two defensive halves hold their sum through a whole enemy turn, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage of its own: the title holds a corridor and leaves the killing to the deck you brought into it.
 
 **Ironclad** -- ***Nothing Gets Through*** (feature): While you are Overloaded, your armour counts double.
 
@@ -116,7 +116,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Bodyguard** -- ***Interpose*** (card): Defend · Move 1 · ⚡ Bodyguard. Take a hit meant for an adjacent ally.
 
-**One other person's survival.** *Interpose* takes a hit meant for an adjacent ally and *Never Leave Them* lets you follow them as a reaction, through figures, so the pair never comes apart. It spends **ground**: your position is decided by whoever you are guarding, and that is the whole cost of the build.
+**One other person's survival.** *Interpose* takes a hit meant for an adjacent ally and *Never Leave Them* lets you follow them as a reaction when they step away, so the pair never comes apart. It spends **ground**: your position is decided by whoever you are guarding, and that is the whole cost of the build.
 
 ### Way of Shade: 12 titles
 
@@ -252,7 +252,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Shadow Magic** | Position | a Wild until you sleep | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
 | **Ward Magic** | Reactions | Spent | Unmake | **The Standing Guard.** Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. |
 | **Household Magic** | Support | a place you know | Hearth and Home | **The House Helps.** Indoors you ignore difficult ground, and you know where every door is before you see it. |
-| **Glamour** | Control | an elven debt | Not Here | **Never Quite There.** Ranged attacks against you from more than 3 squares always have disadvantage. |
+| **Glamour** | Control | an elven debt | Not Here | **Never Quite There.** Ranged attacks against you from more than 3 squares have disadvantage. |
 | **Tattoo Magic** | Deck shape | a secret | Graven Strength | **Nothing to Prepare.** Silenced does not stop you -- your spells are on your skin, not in your mouth. |
 | **Divination** | Support | someone else's turn | The Reading | **Already Seen.** You are never surprised, and at the start of any round you may swap your place in the initiative order with a willing ally's. |
 
@@ -340,17 +340,17 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 |---|---|---|---|---|
 | **The Eternal God** | Control | deck size | The Clean Hand | **No Shelter for the Guilty.** Enemies get no cover against your Casts. |
 | **The Eternal Spirit** | Reactions | weight | Breath of the Spirit | **Where the Air Goes.** An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
-| **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
+| **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, each of you is in cover against ranged attacks. |
 | **The First** | Deck shape | spell slots | The Long Night | **What Is Left.** At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
 | **Sessyfyn** | Support | the fate deck | The Tide Knows | **The Tide Comes In.** At the start of each round, move any one willing ally 1 square. |
-| **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** Every reaction that answers a hit on you reduces half as much -- and so does every reaction that answers your Strike against an enemy you moved toward this turn. |
-| **Fagar** | Control | Spent | The Borrowed Face | **Nobody Remembers Your Face.** The first enemy to attack you each fight draws fate with disadvantage. |
+| **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** The reductions of reactions that answer a hit on you are halved, rounded down -- and so are those of reactions that answer your Strike against an enemy you moved toward this turn. |
+| **Fagar** | Control | Spent | The Borrowed Face | **Nobody Remembers Your Face.** The first attack an enemy makes on you each fight draws fate with disadvantage. |
 | **Vulpet** | Preparation | an ally | The Outcast's Due | **Alone and Unafraid.** While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | Support | a turn spent early | Out of Barren Ground | **Roots.** A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. |
-| **The Grey** | Reactions | range | The Silent Hour | **Close Enough to Touch.** Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. |
+| **The Grey** | Reactions | range | The Silent Hour | **Close Enough to Touch.** Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival sets off deals half damage, rounded down. |
 | **The Purple** | Control | Taint | The First Taste | **The Cup Passes.** Taint another figure would put on an ally adjacent to you comes to you instead. |
 | **The Yellow** | Preparation | halves | The Rumour | **Nobody Knows Where You Are.** Ranged attacks and Casts against you have disadvantage if you have moved since the round began. |
-| **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** An enemy carrying an opening you put there may not take a reaction against you. |
+| **Inquisitor** | Control | a secret | The Writ | **Nobody Lies Twice.** When an enemy carrying an opening you put there answers your attack with a reaction, its reduction is halved, rounded down. |
 | **Shieldsworn** | Support | ground | The Order's Shield | **Nobody Falls Beside You.** Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally. |
 | **Anchorite** | Deck shape | approach cards | The Long Silence | **The Empty Cell.** You cannot be Heckled or Compelled, and every dose of Fear, Doubt, Rage, Compulsion or Confusion another figure deals you is one card smaller. |
 | **Flagellant** | Tempo | a permanent Wild | The Scourge | **Past Caring.** While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. |
@@ -367,7 +367,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Vax** -- ***The Club and the Line*** (spell): strength 2 · Cast in Blast 1 · with the weapon in hand · 2 Health. Strike every adjacent enemy. No free hand needed, because the club is the holy symbol, which is the gift on the node, not on the card.
 
-**A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with the weapon already in your hand -- no free hand needed, because the club is the holy symbol -- and *The Line of Vax* makes you and the allies beside you immovable and in cover while you stand shoulder to shoulder. It spends **Health**, and it wants friends beside it: alone, half the title is off.
+**A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with the weapon already in your hand -- no free hand needed, because the club is the holy symbol -- and *The Line of Vax* puts you and the allies beside you in cover from arrows while you stand shoulder to shoulder. It spends **Health**, and it wants friends beside it: alone, half the title is off.
 
 **The First** -- ***The Long Night*** (spell): strength 3 · Cast 3 base damage at range 1. Health, from an adjacent living target. Taken rather than bought, and the node says what it costs to have it.
 
@@ -379,11 +379,11 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Valtor** -- ***The Drum*** (spell): strength 1 · your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms.
 
-**Forward, and nothing else.** *The Drum* puts a large bonus on your next Strike this turn, and *The Drum Does Not Stop* halves every reaction against a Strike after a step toward the enemy. It spends **Burn**, and the Tactic halves your own reactions too: this build does not hold ground.
+**Forward, and nothing else.** *The Drum* puts a large bonus on your next Strike this turn, and *The Drum Does Not Stop* halves what reactions take off a Strike after a step toward the enemy. It spends **Burn**, and the Tactic halves your own reactions too: this build does not hold ground.
 
 **Fagar** -- ***The Borrowed Face*** (spell): strength 3 · At range 3 (one enemy) · one enemy spends this round attacking its own ally. It works once, which is the god.
 
-**One turn, stolen.** *The Borrowed Face* spends the card to make an enemy use its whole round attacking its own ally, and *Nobody Remembers Your Face* gives the first enemy to attack you each fight disadvantage. It spends **Spent**: it works once, which is the god rather than a limitation of the spell.
+**One turn, stolen.** *The Borrowed Face* spends the card to make an enemy use its whole round attacking its own ally, and *Nobody Remembers Your Face* gives the first attack on you each fight disadvantage. It spends **Spent**: it works once, which is the god rather than a limitation of the spell.
 
 **Vulpet** -- ***The Outcast's Due*** (spell): strength 3 · Cast in Blast 1 → Compelled (2) (save with Wits 4 or Presence 3). Every enemy next to you turns on you, because the outcast is who the crowd turns on. That is not a side effect; it is the prayer.
 
@@ -395,7 +395,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **The Grey** -- ***The Silent Hour*** (spell): strength 2 · At range 1 applies Dazed (1) (save with Wits 4 or Presence 3). Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is.
 
-**A knife at arm's length.** *The Silent Hour* is a reaction that Dazes an adjacent enemy and cancels its secondary unless it saves, and *Close Enough to Touch* makes stepping next to an enemy ignore difficult ground and set off no reaction. It spends **range**: every part of the title happens at arm's length, which is where the danger is.
+**A knife at arm's length.** *The Silent Hour* is a reaction that Dazes an adjacent enemy and cancels its secondary unless it saves, and *Close Enough to Touch* makes stepping next to an enemy ignore difficult ground and halve the Strike it sets off. It spends **range**: every part of the title happens at arm's length, which is where the danger is.
 
 **The Purple** -- ***The First Taste*** (spell): strength 2 · Tainting 2 at range 1 · 1 body Taint. Tainting on one adjacent enemy, and Taint for you. You are the first to taste it, always.
 
@@ -407,7 +407,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Inquisitor** -- ***The Writ*** (card): At range 6 applies Judged (2) · Move 1 · ⚡ Heckle. No save, at range 6. Being named is not something you resist, and the whole field may act on it.
 
-**Marks a target for the whole field.** *The Writ* is Judged at long range with **no save** -- being named is not something you resist -- and *Nobody Lies Twice* stops an enemy carrying an opening you made from reacting to you. It spends **a secret**, and Judged does nothing by itself: it is worth what your party does with it.
+**Marks a target for the whole field.** *The Writ* is Judged at long range with **no save** -- being named is not something you resist -- and *Nobody Lies Twice* halves what an enemy carrying an opening you made takes off your blow. It spends **a secret**, and Judged does nothing by itself: it is worth what your party does with it.
 
 **Shieldsworn** -- ***The Order's Shield*** (card): Block 2 to each adjacent ally · Block 1 to each adjacent ally · ⚡ Bodyguard. The Block goes to each adjacent ally and never to you. The order does not defend itself.
 

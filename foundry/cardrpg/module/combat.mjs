@@ -31,9 +31,10 @@ import { runMoment } from "./triggers.mjs";
 import { endDraughts } from "./draughts.mjs";
 import { endRepeats, runRepeats } from "./repeats.mjs";
 import { noteOwnTurn } from "./moved.mjs";
-import { growRoots, repairAfterFight } from "./tactic-board.mjs";
+import { growRoots, repairAfterFight, roundStartTactics, houseDoors } from "./tactic-board.mjs";
 import { hasRule, ruleName, firstRoundOrder } from "./tactic-rules.mjs";
-import { opposed } from "./sides.mjs";
+import { opposed, sideOf } from "./sides.mjs";
+import { surpriseOrder } from "./surprise.mjs";
 import { rechargeTriggers } from "./charges.mjs";
 import { squaresBetween } from "./board.mjs";
 import { inUseItem } from "./once.mjs";
@@ -97,28 +98,80 @@ export class CardRPGCombat extends Combat {
      * drawn order is kept on each combatant and put back when round one ends (`nextRound`), so
      * only the first round changes, and only for a Scout who drew behind an enemy.
      */
+    const { first, ambush, moved } = await this.#layFirstRound(sorted);
+    const order = sorted.map((c, i) => `${i + 1}. ${c.name} (${keys.get(c.id).join("/")})`);
+    await ChatMessage.create({
+      content: `<p><strong>Initiative</strong>, drawn from fate:</p><p>${order.join("<br>")}</p>`
+        + this.#firstRoundLines(sorted, first, ambush, moved)
+    });
+
+    return this;
+  }
+
+  /**
+   * **Round one's order, out of the drawn one.**  Furthest Forward puts a Scout before every enemy;
+   * **[BUILT 2026-12-31]** a surprise (`flags.cardrpg.surprise`, the side that caught the other)
+   * lays the surprise round instead -- Scouts first, the surprising side, anyone who cannot be
+   * surprised, and the caught last, marked so they neither act nor react (surprise.mjs). The drawn
+   * order is kept on each combatant and put back when round one ends (`nextRound`).
+   */
+  async #layFirstRound(sorted) {
     const side = c => c.token ?? c.actor;
-    const first = this.round <= 1
+    const surprise = this.round <= 1 ? this.getFlag("cardrpg", "surprise") : null;
+    const ambush = surprise ? surpriseOrder(sorted, { leads: c => hasRule(c.actor, "furthestForward"),
+      surprising: c => sideOf(side(c)) === surprise, watchful: c => neverSurprised(c.actor) }) : null;
+    const first = ambush ? ambush.order : this.round <= 1
       ? firstRoundOrder(sorted, { leads: c => hasRule(c.actor, "furthestForward"), opposes: (a, b) => opposed(side(a), side(b)) })
       : sorted;
     const moved = first.some((c, i) => c !== sorted[i]);
     const updates = first.map((combatant, index) => ({
       _id: combatant.id,
       initiative: first.length - index,
-      ...(moved ? { "flags.cardrpg.drawnInitiative": sorted.length - sorted.indexOf(combatant) } : {})
+      ...(moved ? { "flags.cardrpg.drawnInitiative": sorted.length - sorted.indexOf(combatant) } : {}),
+      "flags.cardrpg.caught": ambush?.caught.has(combatant) ? true : null
     }));
     await this.updateEmbeddedDocuments("Combatant", updates);
+    return { first, ambush, moved };
+  }
 
-    const order = sorted.map((c, i) => `${i + 1}. ${c.name} (${keys.get(c.id).join("/")})`);
+  #firstRoundLines(sorted, first, ambush, moved) {
+    if (ambush) {
+      const who = this.getFlag("cardrpg", "surprise") === "party" ? "The party has" : "Their enemies have";
+      const caught = [...ambush.caught].map(c => c.name);
+      return `<p><strong>Surprise round.</strong> ${who} caught the other side. `
+        + (caught.length ? `${caught.join(", ")} ${caught.length === 1 ? "is" : "are"} caught: no turn and no `
+          + "reaction this round.</p>" : "Nobody is caught.</p>")
+        + first.filter(c => hasRule(c.actor, "furthestForward")).map(c => `<p><strong>${c.name}</strong> acts `
+          + `first in the surprise round (<em>${ruleName("furthestForward")}</em>).</p>`).join("")
+        + `<p class="cr-note">The drawn order holds from the second round.</p>`;
+    }
     const ahead = first.filter((c, i) => sorted.indexOf(c) > i && hasRule(c.actor, "furthestForward"));
-    await ChatMessage.create({
-      content: `<p><strong>Initiative</strong>, drawn from fate:</p><p>${order.join("<br>")}</p>`
-        + ahead.map(c => `<p><strong>${c.name}</strong> acts before every enemy in the first round `
-          + `(<em>${ruleName("furthestForward")}</em>).</p>`).join("")
-        + `<p class="cr-note">Order holds for the whole fight${moved ? ", from the second round" : ""}.</p>`
-    });
+    return ahead.map(c => `<p><strong>${c.name}</strong> acts before every enemy in the first round `
+        + `(<em>${ruleName("furthestForward")}</em>).</p>`).join("")
+      + `<p class="cr-note">Order holds for the whole fight${moved ? ", from the second round" : ""}.</p>`;
+  }
 
+  /**
+   * **The GM's call: which side caught the other** -- "party", "foe" or null for no surprise.
+   * **[BUILT 2026-12-31]** Made before the fight starts; an order already drawn is laid again.
+   */
+  async setSurprise(side = null) {
+    if (this.started) return this;
+    await this.setFlag("cardrpg", "surprise", side || null);
+    const drawnOf = c => c.getFlag("cardrpg", "drawnInitiative") ?? c.initiative;
+    const sorted = this.combatants.contents.filter(c => Number.isFinite(c.initiative))
+      .sort((a, b) => drawnOf(b) - drawnOf(a));
+    if (!sorted.length) return this;
+    const { first, ambush, moved } = await this.#layFirstRound(sorted);
+    await ChatMessage.create({ content: this.#firstRoundLines(sorted, first, ambush, moved) });
     return this;
+  }
+
+  /** A caught figure has no turn in the surprise round: the round ends where the caught begin. */
+  async nextTurn() {
+    const next = this.turns?.[(this.turn ?? -1) + 1];
+    if (this.round === 1 && next?.getFlag("cardrpg", "caught")) return this.nextRound();
+    return super.nextTurn();
   }
 
   /**
@@ -127,9 +180,12 @@ export class CardRPGCombat extends Combat {
    */
   async nextRound() {
     if (this.round === 1) {
+      /* And nobody is caught any more: the surprise round is over. */
+      const drawn = c => c.getFlag("cardrpg", "drawnInitiative");
       const back = this.combatants.contents
-        .filter(c => Number.isFinite(c.getFlag("cardrpg", "drawnInitiative")))
-        .map(c => ({ _id: c.id, initiative: c.getFlag("cardrpg", "drawnInitiative"), "flags.cardrpg.drawnInitiative": null }));
+        .filter(c => Number.isFinite(drawn(c)) || c.getFlag("cardrpg", "caught"))
+        .map(c => ({ _id: c.id, ...(Number.isFinite(drawn(c)) ? { initiative: drawn(c) } : {}),
+          "flags.cardrpg.drawnInitiative": null, "flags.cardrpg.caught": null }));
       if (back.length) await this.updateEmbeddedDocuments("Combatant", back);
     }
     return super.nextRound();
@@ -153,6 +209,18 @@ export class CardRPGCombat extends Combat {
     const { rank } = await drawFate(actor, 0, mode, { why: "initiative", reveal: false });
     return rank;
   }
+}
+
+/**
+ * **Who cannot be surprised.**  **[BUILT 2026-12-31]** *Already Seen*, the Helm of the Watchful
+ * worn, or a feature that says so (the Graven Eye). Such a figure acts in the surprise round even
+ * when its side was caught, after the surprising side.
+ */
+export function neverSurprised(actor) {
+  if (!actor) return false;
+  if (hasRule(actor, "alreadySeen") || inUseItem(actor, "Helm of the Watchful")) return true;
+  return (actor.items?.contents ?? [...(actor.items ?? [])]).some(i => i.type === "feature"
+    && /never surprised/i.test(`${i.system?.effect?.text ?? ""} ${i.system?.text ?? ""} ${i.system?.description ?? ""}`));
 }
 
 /* -------------------------------------------- */
@@ -225,6 +293,10 @@ export async function onRoundStart(combat, updateData = null) {
       whisper: ChatMessage.getWhisperRecipients("GM")
     });
   }
+
+  /* [BUILT 2026-12-31] The Tide Comes In, The Call and Already Seen ask their holders. Queued, not
+   * awaited: a question waits on a player, and the round does not (tactic-board.mjs). */
+  roundStartTactics(combat, roundStarting);
 }
 
 /**
@@ -524,7 +596,7 @@ export async function onTurnStart(combat, updateData = null) {
   /* [BUILT 2026-12-30] Their own turn begins: The Still Point's clock restarts. */
   await noteOwnTurn(actor);
 
-  await actor.update({ "system.block": 0, "system.blockPersists": false });
+  await actor.update({ "system.block": 0, "system.blockOnce": 0 });
 
   /* The turn that just finished is the clock that just ran, so the tick belongs to that actor and
    * not to the one about to play. On the first turn of a fight there is nothing behind us. */
@@ -1000,11 +1072,31 @@ export function registerCombatHooks() {
     /* Every reload weapon starts a fight loaded (equipment.mjs, *Reload*). **[RULED 2026-12-12]** */
     if (game.users?.activeGM?.isSelf ?? game.user.isGM) {
       for (const combatant of combat.combatants) await loadEverything(combatant.actor);
+      /* [BUILT 2026-12-31] The House Helps: indoors, the Household mage knows the doors. */
+      await houseDoors(combat);
     }
     await onRoundStart(combat, updateData);
     await onTurnStart(combat, updateData);
   });
   Hooks.on("deleteCombat", combat => onCombatEnd(combat));
+  /* [BUILT 2026-12-31] The surprise is the GM's call, made on the tracker before the fight starts. */
+  Hooks.on("renderCombatTracker", (app, html) => {
+    if (!game.user.isGM) return;
+    const combat = app.viewed ?? game.combat;
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    if (!root) return;
+    root.querySelector(".cr-surprise")?.remove();
+    if (!combat || combat.started) return;
+    const now = combat.getFlag("cardrpg", "surprise") ?? "";
+    const box = document.createElement("div");
+    box.className = "cr-surprise";
+    box.innerHTML = "<label>Opens with surprise <select>"
+      + [["", "No surprise"], ["party", "The party surprises"], ["foe", "The enemies surprise"]]
+        .map(([value, label]) => `<option value="${value}" ${value === now ? "selected" : ""}>${label}</option>`).join("")
+      + "</select></label>";
+    box.querySelector("select").addEventListener("change", event => combat.setSurprise?.(event.target.value || null));
+    (root.querySelector(".combat-tracker-header") ?? root.querySelector("header") ?? root).append(box);
+  });
   /* Dropping to 0 is a fact about a number, so it is watched where the number is written. */
   Hooks.on("updateActor", (actor, changed) => onHealthChanged(actor, changed));
 }

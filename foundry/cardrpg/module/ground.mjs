@@ -161,6 +161,10 @@ export function groundFor(actor, which = null) {
     y: doc.y + (size * (doc.height ?? 1)) / 2
   }, doc.level, actor ?? doc.actor ?? null);
   const blind = new Set(actor?.system?.ignoresGround ?? []);
+  /* [BUILT 2026-12-31] The House Helps, by the same rule `reachFrom` prices a walk with. */
+  if (actor?.system?.tacticRules?.includes?.("houseHelps") && (doc.parent ?? canvas?.scene)?.getFlag?.("cardrpg", "indoors")) {
+    blind.add("difficult");
+  }
   const ignored = new Set([...here.effects].filter(key => blind.has(key)));
   for (const key of ignored) here.effects.delete(key);
   return { ...here, ignored };

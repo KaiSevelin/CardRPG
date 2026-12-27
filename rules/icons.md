@@ -85,6 +85,23 @@ The icon carries the recharge — a number of turns, or a boundary. A **tooltip*
 *"Recharges after 2 of your turns"*, *"Recharges when the combat ends"*. Icon for the face, words on
 hover, per the information tiers in [../foundry/card-layout.md](../foundry/card-layout.md).
 
+### Bonus groups (7)  **[BUILT 2026-12-27]**
+
+A card in a bonus group (core-rules §5) wears the group's colour all the way round its rim and the
+group's icon in its bottom-right corner. The rim alone left a grey *Tool* card looking like a card
+with no group at all; the icon is a shape, so it reads whatever the colour. The tooltip gives the
+group's number and the rule.
+
+| Group | Where the bonus comes from | game-icons.net |
+|---|---|---|
+| **Body** (1) | Your flesh | Muscle up |
+| **Training** (2) | Your practice | Teacher |
+| **Tool** (3) | The implement in your hands | Toolbox |
+| **Make** (4) | How well it was made or enchanted | Anvil impact |
+| **Power** (5) | A force you channel | Rolling energy |
+| **Station** (6) | How the world sees you | Crown |
+| **Wonder** (7) | Nothing else — it is singular | Star swirl |
+
 ### Approaches — skill cards (7)
 
 | Placeholder | Name | game-icons.net |
@@ -249,13 +266,14 @@ crowded inventory.
 |---|---|---|
 | Challenge deck | challenge | Original Card RPG artwork |
 
-## Status: complete — 86 icons **[2026-12-14]**
+## Status: complete — 93 icons **[2026-12-27]**
 
 The count is **icons first named in that tier**, so the column sums to the folder:
 
 | Tier | Count | Blocks |
 |---|---|---|
 | 1 | 30 | Card layout and the card schema |
+| Bonus groups | 7 | Nothing: the rim already carried the group, the icon makes it legible |
 | 2 | 30 | Playable combat |
 | 3 | 16 | Polish |
 | Challenge back | 1 | Staged challenges |
@@ -265,7 +283,7 @@ Tier 2 **names** 31 and 30 are new, because `virus` is spent twice on purpose: o
 Tainting effect in tier 1 and again as the Taint card's own face. It is the only icon in the set
 doing two jobs, and the Injury categories reuse theirs for the reason written above them.
 
-**86 icons**, including the optional tags, in
+**93 icons**, including the optional tags, in
 [../foundry/cardrpg/icons/](../foundry/cardrpg/icons/) with per-icon credits in
 [ATTRIBUTION.md](../foundry/cardrpg/icons/ATTRIBUTION.md). Nothing in the rules or the system is
 waiting on an icon decision.

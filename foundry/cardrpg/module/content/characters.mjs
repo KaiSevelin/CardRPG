@@ -360,6 +360,80 @@ export const FEATURES = [
     name: "No Worse Than That",
     text: "Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is.",
     fate: { softens: -2 }
+  },
+  /*
+   * **Two-weapon fighting, written as an extended group.**  **[BUILT 2026-12-27]** Nothing in it
+   * knows what a weapon is: Tool is the group an item's own lines are in, Light is required of one
+   * of the two, Heavy of neither. So a Medium sword with a Light dagger, or two Light blades,
+   * strike as one; a Heavy weapon never takes a second. A Light blade with a Defend line joins a
+   * Parry the same way, and none in the book has one yet.
+   *
+   * **On the Duellist**  **[RULED 2026-12-27]**: the title that refuses a shield, so the other hand
+   * holds a blade instead. A second weapon's whole line on every Strike is a large number, and a
+   * shield given up is what pays for it.
+   */
+  {
+    name: "Two Blades",
+    text: "A Light weapon in your other hand joins your Strike and adds its own Strike line, and "
+      + "joins your Parry with its Defend line if it has one. Neither weapon may be Heavy.",
+    extendedGroup: { enabled: true, group: "tool", uses: ["strike", "parry"],
+      requiredTags: ["light"], prohibitedTags: ["heavy"] }
+  },
+  /*
+   * **Six more extended groups, each on the node whose kit it pairs.**  **[BUILT 2026-12-27]**
+   * Two cost something real -- both hands full, or a weaker melee -- and four cost nothing but the
+   * slot and pay only a character who carries two of the right things, so none is a flat +1.
+   */
+  /* Guardian. Wooden Shield and Kite Shield Defend for 4 between them; both hands are full, so the
+   * Strike is bare-handed, and a Tower Shield never takes a partner. */
+  {
+    name: "Bulwark",
+    text: "A second shield in your other hand joins your Defend and your Block, adding its own "
+      + "Defend line. Neither shield may be Heavy.",
+    extendedGroup: { enabled: true, group: "tool", uses: ["defend", "block"],
+      requiredTags: ["shield"], prohibitedTags: ["heavy"] }
+  },
+  /* Scout's Ranges. Two daggers thrown as one, at range: weaker than a sword and a dagger in melee,
+   * which is the point -- it is the skirmisher's pair, and nothing Medium or Heavy may join it. */
+  {
+    name: "A Knife in Each Hand",
+    text: "A Light thrown weapon in your other hand joins your Strike and adds its own Strike "
+      + "line. Nothing Medium or Heavy in either hand.",
+    extendedGroup: { enabled: true, group: "tool", uses: ["strike"],
+      requiredTags: ["light", "thrown"], prohibitedTags: ["heavy", "medium"] }
+  },
+  /* A Steady Hand, off the Guild Floor. Repair Kit and Smith's Hammer on a repair; Loupe and
+   * Lantern on a setting. */
+  {
+    name: "Master's Bench",
+    text: "Your bench is laid out before the work begins. On a Lore or Wits check a second tool "
+      + "lies ready beside the first, and its bonus counts as well.",
+    extendedGroup: { enabled: true, group: "tool", uses: ["lore", "wits"],
+      requiredTags: [], prohibitedTags: [] }
+  },
+  /* Thief. Lockpicks beside The Kit, or a Travelling Cloak beside it, when the Kit comes. */
+  {
+    name: "Light Fingers",
+    text: "Picks between the fingers, a shim in the palm. On an Agility or Shadow check both "
+      + "tools work the lock at once, and each adds what it prints.",
+    extendedGroup: { enabled: true, group: "tool", uses: ["agility", "shadow"],
+      requiredTags: [], prohibitedTags: [] }
+  },
+  /* The Vintner, beside Good Name. Fine Clothes with a Signet Ring, or a Gaming Set at the table. */
+  {
+    name: "Dressed for It",
+    text: "Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two "
+      + "marks of station speak for you together, and both are counted.",
+    extendedGroup: { enabled: true, group: "station", uses: ["presence"],
+      requiredTags: [], prohibitedTags: [] }
+  },
+  /* Pilgrimage. The Pilgrim's Token and a Holy Symbol, both carried on the road. */
+  {
+    name: "Pilgrim's Bundle",
+    text: "A token on a cord and a symbol in the fist, carried down the same road. On a Lore "
+      + "check the two are held up together, and the second's blessing counts too.",
+    extendedGroup: { enabled: true, group: "power", uses: ["lore"],
+      requiredTags: [], prohibitedTags: [] }
   }
 ];
 

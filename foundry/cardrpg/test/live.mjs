@@ -2899,32 +2899,149 @@ async function probes(page) {
     });
   });
 
-  /* [RULED 2026-12-25] The Wall: a Guardian's Defends add rather than the highest winning. */
-  await probe("The Wall makes two Defends add", async () => {
+  /* [BUILT 2026-12-27] Extended group: Two Blades lets a Strike read a Medium sword and a Light
+   * dagger together, through the Tool group an item's own lines are in -- and the sheet says so. */
+  await probe("an extended group lets one Strike read two weapons, and the sheet writes it out", async () => {
+    return page.evaluate(async () => {
+      const { resolveAttack, lineExtra } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Two-blade hero");
+      const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      const foe = await Actor.create({ ...beast.toObject(), _id: undefined, name: "Two-blade goblin" });
+      try {
+        const held = hero.items.filter(i => i.type === "item" && i.system.equipped);
+        if (held.length) await hero.updateEmbeddedDocuments("Item", held.map(i => ({ _id: i.id, "system.equipped": false })));
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const data = ["Arming Sword", "Dagger"].map(name => {
+          const d = pack.find(i => i.name === name).toObject();
+          delete d._id;
+          d.system.equipped = true;
+          d.system.equippedTo = "hands";
+          return d;
+        });
+        await hero.createEmbeddedDocuments("Item", data);
+        const sword = hero.items.find(i => i.name === "Arming Sword");
+        const said = async () => {
+          const before = game.messages.size;
+          await resolveAttack(hero, { verb: "strike", item: hero.items.get(sword.id), targets: [foe] });
+          await LIVE.until(() => game.messages.contents.slice(before).some(m => /Arming Sword strike/.test(m.content)));
+          return game.messages.contents.slice(before).map(m => m.content).find(c => /Arming Sword strike/.test(c)) ?? "";
+        };
+        const alone = await said();
+        const features = await game.packs.get("cardrpg.features").getDocuments();
+        const doc = features.find(i => i.name === "Two Blades").toObject();
+        delete doc._id;
+        const [blades] = await hero.createEmbeddedDocuments("Item", [doc]);
+        const joined = lineExtra(hero, "strike", hero.items.get(sword.id));
+        const both = await said();
+        /* The sheet: the five fields and the rule written out. */
+        const sheet = blades.sheet;
+        await sheet.render({ force: true });
+        await LIVE.until(() => sheet.element?.querySelector?.("[data-extended-sentence]"));
+        const root = sheet.element;
+        const sentence = root.querySelector("[data-extended-sentence]")?.textContent.trim() ?? "";
+        const chosen = name => [...(root.querySelector(`multi-checkbox[name="system.extendedGroup.${name}"]`)?.value ?? [])].join(",");
+        const fields = [root.querySelector('input[name="system.extendedGroup.enabled"]')?.checked,
+          root.querySelector('select[name="system.extendedGroup.group"]')?.value,
+          chosen("uses"), chosen("requiredTags"), chosen("prohibitedTags")].join(" ");
+        await sheet.close();
+        await blades.update({ "system.extendedGroup.enabled": false });
+        const off = lineExtra(hero, "strike", hero.items.get(sword.id));
+        return [
+          ["without it one Strike reads one weapon", /Dagger/.test(alone) ? alone : "sword only", "sword only"],
+          ["with Two Blades the Dagger joins the Arming Sword", joined ? `${joined.item.name} ${joined.value}` : "nothing", "Dagger 2"],
+          ["and the chat names it and the slate that allowed it", /Dagger \+2 \(Two Blades\)/.test(both) ? "yes" : both, "yes"],
+          ["the sheet shows the five fields as authored", fields, "true tool strike,parry light heavy"],
+          ["and writes the rule out", sentence,
+            "One action may take one more from the Tool group, for Strike or Parry. One of the two must be Light. Nothing used may be Heavy."],
+          ["unticking Enabled switches the whole rule off", off, null]
+        ];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+        await foe.delete();
+      }
+    });
+  });
+
+  /* [RULED 2026-12-27] The extended groups are on their nodes: taking one hands the feature over,
+   * and Guardian hands The Wall and then Bulwark. Prerequisites are set straight onto the copy. */
+  await probe("taking a node hands over its extended-group feature", async () => {
+    return page.evaluate(async () => {
+      const { takeNode, GRAPH } = await import("/systems/cardrpg/module/graph.mjs");
+      const lineage = id => {
+        const out = [];
+        let at = GRAPH.get(id);
+        while (at && (at.after ?? []).length) {
+          const up = GRAPH.get([at.after].flat()[0]);
+          if (!up) break;
+          out.unshift(up.id);
+          at = up;
+        }
+        return out;
+      };
+      const rows = [];
+      for (const [id, names] of [["strength.guardian", ["The Wall", "Bulwark"]], ["shade.scout.ranges", ["A Knife in Each Hand"]],
+        ["faith.pilgrimage", ["Pilgrim's Bundle"]], ["background.vintner", ["Good Name", "Dressed for It"]]]) {
+        const hero = await LIVE.copyActor(LIVE.hero, `Node hero ${id}`);
+        try {
+          await hero.update({ "system.nodes": lineage(id) });
+          const taken = await takeNode(hero, id);
+          await LIVE.until(() => names.every(n => hero.items.some(i => i.type === "feature" && i.name === n)), { tries: 60 });
+          const got = names.map(n => hero.items.find(i => i.type === "feature" && i.name === n));
+          rows.push([`${id} gives ${names.join(" and ")}`,
+            [!!taken, ...got.map(i => !!i)].join(" "), [true, ...names.map(() => true)].join(" ")]);
+          const ext = got.find(i => i?.system.extendedGroup?.enabled);
+          rows.push([`and ${ext?.name ?? "its feature"} arrives with its rule switched on`,
+            ext ? `${ext.system.extendedGroup.group} ${[...ext.system.extendedGroup.uses].join(",")}` : "none",
+            { "strength.guardian": "tool defend,block", "shade.scout.ranges": "tool strike",
+              "faith.pilgrimage": "power lore", "background.vintner": "station presence" }[id]]);
+        } finally {
+          for (const stack of LIVE.allStacks(hero)) await stack.delete();
+          await hero.delete();
+        }
+      }
+      return rows;
+    });
+  });
+
+  /* [RULED 2026-12-27] Blocks add for everyone, each for its own duration; The Wall makes them last. */
+  await probe("Blocks add, and The Wall makes them last", async () => {
     return page.evaluate(async () => {
       const { resolveDefend } = await import("/systems/cardrpg/module/resolve.mjs");
       const hero = await LIVE.copyActor(LIVE.hero, "Wall hero");
       try {
+        const { spentBlock } = await import("/systems/cardrpg/module/resolve.mjs");
         const pack = await game.packs.get("cardrpg.items").getDocuments();
-        const wood = pack.find(i => i.name === "Wooden Shield").toObject();
-        delete wood._id;
-        await hero.createEmbeddedDocuments("Item", [wood]);
-        const shield = hero.items.find(i => i.name === "Wooden Shield");
-        const value = shield.system.verbs.defend.value;
-        await hero.update({ "system.block": 0, "system.blockPersists": false });
-        await resolveDefend(hero, { item: shield, half: "secondary" });
-        await resolveDefend(hero, { item: shield, half: "secondary" });
-        const without = hero.system.block;
+        const two = ["Tower Shield", "Wooden Shield"].map(name => {
+          const data = pack.find(i => i.name === name).toObject();
+          delete data._id;
+          return data;
+        });
+        await hero.createEmbeddedDocuments("Item", two);
+        const tower = hero.items.find(i => i.name === "Tower Shield");
+        const wood = hero.items.find(i => i.name === "Wooden Shield");
+        const [big, small] = [tower, wood].map(i => i.system.verbs.defend.value);
+        await hero.update({ "system.block": 0, "system.blockOnce": 0 });
+        await resolveDefend(hero, { item: tower, half: "primary" });
+        await resolveDefend(hero, { item: wood, half: "secondary" });
+        const both = [hero.system.block, hero.system.blockOnce].join(" ");
+        await hero.update(spentBlock(hero));
+        const after = hero.system.block;
         const sigs = await game.packs.get("cardrpg.signatures").getDocuments();
         const doc = sigs.find(i => i.name === "The Wall").toObject();
         delete doc._id;
         await hero.createEmbeddedDocuments("Item", [doc]);
-        await hero.update({ "system.block": 0, "system.blockPersists": false });
-        await resolveDefend(hero, { item: shield, half: "primary" });
-        await resolveDefend(hero, { item: shield, half: "secondary" });
-        return [["without it the highest wins", without, value],
-          ["with it they add, and the stance's duration holds",
-            [hero.system.block, hero.system.blockPersists].join(" "), [value * 2, true].join(" ")]];
+        await hero.update({ "system.block": 0, "system.blockOnce": 0 });
+        await resolveDefend(hero, { item: wood, half: "secondary" });
+        await resolveDefend(hero, { item: wood, half: "secondary" });
+        const walled = [hero.system.block, hero.system.blockOnce].join(" ");
+        const text = doc.system.text ?? "";
+        return [["two shields, two Defends: their sum, the secondary's part for one attack",
+            both, [big + small, small].join(" ")],
+          ["and after that attack the stance is left", after, big],
+          ["with The Wall two secondaries add and both last", walled, [small * 2, 0].join(" ")],
+          ["and the card says how long, not that they stack",
+            /until the start of your next turn/.test(text) && !/stack/i.test(text) ? "yes" : text, "yes"]];
       } finally {
         for (const stack of LIVE.allStacks(hero)) await stack.delete();
         await hero.delete();
@@ -3797,8 +3914,17 @@ async function probes(page) {
           ["with the modifier still on it", api.staged().adjust, 1]);
         await tray.render();
         await until(() => tray.element?.querySelector(".cr-challenge .cr-card__name")?.textContent.includes("Force a Lock"));
-        tray.element.querySelector('.cr-challenge [data-action="challengeClose"]').click();
-        await until(() => !api.staged());
+        /*
+         * [FOUND 2026-12-31] The check's X holds the tray until its own last render, and the card can
+         * already read the challenge's name before that: a click in between is ignored, as a
+         * double click is meant to be. So click again until the challenge is gone -- a click after
+         * it is gone does nothing, so this can never close twice.
+         */
+        await until(() => {
+          if (!api.staged()) return true;
+          tray.element?.querySelector('.cr-challenge [data-action="challengeClose"]')?.click();
+          return false;
+        }, { tries: 80, gap: 100 });
         results.push(["and the challenge's X ends it without a question", api.staged(), null]);
 
         const { makeSave } = await import("/systems/cardrpg/module/challenges/saves.mjs");
@@ -10662,17 +10788,17 @@ async function probes(page) {
         /* Alone: Shed the Blow raises the hero's own Block, for one attack. */
         await play("Shed the Blow");
         await LIVE.until(() => hero.system.block === 2);
-        const shed = [hero.system.block, hero.system.blockPersists, ally.system.block].join(" ");
+        const shed = [hero.system.block, hero.system.blockOnce, ally.system.block].join(" ");
         /* Beside an ally, next round: The Order's Shield covers the ally and not the hero. */
         await theirs.update({ x: 7 * size, y: 15 * size }, { animate: false });
         await combat.nextRound();
         if (!await turn()) throw new Error("The hero's second turn did not begin");
-        await hero.update({ "system.block": 0, "system.blockPersists": false });
-        await ally.update({ "system.block": 0, "system.blockPersists": false });
+        await hero.update({ "system.block": 0, "system.blockOnce": 0 });
+        await ally.update({ "system.block": 0, "system.blockOnce": 0 });
         await play("The Order's Shield");
         await LIVE.until(() => ally.system.block === 2);
         return [
-          ["Shed the Blow with nobody near gives the hero Block 2, for one attack", shed, "2 false 0"],
+          ["Shed the Blow with nobody near gives the hero Block 2, for one attack", shed, "2 2 0"],
           ["The Order's Shield gives the ally beside you Block 2", ally.system.block, 2],
           ["and never the holder", hero.system.block, 0]
         ];
@@ -10970,7 +11096,7 @@ async function probes(page) {
    * **[RULED 2026-12-31] A modifier against reactions, never a wall.** A Gladiator sworn to Valtor
    * still parries the adjacent enemy's hit, and chat says the Drum halves what the Parry takes off.
    */
-  await probe("a Gladiator sworn to Valtor still parries, at half", async () => {
+  await probe("a Gladiator sworn to Valtor still parries, at half, and keeps a Parry worth nothing", async () => {
     return page.evaluate(async () => {
       const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
       const graph = await import("/systems/cardrpg/module/graph.mjs");
@@ -10996,20 +11122,33 @@ async function probes(page) {
         };
         const sword = await kit(rival, "Dagger");
         await kit(priest, "Longsword");
-        await LIVE.deckOf(priest, "actionHand").createEmbeddedDocuments("Card", [{ name: "Probe Parry",
-          type: "action", system: { reaction: "parry" } }]);
+        /* A hand of nothing but the probe's cards, so the only Parry is the one laid here. */
+        const hand = LIVE.deckOf(priest, "actionHand");
+        await hand.deleteEmbeddedDocuments("Card", hand.cards.contents.map(c => c.id));
+        await hand.createEmbeddedDocuments("Card", [{ name: "Probe Parry", type: "action", system: { reaction: "parry" } }]);
         await priest.update({ "system.stamina.value": 5, "system.health.value": priest.system.health.max });
         await new Promise(r => setTimeout(r, 300));
-        const hits = game.messages.size;
-        await LIVE.plainFateFirst(rival);
-        await resolveAttack(rival, { verb: "strike", item: rival.items.get(sword.id), targets: [priest] });
-        const lines = game.messages.contents.slice(hits)
-          .map(m => (m.content ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
+        const swing = async () => {
+          const hits = game.messages.size;
+          await LIVE.plainFateFirst(rival);
+          await resolveAttack(rival, { verb: "strike", item: rival.items.get(sword.id), targets: [priest] });
+          return game.messages.contents.slice(hits)
+            .map(m => (m.content ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
+        };
+        /* [RULED 2026-12-31] A Longsword parries 1, and half of 1 is nothing: the card stays. */
+        const alone = await swing();
+        /* A card in hand lies face down, and a face-down card's name is its back's: read the source. */
+        const kept = hand.cards.contents.some(c => c._source.name === "Probe Parry");
+        await hand.createEmbeddedDocuments("Card", [{ name: "Probe Parry Two", type: "action", system: { reaction: "parry" } }]);
+        await new Promise(r => setTimeout(r, 200));
+        const pair = await swing();
         return [
           ["the priest holds both titles' rules", ["anyHitReacts", "drum"].map(k => k === "drum"
             ? (priest.system.tacticRules ?? []).includes(k) : !!priest.system[k]).join(","), "true,true"],
-          ["the Parry still answers the hit", lines.some(l => l.includes(`damage to ${priest.name}`) && l.includes("Probe Parry spent")), true],
-          ["and chat says the Drum halves it", lines.some(l => l.includes("reduces half as much") && l.includes("The Drum Does Not Stop")), true]
+          ["a lone Parry that would take off nothing halved is kept", `${kept} ${alone.some(l => l.includes("Probe Parry spent"))}`, "true false"],
+          ["two Parries still answer the hit", ["Probe Parry spent", "Probe Parry Two spent"].every(n => pair.some(l => l.includes(n))), true],
+          ["and chat says the Drum halves them", pair.some(l => l.includes("reduces half as much") && l.includes("The Drum Does Not Stop")), true],
+          ["and the arithmetic says what was halved", pair.some(l => /half of 1 Parry \+ 1 Parry/.test(l)), true]
         ];
       } finally {
         api.wait = wait;
@@ -11019,6 +11158,309 @@ async function probes(page) {
           for (const stack of LIVE.allStacks(who)) await stack.delete();
           await who.delete();
         }
+      }
+    });
+  });
+
+  /*
+   * **[BUILT 2026-12-31] The surprise round, called on the tracker.** The enemies caught the party:
+   * the Scout acts first, then the enemies, then the Diviner who cannot be surprised; the rest of
+   * the party is caught, has no turn and answers nothing, and round two is the order everyone drew.
+   */
+  await probe("a surprise round: the Scout first, the ambush, the watchful, and the caught skipped", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { caughtNow } = await import("/systems/cardrpg/module/surprise.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const api = foundry.applications.api.DialogV2;
+      const wait = api.wait;
+      api.wait = async () => null;
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const { sceneX, sceneY } = scene.dimensions;
+      const made = [];
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        const scout = await LIVE.copyActor(LIVE.hero, "Ambush Scout");
+        await scout.update({ "system.nodes": reach("shade.scout") });
+        const seer = await LIVE.copyActor(LIVE.hero, "Ambush Seer");
+        await seer.update({ "system.nodes": reach("mind.divination") });
+        const mate = await LIVE.copyActor(LIVE.hero, "Ambush Mate");
+        made.push(scout, seer, mate);
+        const foes = [];
+        for (const n of [1, 2]) {
+          const foe = await Actor.create({ name: `Ambush Foe ${n}`, type: "npc" });
+          made.push(foe);
+          foes.push(foe);
+        }
+        const at = (who, x, y, extra = {}) => who.getTokenDocument({ x: sceneX + x * size, y: sceneY + y * size, actorLink: true, ...extra })
+          .then(t => t.toObject());
+        const tokens = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
+          at(scout, 3, 4), at(seer, 3, 6), at(mate, 3, 8), ...foes.map((f, i) => at(f, 30, 4 + 2 * i, { disposition: -1 }))]));
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", tokens.map(t => ({ tokenId: t.id, sceneId: scene.id, actorId: t.actorId })));
+        const before = game.messages.size;
+        await combat.setSurprise("foe");
+        await combat.rollAll();
+        await LIVE.until(() => combat.combatants.contents.every(c => Number.isFinite(c.initiative)), { tries: 80 });
+        await new Promise(r => setTimeout(r, 200));
+        const tag = c => c.actor === scout ? "S" : c.actor === seer ? "D" : c.actor === mate ? "M" : "F";
+        const laid = combat.turns.map(tag).join("");
+        const caught = combat.combatants.contents.filter(c => c.getFlag("cardrpg", "caught")).map(tag).join("");
+        const said = game.messages.contents.slice(before)
+          .some(m => /Surprise round\./.test(m.content ?? "") && /Ambush Mate/.test(m.content ?? ""));
+        const drawn = new Map(combat.combatants.contents.map(c =>
+          [c.id, c.getFlag("cardrpg", "drawnInitiative") ?? c.initiative]));
+        await combat.startCombat();
+        await LIVE.until(() => combat.round === 1, { tries: 80 });
+        const answers = `${caughtNow(mate)} ${caughtNow(scout)}`;
+        for (let i = 0; i < 6 && combat.round === 1; i++) {
+          await combat.nextTurn();
+          await new Promise(r => setTimeout(r, 150));
+        }
+        await LIVE.until(() => combat.round === 2, { tries: 80 });
+        await new Promise(r => setTimeout(r, 300));
+        const back = combat.combatants.contents.every(c => c.initiative === drawn.get(c.id));
+        const cleared = combat.combatants.contents
+          .every(c => c.getFlag("cardrpg", "caught") == null && c.getFlag("cardrpg", "drawnInitiative") == null);
+        return [
+          ["the surprise round is the Scout, the ambush, the Diviner, then the caught", laid, "SFFDM"],
+          ["only the rest of the party is caught", caught, "M"],
+          ["chat names who is caught", said, true],
+          ["the caught answer nothing in the surprise round, and the Scout is not caught", answers, "true false"],
+          ["the caught get no turn: the round ends after the Diviner", combat.round, 2],
+          ["round two is the order everyone drew", back, true],
+          ["and nobody is caught any more", cleared, true]
+        ];
+      } finally {
+        api.wait = wait;
+        if (combat && game.combats.has(combat.id)) await combat.delete();
+        await new Promise(r => setTimeout(r, 300));
+        await scene.deleteEmbeddedDocuments("Token", scene.tokens.filter(t => made.some(a => a.id === t.actorId)).map(t => t.id));
+        for (const who of made) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[BUILT 2026-12-31] The top of the round asks, and plays.** The Sessyfyn priest moves the ally
+   * a square, the Tactician names a square, and the Diviner trades places with the ally; the ally
+   * then walks onto the called square and draws its next attack with advantage.
+   */
+  await probe("the top of the round: The Tide Comes In, The Call and Already Seen ask, and play", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const resolve = await import("/systems/cardrpg/module/resolve.mjs");
+      const { asks } = await import("/systems/cardrpg/module/tactic-asks.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const api = foundry.applications.api.DialogV2;
+      const wait = api.wait;
+      const square = asks.square;
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const { sceneX, sceneY } = scene.dimensions;
+      const made = [];
+      let combat;
+      api.wait = async ({ buttons }) => buttons.find(b => b.label === "Top Mate")?.action ?? null;
+      asks.square = async prompt => {
+        if (prompt.startsWith("The Call")) return { x: sceneX + 12 * size, y: sceneY + 12 * size };
+        if (prompt.startsWith("The Tide Comes In")) return { x: sceneX + 8 * size, y: sceneY + 9 * size };
+        return null;
+      };
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        const caller = await LIVE.copyActor(LIVE.hero, "Top Tactician");
+        await caller.update({ "system.nodes": reach("strength.tactician") });
+        const tide = await LIVE.copyActor(LIVE.hero, "Top Sessyfyn");
+        await tide.update({ "system.nodes": reach("faith.sessyfyn") });
+        const seer = await LIVE.copyActor(LIVE.hero, "Top Diviner");
+        await seer.update({ "system.nodes": reach("mind.divination") });
+        const mate = await LIVE.copyActor(LIVE.hero, "Top Mate");
+        const foe = await Actor.create({ name: "Top Foe", type: "npc" });
+        made.push(caller, tide, seer, mate, foe);
+        const at = (who, x, y, extra = {}) => who.getTokenDocument({ x: sceneX + x * size, y: sceneY + y * size, actorLink: true, ...extra })
+          .then(t => t.toObject());
+        const tokens = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
+          at(foe, 30, 4, { disposition: -1 }), at(caller, 5, 4), at(tide, 5, 6), at(seer, 5, 8), at(mate, 8, 8)]));
+        const mateDoc = tokens[4];
+        combat = await Combat.create({ scene: scene.id, active: true });
+        const rank = [5, 4, 3, 2, 1];
+        await combat.createEmbeddedDocuments("Combatant", tokens.map((t, i) =>
+          ({ tokenId: t.id, sceneId: scene.id, actorId: t.actorId, initiative: rank[i] })));
+        const of = actor => combat.combatants.find(c => c.actorId === actor.id);
+        await combat.startCombat();
+        await LIVE.until(() => caller.getFlag("cardrpg", "theCall") && of(seer).initiative === 1
+          && mateDoc.y === sceneY + 9 * size, { tries: 160 });
+        const called = caller.getFlag("cardrpg", "theCall");
+        const where = called ? `${(called.x - sceneX) / size},${(called.y - sceneY) / size}` : "none";
+        const moved = `${(mateDoc.x - sceneX) / size},${(mateDoc.y - sceneY) / size}`;
+        const swapped = `${of(seer).initiative} ${of(mate).initiative}`;
+        await mateDoc.update({ x: sceneX + 12 * size, y: sceneY + 12 * size });
+        await LIVE.until(() => mate.getFlag("cardrpg", "calledUp"), { tries: 100 });
+        const edge = resolve.advantageFor(mate, foe, { verb: "strike" });
+        return [
+          ["The Tide Comes In moves the ally a square", moved, "8,9"],
+          ["Already Seen trades the Diviner's place with the ally's", swapped, "1 2"],
+          ["The Call names a square", where, "12,12"],
+          ["the ally who ends a walk there is called up", !!mate.getFlag("cardrpg", "calledUp"), true],
+          ["and the call is spent", caller.getFlag("cardrpg", "theCall") == null, true],
+          ["and the ally's next attack draws with advantage", `${edge.mode} ${edge.reasons.some(r => r.includes("The Call"))}`, "1 true"]
+        ];
+      } finally {
+        api.wait = wait;
+        asks.square = square;
+        if (combat && game.combats.has(combat.id)) await combat.delete();
+        await new Promise(r => setTimeout(r, 300));
+        await scene.deleteEmbeddedDocuments("Token", scene.tokens.filter(t => made.some(a => a.id === t.actorId)).map(t => t.id));
+        for (const who of made) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[BUILT 2026-12-31] A step as a reaction.** The Acrobat steps out of a brute's reach before the
+   * blow lands and the attack misses, once a round; the Bodyguard follows an ally who walks away.
+   */
+  await probe("Never Cornered steps out of reach, and Never Leave Them follows", async () => {
+    return page.evaluate(async () => {
+      const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const { asks } = await import("/systems/cardrpg/module/tactic-asks.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const api = foundry.applications.api.DialogV2;
+      const wait = api.wait;
+      const square = asks.square;
+      api.wait = async () => null;
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const { sceneX, sceneY } = scene.dimensions;
+      const asked = [];
+      asks.square = async prompt => {
+        asked.push(prompt.split(":")[0]);
+        if (prompt.startsWith("Never Cornered")) return { x: sceneX + 19 * size, y: sceneY + 4 * size };
+        if (prompt.startsWith("Never Leave Them")) return { x: sceneX + 11 * size, y: sceneY + 15 * size };
+        return null;
+      };
+      const made = [];
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        const acrobat = await LIVE.copyActor(LIVE.hero, "Step Acrobat");
+        await acrobat.update({ "system.nodes": reach("shade.acrobat") });
+        const guard = await LIVE.copyActor(LIVE.hero, "Step Bodyguard");
+        await guard.update({ "system.nodes": reach("strength.bodyguard") });
+        const ward = await LIVE.copyActor(LIVE.hero, "Step Ward");
+        const brute = await Actor.create({ name: "Step Brute", type: "npc" });
+        made.push(acrobat, guard, ward, brute);
+        const at = (who, x, y, extra = {}) => who.getTokenDocument({ x: sceneX + x * size, y: sceneY + y * size, actorLink: true, ...extra })
+          .then(t => t.toObject());
+        const tokens = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
+          at(brute, 21, 4, { disposition: -1 }), at(acrobat, 20, 4), at(guard, 10, 14), at(ward, 11, 14)]));
+        const [, acrobatDoc, guardDoc, wardDoc] = tokens;
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const d = pack.find(i => i.name === "Longsword").toObject();
+        delete d._id;
+        const [sword] = await brute.createEmbeddedDocuments("Item", [d]);
+        await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", tokens.map((t, i) =>
+          ({ tokenId: t.id, sceneId: scene.id, actorId: t.actorId, initiative: 4 - i })));
+        await combat.startCombat();
+        /* A copied hero holds no cards, and a step is paid with one: two plain cards each. */
+        for (const who of [acrobat, guard]) {
+          await who.update({ "system.stamina.value": 5, "system.health.value": who.system.health.max });
+          await LIVE.deckOf(who, "actionHand").createEmbeddedDocuments("Card", [1, 2].map(n =>
+            ({ name: `Step Card ${n}`, type: "action", system: {} })));
+        }
+        await new Promise(r => setTimeout(r, 500));
+        const full = acrobat.system.health.value;
+        const before = game.messages.size;
+        await LIVE.plainFateFirst(brute);
+        await resolveAttack(brute, { verb: "strike", item: brute.items.get(sword.id), targets: [acrobat] });
+        await LIVE.until(() => acrobatDoc.x === sceneX + 19 * size, { tries: 60 });
+        const lines = game.messages.contents.slice(before).map(m => (m.content ?? "").replace(/<[^>]+>/g, " "));
+        const escaped = `${acrobat.system.health.value === full} ${(acrobatDoc.x - sceneX) / size},${(acrobatDoc.y - sceneY) / size}`;
+        const told = lines.some(l => /steps aside, spending/.test(l) && /the attack misses/.test(l));
+        await LIVE.plainFateFirst(brute);
+        await resolveAttack(brute, { verb: "strike", item: brute.items.get(sword.id), targets: [acrobat] });
+        const once = asked.filter(a => a === "Never Cornered").length;
+
+        const followed = game.messages.size;
+        await wardDoc.update({ x: sceneX + 14 * size, y: sceneY + 14 * size });
+        await LIVE.until(() => guardDoc.x === sceneX + 11 * size && guardDoc.y === sceneY + 15 * size, { tries: 100 });
+        const follow = `${(guardDoc.x - sceneX) / size},${(guardDoc.y - sceneY) / size}`;
+        const said = game.messages.contents.slice(followed)
+          .some(m => /follows Step Ward, spending/.test(m.content ?? "") && /Never Leave Them/.test(m.content ?? ""));
+        return [
+          ["the Acrobat steps out of reach and the blow misses", escaped, "true 19,4"],
+          ["chat says the step, the card and the miss", told, true],
+          ["and only once a round", once, 1],
+          ["the Bodyguard follows an ally who walks away", follow, "11,15"],
+          ["and chat says so", said, true]
+        ];
+      } finally {
+        api.wait = wait;
+        asks.square = square;
+        if (combat && game.combats.has(combat.id)) await combat.delete();
+        await new Promise(r => setTimeout(r, 300));
+        await scene.deleteEmbeddedDocuments("Token", scene.tokens.filter(t => made.some(a => a.id === t.actorId)).map(t => t.id));
+        for (const who of made) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[BUILT 2026-12-31] The House Helps.** On a scene marked indoors a Household mage feels no
+   * difficult ground, and at the start of a fight is told the building's doors.
+   */
+  await probe("The House Helps: indoors, a Household mage walks no difficult ground and knows the doors", async () => {
+    return page.evaluate(async () => {
+      const g = await import("/systems/cardrpg/module/ground.mjs");
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const scene = canvas.scene;
+      await g.clearGround(scene);
+      const mage = await LIVE.copyActor(LIVE.hero, "House Mage");
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        await mage.update({ "system.nodes": reach("mind.household") });
+        const [tok] = await scene.createEmbeddedDocuments("Token",
+          [(await mage.getTokenDocument({ x: 500, y: 1100, actorLink: true })).toObject()]);
+        await g.layGround(scene, { shape: "adjacent", effects: ["difficult"], origin: { x: tok.x + 50, y: tok.y + 50 },
+          radius: 0, until: null });
+        const outdoors = [...g.groundFor(mage).effects].join(",");
+        await scene.setFlag("cardrpg", "indoors", true);
+        const indoors = `${[...g.groundFor(mage).effects].join(",")}|${[...g.groundFor(mage).ignored].join(",")}`;
+        const before = game.messages.size;
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ tokenId: tok.id, sceneId: scene.id, actorId: mage.id }]);
+        await combat.startCombat();
+        await LIVE.until(() => game.messages.contents.slice(before)
+          .some(m => /knows every door in this building/.test(m.content ?? "")), { tries: 80 });
+        const told = game.messages.contents.slice(before).some(m => /knows every door in this building/.test(m.content ?? ""));
+        return [
+          ["outdoors the mage feels difficult ground like anyone", outdoors, "difficult"],
+          ["indoors it is set aside, and still named", indoors, "|difficult"],
+          ["and the doors are told at the start of a fight", told, true]
+        ];
+      } finally {
+        if (combat && game.combats.has(combat.id)) await combat.delete();
+        await scene.setFlag("cardrpg", "indoors", null);
+        await g.clearGround(scene);
+        await scene.deleteEmbeddedDocuments("Token", scene.tokens.filter(t => t.actorId === mage.id).map(t => t.id));
+        for (const stack of LIVE.allStacks(mage)) await stack.delete();
+        await mage.delete();
       }
     });
   });
@@ -21969,6 +22411,100 @@ async function probes(page) {
   });
 
   /*
+   * **[FIXED 2026-12-27] A bonus group is a rim all the way round, and an icon in the corner.** The
+   * spread card wore a strip down its left edge only, and a grey Tool strip read as no group at all.
+   */
+  await probe("a grouped card wears its group's rim all round, and its icon in the corner", async () => {
+    return page.evaluate(async () => {
+      const { hero } = LIVE;
+      const source = game.items.find(i => i.getFlag("cardrpg", "cardrpgContent") === "item.Lockpicks");
+      const [picks] = await hero.createEmbeddedDocuments("Item", [source.toObject()]);
+      const tray = game.cardrpg.openTray(hero);
+      tray.side = "action";
+      tray.openPiles = new Set(["items"]);
+      try {
+        await tray.render();
+        await LIVE.drawn(`.cr-hud__spread[data-pile="items"] [data-slate-id="${picks.id}"] .cr-card__group`, tray);
+        const card = tray.element.querySelector(`.cr-hud__spread[data-pile="items"] [data-slate-id="${picks.id}"]`);
+        const mark = card?.querySelector(".cr-card__group");
+        const style = card ? getComputedStyle(card) : null;
+        /* The palette is declared on the system's own root, so it is read off the card. */
+        const tool = card ? getComputedStyle(card).getPropertyValue("--cardrpg-group-3").trim() : "";
+        const probe = document.createElement("div");
+        probe.style.color = tool;
+        document.body.append(probe);
+        const toolRgb = getComputedStyle(probe).color;
+        probe.remove();
+        const box = card?.getBoundingClientRect();
+        const at = mark?.getBoundingClientRect();
+        return [
+          ["the Lockpicks card is in the Tool group", card?.dataset.group, "tool"],
+          ["its rim is the group's colour on every side",
+            ["Top", "Right", "Bottom", "Left"].map(side => style?.[`border${side}Color`] === toolRgb).join(","),
+            "true,true,true,true"],
+          ["and the same width all round",
+            new Set(["Top", "Right", "Bottom", "Left"].map(side => style?.[`border${side}Width`])).size, 1],
+          ["the corner carries the group's icon", mark?.querySelector(".cr-icon")?.dataset.icon, "toolbox"],
+          ["in the bottom-right corner",
+            !!(box && at && box.right - at.right < 12 && box.bottom - at.bottom < 12
+              && at.left > box.left + box.width / 2), true],
+          ["and its tooltip names the group and the rule",
+            /Bonus group 3: Tool\. An action takes one bonus from each group\./.test(mark?.dataset.tooltip ?? ""), true]
+        ];
+      } finally {
+        tray.openPiles.clear();
+        await tray.render();
+        await picks.delete();
+      }
+    });
+  });
+
+  /*
+   * **[BUILT 2026-12-27] The world's Items, in folders.** Setup filed nothing, so the Items sidebar
+   * was every weapon, ring, feature and formula in one list.
+   */
+  await probe("setup files the world's Items into folders by what they are", async () => {
+    return page.evaluate(async () => {
+      /* Setup's tag, which every Item it makes carries, whatever the Item is called now. */
+      const byId = id => game.items.find(i => i.getFlag("cardrpg", "cardrpgContent") === id);
+      const where = item => {
+        const names = [];
+        for (let f = item?.folder; f; f = f.folder) names.unshift(f.name);
+        return names.join("/");
+      };
+      const { shelfOfItem } = await import("/systems/cardrpg/module/item-folders.mjs");
+      /* What the catalogue still knows: a legacy Item it has forgotten is left where it is. */
+      const made = game.items.filter(i => i.getFlag("cardrpg", "cardrpgContent") && shelfOfItem(i).length);
+      /* A loose copy is filed, and one in a GM's own folder stays there. */
+      const sword = byId("item.Longsword").toObject();
+      delete sword._id;
+      let own = null, mine = null, loose = null;
+      try {
+      own = await Folder.create({ name: "Probe Shelf", type: "Item" });
+      [loose, mine] = await Item.createDocuments([{ ...sword, folder: null }, { ...sword, folder: own.id }]);
+      await game.cardrpg.fileItems();
+      const kept = game.items.get(mine.id)?.folder?.id === own.id;
+      const filed = where(game.items.get(loose.id));
+      const tops = game.folders.filter(f => f.type === "Item" && f.getFlag("cardrpg", "shelf") && !f.folder)
+        .sort((a, b) => a.sort - b.sort).map(f => f.name);
+      return [
+        ["a weapon is under Gear, Weapons", where(byId("item.Longsword")), "Gear/Weapons"],
+        ["a tool under Gear, Tools", where(byId("item.Lockpicks")), "Gear/Tools"],
+        ["a creature's gear in its own folder", where(byId("item.Goblin Spear")), "Creature gear"],
+        ["a feature under Features", where(byId("feature.Strong")), "Features"],
+        ["and every Item setup made is filed", made.filter(i => !i.folder).map(i => i.name).join(", ") || "none", "none"],
+        ["the top folders come in the order a GM looks", tops.slice(0, 3).join(", "), "Gear, Creature gear, Natural weapons"],
+        ["a loose copy is filed when asked", filed, "Gear/Weapons"],
+        ["and one in a GM's own folder is not moved", kept, true]
+      ];
+      } finally {
+        if (mine) await Item.deleteDocuments([mine.id, loose.id].filter(id => game.items.has(id)));
+        if (own) await own.delete();
+      }
+    });
+  });
+
+  /*
    * **The skill deck deals when you click it.**  **[CHANGED 2026-11-23]**
    *
    * It was deliberately inert, on the argument that skill-rules 1 gives the GM the say. That
@@ -22761,6 +23297,99 @@ async function probes(page) {
    * found the two disagreeing: the face prints what the play will deliver, so if the face says
    * the sword then the sword is what the resolver was handed.
    */
+  /*
+   * **[RULED 2026-12-27] An extended group's second weapon has served its Strike too.** Two Blades
+   * joins a Dagger to an Arming Sword's Strike; a second Strike that turn (Off-Hand Blow's shape)
+   * finds both blades spent and swings the fist, while a Followup swings the pair again. Read off
+   * the faces, as the probe below reads them, because the face prints what the play delivers.
+   */
+  await probe("a second blade serves one Strike a turn, and a Followup swings the pair again", async () => {
+    const setup = await page.evaluate(async () => {
+      const { hero } = LIVE;
+      const held = hero.items.filter(i => i.type === "item" && i.system.equipped && i.system.equippedSlot === "hands")
+        .map(i => ({ _id: i.id, to: i.system.equippedTo }));
+      if (held.length) await hero.updateEmbeddedDocuments("Item", held.map(h => ({ _id: h._id, "system.equipped": false })));
+      const pack = await game.packs.get("cardrpg.items").getDocuments();
+      const kit = ["Arming Sword", "Dagger"].map(name => {
+        const d = pack.find(i => i.name === name).toObject();
+        delete d._id;
+        d.system.equipped = true;
+        d.system.equippedTo = "hands";
+        return d;
+      });
+      const blades = (await game.packs.get("cardrpg.features").getDocuments()).find(i => i.name === "Two Blades").toObject();
+      delete blades._id;
+      const made = await hero.createEmbeddedDocuments("Item", [...kit, blades]);
+      const hand = LIVE.deckOf(hero, "actionHand");
+      const cards = await hand.createEmbeddedDocuments("Card", [
+        { name: "Probe Pair Strike", type: "action",
+          system: { primary: [{ verb: "strike" }], secondary: [{ verb: "move", param: 1 }] } },
+        { name: "Probe Pair Off-Hand", type: "action",
+          system: { primary: [{ verb: "move", param: 1 }],
+            secondary: [{ verb: "strike", mod: -1, requires: { tag: "light", offHand: true } }] } },
+        { name: "Probe Pair Followup", type: "action",
+          system: { primary: [{ verb: "move", param: 1 }], secondary: [{ verb: "strike", followup: true }] } },
+        { name: "Probe Pair Second", type: "action",
+          system: { primary: [{ verb: "move", param: 1 }], secondary: [{ verb: "strike" }] } }
+      ]);
+      return { held, made: made.map(i => i.id), cards: cards.map(c => c.id) };
+    });
+    const [strike, offHand, followup, second] = setup.cards;
+    const face = async (secondId, secondName) => {
+      await page.evaluate(async ({ strike, secondId }) => {
+        const tray = game.cardrpg.openTray(LIVE.hero);
+        tray.side = "action";
+        tray.staged = [{ cardId: strike, half: "primary" }, { cardId: secondId, half: "secondary" }];
+        await tray.render();
+      }, { strike, secondId });
+      const read = () => page.evaluate(names => names.map(([name, half]) => {
+        const card = [...document.querySelectorAll(".cr-hud__hand .cr-card")].find(el =>
+          el.querySelector(".cr-card__name")?.textContent.trim() === name);
+        const seat = card?.querySelector(`.cr-half--${half}`);
+        const tipEl = seat?.querySelector(":scope > span[data-tooltip]:not([class])")
+          ?? seat?.querySelector(":scope > .cr-half__play[data-tooltip]");
+        return tipEl?.getAttribute("data-tooltip") ?? "";
+      }), [["Probe Pair Strike", "primary"], [secondName, "secondary"]]);
+      let a = await read();
+      for (let i = 0; i < 40; i++) {
+        const b = await read();
+        if (JSON.stringify(a) === JSON.stringify(b)) return b;
+        a = b;
+      }
+      return a;
+    };
+    let rows;
+    try {
+      const [first, off] = await face(offHand, "Probe Pair Off-Hand");
+      const [, again] = await face(followup, "Probe Pair Followup");
+      const [, plain] = await face(second, "Probe Pair Second");
+      const said = tip => [/Arming Sword supplies the value/.test(tip) ? "sword" : /Dagger supplies the value/.test(tip) ? "dagger"
+        : /Bare hands supplies the value/.test(tip) ? "fist" : "?", /Dagger adds 2 \(Two Blades\)/.test(tip) ? "+dagger"
+        : /Arming Sword adds 3/.test(tip) ? "+sword" : "alone"].join(" ");
+      rows = [
+        ["the primary swings the sword, and the dagger joins it", said(first), "sword +dagger"],
+        ["a second Strike off the hand finds both blades spent: the fist", said(off), "fist alone"],
+        ["and so does a plain second Strike", said(plain), "fist alone"],
+        ["a Followup swings the pair again", said(again), "sword +dagger"]
+      ];
+    } finally {
+      await page.evaluate(async ({ held, made, cards }) => {
+        const { hero } = LIVE;
+        const tray = game.cardrpg.openTray(hero);
+        tray.staged = [];
+        await tray.render();
+        const hand = LIVE.deckOf(hero, "actionHand");
+        const here = cards.filter(id => hand.cards.get(id));
+        if (here.length) await hand.deleteEmbeddedDocuments("Card", here);
+        await hero.deleteEmbeddedDocuments("Item", made.filter(id => hero.items.get(id)));
+        if (held.length) await hero.updateEmbeddedDocuments("Item",
+          held.map(h => ({ _id: h._id, "system.equipped": true, "system.equippedTo": h.to })));
+        await tray.render();
+      }, setup);
+    }
+    return rows;
+  });
+
   await probe("a Followup swings the primary's weapon again", async () => {
 
     const setup = await page.evaluate(async () => {
@@ -22943,6 +23572,47 @@ async function shots(page, dir) {
     await el.screenshot({ path: path.join(dir, `${name}.png`) });
     console.log(`shot    : ${path.join(dir, `${name}.png`)}`);
   };
+  /* Bonus groups [2026-12-27]: a grouped card's rim all round and its icon in the corner. */
+  const grouped = await page.evaluate(async () => {
+    /* The hero's own Longsword shows the Tool rim a weapon's line wears [2026-12-27]. */
+    const names = ["Lockpicks", "Ring of the Ox", "Fine Clothes", "Staff of Healing", "Pilgrim's Token"];
+    const data = names.map(n => game.items.find(i => i.getFlag("cardrpg", "cardrpgContent") === `item.${n}`)?.toObject())
+      .filter(Boolean);
+    const made = await LIVE.hero.createEmbeddedDocuments("Item", data);
+    const tray = game.cardrpg.openTray(LIVE.hero);
+    tray.side = "action";
+    tray.openPiles = new Set(["items"]);
+    await tray.render();
+    return made.map(i => i.id);
+  });
+  await page.waitForSelector('.cr-hud__spread[data-pile="items"] .cr-card__group', { timeout: 20000 }).catch(() => {});
+  await page.evaluate(() => { try { ui.notifications.clear?.(); } catch { /* shots only */ }
+    document.querySelectorAll("#notifications .notification").forEach(n => n.remove()); });
+  await page.waitForTimeout(400);
+  await save("groups", '.cr-hud__spread[data-pile="items"]');
+  for (const [i, id] of grouped.entries()) await save(`group${i + 1}`, `.cr-hud__spread [data-slate-id="${id}"]`);
+  await page.evaluate(async ids => {
+    const tray = game.cardrpg.openTray(LIVE.hero);
+    tray.openPiles.clear();
+    await tray.render();
+    await LIVE.hero.deleteEmbeddedDocuments("Item", ids);
+  }, grouped);
+  /* The extended group on a feature's sheet [2026-12-27]: five fields and the rule written out. */
+  const bladesId = await page.evaluate(async () => {
+    const doc = (await game.packs.get("cardrpg.features").getDocuments()).find(i => i.name === "Two Blades").toObject();
+    delete doc._id;
+    const [blades] = await LIVE.hero.createEmbeddedDocuments("Item", [doc]);
+    await blades.sheet.render({ force: true });
+    await LIVE.until(() => blades.sheet.element?.querySelector?.(".cr-extended"));
+    return blades.id;
+  });
+  await page.waitForTimeout(400);
+  await save("extended", ".cr-extended");
+  await page.evaluate(async id => {
+    const blades = LIVE.hero.items.get(id);
+    await blades.sheet.close();
+    await blades.delete();
+  }, bladesId);
   /* A challenge on the tray [2026-12-23]: its card in the play column, and a half in each stack. */
   await page.evaluate(async () => {
     const api = game.cardrpg.challenges;

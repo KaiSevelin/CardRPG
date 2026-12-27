@@ -967,6 +967,12 @@ it **must not** become anybody's identity.
 
 ### Proposed: the Guardian's Signature
 
+> **[SUPERSEDED 2026-12-27]** Only a bonus group caps stacking now, so every character's Blocks add
+> (core-rules §4) and *highest-wins* below is history. *The Wall* became a duration rule instead:
+> **every Block you raise on yourself holds until the start of your next turn**, so a Defend
+> secondary lasts as long as a primary. It keeps the shape argued for here, a tempo decision that is
+> the Guardian's alone, and still adds no number.
+
 Block carries one universal restriction, and it is the only place in the defensive rules where an
 exception would be felt immediately:
 

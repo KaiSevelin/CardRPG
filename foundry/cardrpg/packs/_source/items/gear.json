@@ -1,0 +1,17 @@
+{
+  "_id": "0TX1VQ1vmfX0bkb6",
+  "_key": "!folders!0TX1VQ1vmfX0bkb6",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Gear",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "m",
+  "sort": 1,
+  "color": null,
+  "flags": {}
+}

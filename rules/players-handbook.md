@@ -304,10 +304,10 @@ Start as **Sworn**. Read the obligations of a creed or order before you promise 
 - **Fagar** lends a borrowed face that confuses the first attacker.
 - **Vulpet** protects an outcast when allies are far away.
 - **Brendan** puts down roots where you stand long enough.
-- **The Grey** closes the last few steps to an enemy in silence.
+- **The Grey** closes the last few steps to an enemy and blunts the blow that meets them.
 - **The Purple** takes the corruption meant for the companion beside them.
 - **The Yellow** leaves enemies chasing the place you used to be.
-- **Inquisitor** exploits an opening to deny a reaction.
+- **Inquisitor** exploits an opening to blunt a reaction.
 - **Shieldsworn** anchors a companion at your side and spoils the blows aimed at them.
 - **Anchorite** keeps a mind no voice can command and no fear can fill.
 - **Flagellant** finds resolve when badly hurt.

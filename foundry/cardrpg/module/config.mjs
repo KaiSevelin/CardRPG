@@ -887,14 +887,34 @@ CARDRPG.shotEffects = {
  * Bonus groups. One action or check may take at most one bonus from each (core-rules 5).
  * Only bonus contributions are grouped; whatever supplies a base value is exempt.
  */
+/* **[BUILT 2026-12-27] And an icon each**, in the bottom-right corner of every card that carries a
+ * group: the rim's colour alone left a grey Tool card looking like a card with no group at all. */
 CARDRPG.bonusGroups = {
-  body: { label: "CARDRPG.Group.Body", number: 1 },
-  training: { label: "CARDRPG.Group.Training", number: 2 },
-  tool: { label: "CARDRPG.Group.Tool", number: 3 },
-  make: { label: "CARDRPG.Group.Make", number: 4 },
-  power: { label: "CARDRPG.Group.Power", number: 5 },
-  station: { label: "CARDRPG.Group.Station", number: 6 },
-  wonder: { label: "CARDRPG.Group.Wonder", number: 7 }
+  body: { label: "CARDRPG.Group.Body", number: 1, icon: "muscle-up" },
+  training: { label: "CARDRPG.Group.Training", number: 2, icon: "teacher" },
+  tool: { label: "CARDRPG.Group.Tool", number: 3, icon: "toolbox" },
+  make: { label: "CARDRPG.Group.Make", number: 4, icon: "anvil-impact" },
+  power: { label: "CARDRPG.Group.Power", number: 5, icon: "rolling-energy" },
+  station: { label: "CARDRPG.Group.Station", number: 6, icon: "crown" },
+  wonder: { label: "CARDRPG.Group.Wonder", number: 7, icon: "star-swirl" }
+};
+
+/** [RULED 2026-12-27] An item's own Strike and Defend lines are in the Tool group (core-rules 5). */
+CARDRPG.lineGroup = "tool";
+
+/**
+ * **What an extended group may be for**  **[BUILT 2026-12-27]** (module/extended-group.mjs): the
+ * two verbs that read an item's line, the two reactions that do, and the six approaches a check
+ * is made with. Blank on a slate means all of them.
+ */
+CARDRPG.extendedUses = {
+  strike: { label: "CARDRPG.Verb.Strike" },
+  defend: { label: "CARDRPG.Verb.Defend" },
+  parry: { label: "Parry" },
+  block: { label: "Block" },
+  /* Not `any`: that is how an item's line says it reaches every approach, not an approach. */
+  ...Object.fromEntries(Object.entries(CARDRPG.approaches).filter(([key]) => key !== "any")
+    .map(([key, a]) => [key, { label: a.label }]))
 };
 
 /** Recharge boundaries for an active ability. A numeric recharge counts the owner's turns. */
@@ -1516,7 +1536,14 @@ CARDRPG.tacticRules = {
   emptyCell: "The Empty Cell",
   secondThought: "No Second Thought",
   theDoor: "The Door",
-  theAlley: "The Alley"
+  theAlley: "The Alley",
+  /* [BUILT 2026-12-31] The six that are a choice, asked of their holder (tactic-asks.mjs). */
+  neverCornered: "Never Cornered",
+  neverLeave: "Never Leave Them",
+  theCall: "The Call",
+  houseHelps: "The House Helps",
+  alreadySeen: "Already Seen",
+  tide: "The Tide Comes In"
 };
 
 CARDRPG.repeats = {

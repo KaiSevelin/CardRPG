@@ -366,10 +366,11 @@ export const STRENGTH_SIGNATURES = [
   },
   {
     name: "The Wall", kind: "feature", node: "strength.guardian",
-    /* [RULED 2026-12-25] Read by `resolveDefend`: it printed a rule nothing applied. */
+    /* [RULED 2026-12-25] Read by `resolveDefend`: it printed a rule nothing applied.
+     * [RULED 2026-12-27] Blocks add for everyone now, so The Wall is how long they last (addBlock). */
     needs: [],
-    text: "Your Defends stack: a Defend adds its Block to the Block you already have, and the "
-      + "total lasts as long as the longer of the two."
+    text: "Every Block you raise on yourself holds against every attack until the start of your "
+      + "next turn: a Defend secondary lasts as long as a primary."
   },
   {
     /*
@@ -494,14 +495,14 @@ export const STRENGTH_TACTICS = {
   "Immovable": "Forced movement never moves you.",
   "Ranging": "If you did not Move this turn, your ranged attacks ignore cover.",
   "The Call":
-    "At the start of a round, name a square. The first ally to end movement there draws fate with "
-    + "advantage on their next action.",
+    "At the start of a round, name a square. The first ally to end a move there draws fate with "
+    + "advantage on their next attack.",
   "No Second Thought":
     "When an enemy drops to 0 Health from your Strike, Move 1 at once.",
   /* [RULED 2026-12-31] A modifier, not a wall: the blow is answered, and answered badly. */
   "The Charge":
-    "If you moved 3 or more squares in a straight line this turn, every reaction that answers your "
-    + "Strike reduces half as much.",
+    "If you moved 3 or more squares in a straight line this turn, the reductions of reactions that "
+    + "answer your Strike are halved, rounded down.",
   /* [RULED 2026-12-31] More damage, less protection, and nothing else. */
   "Forward Only":
     "Your Strikes draw fate with advantage, and so does every attack against you.",
@@ -515,6 +516,6 @@ export const STRENGTH_TACTICS = {
     "While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent "
     + "to you except by forced movement.",
   "Never Leave Them":
-    "When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one "
-    + "upright card from your hand. Figures never block that move."
+    "When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like "
+    + "any reaction: one upright card from your hand."
 };

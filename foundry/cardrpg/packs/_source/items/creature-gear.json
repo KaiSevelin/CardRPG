@@ -1,0 +1,17 @@
+{
+  "_id": "mvg2Ws2rZFCqBXZT",
+  "_key": "!folders!mvg2Ws2rZFCqBXZT",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Creature gear",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "m",
+  "sort": 2,
+  "color": null,
+  "flags": {}
+}

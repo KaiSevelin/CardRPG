@@ -1,0 +1,30 @@
+{
+  "_id": "TanGZ4aLvzGaNtDK",
+  "_key": "!items!TanGZ4aLvzGaNtDK",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Two Blades",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/two-blades.webp",
+  "system": {
+    "extendedGroup": {
+      "enabled": true,
+      "group": "tool",
+      "uses": [
+        "strike",
+        "parry"
+      ],
+      "requiredTags": [
+        "light"
+      ],
+      "prohibitedTags": [
+        "heavy"
+      ]
+    },
+    "text": "A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one. Neither weapon may be Heavy."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

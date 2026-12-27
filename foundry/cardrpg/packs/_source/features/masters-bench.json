@@ -1,0 +1,26 @@
+{
+  "_id": "LFDes1LlIs4GbB2I",
+  "_key": "!items!LFDes1LlIs4GbB2I",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Master's Bench",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/masters-bench.webp",
+  "system": {
+    "extendedGroup": {
+      "enabled": true,
+      "group": "tool",
+      "uses": [
+        "lore",
+        "wits"
+      ],
+      "requiredTags": [],
+      "prohibitedTags": []
+    },
+    "text": "Your bench is laid out before the work begins. On a Lore or Wits check a second tool lies ready beside the first, and its bonus counts as well."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

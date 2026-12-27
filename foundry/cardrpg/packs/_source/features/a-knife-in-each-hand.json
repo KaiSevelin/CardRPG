@@ -1,0 +1,31 @@
+{
+  "_id": "4QWOCGguxL7AXLK4",
+  "_key": "!items!4QWOCGguxL7AXLK4",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "A Knife in Each Hand",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/a-knife-in-each-hand.webp",
+  "system": {
+    "extendedGroup": {
+      "enabled": true,
+      "group": "tool",
+      "uses": [
+        "strike"
+      ],
+      "requiredTags": [
+        "light",
+        "thrown"
+      ],
+      "prohibitedTags": [
+        "heavy",
+        "medium"
+      ]
+    },
+    "text": "A Light thrown weapon in your other hand joins your Strike and adds its own Strike line. Nothing Medium or Heavy in either hand."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

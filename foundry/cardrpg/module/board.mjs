@@ -222,6 +222,40 @@ export function stepBlocked(from, to) {
   }
 }
 
+/**
+ * **One step to a free square.**  **[BUILT 2026-12-31]** What a Tactic's single step may land on:
+ * one square from where the token stands (a diagonal is one), on the scene, with no figure in it
+ * and no wall between. *The Tide Comes In*, *Never Cornered* and *Never Leave Them* all ask it.
+ */
+export function freeStep(token, square) {
+  const doc = token?.document ?? token;
+  const grid = canvas?.grid;
+  if (!doc || !square || !grid?.size) return false;
+  const size = grid.size;
+  const half = size / 2;
+  /* A gridless scene still measures in squares of its grid size, as `footprintOf` does. */
+  const squared = !grid.isGridless && typeof grid.getOffset === "function";
+  const cell = point => squared ? grid.getOffset(point)
+    : { i: Math.floor(point.y / size), j: Math.floor(point.x / size) };
+  const middle = at => squared ? grid.getCenterPoint(at) : { x: at.j * size + half, y: at.i * size + half };
+  const at = cell({ x: doc.x + half, y: doc.y + half });
+  const to = cell({ x: square.x + half, y: square.y + half });
+  if (Math.max(Math.abs(at.i - to.i), Math.abs(at.j - to.j)) !== 1) return false;
+  const scene = doc.parent ?? canvas.scene;
+  const centre = middle(to);
+  const rect = scene?.dimensions?.sceneRect;
+  if (rect && !(centre.x >= rect.x && centre.x < rect.x + rect.width
+    && centre.y >= rect.y && centre.y < rect.y + rect.height)) return false;
+  const taken = [...(scene?.tokens ?? [])].some(other => {
+    if (other.id === doc.id) return false;
+    const first = cell({ x: other.x + half, y: other.y + half });
+    const w = Math.max(1, Math.round(other.width ?? 1));
+    const h = Math.max(1, Math.round(other.height ?? 1));
+    return to.i >= first.i && to.i < first.i + h && to.j >= first.j && to.j < first.j + w;
+  });
+  return !taken && !stepBlocked(middle(at), centre);
+}
+
 function overlaps(a, b) {
   return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 }
@@ -345,6 +379,8 @@ export function reachFrom(actor, budget, token = null, moves = null) {
   const scene = subject?.parent ?? canvas.scene;
   /* What this figure alone does not feel, by the same rule `groundFor` applies where they stand. */
   const blind = new Set(actor?.system?.ignoresGround ?? []);
+  /* [BUILT 2026-12-31] The House Helps: indoors, a Household mage walks no difficult ground. */
+  if (actor?.system?.tacticRules?.includes?.("houseHelps") && scene?.getFlag?.("cardrpg", "indoors")) blind.add("difficult");
 
   /*
    * Squares occupied by other figures, which are excluded as destinations. Off the scene's

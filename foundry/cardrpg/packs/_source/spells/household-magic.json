@@ -1,0 +1,17 @@
+{
+  "_id": "0z8DfxtYFtUHvAHn",
+  "_key": "!folders!0z8DfxtYFtUHvAHn",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Household Magic",
+  "type": "Item",
+  "description": "",
+  "folder": "V1lKLRGIfocI0Et4",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

@@ -1,0 +1,17 @@
+{
+  "_id": "17kEEFF4CBEYmRPi",
+  "_key": "!folders!17kEEFF4CBEYmRPi",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Shields",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 3,
+  "color": null,
+  "flags": {}
+}

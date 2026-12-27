@@ -1,6 +1,6 @@
 # Art prompts
 
-**1017 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1024 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 1006 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1013 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -6251,7 +6251,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `signatures/strength/the-wall.webp`
 
 ```text
-SUBJECT. "The Wall" — Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two.
+SUBJECT. "The Wall" — Every Block you raise on yourself holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -9773,7 +9773,7 @@ Draw what is left behind and never the person -- the thing that compensates, the
 
 ## Features
 
-**24 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
+**31 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
 
 Always on, so this picture sits on a character's sheet for their whole life. A quality rather than an action.
 
@@ -9861,6 +9861,18 @@ Use the full range, both ends of it:
 
 </details>
 
+### A Knife in Each Hand
+
+File: `features/a-knife-in-each-hand.webp`
+
+```text
+SUBJECT. "A Knife in Each Hand" — A Light thrown weapon in your other hand joins your Strike and adds its own Strike line. Nothing Medium or Heavy in either hand.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Southeast Asian appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Agility Mastery
 
 File: `features/light-step.webp`
@@ -9909,6 +9921,30 @@ Draw the quality itself as one human moment -- the person it describes, caught i
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Bulwark
+
+File: `features/bulwark.webp`
+
+```text
+SUBJECT. "Bulwark" — A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Dressed for It
+
+File: `features/dressed-for-it.webp`
+
+```text
+SUBJECT. "Dressed for It" — Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two marks of station speak for you together, and both are counted.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Southeast Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Good Aim
 
 File: `features/good-aim.webp`
@@ -9945,6 +9981,18 @@ Draw something worn against the skin, shaped by the body that wore it.
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nordic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### Light Fingers
+
+File: `features/light-fingers.webp`
+
+```text
+SUBJECT. "Light Fingers" — Picks between the fingers, a shim in the palm. On an Agility or Shadow check both tools work the lock at once, and each adds what it prints.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Slavic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### Loose Joints
 
 File: `features/loose-joints.webp`
@@ -9967,6 +10015,18 @@ SUBJECT. "Lore Mastery" — +1 on Lore checks and saves. Somebody has written th
 Draw a weathered scholar surrounded by open books holds two illuminated manuscript pages side by side, comparing border drawings by candlelight.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Slavic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Master's Bench
+
+File: `features/masters-bench.webp`
+
+```text
+SUBJECT. "Master's Bench" — Your bench is laid out before the work begins. On a Lore or Wits check a second tool lies ready beside the first, and its bonus counts as well.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Levantine appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Might Mastery
@@ -10003,6 +10063,18 @@ SUBJECT. "Packhorse" — +20 kg carry allowance.
 Draw a back under a load that would stop anybody else, straps biting in, the stride not broken by it.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Pilgrim's Bundle
+
+File: `features/pilgrims-bundle.webp`
+
+```text
+SUBJECT. "Pilgrim's Bundle" — A token on a cord and a symbol in the fist, carried down the same road. On a Lore check the two are held up together, and the second's blessing counts too.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Southeast Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Presence Mastery
@@ -10135,6 +10207,18 @@ SUBJECT. "Tough" — +4 max Health.
 Draw a body that has been opened and closed several times already, old seams showing, entirely unbothered by the newest one.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Two Blades
+
+File: `features/two-blades.webp`
+
+```text
+SUBJECT. "Two Blades" — A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one. Neither weapon may be Heavy.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Wits Mastery
@@ -10570,7 +10654,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Wes
 File: `features/tactics/close-enough-to-touch.webp`
 
 ```text
-SUBJECT. "Close Enough to Touch" — Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. · The Tactic of The Grey. A grey-robed priest gliding through tangled brambles to an enemy's elbow, a short knife held low.
+SUBJECT. "Close Enough to Touch" — Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival sets off deals half damage, rounded down. · The Tactic of The Grey. A grey-robed priest gliding through tangled brambles to an enemy's elbow, a short knife held low.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10642,7 +10726,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Lev
 File: `features/tactics/never-leave-them.webp`
 
 ```text
-SUBJECT. "Never Leave Them" — When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. · The Tactic of Bodyguard. A bodyguard moving in step a half-pace behind an ally, one hand on the ally's shoulder, the other on a sword hilt.
+SUBJECT. "Never Leave Them" — When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. · The Tactic of Bodyguard. A bodyguard moving in step a half-pace behind an ally, one hand on the ally's shoulder, the other on a sword hilt.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10654,7 +10738,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/tactics/never-quite-there.webp`
 
 ```text
-SUBJECT. "Never Quite There" — Ranged attacks against you from more than 3 squares always have disadvantage. · The Tactic of Glamour. A glamoured figure blurring into three faint copies, a distant arrow passing through the wrong one.
+SUBJECT. "Never Quite There" — Ranged attacks against you from more than 3 squares have disadvantage. · The Tactic of Glamour. A glamoured figure blurring into three faint copies, a distant arrow passing through the wrong one.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10726,7 +10810,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Eas
 File: `features/tactics/nobody-lies-twice.webp`
 
 ```text
-SUBJECT. "Nobody Lies Twice" — An enemy carrying an opening you put there may not take a reaction against you. · The Tactic of Inquisitor. An inquisitor's level stare across a table at a bound captive, one hand flat on a closed ledger.
+SUBJECT. "Nobody Lies Twice" — When an enemy carrying an opening you put there answers your attack with a reaction, its reduction is halved, rounded down. · The Tactic of Inquisitor. An inquisitor's level stare across a table at a bound captive, one hand flat on a closed ledger.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10738,7 +10822,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/tactics/nobody-remembers-your-face.webp`
 
 ```text
-SUBJECT. "Nobody Remembers Your Face" — The first enemy to attack you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd, the first enemy to find them squinting as if at a stranger.
+SUBJECT. "Nobody Remembers Your Face" — The first attack an enemy makes on you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd, the first enemy to find them squinting as if at a stranger.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10870,7 +10954,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `features/tactics/the-call.webp`
 
 ```text
-SUBJECT. "The Call" — At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. · The Tactic of Tactician. A tactician's arm thrust out, pointing at one marked square on a battlefield, allies' heads turning to follow the finger.
+SUBJECT. "The Call" — At the start of a round, name a square. The first ally to end a move there draws fate with advantage on their next attack. · The Tactic of Tactician. A tactician's arm thrust out, pointing at one marked square on a battlefield, allies' heads turning to follow the finger.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10882,7 +10966,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `features/tactics/the-charge.webp`
 
 ```text
-SUBJECT. "The Charge" — If you moved 3 or more squares in a straight line this turn, every reaction that answers your Strike reduces half as much. · The Tactic of Knight. A knight on foot in full stride down a straight line, lance-like spear level, the ground churned behind in a single track.
+SUBJECT. "The Charge" — If you moved 3 or more squares in a straight line this turn, the reductions of reactions that answer your Strike are halved, rounded down. · The Tactic of Knight. A knight on foot in full stride down a straight line, lance-like spear level, the ground churned behind in a single track.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10930,7 +11014,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/the-drum-does-not-stop.webp`
 
 ```text
-SUBJECT. "The Drum Does Not Stop" — Every reaction that answers a hit on you reduces half as much -- and so does every reaction that answers your Strike against an enemy you moved toward this turn. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
+SUBJECT. "The Drum Does Not Stop" — The reductions of reactions that answer a hit on you are halved, rounded down -- and so are those of reactions that answer your Strike against an enemy you moved toward this turn. · The Tactic of Valtor. A priest of war striking forward with no shield and no guard at all, a war drum's rhythm in every stride.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10990,7 +11074,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `features/tactics/the-line-of-vax.webp`
 
 ```text
-SUBJECT. "The Line of Vax" — While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. · The Tactic of Vax. Three warriors back to back around a priest with a spiked club, a solid knot nothing can push.
+SUBJECT. "The Line of Vax" — While two or more allies are adjacent to you, each of you is in cover against ranged attacks. · The Tactic of Vax. Three warriors back to back around a priest with a spiked club, a solid knot nothing can push.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -15193,7 +15277,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**450 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**457 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15215,7 +15299,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
 | **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |
-| **129** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+124 |
+| **136** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+131 |
 | **8** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` `items/surveyors-chain` …+3 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
 | **5** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` |

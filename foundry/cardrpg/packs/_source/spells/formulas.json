@@ -1,0 +1,17 @@
+{
+  "_id": "V1lKLRGIfocI0Et4",
+  "_key": "!folders!V1lKLRGIfocI0Et4",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Formulas",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "m",
+  "sort": 7,
+  "color": null,
+  "flags": {}
+}

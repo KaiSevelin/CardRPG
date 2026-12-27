@@ -585,7 +585,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 | Node | Signature | What it is |
 |---|---|---|
 | **Infantry** | **Shoulder to Shoulder** | Primary: Strike. Every **ally adjacent to you** gains Block 1 until your next turn. |
-| **Guardian** | **The Wall** | Feature: **your Defends stack.** A Defend adds its Block to the Block you already have, instead of the highest one winning (core-rules §4). |
+| **Guardian** | **The Wall** | Feature: **every Block you raise on yourself holds until the start of your next turn**, so a Defend secondary lasts as long as a primary. Blocks add for everyone (core-rules §4, **[RULED 2026-12-27]**); this is how long they last. |
 | **Ironclad** | **Nothing Gets Through** | Feature: while you are **Overloaded**, your armor counts **double**. The one build that wants to be over the limit. |
 | **Artillerist** | **Ranging Shot** | Primary: a ranged Strike with an **Aimed** area — or **Blast** instead, if you did not Move this turn. |
 | **Tactician** | **On My Call** | Reaction, on an ally's turn: they may play the card in their hand **halves swapped** — its secondary as a primary. |
@@ -1075,6 +1075,15 @@ arithmetic the engine knows.
 > working Signature. *Forward Only* is the Berserker's whole trade in one line: Strikes with
 > advantage, and every attack against them with advantage too.
 >
+> **[RULED 2026-12-31] And the last two walls came down.** *Nobody Lies Twice* halves the reduction
+> of a reaction an opened enemy answers the Inquisitor with, and *Close Enough to Touch* halves the
+> damage of a Strike The Grey's arrival sets off. Counter and Overwatch draw no fate, so a
+> disadvantage would have had nothing to act on. Halving is on the sum, rounded down, and a card
+> that would take off nothing is never spent. *The Line of Vax* keeps only its cover: *The Line*
+> already holds the Infantry and every ally beside them still. The six Tactics that are a choice --
+> *Never Cornered*, *Never Leave Them*, *The Call*, *The House Helps*, *Already Seen* and *The Tide
+> Comes In* -- are played now, and ask their holder where the choice is theirs.
+>
 > **[RULED 2026-12-31] Sides are the token's.** A character is always the party's; an npc is the
 > party's when its token is Friendly, nobody's when Neutral, and the opposition's when Hostile or
 > Secret (`sides.mjs`). A creature somebody controls turns Friendly while it is held, so it no
@@ -1143,12 +1152,12 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | **Guardian** | **The Door** | An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop them getting past. |
 | **Ironclad** | **Immovable** | Forced movement never moves you. |
 | **Artillerist** | **Ranging** | If you did not Move this turn, your ranged attacks ignore cover. |
-| **Tactician** | **The Call** | At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. |
-| **Knight** | **The Charge** | If you moved 3 or more squares in a straight line this turn, every reaction that answers your Strike reduces half as much. |
+| **Tactician** | **The Call** | At the start of a round, name a square. The first ally to end a move there draws fate with advantage on their next attack. |
+| **Knight** | **The Charge** | If you moved 3 or more squares in a straight line this turn, the reductions of reactions that answer your Strike are halved, rounded down. |
 | **Berserker** | **Forward Only** | Your Strikes draw fate with advantage, and so does every attack against you. |
 | **Musketeer** | **The Firing Step** | Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | **The Alley** | While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
-| **Bodyguard** | **Never Leave Them** | When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. |
+| **Bodyguard** | **Never Leave Them** | When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. |
 
 <!-- /generated: tactics-strength -->
 
@@ -1195,7 +1204,7 @@ sight, and their own Blast. Every tactic here is about that.
 | **Shadow Magic** | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
 | **Ward Magic** | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. |
 | **Household Magic** | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. |
-| **Glamour** | **Never Quite There** | Ranged attacks against you from more than 3 squares always have disadvantage. |
+| **Glamour** | **Never Quite There** | Ranged attacks against you from more than 3 squares have disadvantage. |
 | **Tattoo Magic** | **Nothing to Prepare** | Silenced does not stop you -- your spells are on your skin, not in your mouth. |
 | **Divination** | **Already Seen** | You are never surprised, and at the start of any round you may swap your place in the initiative order with a willing ally's. |
 
@@ -1216,14 +1225,14 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 |---|---|---|
 | **The Eternal God** | **No Shelter for the Guilty** | Enemies get no cover against your Casts. |
 | **The Eternal Spirit** | **Where the Air Goes** | An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
-| **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
+| **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, each of you is in cover against ranged attacks. |
 | **The First** | **What Is Left** | At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
 | **Sessyfyn** | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. |
-| **Valtor** | **The Drum Does Not Stop** | Every reaction that answers a hit on you reduces half as much -- and so does every reaction that answers your Strike against an enemy you moved toward this turn. |
-| **Fagar** | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. |
+| **Valtor** | **The Drum Does Not Stop** | The reductions of reactions that answer a hit on you are halved, rounded down -- and so are those of reactions that answer your Strike against an enemy you moved toward this turn. |
+| **Fagar** | **Nobody Remembers Your Face** | The first attack an enemy makes on you each fight draws fate with disadvantage. |
 | **Vulpet** | **Alone and Unafraid** | While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | **Roots** | A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. |
-| **The Grey** | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. |
+| **The Grey** | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival sets off deals half damage, rounded down. |
 | **The Purple** | **The Cup Passes** | Taint another figure would put on an ally adjacent to you comes to you instead. |
 | **The Yellow** | **Nobody Knows Where You Are** | Ranged attacks and Casts against you have disadvantage if you have moved since the round began. |
 
@@ -1236,7 +1245,7 @@ same bargain one layer down.
 
 | Node | Tactic | |
 |---|---|---|
-| **Inquisitor** | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. |
+| **Inquisitor** | **Nobody Lies Twice** | When an enemy carrying an opening you put there answers your attack with a reaction, its reduction is halved, rounded down. |
 | **Shieldsworn** | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally. |
 | **Anchorite** | **The Empty Cell** | You cannot be Heckled or Compelled, and every dose of Fear, Doubt, Rage, Compulsion or Confusion another figure deals you is one card smaller. |
 | **Flagellant** | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. |

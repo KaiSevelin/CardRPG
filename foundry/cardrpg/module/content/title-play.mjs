@@ -48,9 +48,9 @@ export const TITLE_PLAY = [
       + "Blood* lets your reactions answer every blow rather than only the dangerous ones. It "
       + "spends **Health**, which is exactly what standing in front of people costs." },
   { title: "Guardian",
-    text: "**A door, in one square.** *The Wall* makes your Defends add instead of the highest "
-      + "one winning, so two defensive halves are worth their sum, and *The Door* stops an "
-      + "adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage "
+    text: "**A door, in one square.** *The Wall* keeps every Block you raise up until your next "
+      + "turn, so a Defend secondary holds as long as a stance and two defensive halves hold their "
+      + "sum through a whole enemy turn, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage "
       + "of its own: the title holds a corridor and leaves the killing to the deck you brought "
       + "into it." },
   { title: "Ironclad",
@@ -92,7 +92,7 @@ export const TITLE_PLAY = [
       + "hits well below what a sword would." },
   { title: "Bodyguard",
     text: "**One other person's survival.** *Interpose* takes a hit meant for an adjacent ally "
-      + "and *Never Leave Them* lets you follow them as a reaction, through figures, so the "
+      + "and *Never Leave Them* lets you follow them as a reaction when they step away, so the "
       + "pair never comes apart. It spends **ground**: your position is decided by whoever you "
       + "are guarding, and that is the whole cost of the build." },
   /* --- Way of Shade ------------------------------------------------------ */
@@ -241,8 +241,8 @@ export const TITLE_PLAY = [
   { title: "Vax",
     text: "**A shield wall that hits.** *The Club and the Line* Blasts every adjacent enemy with "
       + "the weapon already in your hand -- no free hand needed, because the club is the holy "
-      + "symbol -- and *The Line of Vax* makes you and the allies beside you immovable and in "
-      + "cover while you stand shoulder to shoulder. It spends **Health**, and it wants friends "
+      + "symbol -- and *The Line of Vax* puts you and the allies beside you in cover from "
+      + "arrows while you stand shoulder to shoulder. It spends **Health**, and it wants friends "
       + "beside it: alone, half the title is off." },
   { title: "The First",
     text: "**Lives off other people.** *The Long Night* drains Health from an adjacent living "
@@ -256,13 +256,13 @@ export const TITLE_PLAY = [
       + "what you hand out comes off your own draws." },
   { title: "Valtor",
     text: "**Forward, and nothing else.** *The Drum* puts a large bonus on your next Strike this "
-      + "turn, and *The Drum Does Not Stop* halves every reaction against a Strike after a "
+      + "turn, and *The Drum Does Not Stop* halves what reactions take off a Strike after a "
       + "step toward the enemy. It spends **Burn**, and the Tactic halves your own reactions "
       + "too: this build does not hold ground." },
   { title: "Fagar",
     text: "**One turn, stolen.** *The Borrowed Face* spends the card to make an enemy use its "
       + "whole round attacking its own ally, and *Nobody Remembers Your Face* gives the first "
-      + "enemy to attack you each fight disadvantage. It spends **Spent**: it works once, which "
+      + "attack on you each fight disadvantage. It spends **Spent**: it works once, which "
       + "is the god rather than a limitation of the spell." },
   { title: "Vulpet",
     text: "**The taunt that actually works.** *The Outcast's Due* Compels every adjacent enemy "
@@ -277,7 +277,7 @@ export const TITLE_PLAY = [
   { title: "The Grey",
     text: "**A knife at arm's length.** *The Silent Hour* is a reaction that Dazes an adjacent "
       + "enemy and cancels its secondary unless it saves, and *Close Enough to Touch* makes "
-      + "stepping next to an enemy ignore difficult ground and set off no reaction. It spends "
+      + "stepping next to an enemy ignore difficult ground and halve the Strike it sets off. It spends "
       + "**range**: every part of the title happens at arm's length, which is where the danger "
       + "is." },
   { title: "The Purple",
@@ -293,8 +293,8 @@ export const TITLE_PLAY = [
       + "every round." },
   { title: "Inquisitor",
     text: "**Marks a target for the whole field.** *The Writ* is Judged at long range with **no "
-      + "save** -- being named is not something you resist -- and *Nobody Lies Twice* stops an "
-      + "enemy carrying an opening you made from reacting to you. It spends **a secret**, and "
+      + "save** -- being named is not something you resist -- and *Nobody Lies Twice* halves what "
+      + "an enemy carrying an opening you made takes off your blow. It spends **a secret**, and "
       + "Judged does nothing by itself: it is worth what your party does with it." },
   { title: "Shieldsworn",
     text: "**Somebody else's armour.** *The Order's Shield* hands Block to each "

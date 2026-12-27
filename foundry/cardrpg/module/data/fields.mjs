@@ -145,6 +145,20 @@ export function oneOf(table, { initial = null, blank = null, required = null } =
  * Blank means there is nothing to be trained in, which is honest for a tool whose bonus is +1 --
  * the cap exists because the training does. `situation` is prose, because the table adjudicates it.
  */
+/**
+ * **Extended group**  **[BUILT 2026-12-27]**: one more from a bonus group in one action, when the
+ * tags allow it. Read by module/extended-group.mjs, which says what each field means.
+ */
+export function extendedGroupField() {
+  return new fields.SchemaField({
+    enabled: new fields.BooleanField({ initial: false }),
+    group: pick(CARDRPG.bonusGroups),
+    uses: new fields.SetField(oneOf(CARDRPG.extendedUses)),
+    requiredTags: new fields.SetField(oneOf(CARDRPG.itemTags)),
+    prohibitedTags: new fields.SetField(oneOf(CARDRPG.itemTags))
+  });
+}
+
 export function bonusField({ skill = false, ranged = false, tool = false } = {}) {
   return new fields.SchemaField({
     ...(skill ? { approach: pick(CARDRPG.approaches) } : {}),

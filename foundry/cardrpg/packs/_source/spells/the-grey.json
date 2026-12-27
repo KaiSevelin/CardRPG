@@ -1,0 +1,17 @@
+{
+  "_id": "XhcBFhtLiFpCsOa1",
+  "_key": "!folders!XhcBFhtLiFpCsOa1",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Grey",
+  "type": "Item",
+  "description": "",
+  "folder": "VkDI1bry2EvxDqLy",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

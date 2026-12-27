@@ -954,7 +954,7 @@ class Config:
     #                            modelling it would be inventing an ally.
     #   *Cleave to the Bone*  -- moves the Wound threshold, and Wounds are not in this simulator.
     #   *One Trick*           -- prepare from any school; there is no spell engine.
-    wall: bool = False                      # your Blocks stack: the exception to highest-wins
+    wall: bool = False                      # your Blocks last until your turn (Block here always does)
     armor_doubles_overloaded: bool = False  # armour counts double while Overloaded
     first_shot_bonus: int = 0               # the first shot of a fight is +N
     carry_limit: int = CARRY_LIMIT          # raised by a career's carry grants
@@ -1189,8 +1189,9 @@ class Sim:
             elif kind == 'cast':
                 self.do_cast(op, real)
             elif kind == 'defend':
-                # *The Wall* is the one exception to highest-wins (core-rules 5): Blocks stack.
-                self.block = (self.block + cfg.shield_def) if cfg.wall else cfg.shield_def
+                # [RULED 2026-12-27] Blocks add for everyone (core-rules 4): only a bonus group caps
+                # stacking. *The Wall* is a duration now, and Block here already lasts the round.
+                self.block += cfg.shield_def
             elif kind == 'blockn':
                 # A printed Block N, which is not a shield: it ADDS to whatever is already up.
                 # Way of Strength spends a half on it (Shoulder to Shoulder, Shield Wall), so it

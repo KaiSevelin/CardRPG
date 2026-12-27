@@ -1,0 +1,17 @@
+{
+  "_id": "NJosRMnD3pdvEL3h",
+  "_key": "!folders!NJosRMnD3pdvEL3h",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Wards",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 16,
+  "color": null,
+  "flags": {}
+}

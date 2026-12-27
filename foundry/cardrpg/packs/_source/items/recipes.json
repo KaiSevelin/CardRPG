@@ -1,0 +1,17 @@
+{
+  "_id": "OcxVC145hC8Cyo8x",
+  "_key": "!folders!OcxVC145hC8Cyo8x",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Recipes",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "m",
+  "sort": 4,
+  "color": null,
+  "flags": {}
+}

@@ -41,7 +41,9 @@ import { registerDownTrigger } from "./module/harm.mjs";
 import { registerBoardHooks } from "./module/board.mjs";
 import { registerFateShow } from "./module/fateshow.mjs";
 import { notePath } from "./module/moved.mjs";
-import { arrivesUnanswered } from "./module/tactic-rules.mjs";
+import { closeTouchArrival } from "./module/tactic-rules.mjs";
+import { answerCall, registerTacticBoardHooks } from "./module/tactic-board.mjs";
+import { registerTacticAsks } from "./module/tactic-asks.mjs";
 import { buildThirdLanding, buildThirdLandingTrial, openThirdLanding } from "./module/third-landing.mjs";
 import { registerCheckHooks } from "./module/checks.mjs";
 import { registerObedienceHooks } from "./module/obediences.mjs";
@@ -50,12 +52,13 @@ import { registerTableBoard, openTableBoard } from "./module/table.mjs";
 import { insertChallengeLink, insertSaveLink } from "./module/launcher.mjs";
 import { trackEditors } from "./module/journal-insert.mjs";
 import { registerStackFolders, fileStacks } from "./module/decks/folders.mjs";
+import { registerItemFolders, fileItems } from "./module/item-folders.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
 import { LevelUpPane } from "./module/levelup.mjs";
 import { applyRulesNumbers, rulesNumbersMenu, editRulesNumbers } from "./module/rules-numbers.mjs";
 import * as decks from "./module/decks.mjs";
 import {
-  answerArrival, answerWatch, watches,
+  answerArrival, answerWatch, watches, followAlly,
   /* Springing a trap is a saving throw, so it lives where the saving throws do. */
   springTraps
 } from "./module/resolve.mjs";
@@ -155,6 +158,9 @@ Hooks.once("init", () => {
   /* A ritual participant who is hurt saves to keep concentrating (gm.mjs). */
   registerRitualConcentration();
   registerControl();
+  /* [BUILT 2026-12-31] The Tactics that are a choice ask their holder; a scene can be indoors. */
+  registerTacticAsks();
+  registerTacticBoardHooks();
   registerObedienceHooks();
   /* [RULED 2026-12-27] Obediences, gifts and the Tactic are feature slates the nodes keep. */
   registerProjectionHooks();
@@ -172,6 +178,8 @@ Hooks.once("init", () => {
   registerTableBoard();
   /* Stacks go into folders, and a character's go with it when it is deleted. */
   registerStackFolders();
+  /* And the world's Items go into folders by what they are (shelves.mjs). */
+  registerItemFolders();
   /* Enrichment happens the first time anything renders a journal page, so the patterns must be
    * registered at init; the delegated click listener can wait for a document to exist. */
   registerEnrichers();
@@ -205,6 +213,22 @@ function registerHelpers() {
    * Until the SVGs are downloaded into icons/, this renders a labelled placeholder rather than an
    * empty box -- so a missing asset is visible and tells you which one is missing.
    */
+  /*
+   * **A card's bonus group, in its bottom-right corner.**  **[BUILT 2026-12-27]** The rim says it
+   * in colour and this says it in a shape, so a grey Tool rim is not read as no group at all. The
+   * tooltip carries the number and the rule.
+   */
+  Handlebars.registerHelper("crGroup", key => {
+    const group = CARDRPG.bonusGroups?.[key];
+    if (!group?.icon) return new Handlebars.SafeString("");
+    const label = game.i18n.localize(group.label);
+    const tip = foundry.utils.escapeHTML(`Bonus group ${group.number}: ${label}. `
+      + "An action takes one bonus from each group.");
+    const url = foundry.utils.getRoute(`systems/cardrpg/icons/${group.icon}.svg`);
+    return new Handlebars.SafeString(`<span class="cr-card__group" data-group-mark="${key}" data-tooltip="${tip}" `
+      + `aria-label="${tip}"><span class="cr-icon" style="--icon: url('${url}')" data-icon="${group.icon}"></span></span>`);
+  });
+
   Handlebars.registerHelper("crIcon", key => {
     if (!key) return new Handlebars.SafeString("");
     // A url() inside a custom property resolves against the STYLESHEET that uses it, not the
@@ -420,6 +444,8 @@ Hooks.once("ready", async () => {
     insertSaveLink,
     /* Files unfiled stacks into the Characters, Creatures, Table and Challenge folders. */
     fileStacks,
+    /* Files loose world Items into Gear, Features, Formulas and the rest. */
+    fileItems,
     createStarterContent,
     /* The settings button's routine, exposed too, so the thing in the menu and the thing in a
      * macro are the same function and not two spellings of it. */
@@ -748,7 +774,7 @@ Hooks.once("ready", async () => {
     if (destination.x === from.x && destination.y === from.y) return;
     const runnerTurn = sceneUseTurn(token);
     await oneArrivalAtATime(async () => {
-      await onArrival(mover, from, token, destination, { forced: !!options.cardrpgForced });
+      await onArrival(mover, from, token, destination, { forced: !!options.cardrpgForced, placed: !!options.cardrpgPlaced });
       if (runnerTurn) await finishSceneUseRunner(token, runnerTurn, destination);
     });
   });
@@ -794,7 +820,7 @@ function oneArrivalAtATime(work) {
  * one square has not arrived, and answering that would cost a card for nothing -- the simulator
  * measures both readings and this is the one it measures by default (`sidestep_mode`).
  */
-async function onArrival(mover, from, moved = null, to = null, { forced = false } = {}) {
+async function onArrival(mover, from, moved = null, to = null, { forced = false, placed = false } = {}) {
   const size = canvas.grid.size;
   const reach = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / size <= 1;
   /*
@@ -829,19 +855,18 @@ async function onArrival(mover, from, moved = null, to = null, { forced = false 
   /*
    * **[BUILT 2026-12-30] What a few Tactics make of a move.** The walk goes on the turn's record
    * (*The Charge*, *The Drum Does Not Stop*, *Roots*).
-   * The Grey's priest arriving beside an enemy is answered by nobody, which is the whole of
-   * *Close Enough to Touch*; a shove is not the figure's own move and keeps every answer.
+   * [RULED 2026-12-31] A Strike The Grey's priest sets off by arriving beside an enemy deals half
+   * (*Close Enough to Touch*); a shove is not the figure's own move and keeps every answer whole.
    */
   await notePath(mover, from, now, { forced });
-  const quiet = !forced && arrivesUnanswered(mover, now);
+  const touch = forced ? "" : closeTouchArrival(mover, now);
 
   for (const placed of canvas.tokens.placeables) {
     const doc = placed.document;
     const who = placed.actor;
     if (!doc || !who || who.id === mover.id || !opposed(placed, mover)) continue;
     if (!reach(doc, now) || reach(doc, from)) continue;      // not an arrival, for this one
-    if (quiet) continue;
-    await answerArrival(who, mover);
+    await answerArrival(who, mover, { halved: touch });
   }
 
   /*
@@ -880,13 +905,17 @@ async function onArrival(mover, from, moved = null, to = null, { forced = false 
    * under it before anybody chose to shoot.
    */
   // Overwatch measures both squares from their grid origins and traces to the centre itself.
-  if (quiet) {
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: mover }),
-      content: `<div class="cardrpg"><p><strong>${mover.name}</strong> comes close enough to touch, `
-        + `and nothing answers it (<em>Close Enough to Touch</em>).</p></div>` });
-    return;
+  await answerWatch(mover, now, from, { halved: touch });
+
+  /*
+   * **[BUILT 2026-12-31] And what an ally's walk asks of the Tactics beside it.** *The Call* is
+   * answered by ending a walk on the called square, *Never Leave Them* by walking away from the
+   * Bodyguard. A shove or the engine's own placing is neither.
+   */
+  if (!forced && !placed) {
+    await answerCall(mover, now);
+    await followAlly(mover, from, now);
   }
-  await answerWatch(mover, now, from);
 }
 
 /**

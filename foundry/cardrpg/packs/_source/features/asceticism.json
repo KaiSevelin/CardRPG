@@ -1,0 +1,17 @@
+{
+  "_id": "lhLd1jrCBCFQ3SGP",
+  "_key": "!folders!lhLd1jrCBCFQ3SGP",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Asceticism",
+  "type": "Item",
+  "description": "",
+  "folder": "bcDj2yM5xTmLFsk8",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

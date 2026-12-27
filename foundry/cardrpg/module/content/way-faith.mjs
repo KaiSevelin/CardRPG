@@ -1116,10 +1116,10 @@ export const FAITH_TACTICS = {
   "The Drum Does Not Stop":
     /* [RULED 2026-12-29] No guard at all. [RULED 2026-12-31] A modifier now, both ways: the drummer's
      * own reactions and the reactions against the drummer's advance reduce half as much. */
-    "Every reaction that answers a hit on you reduces half as much -- and so does every reaction "
-    + "that answers your Strike against an enemy you moved toward this turn.",
+    "The reductions of reactions that answer a hit on you are halved, rounded down -- and so are "
+    + "those of reactions that answer your Strike against an enemy you moved toward this turn.",
   "Nobody Remembers Your Face":
-    "The first enemy to attack you each fight draws fate with disadvantage.",
+    "The first attack an enemy makes on you each fight draws fate with disadvantage.",
   "Alone and Unafraid":
     "While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you.",
   "Roots":
@@ -1127,8 +1127,9 @@ export const FAITH_TACTICS = {
     "A square you have stood in for a whole round is difficult ground for your enemies, and forced "
     + "movement never moves you off it.",
   "Close Enough to Touch":
-    "Moving into a square adjacent to an enemy ignores difficult ground and never sets off a "
-    + "reaction.",
+    /* [RULED 2026-12-31] A modifier, not a wall: the Strike it sets off deals half. */
+    "Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival "
+    + "sets off deals half damage, rounded down.",
   /* [RULED 2026-12-27] A creature has no halves; Dazed is what losing one is (core-rules 3). */
   /* [RULED 2026-12-31] The cup is taken, not offered: no choice to make, so no fight slows down. */
   "The Cup Passes":
@@ -1136,8 +1137,8 @@ export const FAITH_TACTICS = {
   "Nobody Knows Where You Are":
     "Ranged attacks and Casts against you have disadvantage if you have moved since the round began.",
   "The Line of Vax":
-    "While two or more allies are adjacent to you, forced movement never moves any of you, and each "
-    + "of you is in cover against ranged attacks.",
+    /* [RULED 2026-12-31] The cover half only: the Infantry's The Line already holds a line still. */
+    "While two or more allies are adjacent to you, each of you is in cover against ranged attacks.",
   "What Is Left":
     /* [RULED 2026-12-27] What the round at 0 is: the Wound is taken when you fall, and the dying
      * waits for the round to end (dying.mjs, standingAtZero). */
@@ -1152,7 +1153,9 @@ export const FAITH_TACTICS = {
    * a thing that is always on (way-cards 2.5).
    */
   "Nobody Lies Twice":
-    "An enemy carrying an opening you put there may not take a reaction against you.",
+    /* [RULED 2026-12-31] A modifier, not a wall. */
+    "When an enemy carrying an opening you put there answers your attack with a reaction, its "
+    + "reduction is halved, rounded down.",
   "Nobody Falls Beside You":
     /* [RULED 2026-12-31] Cover from figures is the GM's to declare, so the second half read
      * nothing; it is a guard the engine can see instead. */

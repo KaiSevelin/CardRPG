@@ -1,0 +1,17 @@
+{
+  "_id": "uCvsV2fVB3k8CLOJ",
+  "_key": "!folders!uCvsV2fVB3k8CLOJ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Natural weapons",
+  "type": "Item",
+  "description": "",
+  "folder": null,
+  "sorting": "m",
+  "sort": 3,
+  "color": null,
+  "flags": {}
+}

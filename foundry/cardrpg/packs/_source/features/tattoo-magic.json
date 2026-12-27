@@ -1,0 +1,17 @@
+{
+  "_id": "XbOlujOxwYWyMqNm",
+  "_key": "!folders!XbOlujOxwYWyMqNm",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Tattoo Magic",
+  "type": "Item",
+  "description": "",
+  "folder": "bcDj2yM5xTmLFsk8",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

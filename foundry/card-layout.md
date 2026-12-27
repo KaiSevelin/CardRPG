@@ -114,7 +114,8 @@ stay GM-side.
 
 Bonuses to one action or check may not stack from the same source-kind. This extends a principle the
 rules already apply to advantage — *"two sources of advantage still give one advantage"* — to numeric
-modifiers.
+modifiers. **The group is the only cap** **[RULED 2026-12-27]**: different groups add, and so does
+anything with no group, Block and base values included.
 
 > **One action or check may take at most one bonus from each group.**
 
@@ -125,8 +126,9 @@ feature would stop you acting at all.
 
 | Carries a group | Doesn't |
 |---|---|
-| A tool's skill bonus (`Lockpicks: Shadow +2`) | A weapon's base value (`Longsword: Strike 3`) |
-| A feature with a numeric bonus (*Strong*, *Arcane Focus*) | A feature granting advantage (*Alert*) or a flat trait (*Tough*, *Quick*) |
+| A tool's skill bonus (`Lockpicks: Shadow +2`) | A feature granting advantage (*Alert*) |
+| A weapon's or shield's own line (`Longsword: Strike 3`), in Tool **[RULED 2026-12-27]** | A flat trait (*Tough*, *Quick*) |
+| A feature with a numeric bonus (*Strong*, *Arcane Focus*) | |
 
 So a **border is itself a signal**: this slate contributes a capped bonus. An unbordered slate is
 unconstrained. Action and skill cards never carry a group.
@@ -197,8 +199,11 @@ pressure, I'd drop that idea rather than spend a border style on it.
 
 - **Colour is a border** around the whole face. It costs no interior space, and it reads at
   thumbnail size and in a row.
-- **The number sits in the bottom-right corner.** Top-left is the scan column, top-right is the slot
-  marker, bottom-left carries tags — bottom-right is the free corner on every slate type.
+- **The group's icon sits in the bottom-right corner**  **[BUILT 2026-12-27]**, with the number and the
+  rule in its tooltip. Top-left is the scan column, top-right is the slot marker, bottom-left carries
+  tags — bottom-right is the free corner on every slate type. An icon rather than the bare number
+  because it is a shape: the grey of *Tool* read as no group at all, and a number says nothing until
+  it is looked up ([../rules/icons.md](../rules/icons.md), *Bonus groups*).
 - In the **compact row** rendering, the border becomes a left-edge stripe and the number goes inline
   after the name.
 

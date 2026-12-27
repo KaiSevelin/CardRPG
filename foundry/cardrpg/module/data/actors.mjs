@@ -467,9 +467,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       stamina: poolField(d.stamina),
       focus: poolField(d.focus),
 
-      // Transient: cleared at the start of your turn. A Defend primary holds for the round.
+      // Transient: cleared at the start of your turn. Blocks add (core-rules 4); `blockOnce` is
+      // the part of `block` that goes after the next attack, the rest holds until your turn.
       block: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-      blockPersists: new fields.BooleanField({ initial: false }),
+      blockOnce: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       /*
        * Standing behind something (core-rules 11): ranged attacks against this figure have
        * disadvantage. Declared by the GM rather than traced across the canvas -- see advantageFor
@@ -1132,6 +1133,11 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     return this.blockZeroed ? 0 : Math.max(0, this.block ?? 0);
   }
 
+  /** The part of Block that outlasts the next attack, for the tray's figure. */
+  get blockLasting() {
+    return Math.max(0, (this.block ?? 0) - (this.blockOnce ?? 0));
+  }
+
   /** How much a condition takes off a Move after halving. The highest applies; they do not add. */
   get moveReduction() {
     return moveReductionOf(this);
@@ -1254,7 +1260,7 @@ export class NpcData extends foundry.abstract.TypeDataModel {
         max: new fields.NumberField({integer:true,min:0,initial:0})
       }),
       block: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
-      blockPersists: new fields.BooleanField({ initial: false }),
+      blockOnce: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       /*
        * Standing behind something (core-rules 11): ranged attacks against this figure have
        * disadvantage. Declared by the GM rather than traced across the canvas -- see advantageFor
@@ -1429,6 +1435,10 @@ export class NpcData extends foundry.abstract.TypeDataModel {
   /** And a monster's Block is spent the same way, so it is a stored field here too. */
   get blockNow() {
     return this.blockZeroed ? 0 : Math.max(0, this.block ?? 0);
+  }
+
+  get blockLasting() {
+    return Math.max(0, (this.block ?? 0) - (this.blockOnce ?? 0));
   }
 
   /** And a monster with a bow reads its range the same way. */

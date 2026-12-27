@@ -178,6 +178,8 @@ If one side has clearly caught the other — an ambush, a sprung trap, a charge 
 
 **A Scout acts first in a surprise round**, whichever side was caught, and that uses up *Furthest Forward*: from the first drawn round on, the Scout keeps the place they drew.
 
+**In Foundry** the GM picks *Opens with surprise* on the combat tracker before starting the fight. The surprise round is then laid for you: Scouts first, the surprising side, anyone who cannot be surprised, and the caught last. A caught figure has no turn and fires no reaction in that round. From the second round the drawn order holds.
+
 ### Your turn
 
 - Play **one card for its primary** and **a different card for its secondary**.
@@ -611,9 +613,15 @@ How long it lasts depends on how you played it:
 
 A Defend primary is a real defensive stance: it costs you your strong half, so it has to hold up against a whole enemy turn. A Defend secondary or reaction is a one-off.
 
-Blocks from different sources don't stack. If you have more than one, **use the highest** — and that
-source's duration is the one that applies, so a Defend secondary played behind a Defend primary never
-shortens the stance you already had.
+**Blocks add.**  **[RULED 2026-12-27]** Block is in no bonus group, and only a group caps stacking
+(section 5), so every Block you are given adds to the one you hold, whether it comes from a second
+Defend, a second shield, a card that prints Block or an ally. **Each part keeps its own duration:** a
+Defend primary of 3 with a Defend secondary of 2 behind it meets the next attack with 5 and every
+attack after that with 3.
+
+Each Defend still reads **one** item's line, because an item's lines are in the Tool group (section 5),
+so two shields in hand are two Defends to play, not one bigger one, unless an **extended group** lets
+the Defend read both. A Parry or Block **reaction** reads the best item you hold for it.
 
 Two things fall out of the order in section 5 rather than needing their own rule:
 
@@ -1340,8 +1348,13 @@ Always in this order:
 
 ### Bonus groups
 
+**Only a bonus group caps stacking.**  **[RULED 2026-12-27]** Bonuses in different groups add, and so
+does everything in no group at all: Block and armour. Advantage is not a number and stays
+one advantage however many sources give it, and a condition you already have cannot be given to you
+twice.
+
 Bonuses don't stack from the same kind of source. Every slate that grants a **numeric bonus** belongs
-to one of the groups below, shown as a coloured border with a number (see
+to one of the groups below, shown as a coloured rim with the group's icon in the corner (see
 [../foundry/card-layout.md](../foundry/card-layout.md)), unless a ruling says it stacks.
 
 **A bonus with no group stacks with everything.**  **[RULED 2026-12-25]** That makes it stronger than
@@ -1370,8 +1383,9 @@ skill tag, and a tag earns advantage rather than a number (approach-cards, *Skil
 | 6 | **Station** | How the world sees you |
 | 7 | **Wonder** | Nothing else — it is singular |
 
-- Only **bonus** contributions are grouped. Whatever supplies the **base** value is exempt, so a
-  weapon and a feature can never lock each other out of being used.
+- **An item's own Strike and Defend lines are in the Tool group**  **[RULED 2026-12-27]**: one
+  action reads one weapon or one shield. Lines and bonuses are capped apart, so a weapon and a
+  feature can never lock each other out of being used.
 - Features that grant advantage or a flat trait (*Alert*, *Tough*, *Quick*) aren't grouped at all.
 - Action cards and skill cards are never grouped.
 - **Tool is what a thing does; Make is how good it is.** A lantern that gives Wits +1 in the dark is
@@ -1380,6 +1394,41 @@ skill tag, and a tag earns advantage rather than a number (approach-cards, *Skil
   group cap already do: only one Wonder bonus applies to any action, however many you own. Classify
   carefully for the player's sake rather than for balance — two Wonder slates are worth less than two
   differently-grouped ones, since only one can ever contribute.
+
+#### Extended group  **[BUILT 2026-12-27]**
+
+A slate can let one action take **one more** from a group. It is called an **extended group**, a
+feature carries it while you hold it and an item while it is in use, and it is five fields:
+
+| Field | What it says |
+|---|---|
+| **Enabled** | The whole rule is off until this is ticked. |
+| **Group** | Which group gets the second place. |
+| **For** | Which actions or checks: Strike, Defend, Parry, Block, or an approach. None picked means all. |
+| **Required tags** | One of the two things used must carry every tag listed. |
+| **Prohibited tags** | Nothing used may carry any tag listed. |
+
+It is always **one** more, never two. The second thing adds what it prints: a second weapon its own
+Strike line, a second shield its Defend line, a second tool its bonus. It adds only what it could have
+done alone: it is in use, it reaches, and a weapon that must be loaded never joins, because one Strike
+spends one shot.
+
+**The second item has served its Strike too.**  **[RULED 2026-12-27]** A weapon serves one Strike a
+turn, so a dagger that joined your primary's Strike is not there for a second Strike on the
+secondary (*Off-Hand Blow*, *Weapon Swap*), as its weapon or as its partner. A **Followup** is the
+exception it always was: it swings the primary's weapons again, and that is the pair, so the dagger
+joins the Followup too. The same holds for a shield in a Defend. The sheet writes the rule out as a sentence, and the chat names the slate when it
+applies.
+
+| Written as | Allows | The feature, and where it is earned |
+|---|---|---|
+| Tool · for Strike, Parry · required *Light* · prohibited *Heavy* | A Medium and a Light weapon, or two Light ones | *Two Blades*, Duellist |
+| Tool · for Strike · required *Light*, *Thrown* · prohibited *Heavy*, *Medium* | Two Light thrown weapons, thrown as one | *A Knife in Each Hand*, Scout's *Ranges* |
+| Tool · for Defend, Block · required *Shield* · prohibited *Heavy* | Two shields, neither a Tower Shield | *Bulwark*, Guardian |
+| Tool · for Lore, Wits | Two tools on one Lore or Wits check | *Master's Bench*, *A Steady Hand* |
+| Tool · for Agility, Shadow | Two tools on one Agility or Shadow check | *Light Fingers*, Thief |
+| Station · for Presence | Two marks of station on one Presence check | *Dressed for It*, the Vintner |
+| Power · for Lore | Two tokens of faith on one Lore check | *Pilgrim's Bundle*, *Pilgrimage* |
 
 This is the same principle the fate deck already uses for advantage — two sources of advantage still
 give one — applied to numbers. Bonuses have to come from **different kinds** of help: muscle and a

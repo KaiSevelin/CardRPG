@@ -1,0 +1,17 @@
+{
+  "_id": "5YfAAhk7RI0Iogv0",
+  "_key": "!folders!5YfAAhk7RI0Iogv0",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Vessels",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 6,
+  "color": null,
+  "flags": {}
+}

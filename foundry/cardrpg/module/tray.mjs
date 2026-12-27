@@ -23,6 +23,7 @@ import { staged, freeCheck } from "./challenges/runtime.mjs";
 import { emptySkill, skillCall, tidy, stageHalf, cycleApproach, toggleHelp, toggleItem, removeItem,
   selectionFor, handCards, skillStacks, preview, challengeCard, gmChallenge, skillButtons } from "./challenges/skill-tray.mjs";
 import { helpsCheck } from "./challenges/selection.mjs";
+import { lineGroupOf } from "./extended-group.mjs";
 import { CARDRPG } from "./config.mjs";
 import { postResult } from "./chat-result.mjs";
 import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
@@ -51,7 +52,7 @@ import {
   applyRage,
   reachableAmmo, isUsable,
   resolveTaint, resolveGearEffect, resolveRepair, resolveRepairCheck,
-  liftCondition, resolveForesee, collectBonuses,
+  liftCondition, resolveForesee, collectBonuses, lineExtra,
   resolveConjure, resolveShape,
   BARE_HANDS,
   itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock, raiseOwnBlock,
@@ -873,7 +874,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * player scrolls while deciding what to Ready, which is exactly when the name would spoil
        * it. `shownName` answers for the client it is rendered on. */
       name: i.system.shownName,
-      group: i.system.group || "",
+      /* [RULED 2026-12-27] A weapon's or a shield's own lines are Tool, so it wears that rim. */
+      group: lineGroupOf(i),
       weight: i.system.weight,
       lines: Object.entries(i.system.verbs ?? {})
         .filter(([, l]) => l.value !== null)
@@ -1832,7 +1834,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       isDefault: this.#isDefault(i),
       defaultKind: "weapon",
       art: artOf(i),
-      group: i.system.group || "",
+      group: lineGroupOf(i),
       flippable: true,
       flipped: this.flipped.has(i.id),
       played,
@@ -2371,7 +2373,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         /* Through the stack, so the face promises exactly what the play will deliver: a waved
          * feature is gone from the number, and the second Strike of a turn is not boosted twice. */
         const using = this.#usingFor(half, step.verb, item);
-        text += ` ${base + (step.mod ?? 0)
+        /* [BUILT 2026-12-27] And the second item an extended group lets it read. */
+        const joined = step.verb === "strike" || step.verb === "defend"
+          ? lineExtra(this.actor, step.verb, item, { spent: this.#spentFor(half, step.verb, step.followup) }) : null;
+        if (joined) notes.push(`${joined.item.name} adds ${joined.value} (${joined.ext.slate.name}).`);
+        text += ` ${base + (joined?.value ?? 0) + (step.mod ?? 0)
           + collectBonuses(this.actor, step.verb, item, { using }).total}`;
       } else if (step.mod) text += ` ${step.mod > 0 ? "+" : ""}${step.mod}`;
       /*
@@ -2906,8 +2912,21 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       const used = this.#itemFor(verb, earlier.half,
         this.#stepFor(earlier.half, verb)?.requires ?? null);
       if (used) taken.add(used.id);
+      /* [RULED 2026-12-27] And the second item an extended group added to it: it served too. */
+      const joined = used && (verb === "strike" || verb === "defend")
+        ? lineExtra(this.actor, verb, used, { spent: taken }) : null;
+      if (joined) taken.add(joined.item.id);
     }
     return taken;
+  }
+
+  /**
+   * **What an earlier half already used, for the item an extended group would add.**
+   * **[RULED 2026-12-27]** The claimed set, except on a Followup: that swings the primary's
+   * weapons again, so the second blade that joined the first joins again.
+   */
+  #spentFor(half, verb, followup = false) {
+    return followup ? new Set() : this.#claimed(half, verb);
   }
 
   /**
@@ -4400,7 +4419,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           : { ammo: null, payload: null };
         const attack = await resolveAttack(actor, {
           verb: step.verb, item, mod: step.mod ?? 0, targets, step, ammo, payload,
-          using: this.#usingFor(half, step.verb, item), aimAt
+          using: this.#usingFor(half, step.verb, item), aimAt,
+          spent: this.#spentFor(half, step.verb, step.followup)
         });
         const contact = attack && !attack.missed;
         /* Aimed at a square, the figures it reached are whoever stood in the footprint. */
@@ -4443,7 +4463,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       case "defend": {
         const item = this.#itemFor("defend", half);
         if (!item) return ui.notifications.warn("Nothing equipped can defend.");
-        await resolveDefend(actor, { item, half });
+        await resolveDefend(actor, { item, half, spent: this.#spentFor(half, "defend") });
         return;
       }
 

@@ -1,0 +1,17 @@
+{
+  "_id": "P7LY58oqMahxuGmY",
+  "_key": "!folders!P7LY58oqMahxuGmY",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Ammunition",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 2,
+  "color": null,
+  "flags": {}
+}

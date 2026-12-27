@@ -10,6 +10,6 @@
   "type": "feature",
   "img": "systems/cardrpg/art/signatures/strength/the-wall.webp",
   "system": {
-    "text": "Your Defends stack: a Defend adds its Block to the Block you already have, and the total lasts as long as the longer of the two."
+    "text": "Every Block you raise on yourself holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary."
   }
 }

@@ -80,7 +80,7 @@
       </div>
       <div class="cr-options__vitals">
         <span data-tooltip="Health">&#9829; {{system.health.value}}/{{system.health.max}}</span>
-        <span data-tooltip="Block: subtracted from incoming damage, after armor. From a Defend. {{#if system.blockPersists}}Played as a primary, so it holds against every attack until your next turn.{{else}}Gone after the next attack, unless it came from a Defend primary.{{/if}}">&#9094; {{system.block}}{{#if system.blockPersists}}&infin;{{/if}}</span>
+        <span data-tooltip="Block: subtracted from incoming damage, after armor. Blocks add. {{#if system.blockOnce}}{{system.blockOnce}} of it is gone after the next attack{{#if system.blockLasting}}; {{system.blockLasting}} holds until your next turn{{/if}}.{{else}}It holds against every attack until your next turn.{{/if}}">&#9094; {{system.block}}{{#if system.blockLasting}}&infin;{{/if}}</span>
         <span data-tooltip="Armor: subtracted from incoming damage before Block. Always on.">&#9636; {{system.armor}}</span>
         {{#if system.wounds}}<span data-tooltip="Wounds">&#10006; {{system.wounds}}</span>{{/if}}
         {{#if system.taint.total}}<span data-tooltip="Taint">&#9763; {{system.taint.total}}</span>{{/if}}
@@ -277,6 +277,7 @@
                {{#if this.slate}}data-slate-id="{{this.id}}"{{/if}}
                {{#if this.helper}}data-helper="{{this.helper}}"{{/if}}
                {{#if this.removable}}data-removable="{{this.removable}}"{{/if}}>
+            {{crGroup this.group}}
             <div class="cr-card__name">
               {{#if this.icon}}{{crIcon this.icon}}{{/if}}
               <button type="button" class="cr-card__title" data-action="frontCard"
@@ -614,6 +615,7 @@
            data-group="{{this.group}}" data-tooltip="{{this.tip}}"
            {{#if this.art}}style="--cr-art: {{crArt this.art}}"{{/if}}
            {{#unless this.passive}}role="button" tabindex="0" data-action="playSlate" data-slate-id="{{this.id}}"{{/unless}}>
+        {{crGroup this.group}}
         <div class="cr-card__name">
           {{#if this.icon}}{{crIcon this.icon}}{{/if}}
           {{this.name}}

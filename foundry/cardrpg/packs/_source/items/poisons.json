@@ -1,0 +1,17 @@
+{
+  "_id": "CS5oSWmJEDqMowur",
+  "_key": "!folders!CS5oSWmJEDqMowur",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Poisons",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 14,
+  "color": null,
+  "flags": {}
+}

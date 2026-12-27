@@ -1,0 +1,25 @@
+{
+  "_id": "QaD20PGcG4LCbkMy",
+  "_key": "!items!QaD20PGcG4LCbkMy",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Pilgrim's Bundle",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/pilgrims-bundle.webp",
+  "system": {
+    "extendedGroup": {
+      "enabled": true,
+      "group": "power",
+      "uses": [
+        "lore"
+      ],
+      "requiredTags": [],
+      "prohibitedTags": []
+    },
+    "text": "A token on a cord and a symbol in the fist, carried down the same road. On a Lore check the two are held up together, and the second's blessing counts too."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

@@ -18,7 +18,7 @@ import { ITEMS } from "../content/gear.mjs";
 import { FORMULAS } from "../content/magic.mjs";
 import { stepField } from "./cards.mjs";
 import { chargesLeft } from "../charges.mjs";
-import { fields, pick, oneOf, bonusField, auraField } from "./fields.mjs";
+import { fields, pick, oneOf, bonusField, auraField, extendedGroupField } from "./fields.mjs";
 
 const frostSpell = FORMULAS.find(formula => formula.name === "Frost");
 const scorchSpell = FORMULAS.find(formula => formula.name === "Scorch");
@@ -812,6 +812,8 @@ export class ItemSlateData extends SlateData {
       curse: new fields.StringField({ required: false, blank: true, initial: "" }),
 
       group: groupField(),
+      /* [BUILT 2026-12-27] One more from a group, in one action (extended-group.mjs). */
+      extendedGroup: extendedGroupField(),
       ...drainFields(),
       ...lentFields(),
 
@@ -1200,6 +1202,8 @@ export class FeatureSlateData extends SlateData {
       rule: pick(CARDRPG.slateRules),
       text: new fields.StringField({ required: false, blank: true, initial: "" }),
       group: groupField(),
+      /* [BUILT 2026-12-27] One more from a group, in one action (extended-group.mjs). */
+      extendedGroup: extendedGroupField(),
       /*
        * **And what it does to the people around whoever has it.**  **[BUILT 2026-12-03]**
        *

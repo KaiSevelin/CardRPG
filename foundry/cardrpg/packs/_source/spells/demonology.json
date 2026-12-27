@@ -1,0 +1,17 @@
+{
+  "_id": "Kw9iAZKzgr2aNeas",
+  "_key": "!folders!Kw9iAZKzgr2aNeas",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Demonology",
+  "type": "Item",
+  "description": "",
+  "folder": "V1lKLRGIfocI0Et4",
+  "sorting": "a",
+  "sort": 0,
+  "color": null,
+  "flags": {}
+}

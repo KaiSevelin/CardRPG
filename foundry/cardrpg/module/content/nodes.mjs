@@ -447,7 +447,7 @@ export const NODES = [
     grants: {
       gold: 12,
       skill: ["The Loud Voice", "Inspiration"], skillTag: "Trade",
-      feature: "Good Name", training: "games of chance", item: ["Gaming Set", "Dagger"],
+      feature: ["Good Name", "Dressed for It"], training: "games of chance", item: ["Gaming Set", "Dagger"],
       knowHow: "merchants, prices and a bad bargain"
     },
     lore:
@@ -691,7 +691,7 @@ export const NODES = [
     id: "shade.thief", name: "Thief", after: ["shade.patience"], title: "Thief",
     axis: "Control", resource: "a slot kept free",
     signature: "The Opening", tactic: "Never Where You Looked",
-    grants: { skill: ["Pockets"], feature: "The Opening" },
+    grants: { skill: ["Pockets"], feature: ["The Opening", "Light Fingers"] },
     /* [RULED 2026-12-29] A miss on you leaves the attacker Off-Balance. */
     tacticGrants: { missOpens: true },
     lore:
@@ -725,7 +725,7 @@ export const NODES = [
      * back -- +1.6 / +5.3 / -0.1 against Leather and a shield. Two such cards were +12.3.
      */
     refuses: ["shield"],
-    grants: { skill: ["Read the Room"], card: ["Named", "Off-Hand Blow"] },
+    grants: { skill: ["Read the Room"], card: ["Named", "Off-Hand Blow"], feature: "Two Blades" },
     lore:
       "A formal fighter in a Way full of informal ones. The Duellist names an opponent and fights "
       + "that opponent, and the courtesy is not politeness -- it is a narrowing.\n\nYou spend "
@@ -815,7 +815,7 @@ export const NODES = [
   },
 
   /* --- Scout's two --- */
-  { id: "shade.scout.ranges", name: "Ranges", after: ["shade.scout"], grants: { card: "Call the Shot" } },
+  { id: "shade.scout.ranges", name: "Ranges", after: ["shade.scout"], grants: { card: "Call the Shot", feature: "A Knife in Each Hand" } },
   { id: "shade.scout.breathing", name: "Breathing", after: ["shade.scout.ranges"], grants: { health: 1 } },
   {
     id: "shade.archer", name: "Archer", after: ["shade.scout.breathing"], title: "Archer",
@@ -882,6 +882,7 @@ export const NODES = [
     id: "shade.acrobat", name: "Acrobat", after: ["shade.duellist.tumbling", "shade.cross.ledges", "shade.cross.crowd"],
     title: "Acrobat", axis: "Position", resource: "weight",
     signature: "Over and Past", tactic: "Never Cornered",
+    tacticGrants: { rules: ["neverCornered"] },
     grants: { card: "Over and Past" },
     lore:
       "Vertical. Over a table, off a wall, through the gap two people left between them -- an "
@@ -1202,7 +1203,7 @@ export const NODES = [
     id: "strength.guardian", name: "Guardian", after: ["strength.infantry.watch"],
     title: "Guardian", axis: "Reactions", resource: "a slot kept free",
     signature: "The Wall", tactic: "The Door",
-    grants: { feature: "The Wall" },
+    grants: { feature: ["The Wall", "Bulwark"] },
     tacticGrants: { rules: ["theDoor"] },
     lore:
       "Standing in a doorway. The Guardian is not a defender of people but of a *place*, and the "
@@ -1267,6 +1268,7 @@ export const NODES = [
     id: "strength.tactician", name: "Tactician", after: ["strength.infantry.maps"],
     title: "Tactician", axis: "Support", resource: "halves",
     signature: "On My Call", tactic: "The Call",
+    tacticGrants: { rules: ["theCall"] },
     grants: { card: "On My Call" },
     lore:
       "The one giving orders, which in this game means spending your own turn on someone else's. A "
@@ -1422,6 +1424,7 @@ export const NODES = [
     after: ["strength.glad.shadow", "strength.cross.door"], title: "Bodyguard",
     axis: "Reactions", resource: "ground",
     signature: "Interpose", tactic: "Never Leave Them",
+    tacticGrants: { rules: ["neverLeave"] },
     grants: { card: "Interpose" },
     lore:
       "A person, not a door. The Bodyguard's entire subject is somebody else's body being between "
@@ -1578,7 +1581,7 @@ export const NODES = [
   },
   {
     id: "mind.guild.steady", name: "A Steady Hand", after: ["mind.guild.setting"],
-    grants: { expertise: "wits", knowHow: "what a setting is worth, and whether it is paste" }
+    grants: { expertise: "wits", knowHow: "what a setting is worth, and whether it is paste", feature: "Master's Bench" }
   },
   {
     id: "mind.guild.tolerances", name: "Tolerances", after: ["mind.guild"],
@@ -1911,6 +1914,7 @@ export const NODES = [
      */
     axis: "Support", resource: "a place you know",
     signature: "Hearth and Home", tactic: "The House Helps",
+    tacticGrants: { rules: ["houseHelps"] },
     grants: { slotLimit: 1, spell: "Hearth and Home" },
     lore:
       "Small magic, done where you live. Bread, locks, hinges, the fire catching first time -- the "
@@ -2003,6 +2007,7 @@ export const NODES = [
     id: "mind.divination", name: "Divination", after: ["mind.spirit.gathered"], title: "Divination",
     axis: "Support", resource: "someone else's turn",
     signature: "The Reading", tactic: "Already Seen",
+    tacticGrants: { rules: ["alreadySeen"] },
     /* **Valgar** is a *lost* language from the Furnace District (Firma.md), and a lost language is
      * not learned from a speaker. It is read, which is what this school is for. */
     grants: { slotLimit: 1, spell: "The Reading", language: "Valgar" },
@@ -2055,7 +2060,7 @@ export const NODES = [
      * the note on `mind.candle` is the whole reason it is a Cast now. Same change, same day, and
      * for the Way whose own Signature cards are four and cast on none of them. */
     id: "faith.pilgrimage", name: "Pilgrimage", after: ["faith.vows"],
-    grants: { card: "Say the Words", spellSlots: 1, focus: 1, expertise: "presence" }
+    grants: { card: "Say the Words", spellSlots: 1, focus: 1, expertise: "presence", feature: "Pilgrim's Bundle" }
   },
   { id: "faith.calling", name: "The Calling", after: ["faith.pilgrimage"],
     grants: { skill: ["The Petition"], restTokens: 1, spellSlots: 1 } },
@@ -2248,6 +2253,7 @@ export const NODES = [
     exclusive: "faith", creed: "five",
     axis: "Support", resource: "the fate deck",
     signature: "The Tide Knows", tactic: "The Tide Comes In",
+    tacticGrants: { rules: ["tide"] },
     obedience: "A permanent Miss AND a permanent Critical in your fate deck. Not one or the other.",
     /* [RULED 2026-12-26] Put in the deck as the vow is sworn (graph.mjs, `fate`). */
     grants: { slotLimit: 1, spell: "The Tide Knows", fate: ["miss", "crit"] },

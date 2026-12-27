@@ -22,6 +22,7 @@ import { spellPrice, priceWords, targetRequirementText } from "./resolve.mjs";
 import { startChallenge } from "./checks.mjs";
 import { lendableDef } from "./triggers.mjs";
 import { CardRPGTray } from "./tray.mjs";
+import { describeExtendedGroup, readExtension } from "./extended-group.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -1098,6 +1099,12 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       isFeature: slate.type === "feature" || slate.type === "injury",
       isInjury: slate.type === "injury",
       isSpell: slate.type === "spell",
+      /* [BUILT 2026-12-27] Extended group: on a feature or an item, written out as a sentence. */
+      canExtend: slate.type === "item" || slate.type === "feature",
+      extended: readExtension(slate.system.extendedGroup),
+      extendedSentence: describeExtendedGroup(slate.system.extendedGroup),
+      extendedUses: CARDRPG.extendedUses,
+      tagChoices: Object.fromEntries(CARDRPG.itemTags.map(t => [t, t.charAt(0).toUpperCase() + t.slice(1)])),
       /* A secret has three things to say, so its sheet says three things (ruled 2026-12-13). */
       isSecret: slate.type === "secret",
       isRecipe: slate.type === "item" && !!slate.system.isRecipe,

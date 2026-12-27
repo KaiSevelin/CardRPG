@@ -1,0 +1,17 @@
+{
+  "_id": "Ps0OmHm2JpHL1lp9",
+  "_key": "!folders!Ps0OmHm2JpHL1lp9",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Station",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 10,
+  "color": null,
+  "flags": {}
+}

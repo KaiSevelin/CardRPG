@@ -1,0 +1,25 @@
+{
+  "_id": "cReGQ4w3UFLiYD1u",
+  "_key": "!items!cReGQ4w3UFLiYD1u",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Dressed for It",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/dressed-for-it.webp",
+  "system": {
+    "extendedGroup": {
+      "enabled": true,
+      "group": "station",
+      "uses": [
+        "presence"
+      ],
+      "requiredTags": [],
+      "prohibitedTags": []
+    },
+    "text": "Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two marks of station speak for you together, and both are counted."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

@@ -488,6 +488,34 @@
       bonus from each. A border always means a group, system-wide.</p>
   </section>
 
+  {{#if canExtend}}
+  {{!-- [BUILT 2026-12-27] One more from a group in one action, when the tags allow it. --}}
+  <section class="cr-block cr-extended{{#unless extended.enabled}} cr-extended--off{{/unless}}">
+    <h3>Extended group</h3>
+    <label class="cr-stat cr-stat--check">
+      <input type="checkbox" name="system.extendedGroup.enabled" {{#if extended.enabled}}checked{{/if}}> Enabled
+    </label>
+    <div class="cr-vitals">
+      <label class="cr-stat">Group
+        <select name="system.extendedGroup.group">
+          <option value="">&mdash;</option>
+          {{selectOptions groups selected=extended.group labelAttr="label" localize=true}}
+        </select>
+      </label>
+      <label class="cr-stat cr-extended__list" data-tooltip="Which actions or checks. None ticked means all of them.">For
+        <multi-checkbox name="system.extendedGroup.uses">{{selectOptions extendedUses selected=extended.uses labelAttr="label" localize=true}}</multi-checkbox>
+      </label>
+      <label class="cr-stat cr-extended__list" data-tooltip="One of the two things used must carry every tag ticked here.">Required tags
+        <multi-checkbox name="system.extendedGroup.requiredTags">{{selectOptions tagChoices selected=extended.requiredTags}}</multi-checkbox>
+      </label>
+      <label class="cr-stat cr-extended__list" data-tooltip="Nothing used may carry any tag ticked here.">Prohibited tags
+        <multi-checkbox name="system.extendedGroup.prohibitedTags">{{selectOptions tagChoices selected=extended.prohibitedTags}}</multi-checkbox>
+      </label>
+    </div>
+    <p class="cr-note" data-extended-sentence>{{extendedSentence}}</p>
+  </section>
+  {{/if}}
+
   <section class="cr-block">
     <h3>Active ability</h3>
     <label>What it does

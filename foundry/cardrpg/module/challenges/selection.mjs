@@ -3,6 +3,7 @@ import { available, deckOf, isReserved } from "../decks.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { optionsFor, selectHalf } from "./play.mjs";
 import { requireRule } from "./rules.mjs";
+import { extensionFor } from "../extended-group.mjs";
 
 /*
  * **What a skill play is made of, checked the same way on the player's tray and the GM's side.**
@@ -32,6 +33,15 @@ export const helpsCheck = usable;
 /** No situation on its line, so it applies wherever its approach does. */
 export const generalItem = i => usable(i) && !String(i.system.bonus?.situation ?? "").trim();
 const reaches = (i, approaches) => i.system.bonus.approach==="any" || approaches.includes(i.system.bonus.approach);
+/*
+ * **[BUILT 2026-12-27] Or two of a group**, where an extended group the actor holds admits the pair
+ * for the approach being helped (extended-group.mjs). Only real groups extend: an item with none is
+ * a group of its own already.
+ */
+const useOf = (item, approaches = []) => item?.system?.bonus?.approach === "any"
+  ? approaches[0] ?? "" : item?.system?.bonus?.approach ?? "";
+const pairs = (actor, a, b, approaches) => !!a?.system?.group && a.system.group === b?.system?.group
+  && !!extensionFor(actor, a.system.group, useOf(b, approaches), [a, b]);
 
 /**
  * **What the tray lays in by itself**: for each group, the best general item that reaches a played
@@ -40,22 +50,27 @@ const reaches = (i, approaches) => i.system.bonus.approach==="any" || approaches
 export function suggestedItems(actor, approaches, { chosen = [], removed = [] } = {}) {
   const filled = new Set(chosen.map(id => actor.items.get(id)).filter(Boolean).map(groupOf));
   const best = new Map();
-  for (const item of actor.items) {
-    if (!generalItem(item) || removed.includes(item.id) || !reaches(item, approaches)) continue;
+  const ranked = [...actor.items].filter(item => generalItem(item) && !removed.includes(item.id)
+    && reaches(item, approaches) && !filled.has(groupOf(item)))
+    .sort((a, b) => (b.system.bonus.value ?? 0) - (a.system.bonus.value ?? 0));
+  for (const item of ranked) {
     const g = groupOf(item);
-    if (filled.has(g)) continue;
-    if (!best.has(g) || best.get(g).system.bonus.value < item.system.bonus.value) best.set(g, item);
+    const held = best.get(g) ?? [];
+    if (!held.length || (held.length === 1 && pairs(actor, held[0], item, approaches))) best.set(g, [...held, item]);
   }
-  return [...best.values()].map(item => item.id);
+  return [...best.values()].flat().map(item => item.id);
 }
 
 /** The groups a set of one actor's items fills. */
 export const groupsOf = (actor, ids = []) => new Set(ids.map(id => actor.items.get(id)).filter(Boolean).map(groupOf));
 
-/** Put an item in, displacing whatever already holds its group. */
+/** Put an item in, displacing whatever already holds its group -- unless the group is extended. */
 export function withItem(actor, ids = [], id) {
-  const g = groupOf(actor.items.get(id));
-  return [...ids.filter(other => other !== id && groupOf(actor.items.get(other)) !== g), id];
+  const item = actor.items.get(id);
+  const g = groupOf(item);
+  const same = ids.filter(other => other !== id && groupOf(actor.items.get(other)) === g);
+  const kept = same.length === 1 && pairs(actor, actor.items.get(same[0]), item) ? same : [];
+  return [...ids.filter(other => other !== id && (groupOf(actor.items.get(other)) !== g || kept.includes(other))), id];
 }
 
 /*
@@ -87,17 +102,24 @@ export function contribute(actor, halves, items = {}, { save=false, bonus=()=>0,
       advantage:!!sway.advantage, disadvantage:!!sway.disadvantage || drawbacks.length>0,
       reasons:[...(sway.labels ?? []),...drawbacks.map(i=>i.name)]};
   });
-  const filled = new Set();
+  const filled = new Map();
   for (const id of new Set(items.items ?? [])) {
     const item = actor.items.get(id);
     requireRule(usable(item),"Equipment unavailable.");
     const g = groupOf(item);
-    requireRule(!filled.has(g),"One item per group: "+item.name+" shares a group with another item.");
-    filled.add(g);
     const b = item.system.bonus;
     const widened = fits.includes(b.approach);
     const match = parts.find(p=>p.approach===b.approach || b.approach==="any"
       || (widened && fits.includes(p.approach)));
+    const held = filled.get(g) ?? [];
+    /* [BUILT 2026-12-27] A second of the group, where an extended group admits the pair. */
+    const second = held.length === 1 && pairs(actor, held[0], item, match ? [match.approach] : []);
+    requireRule(!held.length || second,"One item per group: "+item.name+" shares a group with another item.");
+    filled.set(g, [...held, item]);
+    if (second) {
+      if (match) match.bonus += b.value ?? 0;
+      continue;
+    }
     /* The better of the item and a feature in its group counts, never both. */
     if (match) {
       const had = match.featureGroups?.[g] ?? 0;

@@ -1,0 +1,26 @@
+{
+  "_id": "Qergf3TfCtDf5Lkm",
+  "_key": "!items!Qergf3TfCtDf5Lkm",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Light Fingers",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/light-fingers.webp",
+  "system": {
+    "extendedGroup": {
+      "enabled": true,
+      "group": "tool",
+      "uses": [
+        "agility",
+        "shadow"
+      ],
+      "requiredTags": [],
+      "prohibitedTags": []
+    },
+    "text": "Picks between the fingers, a shim in the palm. On an Agility or Shadow check both tools work the lock at once, and each adds what it prints."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

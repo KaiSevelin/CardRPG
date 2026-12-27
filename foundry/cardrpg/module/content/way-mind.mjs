@@ -1657,7 +1657,7 @@ export const MIND_TACTICS = {
   "The Sphere Holds":
     "Your own Blast spares you alone, whatever the card says.",
   "Never Quite There":
-    "Ranged attacks against you from more than 3 squares always have disadvantage.",
+    "Ranged attacks against you from more than 3 squares have disadvantage.",
   /* [RULED 2026-12-31] The hands half went: the Half-mage's whole Tactic sat inside it. */
   "Nothing to Prepare":
     "Silenced does not stop you -- your spells are on your "

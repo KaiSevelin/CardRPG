@@ -30,5 +30,12 @@ Features that share a group do not add together, and nor does a feature with an 
 | **Packhorse** | – | +20 kg carry allowance. |
 | **Seen Worse** | – | You take one less Fear card. Whatever this is, you have stood in front of worse. |
 | **No Worse Than That** | – | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. |
+| **Two Blades** | – | A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one. Neither weapon may be Heavy. |
+| **Bulwark** | – | A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy. |
+| **A Knife in Each Hand** | – | A Light thrown weapon in your other hand joins your Strike and adds its own Strike line. Nothing Medium or Heavy in either hand. |
+| **Master's Bench** | – | Your bench is laid out before the work begins. On a Lore or Wits check a second tool lies ready beside the first, and its bonus counts as well. |
+| **Light Fingers** | – | Picks between the fingers, a shim in the palm. On an Agility or Shadow check both tools work the lock at once, and each adds what it prints. |
+| **Dressed for It** | – | Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two marks of station speak for you together, and both are counted. |
+| **Pilgrim's Bundle** | – | A token on a cord and a symbol in the fist, carried down the same road. On a Lore check the two are held up together, and the second's blessing counts too. |
 
 <!-- /generated: features -->

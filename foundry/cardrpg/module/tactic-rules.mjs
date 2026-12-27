@@ -87,6 +87,9 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
     if (hasRule(actor, "longOdds") && adjacentEnemies(actor).length >= 2) {
       out.advantage.push(`${say("longOdds")}: two or more enemies beside you`);
     }
+    /* [BUILT 2026-12-31] The Call: an ally who reached the Tactician's square draws with advantage. */
+    const call = calledUp(actor);
+    if (call) out.advantage.push(`${say("theCall")}: ${actor.name} reached the square ${call.by} called`);
     /* [RULED 2026-12-31] Forward Only: the Berserker's Strikes draw with advantage. */
     if (hasRule(actor, "forwardOnly") && verb === "strike") {
       out.advantage.push(`${say("forwardOnly")}: the Berserker holds nothing back`);
@@ -228,8 +231,12 @@ export const reachesAnyAlly = actor => hasRule(actor, "airGoes");
  * ---- Reactions ----
  */
 
-/** Why the reacting figure may not answer that opponent at all, or "". */
-export function silenced(reactor, opponent) {
+/**
+ * **[RULED 2026-12-31] Nobody Lies Twice, as a modifier**: why a reaction this figure takes against
+ * that opponent reduces half as much, or "". It used to forbid the reaction outright, and no Tactic
+ * forbids a reaction any more (way-cards 2.5).
+ */
+export function liesTwice(reactor, opponent) {
   if (!reactor || !opponent || !opposed(reactor, opponent)) return "";
   if (hasRule(opponent, "nobodyLies")) {
     const opening = (reactor.system?.activeConditions ?? reactor.system?.conditions ?? [])
@@ -259,10 +266,20 @@ export function bluntedReactions(actor, target) {
   return "";
 }
 
-/** Whether a move into this square answers to nobody (The Grey). */
-export function arrivesUnanswered(mover, square) {
-  if (!hasRule(mover, "closeTouch") || !square) return false;
-  return enemiesOf(mover).some(o => { const d = away(square, o); return d !== null && d <= 1; });
+/**
+ * **[RULED 2026-12-31] Close Enough to Touch, as a modifier**: why a Strike this arrival sets off
+ * deals half damage (The Grey), or "". It used to set off nothing at all.
+ */
+export function closeTouchArrival(mover, square) {
+  if (!hasRule(mover, "closeTouch") || !square) return "";
+  return enemiesOf(mover).some(o => { const d = away(square, o); return d !== null && d <= 1; })
+    ? `${ruleName("closeTouch")}: ${mover.name} came close enough to touch` : "";
+}
+
+/** **[BUILT 2026-12-31] The Call**: the square an ally reached for a Tactician, while it is unspent. */
+export function calledUp(actor) {
+  const mark = actor?.getFlag?.("cardrpg", "calledUp");
+  return mark && mark.combat === fightId() ? mark : null;
 }
 
 /*
@@ -279,8 +296,6 @@ export function heldInPlace(target) {
   if (hasRule(target, "theLine") && beside.length) return `${ruleName("theLine")}: ${target.name} has an ally beside them`;
   const line = beside.find(ally => hasRule(ally, "theLine"));
   if (line) return `${ruleName("theLine")}: ${target.name} stands beside ${line.name}`;
-  const vax = vaxLine(target);
-  if (vax) return `${ruleName("lineOfVax")}: ${vax === target ? target.name : vax.name} holds the line`;
   const sworn = beside.find(ally => hasRule(ally, "nobodyFalls"));
   if (sworn) return `${ruleName("nobodyFalls")}: ${target.name} stands beside ${sworn.name}`;
   /* [RULED 2026-12-31] Roots: nothing moves a Brendan priest off a square they have rooted. */

@@ -1,0 +1,17 @@
+{
+  "_id": "FxBW5D3M2Ze1oikR",
+  "_key": "!folders!FxBW5D3M2Ze1oikR",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Consumables",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 15,
+  "color": null,
+  "flags": {}
+}

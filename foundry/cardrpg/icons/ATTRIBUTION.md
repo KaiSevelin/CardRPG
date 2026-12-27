@@ -2,7 +2,7 @@
 
 The original `challenge` card back was drawn for Card RPG.
 
-The other 85 icons in `icons/` come from [game-icons.net](https://game-icons.net) and are used under the
+The other 92 icons in `icons/` come from [game-icons.net](https://game-icons.net) and are used under the
 **Creative Commons Attribution 3.0** licence (CC BY 3.0). The licence requires a credit, which is
 what this file is — it ships with the system.
 
@@ -54,6 +54,18 @@ modification; this records what was changed.
 | Key | Author |
 |---|---|
 | `charging` | Delapouite |
+
+### Bonus groups
+
+| Key | Author |
+|---|---|
+| `muscle-up` | Lorc |
+| `teacher` | Delapouite |
+| `toolbox` | Delapouite |
+| `anvil-impact` | Lorc |
+| `rolling-energy` | Lorc |
+| `crown` | Lorc |
+| `star-swirl` | Lorc |
 
 ### Effects and targeting
 
@@ -180,9 +192,9 @@ Discard link and a Strain cost mean the same pile.
 | Author | Icons |
 |---|---|
 | DarkZaitzev | 1 |
-| Delapouite | 23 |
+| Delapouite | 25 |
 | Faithtoken | 1 |
-| Lorc | 32 |
+| Lorc | 37 |
 | Lucas | 1 |
 | Sbed | 3 |
 | Skoll | 5 |
