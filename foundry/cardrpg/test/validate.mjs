@@ -605,7 +605,8 @@ if (tacticsFrom < 0 || tacticsTo < 0) {
       tactics.push({ node: cells[0].replace(/\*\*/g, ""), text: cells[2] });
     }
   }
-  check("tactics written", tactics.length, 54);
+  /* 50 on 2026-12-31: the Cutpurse, the Trapmaker, Necromancy and Poison hold none by ruling. */
+  check("tactics written", tactics.length, 50);
 
   const flat = tactics.filter(t => /\+\s*\d/.test(t.text)).map(t => t.node);
   check("tactics that add a flat bonus", flat.length ? flat.join(", ") : "none", "none");
@@ -622,7 +623,9 @@ if (tacticsFrom < 0 || tacticsTo < 0) {
     }
   }
   const noTactic = [...signed].filter(n => !tactics.some(t => t.node === n));
-  check("major nodes with no tactic", noTactic.length ? noTactic.join(", ") : "none", "none");
+  /* [RULED 2026-12-31] A Tactic only where the title would naturally fight that way. */
+  check("major nodes with no tactic, each by ruling", noTactic.length ? noTactic.join(", ") : "none",
+    "Cutpurse, Trapmaker, Necromancy, Poison");
 }
 
 const faithFrom = waycards.indexOf("### 3.5 Way of Faith");
@@ -5334,17 +5337,17 @@ check("and leaves every god open",
   godIds.filter(id => afterInquisitor.has(id)).length, 0);
 
 /*
- * **A priest pays both vows.** Obediences accumulate and Tactics do not (way-cards 2.5), so an
- * order deepens a priest without replacing their god: the Tactic becomes the order's, because it is
- * the deepest title's, and the god's Obedience still stands. Asked of the engine, because this is
- * the one place the two mechanisms meet.
+ * **A priest pays both vows.** Obediences accumulate and, since 2026-12-31, so do titles and
+ * Tactics (way-cards 2.5): an order deepens a priest without replacing their god, the order's
+ * Tactic joins the others, and the god's Obedience still stands. Asked of the engine, because this
+ * is where the two mechanisms meet.
  */
 const sworn = new Set([graph.ROOT, ...(graph.REACH.get("faith.flagellant") ?? []),
   "faith.flagellant"]);
-check("a Flagellant's title is the order",
-  graph.titleOf(sworn), "Flagellant");
-check("and their Tactic is the order's",
-  graph.tacticOf(sworn).name, "Past Caring");
+check("a Flagellant holds every title, the order last",
+  graph.titleOf(sworn), "Sworn \u00b7 The Eternal God \u00b7 Flagellant");
+check("and the order's Tactic is among theirs",
+  graph.tacticsOf(sworn).map(t => t.name).includes("Past Caring"), true);
 check("and they still answer to their god",
   graph.termsOf(sworn).map(t => t.god).join(", "), "The Eternal God, Flagellant");
 
@@ -5457,29 +5460,32 @@ check("what swearing to Vax would close",
   graph.wouldClose("faith.vax", new Set(trunk)).length, 56);
 
 /*
- * **The tie Way of Faith created.** Twelve gods are siblings at one depth, so a devotee of two of
- * The Five owns two titles exactly as deep as each other -- a case three Ways never produced and
- * the rules never addressed. It is settled by the order the nodes were taken, which `system.nodes`
- * already records because it is an array: your FIRST vow is the one that names you.
+ * **The tie Way of Faith created, and the ruling that dissolved it.** Twelve gods are siblings at
+ * one depth, so a devotee of two of The Five owns two titles exactly as deep as each other. It was
+ * settled by the order the nodes were taken; [RULED 2026-12-31] now both titles are held, and the
+ * order the nodes were taken is only the order the sheet names them in.
  */
 const valtorThenSessyfyn = new Set([...trunk, "faith.valtor", "faith.sessyfyn"]);
 const sessyfynThenValtor = new Set([...trunk, "faith.sessyfyn", "faith.valtor"]);
-check("two gods, equal depth, first sworn names you",
-  graph.titleOf(valtorThenSessyfyn), "Valtor");
-check("and the other order gives the other", graph.titleOf(sessyfynThenValtor), "Sessyfyn");
-check("the Tactic follows the same title, not a second vote",
-  graph.tacticOf(valtorThenSessyfyn).name, "The Drum Does Not Stop");
-/* A deeper title still wins outright: the tie-break only ever decides an exact tie. */
-check("depth still beats order where there is depth",
+check("two gods, equal depth, both titles held in the order sworn",
+  graph.titlesOf(valtorThenSessyfyn).slice(-2).join(", "), "Valtor, Sessyfyn");
+check("and the other order names them the other way",
+  graph.titlesOf(sessyfynThenValtor).slice(-2).join(", "), "Sessyfyn, Valtor");
+check("both gods' Tactics are held",
+  ["The Drum Does Not Stop", graph.tacticsOf(sessyfynThenValtor).find(t => t.from === "Sessyfyn")?.name]
+    .every(name => name && graph.tacticsOf(valtorThenSessyfyn).some(t => t.name === name)), true);
+/* Depth names nothing any more: a Cutpurse is still a Thief. */
+check("a deeper title keeps the shallower one",
   graph.titleOf(new Set(["root", "shade", "shade.footwork", "shade.quiet", "shade.patience",
-    "shade.thief", "shade.thief.crowds", "shade.thief.fence", "shade.cutpurse"])), "Cutpurse");
+    "shade.thief", "shade.thief.crowds", "shade.thief.fence", "shade.cutpurse"])),
+  "Shade \u00b7 Thief \u00b7 Cutpurse");
 
 /*
- * The Obedience, which is a Tactic's opposite number: one Tactic ever, but every god's obedience.
+ * The Obedience, which accumulates exactly as a Tactic does: every god's, and every title's.
  */
 check("a devotee of two gods pays two obediences", graph.termsOf(valtorThenSessyfyn).length, 2);
-check("and has one Tactic between them",
-  graph.tacticOf(valtorThenSessyfyn) ? 1 : 0, 1);
+check("and holds a Tactic for each god",
+  graph.tacticsOf(valtorThenSessyfyn).filter(t => ["Valtor", "Sessyfyn"].includes(t.from)).length, 2);
 check("every god states one",
   nodes.filter(n => n.exclusive === "faith" && !n.obedience).map(n => n.id).join(", ") || "none",
   "none");
@@ -5561,7 +5567,8 @@ check("Faith minor nodes granting a miracle",
  * [RULED 2026-12-27] Every Obedience, gift and the Tactic is a feature slate the nodes keep. */
 check("every god's terms become feature slates",
   graph.projectedSlatesOf(sworn).map(s => s.name).join(", "),
-  "The Eternal God's Obedience, Solidarity, Flagellant's Obedience, Past Caring");
+  /* [RULED 2026-12-31] and both titles' Tactics: the god's and the order's. */
+  "The Eternal God's Obedience, Solidarity, Flagellant's Obedience, No Shelter for the Guilty, Past Caring");
 check("and the slates are kept in step with the nodes",
   /const wanted = new Map\(projectedSlatesOf\(ownedIds\(actor\)\)/.test(graphSource)
     && /registerProjectionHooks\(\);/.test(fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8"))
@@ -5921,7 +5928,8 @@ check("and the formulas in their book",
  * can be carried into one day, and the morning's choice is the whole of the Way. */
 check("the strength of everything in it",
   divinerGrants.spells.reduce((n, name) => n + (graph.SPELLS.get(name)?.strength ?? 0), 0), 11);
-check("their title and tactic", `${graph.titleOf(diviner)} / ${graph.tacticOf(diviner).name}`,
+check("their last title and its tactic",
+  `${graph.titlesOf(diviner).at(-1)} / ${graph.tacticsOf(diviner).at(-1)?.name}`,
   "Divination / Already Seen");
 
 /*
@@ -6029,7 +6037,7 @@ const owned = new Set(["root", "origin.core", "background.urchin",
   "shade", "shade.footwork", "shade.quiet", "shade.patience",
   "shade.thief", "shade.thief.crowds", "shade.thief.fence", "shade.cutpurse"]);
 check("level is the number of nodes owned", graph.levelOf(owned), 8);
-check("title is the deepest major owned", graph.titleOf(owned), "Cutpurse");
+check("titles are every major owned, in order", graph.titleOf(owned), "Shade \u00b7 Thief \u00b7 Cutpurse");
 /*
  * **leveling 6, re-anchored.**  [CHANGED 2026-11-14] It read *the root is a node you own and you
  * never stop owning it, so all four Ways stay on your frontier for the whole of a character's
@@ -7116,7 +7124,7 @@ const sigs = graph.SIGNATURES;
 const tactics = graph.ALL_TACTICS;
 
 check("Signatures defined", sigs.length, 53);
-check("Tactics defined", Object.keys(tactics).length, 54);
+check("Tactics defined", Object.keys(tactics).length, 50); /* 50 on 2026-12-31: four titles hold none. */
 
 /* One per Shade title, and the Way root has neither -- way-cards 2.2 starts at Thief. */
 const titled = nodes.filter(n => n.title && n.signature);
@@ -7866,31 +7874,38 @@ check("features claiming advantage vs an opening",
 /* -------------------------------------------- */
 
 /*
- * Tactics are derived from the deepest title and never granted, because way-cards 2.5 says you
- * only ever have that one. A slate per title would accumulate, and nothing un-grants a slate.
+ * Tactics are derived from the titles held and never granted, so a Tactic's slate is the title
+ * node's to keep: it goes if the node does. [RULED 2026-12-31] Every title's, not the deepest one's.
  */
 const strayTactic = nodes.filter(n => n.tactic && !(n.tactic in tactics)).map(n => n.id);
 check("nodes naming a Tactic nobody wrote",
   strayTactic.length ? strayTactic.join(", ") : "none", "none");
 check("no node grants a Tactic as a slate",
   nodes.filter(n => n.grants?.feature && n.grants.feature in tactics).length, 0);
-check("the engine derives one Tactic",
-  /export function tacticOf\(owned\)/.test(graphSource) ? "yes" : "no", "yes");
-check("and the actor reads it out",
-  /this\.tactic = tacticOf\(owned\)/.test(actorModel) ? "yes" : "no", "yes");
+check("the engine derives every title's Tactic",
+  /export function tacticsOf\(owned\)/.test(graphSource) ? "yes" : "no", "yes");
+check("and the actor reads them out",
+  /this\.heldTactics = tacticsOf\(owned\)/.test(actorModel) ? "yes" : "no", "yes");
+check("nothing picks a deepest title any more",
+  /deepestTitled|tacticOf\(/.test(graphSource + actorModel) ? "yes" : "no", "no");
 
 /*
- * The case the rule is for: a Cutpurse who crossed to Acrobat holds two titles' worth of nodes and
- * exactly one Tactic -- the deeper one's. [2026-12-27] Acrobat rather than Gambler: the crossing moved.
+ * The case the rule is for: a Cutpurse who crossed to Acrobat holds both titles and both Tactics.
+ * [2026-12-27] Acrobat rather than Gambler: the crossing moved. [RULED 2026-12-31] Both, not one.
  */
 const crossed = new Set(["root", "shade", "shade.footwork", "shade.quiet", "shade.patience",
   "shade.thief", "shade.thief.crowds", "shade.thief.fence", "shade.cutpurse",
   "shade.cross.crowd1", "shade.cross.crowd", "shade.acrobat"]);
-check("a crossed character's title", graph.titleOf(crossed), "Acrobat");
-check("and holds exactly that Tactic", graph.tacticOf(crossed)?.name, "Never Cornered");
-check("not the shallower one's",
-  graph.tacticOf(crossed)?.name === tactics["Light Fingers"] ? "both" : "one", "one");
-check("every Tactic has text", graph.tacticOf(crossed)?.text?.length > 20, true);
+check("a crossed character's titles", graph.titlesOf(crossed).join(", "),
+  "Shade, Thief, Cutpurse, Acrobat");
+check("and holds the Acrobat's Tactic", graph.tacticsOf(crossed).some(t => t.name === "Never Cornered"), true);
+/* [RULED 2026-12-31] The Cutpurse holds no Tactic, so the crossing adds the Acrobat's alone. */
+check("and the Cutpurse's title adds none",
+  graph.tacticsOf(crossed).some(t => t.from === "Cutpurse"), false);
+check("each held Tactic names its title",
+  graph.tacticsOf(crossed).map(t => `${t.from}: ${t.name}`).join("; "),
+  "Thief: Never Where You Looked; Acrobat: Never Cornered");
+check("every Tactic has text", graph.tacticsOf(crossed).every(t => t.text.length > 20), true);
 
 /* -------------------------------------------- */
 
@@ -8106,10 +8121,11 @@ check("and none of them is bonus-grouped either",
  * Rage, Compulsion and Confusion -- so a rule about fewer cards reaching one of them is a rule
  * about whichever one somebody remembered.
  */
+/* 2026-12-31: the dealer as well, so The Empty Cell takes a card off what somebody else deals. */
 check("the helper that counts a dose",
-  /function dosesOf\(target, kind, amount\) \{/.test(resolveSource) ? "yes" : "no", "yes");
+  /function dosesOf\(target, kind, amount, dealer = null\) \{/.test(resolveSource) ? "yes" : "no", "yes");
 check("and the routines that ask it",
-  (resolveSource.match(/const \{ n, shrugged \} = dosesOf\(/g) ?? []).length, 3);
+  (resolveSource.match(/const \{ n, shrugged, why \} = dosesOf\([^)]*, actor\)/g) ?? []).length, 3);
 check("and the floor is applied before the shrug, not after",
   inOrder(resolveSource, ["const asked = Math.max(1, amount);",
     "n: Math.max(0, asked - shrugged)"]), "in order");
@@ -8128,12 +8144,13 @@ check("and the floor is applied before the shrug, not after",
 check("routines that still floor a dose themselves",
   (resolveSource.match(/const n = Math\.max\(1, amount\);/g) ?? []).length, 2);
 check("and which two they are",
-  ["Taint", "Hex"].filter(k => new RegExp(`resolve${k}` + String.raw`\(actor[\s\S]{0,1300}?`
+  /* 2200 on 2026-12-31: resolveTaint asks The Cup Passes first. */
+  ["Taint", "Hex"].filter(k => new RegExp(`resolve${k}` + String.raw`\(actor[\s\S]{0,2200}?`
     + String.raw`const n = Math\.max\(1, amount\);`).test(resolveSource)).join(", "),
   "Taint, Hex");
 /* A refused dose says so, because nothing happening is the one outcome a player cannot see. */
 check("and a refused dose prints a line",
-  /async function sayShrugged\(actor, target, what\)/.test(resolveSource) ? "yes" : "no", "yes");
+  /async function sayShrugged\(actor, target, what, why = ""\)/.test(resolveSource) ? "yes" : "no", "yes");
 
 /*
  * **Per-character luck: a feature that softens one weak fate card.**  **[BUILT 2026-12-05]**
@@ -9370,7 +9387,9 @@ check("the rewards only one or two nodes grant",
   /* 2026-12-13: and the skill hand at two, the Way of Mind and Way of Faith nodes -- two on
    * purpose, since the cap is six and a character in both Ways is the one who reaches it. */
   /* 2026-12-27: Something Is Always Listening hears the Invisible, on one Tactic. */
-  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (a miss is only a miss) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the ground) 2, A rule set aside (the serious hit) 1, A rule set aside (your guard) 1, Hand size 1, Skill hand size 2, Stamina 1");
+  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (a miss is only a miss) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the free hand) 2, A rule set aside (the ground) 1, A rule set aside (the serious hit) 1, A rule set aside (your guard) 1, Hand size 1, Skill hand size 2, Stamina 1");
+  /* the free hand 2 on 2026-12-31: Vax and the Half-mage; Tattoo Magic keeps Silenced only. */
+  /* the ground 1 on 2026-12-31: the Ironclad walks mud as anyone does; the Burglar alone sets it aside. */
 /*
  * The character grants that no reward row offers and no node grants, each for a stated reason.
  * **handSize** is measured: specializations.md puts a card of hand size at 6 to 10 points of win
@@ -11040,7 +11059,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 1010); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("pieces of content that take art", artable.length, 1006); /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11604,7 +11623,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 1021); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+  + backs.filter(([k]) => backOfLive(k)).length, 1017); /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11630,7 +11649,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 1021); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("art paths the game would hand Foundry", artable.length + backs.length, 1017); /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -11989,7 +12008,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 1010); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("briefs the check actually read", briefs.length, 1006); /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -13616,9 +13635,9 @@ check("and Vax's gift says so to the player too",
 /*
  * **[BUILT 2026-11-16] The two Tactics that were a sentence on the character sheet.**
  *
- * A Tactic is derived from your deepest title and printed, and that is all it has ever been:
- * `tacticOf` returns a name and a text, the sheet and the level-up pane display them, and nothing
- * in the engine reads `system.tactic`. For most of the fifty-two that is the only thing it could
+ * A Tactic was derived from your deepest title and printed, and that was all it had ever been:
+ * `tacticOf` returned a name and a text, the sheet and the level-up pane displayed them, and nothing
+ * in the engine read `system.tactic`. (Since 2026-12-31 every title's: `tacticsOf`.) For most of the fifty-two that is the only thing it could
  * be -- *forced movement*, *difficult ground* and *high ground* have no representation in this
  * module at all, so a Tactic built on them has nothing to be built out of.
  *
@@ -13648,9 +13667,9 @@ check("and tactics that promise Silenced does not stop you",
     .filter(n => /Silenced does not stop you/.test(graph.ALL_TACTICS[n.tactic] ?? ""))
     .filter(n => !n.tacticGrants?.castsSilenced).map(n => n.title).join(", ") || "none", "none");
 /*
- * **And a Tactic's rule goes with the Tactic.**  **[RULED 2026-12-12]** way-cards 2.5: the deeper
- * title replaces. The four rules a Tactic sets aside are `tacticGrants`, read off the deepest title
- * only, so an Ironclad who goes on to Berserker is no longer Immovable. A god's gift is not a Tactic,
+ * **And a Tactic's rule goes with the Tactic.**  **[RULED 2026-12-12, 2026-12-31]** The rules a
+ * Tactic sets aside are `tacticGrants`, read off every title held, so they come and go with their
+ * own title's node; an Ironclad who goes on to Berserker is Immovable and Forward Only both. A god's gift is not a Tactic,
  * which is why Vax's free hand is still a grant.
  */
 check("the tactics whose rule the engine sets aside",
@@ -13662,15 +13681,18 @@ check("the tactics whose rule the engine sets aside",
   /* 2026-12-31: Executioner, Guardian and Street Fighter, whose walks the engine now holds. */
   "Anchorite, Archer, Artillerist, Asceticism, Assassin, Bard, Berserker, Blood Magic, Brendan, Burglar, "
   + "Demonology, Duellist, Elemental Magic, Engineer, Executioner, Fagar, Flagellant, Gambler, Gladiator, Glamour, "
-  + "Guardian, Half-mage, Infantry, Inquisitor, Ironclad, Knight, Musketeer, Necromancy, Poison, Scout, Shadow Magic, "
+  /* 2026-12-31: Necromancy, Poison and the Trapmaker hold no Tactic now. */
+  + "Guardian, Half-mage, Infantry, Inquisitor, Ironclad, Knight, Musketeer, Scout, Shadow Magic, "
   + "Shieldsworn, Spiritualism, Street Fighter, Tattoo Magic, The Eternal God, The Eternal Spirit, The Grey, The Purple, "
-  + "The Yellow, Thief, Trapmaker, Valtor, Vax, Vulpet");
+  + "The Yellow, Thief, Valtor, Vax, Vulpet");
 check("an Ironclad alone cannot be moved",
   graph.grantsOf(["strength.ironclad"]).immovable, true);
-check("and an Ironclad who went on to Berserker can",
-  graph.grantsOf(["strength.ironclad", "strength.berserker"]).immovable, false);
-check("and walks difficult ground like anyone",
-  graph.grantsOf(["strength.ironclad", "strength.berserker"]).ignoresGround.join(", ") || "none", "none");
+/* [RULED 2026-12-31] Titles accumulate, and their rules with them. */
+check("and an Ironclad who went on to Berserker still cannot be",
+  graph.grantsOf(["strength.ironclad", "strength.berserker"]).immovable, true);
+check("and still walks difficult ground as an Ironclad does",
+  graph.grantsOf(["strength.ironclad"]).ignoresGround.join(", ")
+    === graph.grantsOf(["strength.ironclad", "strength.berserker"]).ignoresGround.join(", "), true);
 check("while Vax's club stays a gift, whatever is deeper",
   graph.grantsOf(["faith.vax", "faith.inquisitor"]).freehandCast, true);
 /*
@@ -14576,7 +14598,7 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
  * saying there is no skin is the contradiction the refusal was made of. */
 /* 297 since 2026-12-27: The Turned Blade. */
 /* 351 since 2026-12-27: the fifty-four Tactics, each a person standing a way. */
-check("cards, signatures and features given an assigned person", castLines.length, 351);
+check("cards, signatures and features given an assigned person", castLines.length, 347); /* -4 on 2026-12-31. */
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -14936,7 +14958,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 1010); /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("file paths in the brief", rows.length, 1006); /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -16618,17 +16640,17 @@ check("the Cracked Spyglass foresees at the start of a fight",
   "true,true");
 check("Pilgrim's Shoes hold one more rest token",
   /inUse\(this, "Pilgrim's Shoes"\) \? 1 : 0/.test(actorsSource) ? "yes" : "no", "yes");
-/* The Mantle and The Empty Cell are the same rule, held two ways: an item and a Tactic. */
+/* The Mantle's load immunity is held as Immune, and so is The Empty Cell's strong mind (2026-12-31). */
 check("the load immunities are held as Immune",
   [JSON.stringify(content.ITEMS.find(i => i.name === "Mantle of the Unburdened")?.immune),
     JSON.stringify(nodes.find(n => n.id === "faith.anchorite")?.tacticGrants?.immune)].join(" "),
-  '["burdened","overloaded"] ["burdened","overloaded"]');
+  '["burdened","overloaded"] ["heckled","compelled"]');
 check("and an immunity to a load state waives what it costs",
   /this\.exemptFrom\.has\("overloaded"\)/.test(actorsSource) && /this\.exemptFrom\.has\("burdened"\)/.test(actorsSource)
     ? "yes" : "no", "yes");
+/* [RULED 2026-12-31] The Empty Cell takes no card from anybody's decks now, so it forbids no vow. */
 check("The Empty Cell no longer forbids its own vow",
-  /against your will/.test(graph.ALL_TACTICS["The Empty Cell"] ?? "") && !/no card may be taken or lifted/.test(graph.ALL_TACTICS["The Empty Cell"] ?? "")
-    ? "yes" : "no", "yes");
+  !/taken|take a card/.test(graph.ALL_TACTICS["The Empty Cell"] ?? "") ? "yes" : "no", "yes");
 check("the Threads hold at the one place Health goes down",
   [/export const THREADS = \["Amulet of the Mended Thread", "Amulet of the Fed Thread"\];/.test(healthSrc15),
     /const thread = loss\.dropped \? threadFor\(target\) : null;/.test(healthSrc15),
@@ -17508,9 +17530,9 @@ check("a god with a gift keeps two slates, and the Tactic is one more",
   graph.projectedSlatesOf(new Set([graph.ROOT, ...(graph.REACH.get("faith.eternalgod") ?? []), "faith.eternalgod"]))
     .map(s => `${s.name}=${s.rule || "text"}`).join(", "),
   "The Eternal God's Obedience=deckVow, Solidarity=solidarity, No Shelter for the Guilty=text");
-check("a deeper title's Tactic replaces the shallower one's",
+check("a deeper title's Tactic joins the shallower one's",
   graph.projectedSlatesOf(sworn).filter(s => s.key.endsWith(":tactic")).map(s => s.name).join(", "),
-  "Past Caring");
+  "No Shelter for the Guilty, Past Caring");
 check("Solidarity says what it does: the miracle keeps its preparation",
   /keep their preparation: the miracle is not spent/.test(byId.get("faith.eternalgod")?.gift ?? "")
     ? "yes" : "no", "yes");
@@ -17831,8 +17853,9 @@ section("twenty-fifth sweep: title notes that say what the cards do");
     /takes an item/.test(play("Cutpurse")) && !/deck/.test(play("Cutpurse")) ? "yes" : "no", "yes");
   check("the Yellow's Tactic gives disadvantage once you have moved",
     /disadvantage once you have moved/.test(play("The Yellow")) ? "yes" : "no", "yes");
-  check("the Patient Hand gives a conditioned enemy disadvantage",
-    /disadvantage against you/.test(play("Poison")) && !/proofing/.test(play("Poison")) ? "yes" : "no", "yes");
+  /* [RULED 2026-12-31] Poison holds no Tactic, and its note says none. */
+  check("the Poison note names no Tactic",
+    !/Patient Hand|disadvantage against you/.test(play("Poison")) && !/proofing/.test(play("Poison")) ? "yes" : "no", "yes");
   check("the Silent Hour cancels a secondary, and allows a save",
     /cancels its secondary unless it saves/.test(play("The Grey")) ? "yes" : "no", "yes");
   check("Not Here ends when you act, not when you are attacked",
@@ -18108,7 +18131,7 @@ section("twenty-ninth sweep: a trigger says how far, and a heal says how long");
   check("the Anchorite's vow says when and how",
     anchorite?.obedience, "At each long rest, three approach cards chosen at random are set aside until the next one. The cloister keeps them.");
   check("and The Empty Cell leaves room for the vow",
-    /What your own cloister keeps, you gave\.$/.test(content.FAITH_TACTICS["The Empty Cell"] ?? "") ? "yes" : "no", "yes");
+    /another figure deals you/.test(content.FAITH_TACTICS["The Empty Cell"] ?? "") ? "yes" : "no", "yes");
 
   const pairDoc = fs.readFileSync(path.join(root, "../../rules/reference/tactics.md"), "utf8");
   check("Watch the Mark fires beside Overwatch rather than instead",
@@ -18293,21 +18316,26 @@ section("thirty-second sweep: the Tactics the engine plays");
   check("and no title names a rule the list has not got",
     granted.filter(g => !(g.key in CARDRPG.tacticRules)).map(g => g.node.title).join(", ") || "none", "none");
   check("and every rule is read somewhere",
-    ruleKeys.filter(key => ![tacticRulesSource, tacticBoardSource, fs.readFileSync(path.join(root, "module/board.mjs"), "utf8"), resolveSource]
+    /* combat.mjs on 2026-12-31: Furthest Forward is read where initiative is drawn. */
+    ruleKeys.filter(key => ![tacticRulesSource, tacticBoardSource, fs.readFileSync(path.join(root, "module/board.mjs"), "utf8"), resolveSource,
+      fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8")]
       .some(src => src.includes(`"${key}"`))).join(", ") || "none", "none");
-  /* 2026-12-31: 47, with No Second Thought, The Door and The Alley. */
+  /* 2026-12-31: 47, with No Second Thought, The Door and The Alley. 44 the same day: Necromancy,
+   * Poison and the Trapmaker hold no Tactic. */
   check("the Tactics that have engine behind them",
-    nodes.filter(n => n.tactic && (n.tacticGrants || ["What Is Left", "The Standing Guard"].includes(n.tactic))).length, 47);
+    nodes.filter(n => n.tactic && (n.tacticGrants || ["What Is Left", "The Standing Guard"].includes(n.tactic))).length, 44);
 
   const text = name => graph.ALL_TACTICS[name];
   check("the seven reworded Tactics say what the board can answer",
     [text("Past Caring").endsWith("and your Strikes have advantage."),
       text("Your Own Blood Is Nearest") === "You never take disadvantage for casting with an enemy adjacent.",
       text("The Still Point").startsWith("If you have not Moved since your last turn began,"),
-      text("Furthest Forward") === "While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks.",
-      text("The Ground You Chose") === "Every square you have occupied since your last turn began is difficult ground for your enemies.",
+      /* [RULED 2026-12-31] Furthest Forward is the first round now, and The Ground You Chose is gone. */
+      text("Furthest Forward") === "In a fight's first round you act before every enemy.",
+      !("The Ground You Chose" in graph.ALL_TACTICS),
       text("Never Cornered").startsWith("Once a round, when you are attacked,"),
-      text("No Shelter for the Guilty") === "Enemies get no cover against your ranged attacks and Casts."].join(","),
+      /* 2026-12-31: Casts only, so Ranging is not inside it. */
+      text("No Shelter for the Guilty") === "Enemies get no cover against your Casts."].join(","),
     "true,true,true,true,true,true,true");
   check("and no Tactic adds a number to anything",
     Object.entries(graph.ALL_TACTICS).filter(([, t]) => /[+]\d/.test(t)).map(([n]) => n).join(", ") || "none", "none");
@@ -18325,7 +18353,8 @@ section("thirty-second sweep: the Tactics the engine plays");
       "await shoved.update({ x, y }, { cardrpgForced: true });"]), "in order");
   check("a shove is not the figure's own move",
     [/onArrival\(mover, from, token, destination, \{ forced: !!options\.cardrpgForced \}\)/.test(entry),
-      /if \(!forced\) await passCup\(mover, now\);/.test(entry),
+      /* [RULED 2026-12-31] The Cup Passes takes Taint now, and asks nothing of a move. */
+      !/passCup/.test(entry),
       /const quiet = !forced && arrivesUnanswered\(mover, now\);/.test(entry)].join(","), "true,true,true");
 
   const { zoneAppliesTo } = await import("../module/ground.mjs");
@@ -18444,12 +18473,17 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
     check("Nobody Falls Beside You: an enemy beside the Shieldsworn has disadvantage on the ally beside them",
       rules.attackTactics(brute, ward, {}).disadvantage.some(r => r.startsWith("Nobody Falls Beside You")), true);
 
-    const necro = figure("necro", "character", 500, 500, { rules: ["deadFurniture"] });
-    const corpse = figure("corpse", "npc", 400, 500, { health: 0 });
-    const archer = figure("archer", "npc", 900, 500);
-    lay(necro, corpse, archer);
-    check("The Dead Are Furniture: a corpse beside the necromancer is cover against a shot",
-      rules.attackTactics(archer, necro, { ranged: true }).cover, "The Dead Are Furniture");
+    /* [RULED 2026-12-31] The Cup Passes: Taint dealt to an ally beside the Purple is the priest's. */
+    const cup = figure("cup", "character", 500, 500, { rules: ["cupPasses"] });
+    const near = figure("near", "character", 600, 500);
+    const away = figure("away", "character", 900, 500);
+    const dealer = figure("dealer", "npc", 700, 500);
+    lay(cup, near, away, dealer);
+    check("The Cup Passes: the priest takes Taint meant for an ally beside them, and only that",
+      [rules.cupBearer(near, dealer)?.name, rules.cupBearer(away, dealer)?.name ?? "none",
+        rules.cupBearer(near, near)?.name ?? "own price", rules.cupBearer(cup, dealer)?.name ?? "the priest's own",
+        rules.cupBearer(near, cup)?.name ?? "not their own cup"].join(","),
+      "cup,none,own price,the priest's own,not their own cup");
 
     const priest = figure("priest", "character", 500, 500,
       { rules: ["roots"], flags: { roots: { combat: "f", grown: [{ x: 500, y: 500 }] } } });
@@ -18494,15 +18528,215 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
       said("The Alley").includes("may not leave the squares adjacent to you except by forced movement"),
       said("The Drum Does Not Stop").endsWith("your Strike against an enemy you moved toward this turn cannot be answered by a reaction."),
       said("Roots") === "A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it.",
-      said("The Dead Are Furniture").startsWith("While a corpse lies adjacent to you, you are in cover against ranged attacks")].join(","),
+      /* 2026-12-31: The Dead Are Furniture is cut; The Cup Passes takes its place here. */
+      said("The Cup Passes") === "Taint another figure would put on an ally adjacent to you comes to you instead."].join(","),
     "true,true,true,true,true");
   check("the Handbook's one-liners say what each Tactic does now",
-    ["**Scout** gets ahead of the company and is hard to shoot while out in front.",
+    ["**Scout** gets ahead of the company and acts before every enemy as a fight begins.",
       "**Engineer** mends the company’s corroded and blunted gear when a fight ends.",
       "**Blood Magic** pays with Health and casts as easily with an enemy close as far away.",
       "**Spiritualism** listens to unseen neighbours and finds the invisible enemy nearby.",
-      "**The Purple** dazes the enemy that walks up close."].filter(line => !handbook.includes(line)).join(" | ") || "none",
+      "**The Purple** takes the corruption meant for the companion beside them."].filter(line => !handbook.includes(line)).join(" | ") || "none",
     "none");
+}
+
+/*
+ * **[RULED 2026-12-31] The thirty-fourth sweep: a Tactic where the title would fight that way.**
+ *
+ * Titles accumulate, so a title with no Tactic loses nothing, and four now hold none. Three Tactics
+ * were cut back to the half that fits their title, Furthest Forward is the Scout acting first, and
+ * The Cup Passes takes Taint instead of dazing.
+ */
+section("thirty-fourth sweep: Tactics that fit their titles");
+{
+  const byTitle = t => nodes.find(n => n.title === t);
+  check("four titles hold no Tactic and no Tactic rule",
+    ["Cutpurse", "Trapmaker", "Necromancy", "Poison"]
+      .filter(t => byTitle(t)?.tactic || byTitle(t)?.tacticGrants).join(", ") || "none", "none");
+  check("and none of their Tactics is defined, priced or drawn",
+    ["Light Fingers", "The Ground You Chose", "The Dead Are Furniture", "The Patient Hand"]
+      .filter(t => t in graph.ALL_TACTICS || Object.values(CARDRPG.tacticRules).includes(t)).join(", ") || "none", "none");
+  check("the Trapmaker has the skill tag Trapcraft",
+    byTitle("Trapmaker")?.grants?.skillTag, "Trapcraft");
+  check("Immovable is forced movement only, and the Firing Step is the penalty only",
+    [graph.ALL_TACTICS["Immovable"], JSON.stringify(byTitle("Ironclad")?.tacticGrants),
+      graph.ALL_TACTICS["The Firing Step"], JSON.stringify(byTitle("Musketeer")?.tacticGrants)].join(" | "),
+    'Forced movement never moves you. | {"immovable":true} | Your ranged attacks never take the ranged-in-melee penalty. | {"pointBlank":true}');
+  const rulesNow = await import("../module/tactic-rules.mjs");
+  const scout = { id: "s", scout: true, side: "party" }, ally = { id: "a", side: "party" };
+  const orc = { id: "o", side: "foe" }, wolf = { id: "w", side: "foe" };
+  const order = list => rulesNow.firstRoundOrder(list, { leads: c => !!c.scout, opposes: (x, y) => x.side !== y.side })
+    .map(c => c.id).join("");
+  check("Furthest Forward: the Scout goes just before the first enemy, and keeps an earlier place",
+    [order([orc, ally, scout, wolf]), order([ally, orc, scout]), order([scout, orc]), order([ally, scout, orc])].join(" "),
+    "soaw aso so aso");
+  const combatSource = fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8");
+  check("the first round is the Scout's, and the drawn order comes back for the second",
+    [/firstRoundOrder\(sorted, \{ leads: c => hasRule\(c\.actor, "furthestForward"\)/.test(combatSource),
+      /"flags\.cardrpg\.drawnInitiative": sorted\.length - sorted\.indexOf\(combatant\)/.test(combatSource),
+      inOrder(combatSource, ["async nextRound() {", "if (this.round === 1) {",
+        "\"flags.cardrpg.drawnInitiative\": null", "return super.nextRound();"]) === "in order"].join(","),
+    "true,true,true");
+  check("The Cup Passes is asked before a Taint lands, and a bound Taint is never passed",
+    inOrder(resolveSource, ["const bearer = bound ? null : cupBearer(target, actor);", "target = bearer;",
+      "const which = flavour === \"mind\" ? \"skillDiscard\" : \"actionDiscard\";"]), "in order");
+  check("the Handbook says what the four reworked titles do",
+    ["**Ironclad** stands firm against forced movement.",
+      "**Trapmaker** lays traps ahead of a fight and knows how to find and lift them.",
+      "**Necromancy** calls the dead back to fight for a while.",
+      "**Poison** weakens an enemy slowly with a dose that armour does not stop."]
+      .filter(line => !handbook.includes(line)).join(" | ") || "none", "none");
+}
+
+/*
+ * **[RULED 2026-12-31] No Tactic sits wholly inside another** (way-cards 2.5, rule 4).
+ *
+ * Titles accumulate, so a second title has to add something. Every Tactic is written down here as
+ * the effects it has and when each fires, `effect@when`; `@always` covers the same effect at any
+ * other time. A Tactic every one of whose effects another Tactic already gives is a dead purchase,
+ * and the check names it. A new Tactic must be entered here, or the first check fails.
+ */
+section("no Tactic sits wholly inside another");
+{
+  const EFFECTS = {
+    "Never Where You Looked": ["attacker-off-balance@it-missed-you"],
+    "Furthest Forward": ["act-before-enemies@first-round"],
+    "One at a Time": ["advantage@one-enemy-beside", "disadvantage-on-you@one-enemy-beside"],
+    "From Behind": ["advantage@target-beside-ally"],
+    "Through the Window": ["ignore-difficult@always", "pass-obstacles@always"],
+    "Overwatch": ["reaction-strike@enemy-enters-watch"],
+    "Never Cornered": ["reaction-move@attacked"],
+    "The Running Commentary": ["cancel-enemy-advantage@within-3"],
+    "The Long Odds": ["advantage@two-enemies-beside", "save-advantage@two-enemies-beside"],
+    "One Hand Free": ["cast-hands-full@always"],
+    "The Line": ["immovable@ally-beside", "ally-immovable@ally-beside"],
+    "The Door": ["stop-enemy-walk@it-began-beside"],
+    "Immovable": ["immovable@always"],
+    "Ranging": ["ranged-ignores-cover@not-moved"],
+    "The Call": ["ally-advantage@called-square"],
+    "No Second Thought": ["free-move@dropped-enemy"],
+    "The Charge": ["unanswerable-strike@straight-charge"],
+    "Forward Only": ["never-retreat@always", "immune-dazed@two-enemies-beside", "immune-compelled@two-enemies-beside"],
+    "The Firing Step": ["no-ranged-in-melee-penalty@always"],
+    "The Crowd Wants Blood": ["reactions-on-any-hit@adjacent-attacker"],
+    "The Alley": ["hold-enemy-beside@hands-empty"],
+    "Never Leave Them": ["reaction-follow@ally-moves"],
+    "Your Own Blood Is Nearest": ["cast-beside-enemy@always"],
+    "The Sphere Holds": ["own-blast-spares@always"],
+    "Never Quite There": ["disadvantage-on-ranged@from-far"],
+    "Nothing to Prepare": ["cast-silenced@always"],
+    "The Still Point": ["immovable@not-moved", "disadvantage-on-you@not-moved"],
+    "At Home in the Dark": ["untargetable@shadowed-far"],
+    "Something Is Always Listening": ["see-invisible@within-6"],
+    "The House Helps": ["ignore-difficult@indoors", "know-doors@indoors"],
+    "The Standing Guard": ["free-ward@once-a-round"],
+    "The Terms Are Binding": ["condition-holds@always"],
+    "Nothing Is Scrap": ["repair@fight-ends"],
+    "Already Seen": ["never-surprised@always", "swap-initiative@round-starts"],
+    "No Shelter for the Guilty": ["cast-ignores-cover@always"],
+    "Where the Air Goes": ["help-reaches@ally-in-sight"],
+    "The Tide Comes In": ["move-ally@round-starts"],
+    "The Drum Does Not Stop": ["never-guard@always", "unanswerable-strike@moved-toward"],
+    "Nobody Remembers Your Face": ["disadvantage-on-you@first-attacker"],
+    "Alone and Unafraid": ["immune-compelled@alone", "disadvantage-on-you@alone"],
+    "Roots": ["difficult-for-enemies@rooted", "immovable@rooted"],
+    "Close Enough to Touch": ["ignore-difficult@arriving-beside-enemy", "no-reaction-on-arrival@arriving-beside-enemy"],
+    "The Cup Passes": ["take-ally-taint@ally-beside"],
+    "Nobody Knows Where You Are": ["disadvantage-on-ranged@moved-this-round"],
+    "The Line of Vax": ["immovable@two-allies-beside", "ally-immovable@two-allies-beside", "ranged-cover@two-allies-beside"],
+    "What Is Left": ["act-at-zero@falling"],
+    "Nobody Lies Twice": ["silence-reactions@opening-yours"],
+    "Nobody Falls Beside You": ["ally-immovable@ally-beside", "disadvantage-on-ally@ally-beside"],
+    "The Empty Cell": ["immune-heckled@always", "immune-compelled@always", "smaller-mind-dose@always"],
+    "Past Caring": ["immune-compelled@half-health", "immune-heckled@half-health", "strike-advantage@half-health"]
+  };
+  const names = Object.keys(graph.ALL_TACTICS);
+  check("every Tactic is in the table, and nothing else is",
+    [names.filter(n => !(n in EFFECTS)).join(", ") || "none", Object.keys(EFFECTS).filter(n => !names.includes(n)).join(", ") || "none"].join(" / "),
+    "none / none");
+  const covers = (them, token) => them.includes(token) || them.includes(`${token.split("@")[0]}@always`);
+  const inside = [];
+  for (const [a, mine] of Object.entries(EFFECTS)) {
+    for (const [b, theirs] of Object.entries(EFFECTS)) {
+      if (a !== b && mine.every(token => covers(theirs, token))) inside.push(`${a} inside ${b}`);
+    }
+  }
+  check("Tactics wholly inside another", inside.join("; ") || "none", "none");
+  /* A detector that found nothing has to be shown it can find something: the two it found. */
+  check("and the detector finds the two it was written for",
+    [["cast-hands-full@always"].every(t => covers(["cast-hands-full@always", "cast-silenced@always"], t)),
+      ["ranged-ignores-cover@not-moved"].every(t => covers(["ranged-ignores-cover@always"], t)),
+      ["immovable@rooted", "difficult-for-enemies@rooted"].every(t => covers(["immovable@always"], t))].join(","),
+    "true,true,false");
+  /* The two it found when it was written, and what moved them apart. */
+  check("Tattoo Magic keeps Silenced only, and the Eternal God's priest sees through cover with Casts",
+    [JSON.stringify(nodes.find(n => n.id === "mind.tattoo")?.tacticGrants),
+      graph.ALL_TACTICS["No Shelter for the Guilty"]].join(" | "),
+    '{"castsSilenced":true} | Enemies get no cover against your Casts.');
+  const trulesSrc = fs.readFileSync(path.join(root, "module/tactic-rules.mjs"), "utf8");
+  check("No Shelter is read on a Cast only",
+    /if \(hasRule\(actor, "noShelter"\) && cast\) out\.ignoresCover = say\("noShelter"\);/.test(trulesSrc), true);
+  /* [RULED 2026-12-31] The Empty Cell: a strong mind. */
+  const rulesNow = await import("../module/tactic-rules.mjs");
+  const cell = { id: "cell", system: { tacticRules: ["emptyCell"] } }, other = { id: "goblin", system: {} };
+  check("The Empty Cell takes a card off a mind's dose somebody else deals, and only that",
+    [rulesNow.steadyMind(cell, other, "fear"), rulesNow.steadyMind(cell, other, "confusion"),
+      rulesNow.steadyMind(cell, other, "taint"), rulesNow.steadyMind(cell, cell, "rage"),
+      rulesNow.steadyMind(other, cell, "fear")].join(","), "1,1,0,0,0");
+  check("and keeps Heckled and Compelled off through Immune",
+    JSON.stringify(nodes.find(n => n.id === "faith.anchorite")?.tacticGrants),
+    '{"immune":["heckled","compelled"],"rules":["emptyCell"]}');
+  check("the Handbook's Anchorite has a strong mind",
+    handbook.includes("**Anchorite** keeps a mind no voice can command and no fear can fill."), true);
+  check("way-cards states rule 4",
+    /\*\*4\. No tactic sits wholly inside another\.\*\*/.test(wayDoc), true);
+}
+
+/*
+ * **[RULED 2026-12-31] A specialization node is a node like any other.** A character holds every
+ * title it has earned and every title's Tactic, and each Tactic's rules come and go with its own
+ * title's node. There is no deepest title any more, so nothing may pick one.
+ */
+section("titles accumulate, and every title's Tactic with them");
+{
+  const ironBerserk = new Set([graph.ROOT, ...(graph.REACH.get("strength.berserker") ?? []),
+    "strength.berserker", ...(graph.REACH.get("strength.ironclad") ?? []), "strength.ironclad"]);
+  const held = graph.tacticsOf(ironBerserk);
+  check("an Ironclad-and-Berserker holds both titles",
+    ["Ironclad", "Berserker"].every(t => graph.titlesOf(ironBerserk).includes(t)), true);
+  check("and both titles' Tactics",
+    ["Ironclad", "Berserker"].every(t => held.some(h => h.from === t)), true);
+  check("and one slate for each title held",
+    graph.projectedSlatesOf(ironBerserk).filter(sl => sl.key.endsWith(":tactic")).length,
+    graph.titlesOf(ironBerserk).filter(t => held.some(h => h.from === t)).length);
+  check("the titles read in the order they were taken",
+    graph.titlesOf(new Set(["root", "shade", "shade.footwork", "shade.quiet", "shade.patience",
+      "shade.thief", "shade.thief.crowds", "shade.thief.fence", "shade.cutpurse"])).join(" > "),
+    "Shade > Thief > Cutpurse");
+  check("the sheet names every title, joined",
+    graph.titleOf(new Set(["root", "shade", "shade.footwork", "shade.quiet", "shade.patience", "shade.thief"])),
+    "Shade · Thief");
+  check("no title, no title line",
+    graph.titleOf(new Set(["root"])), null);
+  const dyingText = fs.readFileSync(path.join(root, "module/dying.mjs"), "utf8");
+  check("What Is Left and The Standing Guard look among every held Tactic",
+    [/heldTactics\?\.some\?\.\(t => t\.name === WHAT_IS_LEFT\)/.test(dyingText),
+      /heldTactics\?\.some\?\.\(t => t\.name === STANDING_GUARD\)/.test(resolveSource)].join(","),
+    "true,true");
+  check("the immunity a Tactic keeps is looked up among every held one",
+    /this\.heldTactics\.find\(t => t\.immune\.includes\(key\)\)/.test(actorModel), true);
+  check("nothing in the engine reads a single Tactic",
+    ["module/resolve.mjs", "module/dying.mjs", "module/tray.mjs", "module/tactic-rules.mjs",
+      "module/data/actors.mjs", "module/graph.mjs"]
+      .filter(f => /system\??\.tactic\b(?!s)|\bdeepestTitled\b|\btacticOf\(/
+        .test(fs.readFileSync(path.join(root, f), "utf8"))).join(", ") || "none", "none");
+  check("the handbook says every title is kept",
+    handbook.includes("You hold every title you earn, and each title's Tactic.")
+      && !handbook.includes("Your deepest title supplies the active Tactic."), true);
+  check("leveling no longer names a deepest title",
+    /Your current title is the \*\*deepest\*\*|only ever have your deepest title's/.test(levDoc), false);
+  check("way-cards rule 1 says Tactics accumulate",
+    /\*\*1\. Tactics accumulate, like every other feature\.\*\*/.test(wayDoc), true);
 }
 
 /* ---- how a card and the graph look ---- */
@@ -23165,7 +23399,8 @@ check("only the Burglar's Kit exceeds one",approachGear.filter(i=>i.bonus.value>
 check("one item per group",selectionSource.includes('requireRule(!filled.has(g),"One item per group: "')
   && selectionSource.includes("match.bonus += Math.max(0, (b.value ?? 0) - had);")
   && !/Math\.min\(1,\s*b\.value\)/.test(selectionSource),true);
-check("occupations supply twelve named tags",new Set(nodes.map(n=>n.grants?.skillTag).filter(Boolean)).size,12);
+/* Occupations only (2026-12-31): the Trapmaker's Trapcraft is a title's tag, not a background's. */
+check("occupations supply twelve named tags",new Set(nodes.filter(n=>n.id.startsWith("background.")).map(n=>n.grants?.skillTag).filter(Boolean)).size,12);
 /*
  * **And nothing measured is issued FOR A LEVEL.** A service weapon or a suit of armour is the
  * obvious next thought and the answer is still no: those are numbers this project has simulated
@@ -25689,7 +25924,8 @@ check("chat messages the action and harm resolvers create",
   /* 58 on 2026-12-30: a Strike nobody may answer, a condition a Tactic keeps off, and a shake and a
    * lift the Terms Are Binding refuse. */
   /* 60 on 2026-12-31: the Tactics a condition's save heard, and No Second Thought's step. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "60, 3");
+  /* 61 the same day: the line The Cup Passes says when the priest takes an ally's Taint. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "61, 3");
 
 /* -------------------------------------------- */
 
@@ -28609,13 +28845,13 @@ check("a spent one-night ritual uses the ordinary recovery count",
 /* The documents say the same things, so the content and the rules cannot drift apart. */
 check("way-cards records the audit",
   /All twelve exist as content now, and four of them work/.test(wayDoc) ? "yes" : "no", "yes");
-check("way-cards says a Tactic is derived, and kept as a slate",
-  /A Tactic is derived from your deepest title and kept as a\n> feature slate/.test(wayDoc) ? "yes" : "no", "yes");
+check("way-cards says every title's Tactic is a slate, kept by that title",
+  /Every title's Tactic is a\n> feature slate, kept by that title/.test(wayDoc) ? "yes" : "no", "yes");
 check("leveling says where a Signature's numbers live",
   /The same asymmetry decides where a Signature's numbers live/.test(levDoc) ? "yes" : "no", "yes");
-/* [RULED 2026-12-27] The live Tactic is a feature slate, kept by the deepest title. */
-check("the sheet lists the live Tactic as a feature slate",
-  /key: `\$\{best\.id\}:tactic`, name: best\.tactic/.test(graphSource)
+/* [RULED 2026-12-27, 2026-12-31] Each title's Tactic is a feature slate, kept by that title. */
+check("the sheet lists every held Tactic as a feature slate",
+  /key: `\$\{node\.id\}:tactic`, name: node\.tactic/.test(graphSource)
     && /\{\{#each features as \|entry\|\}\}/.test(charTemplate) ? "yes" : "no", "yes");
 
 check("purchase and repair share feature and item delivery",
@@ -29964,7 +30200,8 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 128 on 2026-12-30: the thirty-first sweep's `spellsReference`. */
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
 /* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
-check("files this suite greps by name", readFiles.size, 132); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+/* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
+check("files this suite greps by name", readFiles.size, 134); /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -30489,6 +30726,11 @@ const absentGreps = [
   /* 2026-12-29: the twenty-ninth sweep. Take the Shot gives nobody else a draw, and no level is named. */
   String.raw`and Take the Shot is the shot that asks for no save :: gives your partner advantage on their own Fate draw`,
   String.raw`the pair tactics name no level :: \blevel \d`,
+  /* 2026-12-31: titles accumulate, so no document names a deepest title's Tactic. */
+  String.raw`leveling no longer names a deepest title :: Your current title is the \*\*deepest\*\*|only ever have your deepest title's`,
+  String.raw`the handbook says every title is kept :: Your deepest title supplies the active Tactic.`,
+  /* 2026-12-31: The Cup Passes asks nothing of a move. */
+  String.raw`a shove is not the figure's own move :: passCup`,
 ].sort().join(" | ");
 /* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
  * combat.mjs. */
@@ -30519,7 +30761,8 @@ const absentGreps = [
  * reduction, examples rather than "the one thing", and Halted's sources no longer counted. */
 /* 148 on 2026-12-28: the twenty-eighth sweep. The Yellow's upkeep is not only on its own miracles. */
 /* 150 on 2026-12-29: the twenty-ninth sweep's two. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 150);
+/* 152 on 2026-12-31: no deepest title in leveling or the Handbook. 153: and no cup passed on a move. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 153);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

@@ -372,13 +372,10 @@ export function reachFrom(actor, budget, token = null, moves = null) {
   }
 
   /*
-   * **[BUILT 2026-12-30] What two Tactics do to a square's price.** Necromancy's *The Dead Are
-   * Furniture* makes a corpse's square difficult ground for that school's enemies, and The Grey's
-   * *Close Enough to Touch* lets its priest into a square beside an enemy at no extra cost.
+   * **[BUILT 2026-12-30] What a Tactic does to a square's price.** The Grey's *Close Enough to
+   * Touch* lets its priest into a square beside an enemy at no extra cost.
    */
   const living = o => (o.actor?.system?.health?.value ?? 1) > 0;
-  const corpseFeared = figures.some(o => o.actor && opposed(o, actor) && living(o)
-    && o.actor.system?.tacticRules?.includes?.("deadFurniture"));
   const closeTouch = !!actor?.system?.tacticRules?.includes?.("closeTouch");
   const besideEnemy = to => figures.some(o => {
     if (!o.actor || !opposed(o, actor) || !living(o)) return false;
@@ -402,11 +399,7 @@ export function reachFrom(actor, budget, token = null, moves = null) {
     if (passage && stepBlocked(grid.getCenterPoint(from), centre)) return Infinity;
     const { effects } = groundAt(scene, centre, undefined, actor ?? null);
     for (const seen of blind) effects.delete(seen);
-    /* [2026-12-30] Two Tactics change what a square costs one figure. */
-    const key = squareKey(to);
-    if (corpseFeared && (taken.get(key) ?? []).some(o => !((o.actor?.system?.health?.value ?? 1) > 0))) {
-      effects.add("difficult");
-    }
+    /* [2026-12-30] A Tactic changes what a square costs one figure. */
     if (closeTouch && besideEnemy(to)) effects.delete("difficult");
     return Math.max(1, crossingCost(effects));
   };

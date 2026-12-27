@@ -85,8 +85,8 @@ export function regionContainsPoint(region, point) {
 /**
  * **Whether a zone is ground for this figure at all.**  **[BUILT 2026-12-30]**
  *
- * Three Tactics lay ground that only one side feels: the Trapmaker's trail and Brendan's *Roots*
- * are difficult ground **for your enemies**, and *Roots* is high ground **for you**. A zone with
+ * A Tactic lays ground that only one side feels: Brendan's *Roots* is difficult ground **for
+ * your enemies**. A zone with
  * `only` names its owner and which of them it is for; a zone without one is everybody's, and a
  * question asked about nobody in particular sees every zone.
  */

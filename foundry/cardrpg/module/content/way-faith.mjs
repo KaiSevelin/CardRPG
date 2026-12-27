@@ -1102,9 +1102,10 @@ export const FAITH_POOL = [
  */
 export const FAITH_TACTICS = {
   /* [RULED 2026-12-30] Cover is declared, one mark for figures and obstacles alike, so the rule
-   * is said in what the engine can tell apart: every cover, against your reaching attacks. */
+   * is said in what the engine can tell apart. [RULED 2026-12-31] Casts only: the Artillerist's
+   * *Ranging* is the shot through cover, and a Tactic may not sit wholly inside another. */
   "No Shelter for the Guilty":
-    "Enemies get no cover against your ranged attacks and Casts.",
+    "Enemies get no cover against your Casts.",
   /* [RULED 2026-12-27] The gift already carries his miracles past range and cover; the Tactic
    * carries everything else you heal or help with. */
   "Where the Air Goes":
@@ -1128,8 +1129,9 @@ export const FAITH_TACTICS = {
     "Moving into a square adjacent to an enemy ignores difficult ground and never sets off a "
     + "reaction.",
   /* [RULED 2026-12-27] A creature has no halves; Dazed is what losing one is (core-rules 3). */
+  /* [RULED 2026-12-31] The cup is taken, not offered: no choice to make, so no fight slows down. */
   "The Cup Passes":
-    "An enemy that ends its own movement adjacent to you is Dazed until the end of its turn.",
+    "Taint another figure would put on an ally adjacent to you comes to you instead.",
   "Nobody Knows Where You Are":
     "Ranged attacks and Casts against you have disadvantage if you have moved since the round began.",
   "The Line of Vax":
@@ -1155,9 +1157,10 @@ export const FAITH_TACTICS = {
      * nothing; it is a guard the engine can see instead. */
     "Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has "
     + "disadvantage against that ally.",
+  /* [RULED 2026-12-31] A strong mind, not a still body: nothing that speaks to the mind gets in. */
   "The Empty Cell":
-    "You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks "
-    + "against your will. What your own cloister keeps, you gave.",
+    "You cannot be Heckled or Compelled, and every dose of Fear, Doubt, Rage, Compulsion or "
+    + "Confusion another figure deals you is one card smaller.",
   /* [RULED 2026-12-30] Leaving is free in this game, so the old second half answered nothing; a
    * Tactic may grant advantage and never a number, so the pain buys advantage. */
   "Past Caring":

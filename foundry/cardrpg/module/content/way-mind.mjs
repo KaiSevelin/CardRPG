@@ -1643,7 +1643,7 @@ export const MIND_SIGNATURES = [
 /* -------------------------------------------- */
 
 /**
- * Way of Mind's Tactics (way-cards 2.5), derived from the deepest title like the other two Ways.
+ * Way of Mind's Tactics (way-cards 2.5), one for every title held, like the other two Ways.
  *
  * Every one is about **where a caster stands**, which the document states as the Way's thesis: a
  * caster's hard problem is not what to cast but ranged-in-melee, line of sight and their own Blast.
@@ -1654,18 +1654,13 @@ export const MIND_TACTICS = {
   /* [RULED 2026-12-30] Range never mattered to a spell on yourself; an adjacent enemy did. */
   "Your Own Blood Is Nearest":
     "You never take disadvantage for casting with an enemy adjacent.",
-  "The Dead Are Furniture":
-    /* [RULED 2026-12-31] Cover the engine can see: a corpse beside you. */
-    "While a corpse lies adjacent to you, you are in cover against ranged attacks, and corpses are "
-    + "difficult ground for your enemies.",
   "The Sphere Holds":
     "Your own Blast spares you alone, whatever the card says.",
-  "The Patient Hand":
-    "An enemy you have put a condition on this fight has disadvantage against you.",
   "Never Quite There":
     "Ranged attacks against you from more than 3 squares always have disadvantage.",
+  /* [RULED 2026-12-31] The hands half went: the Half-mage's whole Tactic sat inside it. */
   "Nothing to Prepare":
-    "You may Cast with both hands full, and Silenced does not stop you -- your spells are on your "
+    "Silenced does not stop you -- your spells are on your "
     + "skin, not in your mouth.",
   /* [RULED 2026-12-30] Asked on somebody else's turn, so the clock is your own last turn. */
   "The Still Point":

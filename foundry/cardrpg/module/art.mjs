@@ -456,7 +456,7 @@ export const VOW_PIECES = content.NODES.filter(n => n.obedience).flatMap(n => [
 ]);
 
 /**
- * **The Tactics, one picture each.**  **[BUILT 2026-12-27]** The deepest title's Tactic is a
+ * **The Tactics, one picture each.**  **[BUILT 2026-12-27]** Every title's Tactic is a
  * feature slate on the sheet, so it is commissioned like any feature: by its name, with its rule
  * and the title that holds it as the subject.
  */
@@ -469,10 +469,8 @@ export const TACTIC_LOOKS = {
   "Furthest Forward": "A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.",
   "One at a Time": "A duellist side-on in a narrow passage, sword point level at a single opponent, the passage too tight for a second.",
   "From Behind": "A hand on a dagger hilt at the edge of a melee, the assassin's eyes on the back of a fighter already busy with somebody else.",
-  "Light Fingers": "Two fingers lifting a pouch off an enemy's belt in the press of a crowd, the owner's attention turned the other way.",
   "Through the Window": "A burglar going feet-first through a narrow shutter, one hand on the sill, rubble and a toppled cart behind.",
   "Overwatch": "An archer kneeling with an arrow nocked and the bow half drawn, eyes fixed on an empty stretch of ground, waiting for it to fill.",
-  "The Ground You Chose": "A trapmaker's boot stepping back off a patch of loose earth where a thin wire glints, the ground ahead already laid with snares.",
   "Never Cornered": "An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.",
   "The Running Commentary": "A bard leaning on a post with a lute, mouth open in a jeer, an enemy archer's aim faltering as he glances over.",
   "The Long Odds": "A gambler grinning between two closing enemies, coin flicked high in the air between them.",
@@ -493,10 +491,8 @@ export const TACTIC_LOOKS = {
   "Your Own Blood Is Nearest": "A blood mage pressing a palm to their own chest, a faint red glow spreading under the hand.",
   "The Sphere Holds": "A mage standing untouched in the eye of their own blast, a perfect ring of scorched ground around their feet.",
   "Something Is Always Listening": "A spiritualist with eyes closed and head tilted, faint pale wisps tracing the shapes of the ground around them.",
-  "The Dead Are Furniture": "A necromancer crouched behind a heap of fallen bodies as if behind a wall, arrows sticking out of the dead.",
   "The Still Point": "An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.",
   "The Terms Are Binding": "A demonologist's hand pressing a glowing sigil onto a struggling enemy's wrist, the mark refusing to be scratched off.",
-  "The Patient Hand": "A poisoner stepping back with a stained needle between two fingers, watching a sweating enemy sway.",
   "At Home in the Dark": "A shadow mage half merged into a wall's shadow, only one eye and a hand catching the light, arrows striking the lit stone far away.",
   "The Standing Guard": "A ward mage holding up a glowing ward with one open palm, a hostile spell shattering against it.",
   "The House Helps": "A household mage striding through a cluttered kitchen in the dark without looking, a door swinging open for them on its own.",
@@ -513,7 +509,7 @@ export const TACTIC_LOOKS = {
   "Alone and Unafraid": "A lone priest standing on a windswept rise with no one near, staff planted, facing a line of enemies without fear.",
   "Roots": "A priest's boots sunk ankle-deep in earth that has grown up around them, roots coiling over the toes.",
   "Close Enough to Touch": "A grey-robed priest gliding through tangled brambles to an enemy's elbow, a short knife held low.",
-  "The Cup Passes": "A priest offering a dark cup toward an enemy who has just stepped close, the enemy faltering mid-step.",
+  "The Cup Passes": "A priest drinking from a dark cup while a wounded companion leans on their shoulder, the black stain leaving the companion's arm and climbing the priest's.",
   "Nobody Knows Where You Are": "A yellow-scarfed figure already elsewhere, the blade of an enemy striking an empty patch of ground where they stood a moment ago.",
   "Nobody Lies Twice": "An inquisitor's level stare across a table at a bound captive, one hand flat on a closed ledger.",
   "Nobody Falls Beside You": "A shieldsworn's shield swung wide to cover the ally beside them, an arrow buried in its face.",

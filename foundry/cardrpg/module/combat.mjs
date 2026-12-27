@@ -31,7 +31,9 @@ import { runMoment } from "./triggers.mjs";
 import { endDraughts } from "./draughts.mjs";
 import { endRepeats, runRepeats } from "./repeats.mjs";
 import { noteOwnTurn } from "./moved.mjs";
-import { trailAtTurnStart, growRoots, repairAfterFight } from "./tactic-board.mjs";
+import { growRoots, repairAfterFight } from "./tactic-board.mjs";
+import { hasRule, ruleName, firstRoundOrder } from "./tactic-rules.mjs";
+import { opposed } from "./sides.mjs";
 import { rechargeTriggers } from "./charges.mjs";
 import { squaresBetween } from "./board.mjs";
 import { inUseItem } from "./once.mjs";
@@ -90,19 +92,47 @@ export class CardRPGCombat extends Combat {
       return 0;
     });
 
-    const updates = sorted.map((combatant, index) => ({
+    /*
+     * **[RULED 2026-12-31] Furthest Forward: a Scout acts before every enemy in round one.** The
+     * drawn order is kept on each combatant and put back when round one ends (`nextRound`), so
+     * only the first round changes, and only for a Scout who drew behind an enemy.
+     */
+    const side = c => c.token ?? c.actor;
+    const first = this.round <= 1
+      ? firstRoundOrder(sorted, { leads: c => hasRule(c.actor, "furthestForward"), opposes: (a, b) => opposed(side(a), side(b)) })
+      : sorted;
+    const moved = first.some((c, i) => c !== sorted[i]);
+    const updates = first.map((combatant, index) => ({
       _id: combatant.id,
-      initiative: sorted.length - index
+      initiative: first.length - index,
+      ...(moved ? { "flags.cardrpg.drawnInitiative": sorted.length - sorted.indexOf(combatant) } : {})
     }));
     await this.updateEmbeddedDocuments("Combatant", updates);
 
     const order = sorted.map((c, i) => `${i + 1}. ${c.name} (${keys.get(c.id).join("/")})`);
+    const ahead = first.filter((c, i) => sorted.indexOf(c) > i && hasRule(c.actor, "furthestForward"));
     await ChatMessage.create({
       content: `<p><strong>Initiative</strong>, drawn from fate:</p><p>${order.join("<br>")}</p>`
-        + `<p class="cr-note">Order holds for the whole fight.</p>`
+        + ahead.map(c => `<p><strong>${c.name}</strong> acts before every enemy in the first round `
+          + `(<em>${ruleName("furthestForward")}</em>).</p>`).join("")
+        + `<p class="cr-note">Order holds for the whole fight${moved ? ", from the second round" : ""}.</p>`
     });
 
     return this;
+  }
+
+  /**
+   * Round one is over: a Scout who went first under *Furthest Forward* takes the place they drew.
+   * Put back before the round advances, so the second round opens on the drawn order.
+   */
+  async nextRound() {
+    if (this.round === 1) {
+      const back = this.combatants.contents
+        .filter(c => Number.isFinite(c.getFlag("cardrpg", "drawnInitiative")))
+        .map(c => ({ _id: c.id, initiative: c.getFlag("cardrpg", "drawnInitiative"), "flags.cardrpg.drawnInitiative": null }));
+      if (back.length) await this.updateEmbeddedDocuments("Combatant", back);
+    }
+    return super.nextRound();
   }
 
   /** One fate draw, as a rank. Alert and Ambusher draw with advantage. */
@@ -491,10 +521,8 @@ export async function onTurnStart(combat, updateData = null) {
     startingTurns.delete(key);
   }
   await expireGround(combat.scene ?? canvas?.scene, round, { combatId: combat.id, combatantId: combatant.id, index });
-  /* [BUILT 2026-12-30] Their own turn begins: The Still Point's clock restarts, and a Trapmaker's
-   * new trail starts on the square underfoot (tactic-board.mjs). */
+  /* [BUILT 2026-12-30] Their own turn begins: The Still Point's clock restarts. */
   await noteOwnTurn(actor);
-  await trailAtTurnStart(actor);
 
   await actor.update({ "system.block": 0, "system.blockPersists": false });
 

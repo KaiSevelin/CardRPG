@@ -18,7 +18,7 @@ export const STANDING_FLAG = "standingAtZero";
 export const WHAT_IS_LEFT = "What Is Left";
 
 export const keepsActingAtZero = actor => actor?.type === "character"
-  && actor.system?.tactic?.name === WHAT_IS_LEFT;
+  && !!actor.system?.heldTactics?.some?.(t => t.name === WHAT_IS_LEFT);
 
 export function standingAtZero(actor) {
   if (actor?.type !== "character" || actor.system.health?.value !== 0) return false;

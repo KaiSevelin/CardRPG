@@ -2660,7 +2660,7 @@ async function probes(page) {
         const before = { hand: hand(), stamina: stamina() };
         const paid = await spendReaction(hero, first);
         const [second] = reactionsFor(hero, "cast");
-        const results = [["the Tactic is held", hero.system.tactic?.name, "The Standing Guard"],
+        const results = [["the Tactic is held", hero.system.heldTactics.some(t => t.name === "The Standing Guard"), true],
           ["the first ward needs no card", !!first?.guard && !first.card, true],
           ["it fires", !!paid, true],
           ["no card leaves the hand", hand(), before.hand],
@@ -3184,9 +3184,11 @@ async function probes(page) {
         /* The Anchorite's cloister. */
         await hero.update({ "system.nodes": [...hero.system.nodes, "faith.anchorite"] });
         await graph.syncProjectedSlates(hero);
-        const tactic = hero.system.tactic?.name ?? "";
+        /* [RULED 2026-12-31] Every title's Tactic, one slate each; created docs come back in any order. */
+        const tactic = hero.system.heldTactics.map(t => t.name).sort().join(" | ");
+        const tacticCount = hero.system.heldTactics.length;
         const tacticSlates = hero.items.filter(i => i.type === "feature"
-          && String(i.system.grantedBy).endsWith(":tactic")).map(i => i.name).join(" ");
+          && String(i.system.grantedBy).endsWith(":tactic")).map(i => i.name).sort().join(" | ");
         const kept = () => (LIVE.deckOf(hero, "actionSpent")?.cards.contents ?? [])
           .filter(c => c.getFlag("cardrpg", "cloister")).length;
         await cloister(hero);
@@ -3212,7 +3214,8 @@ async function probes(page) {
             vowPrice, "1 1 Probe Drum + Probe Club"],
           ["and a formula pays neither", unvowed, "0 0"],
           ["the Eternal God's gift needs a fellow believer, and names Solidarity", [before, after].join(" "), "false Solidarity"],
-          ["the Tactic is one feature slate, the deepest title's", tacticSlates, tactic],
+          ["every held Tactic is a feature slate, one a title", tacticSlates, tactic],
+          ["the god's title and the cloister's both", tacticCount >= 2, true],
           ["the cloister sets three approach cards aside", morning, 3],
           ["a short rest leaves them there", afterShort, 3],
           ["a long rest takes three again", nextMorning, 3],
@@ -3273,11 +3276,18 @@ async function probes(page) {
         const loaded = hero.system.encumbrance;
         await give("Mantle of the Unburdened", "cloak");
         const mantled = hero.system.encumbrance;
-        /* The Empty Cell holds the same immunity as a Tactic, read off the deepest title. */
+        /* [RULED 2026-12-31] The Empty Cell is a strong mind: Heckled and Compelled kept off, and a
+         * dose of Fear somebody else deals one card smaller -- and the load is a load again. */
         const cell = await LIVE.copyActor(LIVE.hero, "Cell hero");
         const reach = [...(graph.REACH.get("faith.anchorite") ?? [])].filter(id => id !== "faith.anchorite");
         await cell.update({ "system.nodes": [graph.ROOT, ...reach, "faith.anchorite"], "system.cash.gold": 100000 });
-        const cellLoad = [cell.system.tactic?.name, cell.system.encumbrance].join(" ");
+        const cellLoad = [cell.system.heldTactics.find(t => t.from === "Anchorite")?.name, cell.system.encumbrance !== "unburdened"].join(" ");
+        const cellMind = ["heckled", "compelled"].map(k => cell.system.exemptFrom.has(k)).join(" ");
+        const { resolveFear } = await import("/systems/cardrpg/module/resolve.mjs");
+        const scarer = await Actor.create({ name: "Probe Cell Scarer", type: "npc" });
+        const feared = await resolveFear(scarer, { amount: 1, target: cell, source: "Probe" });
+        const cellSaid = game.messages.contents.slice(-3).some(m => /shrugged off/.test(m.content ?? "") && /The Empty Cell/.test(m.content ?? ""));
+        await scarer.delete();
         for (const stack of LIVE.allStacks(cell)) await stack.delete();
         await cell.delete();
         return [
@@ -3287,7 +3297,9 @@ async function probes(page) {
           ["Boots of the Longer Step add 2 to a Move", longer, plain + 2],
           ["a fortune in coin is a burden", loaded !== "unburdened", true],
           ["and the Mantle carries it", mantled, "unburdened"],
-          ["The Empty Cell carries it as well", cellLoad, "The Empty Cell unburdened"]
+          ["The Empty Cell no longer carries it", cellLoad, "The Empty Cell true"],
+          ["The Empty Cell keeps Heckled and Compelled off", cellMind, "true true"],
+          ["and a dose of Fear somebody deals is a card smaller, said in chat", `${feared?.amount} ${cellSaid}`, "0 true"]
         ];
       } finally {
         api.wait = wait;
@@ -3333,7 +3345,7 @@ async function probes(page) {
         await gorget.update({ "system.equipped": false, "system.equippedTo": "" });
         await LIVE.until(() => !LIVE.allStacks(hero).some(st => st.cards.contents.some(c => c.name === "The Turned Blade")));
         const gone = LIVE.allStacks(hero).flatMap(st => st.cards.contents).filter(c => c.name === "The Turned Blade").length;
-        /* The Firing Step is a rule set aside, read off the deepest title. */
+        /* The Firing Step is a rule set aside, read off every title held. */
         const reach = [...(graph.REACH.get("strength.musketeer") ?? [])].filter(id => id !== "strength.musketeer");
         await hero.update({ "system.nodes": [graph.ROOT, ...reach, "strength.musketeer"] });
         const steady = hero.system.pointBlank;
@@ -10698,7 +10710,7 @@ async function probes(page) {
         }, { tries: 200 })) {
           throw new Error("The First's turn did not begin");
         }
-        const tactic = hero.system.tactic?.name ?? "none";
+        const tactic = hero.system.heldTactics.find(t => t.name === "What Is Left")?.name ?? "none";
         const fall = await applyHarm(hero, hero.system.health.value + 2);
         await new Promise(r => setTimeout(r, 300));
         const up = [standingAtZero(hero), dyingState(hero) ?? "up", hero.statuses.has("unconscious")].join(" ");
@@ -11048,7 +11060,9 @@ async function probes(page) {
         const odds = draw(gambler, g[2]);
         const heckled = draw(g[4], prone);
         const far = draw(g[5], glamour, { ranged: true });
-        const through = draw(priest, g[6], { ranged: true });
+        /* [RULED 2026-12-31] Casts only: the priest's own shot meets the cover like anybody's. */
+        const through = draw(priest, g[6], { ranged: true, cast: true, verb: "cast" });
+        const priestShot = draw(priest, g[6], { ranged: true });
         const stopped = draw(plain, g[6], { ranged: true });
         return [
           ["the Duellist has advantage on the one enemy beside them", `${duel.mode} ${said(duel, "One at a Time")}`, "1 true"],
@@ -11057,7 +11071,8 @@ async function probes(page) {
           ["the Gambler has advantage with two enemies beside them", `${odds.mode} ${said(odds, "The Long Odds")}`, "1 true"],
           ["a Bard within 3 takes an attacker's advantage away", `${heckled.mode} ${said(heckled, "The Running Commentary")}`, "0 true"],
           ["a long shot at the Glamour mage has disadvantage", `${far.mode} ${said(far, "Never Quite There")}`, "-1 true"],
-          ["the Eternal God's priest shoots through cover", `${through.mode} ${said(through, "No Shelter for the Guilty")}`, "0 true"],
+          ["the Eternal God's priest Casts through cover", `${through.mode} ${said(through, "No Shelter for the Guilty")}`, "0 true"],
+          ["but the priest's shot meets it", priestShot.mode, -1],
           ["and anybody else is stopped by it", stopped.mode, -1]
         ];
       } finally {
@@ -11074,7 +11089,8 @@ async function probes(page) {
    * **[RULED 2026-12-30] The Tactics the engine plays: who stays put, and what stays off.** The
    * Infantry's line holds against a shove, a Berserker between two enemies is not Dazed, a
    * Flagellant at half Health is neither Compelled nor slow to strike, a demonologist's condition
-   * stays on the creature that tries to shake it, a Musketeer may not Strike the goblin beside them,
+   * stays on the creature that tries to shake it, a Musketeer may Strike the goblin beside them
+   * (ruled 2026-12-31: the ban went),
    * and a Knight who came three squares straight is answered by nobody.
    */
   await probe("Tactics hold the line, keep conditions off, and refuse or silence a Strike", async () => {
@@ -11135,12 +11151,7 @@ async function probes(page) {
         const shaken = await resolve.resolveShake(g[4], { target: g[4], key });
         const kept = g[4].system.activeConditions.some(c => c.key === key);
 
-        const pack = await game.packs.get("cardrpg.items").getDocuments();
-        const gun = pack.find(i => i.name === "Longsword").toObject();
-        delete gun._id;
-        const [blade] = await musket.createEmbeddedDocuments("Item", [gun]);
-        await blade.update({ "system.equipped": true, "system.equippedTo": "hands" });
-        const refused = await resolve.resolveAttack(musket, { verb: "strike", item: musket.items.get(blade.id), targets: [g[5]] });
+        const refused = rules.cannotTarget(musket, g[5], { verb: "strike" });
 
         const kdoc = knight.getActiveTokens()[0].document;
         await notePath(knight, { x: kdoc.x - 3 * size, y: kdoc.y }, { x: kdoc.x, y: kdoc.y });
@@ -11154,7 +11165,7 @@ async function probes(page) {
           ["a Flagellant at half Health is not Compelled", compelled, false],
           ["and strikes with advantage", `${fury.mode} ${fury.reasons.some(r => r.includes("Past Caring"))}`, "1 true"],
           ["a creature cannot shake the demonologist's condition", `${shaken} ${kept}`, "null true"],
-          ["a Musketeer may not Strike an adjacent enemy", refused, null],
+          ["a Musketeer may Strike an adjacent enemy", refused, ""],
           ["a Knight who came three squares straight is answered by nobody", /The Charge/.test(charge), true],
           ["and one who turned aside is", kinked, ""]
         ];
@@ -11172,8 +11183,8 @@ async function probes(page) {
 
   /*
    * **[RULED 2026-12-30] The Tactics the engine plays: ground for one side, and a move's
-   * consequences.** A Trapmaker's walk is difficult ground for their enemies and nobody else, a
-   * creature that walks up to a priest of the Purple is Dazed, a Brendan priest who held a square
+   * consequences.** [RULED 2026-12-31] A Trapmaker leaves no trail and holds Trapcraft, the Taint
+   * a creature deals to an ally beside a priest of the Purple is the priest's, a Brendan priest who held a square
    * puts down roots, an Engineer mends what Corrode took, and the Wall of the Sphere is laid
    * against the caster's next turn.
    */
@@ -11216,16 +11227,20 @@ async function probes(page) {
 
         const tdoc = scene.tokens.find(t => t.actorId === trapper.id);
         await tdoc.update({ x: 6 * size });
-        await LIVE.until(() => zonesOn(scene).some(({ ground }) => ground.owner === trapper.id), { tries: 80 });
-        const mid = { x: 5 * size + size / 2, y: 15 * size + size / 2 };
-        const forGoblin = groundAt(scene, mid, undefined, walker).effects.has("difficult");
-        const forFriend = groundAt(scene, mid, undefined, friend).effects.has("difficult");
-        const trail = zonesOn(scene).find(({ ground }) => ground.owner === trapper.id)?.ground;
+        await LIVE.until(() => tdoc.x === 6 * size, { tries: 80 });
+        await new Promise(r => setTimeout(r, 300));
+        const trailed = zonesOn(scene).some(({ ground }) => ground.owner === trapper.id);
+        const craft = (trapper.system.learned?.skillTags ?? []).includes("Trapcraft");
 
-        const cdoc = scene.tokens.find(t => t.actorId === thirsty.id);
-        await cdoc.update({ x: 21 * size });
-        await LIVE.until(() => thirsty.system.activeConditions.some(c => c.key === "dazed"), { tries: 80 });
-        const cup = thirsty.system.activeConditions.find(c => c.key === "dazed");
+        /* The friend stands beside the priest; the goblin deals it a Taint from where it is. */
+        const { resolveTaint } = await import("/systems/cardrpg/module/resolve.mjs");
+        await scene.tokens.find(t => t.actorId === friend.id).update({ x: 21 * size, y: 15 * size });
+        await LIVE.until(() => scene.tokens.find(t => t.actorId === friend.id).x === 21 * size, { tries: 80 });
+        const before = [purple.system.taint?.total ?? 0, friend.system.taint?.total ?? 0];
+        await resolveTaint(thirsty, { amount: 1, target: friend, flavour: "body", source: "Probe Cup" });
+        await LIVE.until(() => (purple.system.taint?.total ?? 0) > before[0], { tries: 80 });
+        const cup = [(purple.system.taint?.total ?? 0) - before[0], (friend.system.taint?.total ?? 0) - before[1]].join(" ");
+        const said = game.messages.contents.slice(-6).some(m => /takes the Taint meant for/.test(m.content ?? ""));
 
         const rdoc = scene.tokens.find(t => t.actorId === rooted.id);
         await rooted.setFlag("cardrpg", "roots", { combat: combat.id, round: 1, x: rdoc.x, y: rdoc.y });
@@ -11251,11 +11266,10 @@ async function probes(page) {
         const casterTurn = region?.getFlag("cardrpg", "ground")?.nextTurn?.combatantId;
         const mine = combat.combatants.find(c => c.actorId === mage.id)?.id;
         return [
-          ["the Trapmaker's walk is difficult for an enemy", forGoblin, true],
-          ["and not for a friend", forFriend, false],
-          ["and goes at the Trapmaker's next turn", `${trail?.only} ${!!trail?.nextTurn}`, "enemies true"],
-          ["a creature that walks up to the Purple's priest is Dazed", !!cup, true],
-          ["on its own clock", cup?.creatorId === thirsty.id, true],
+          ["a Trapmaker's walk leaves no ground behind", trailed, false],
+          ["and the Trapmaker holds Trapcraft", craft, true],
+          ["Taint dealt to an ally beside the Purple's priest is the priest's", cup, "1 0"],
+          ["and chat says so", said, true],
           ["a held square is no ground at all for Brendan's priest", `${high.has("high")} ${high.has("difficult")}`, "false false"],
           ["and difficult ground for their enemies", `${low.has("high")} ${low.has("difficult")}`, "false true"],
           ["and nothing moves the priest off it", anchored.startsWith("Roots"), true],
@@ -11271,6 +11285,68 @@ async function probes(page) {
           if (!made.some(a => a.id === ground.owner || a.name === ground.by)) continue;
           try { if (scene.regions.has(region.id)) await region.delete(); } catch (gone) { /* already cleared */ }
         }
+        await scene.deleteEmbeddedDocuments("Token", scene.tokens.filter(t => made.some(a => a.id === t.actorId)).map(t => t.id));
+        for (const who of made) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-31] Furthest Forward: the Scout acts before every enemy in the first round.**
+   * Initiative is drawn, so who drew what is chance; what is not is that the Scout is ahead of
+   * every enemy in round one, and that the second round opens on the order everybody drew.
+   */
+  await probe("the Scout acts before every enemy in the first round, then takes the place they drew", async () => {
+    return page.evaluate(async () => {
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const reach = id => [graph.ROOT, ...(graph.REACH.get(id) ?? []), id];
+      const scene = canvas.scene;
+      const size = scene.grid.size;
+      const made = [];
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        const scout = await LIVE.copyActor(LIVE.hero, "Probe Scout");
+        await scout.update({ "system.nodes": reach("shade.scout") });
+        const mate = await LIVE.copyActor(LIVE.hero, "Probe Scout Mate");
+        made.push(scout, mate);
+        const foes = [];
+        for (const n of [1, 2, 3, 4]) {
+          const foe = await Actor.create({ name: `Probe Scout Foe ${n}`, type: "npc" });
+          made.push(foe);
+          foes.push(foe);
+        }
+        const at = (who, x, y, extra = {}) => who.getTokenDocument({ x: x * size, y: y * size, actorLink: true, ...extra })
+          .then(t => t.toObject());
+        const tokens = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
+          at(scout, 3, 10), at(mate, 3, 12), ...foes.map((f, i) => at(f, 30, 8 + 2 * i, { disposition: -1 }))]));
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", tokens.map(t => ({ tokenId: t.id, sceneId: scene.id, actorId: t.actorId })));
+        await combat.update({ round: 1 });
+        await combat.rollAll();
+        await LIVE.until(() => combat.combatants.contents.every(c => Number.isFinite(c.initiative)), { tries: 80 });
+        const init = actor => combat.combatants.find(c => c.actorId === actor.id)?.initiative;
+        const first = foes.every(f => init(scout) > init(f));
+        const drawn = new Map(combat.combatants.contents.map(c =>
+          [c.id, c.getFlag("cardrpg", "drawnInitiative") ?? c.initiative]));
+        await combat.nextRound();
+        await LIVE.until(() => combat.round === 2, { tries: 80 });
+        await new Promise(r => setTimeout(r, 300));
+        const back = combat.combatants.contents.every(c => c.initiative === drawn.get(c.id));
+        const cleared = combat.combatants.contents.every(c => c.getFlag("cardrpg", "drawnInitiative") == null);
+        const opens = combat.turns[0]?.initiative === Math.max(...combat.combatants.contents.map(c => c.initiative));
+        return [
+          ["the Scout acts before every enemy in the first round", first, true],
+          ["the second round is the order everybody drew", back, true],
+          ["and no mark of the first round is left", cleared, true],
+          ["and the second round opens on its first place", opens, true]
+        ];
+      } finally {
+        if (combat && game.combats.has(combat.id)) await combat.delete();
+        await new Promise(r => setTimeout(r, 300));
         await scene.deleteEmbeddedDocuments("Token", scene.tokens.filter(t => made.some(a => a.id === t.actorId)).map(t => t.id));
         for (const who of made) {
           for (const stack of LIVE.allStacks(who)) await stack.delete();
@@ -11312,25 +11388,20 @@ async function probes(page) {
         }
         const sworn = await hero("Probe Sworn", "faith.shieldsworn");
         const ward = await hero("Probe Sworn Ward", null);
-        const necro = await hero("Probe Necromancer", "mind.necromancy");
         const foe = await goblin("Probe Side Foe");
         const hound = await goblin("Probe Side Hound");
         const raider = await goblin("Probe Door Raider");
         const mugger = await goblin("Probe Alley Mugger");
         const brute = await goblin("Probe Sworn Brute");
-        const corpse = await goblin("Probe Corpse");
-        const archer = await goblin("Probe Corpse Archer");
         const at = (who, x, y, extra = {}) => who.getTokenDocument({ x: x * size, y: y * size, actorLink: true, ...extra })
           .then(t => t.toObject());
         const tokens = await LIVE.createInOrder("actorId", scene, "Token", await Promise.all([
           at(duellist, 3, 3), at(foe, 4, 3, { disposition: -1 }), at(hound, 2, 3, { disposition: 1 }),
           at(warden, 10, 3), at(raider, 11, 2, { disposition: -1 }),
           at(brawler, 18, 3), at(mugger, 19, 3, { disposition: -1 }),
-          at(sworn, 25, 3), at(ward, 25, 4), at(brute, 26, 3, { disposition: -1 }),
-          at(necro, 31, 3), at(corpse, 30, 3, { disposition: -1 }), at(archer, 36, 3, { disposition: -1 })]));
-        await corpse.update({ "system.health.value": 0 });
+          at(sworn, 25, 3), at(ward, 25, 4), at(brute, 26, 3, { disposition: -1 })]));
         combat = await Combat.create({ scene: scene.id, active: true });
-        await combat.createEmbeddedDocuments("Combatant", tokens.filter(t => t.actorId !== corpse.id)
+        await combat.createEmbeddedDocuments("Combatant", tokens
           .map(t => ({ tokenId: t.id, sceneId: scene.id, actorId: t.actorId })));
         await combat.update({ round: 1 });
         await new Promise(r => setTimeout(r, 300));
@@ -11360,7 +11431,6 @@ async function probes(page) {
         const stepped = `${tok(mugger).x / size},${tok(mugger).y / size}`;
 
         const guarded = rules.attackTactics(brute, ward, {}).disadvantage.some(r => r.startsWith("Nobody Falls Beside You"));
-        const furniture = rules.attackTactics(archer, necro, { ranged: true }).cover;
         return [
           ["a Friendly npc is the party's", houndSide, "party"],
           ["and beside the Duellist it is no second enemy", alone, true],
@@ -11370,8 +11440,7 @@ async function probes(page) {
           ["the Street Fighter's hands are empty", empty, 0],
           ["and the enemy beside them may not walk away", stayed, 19],
           ["but may step to another square beside them", stepped, "19,4"],
-          ["an enemy beside the Shieldsworn has disadvantage on the ally beside them", guarded, true],
-          ["a corpse beside the necromancer is cover against a shot", furniture, "The Dead Are Furniture"]
+          ["an enemy beside the Shieldsworn has disadvantage on the ally beside them", guarded, true]
         ];
       } finally {
         if (combat && game.combats.has(combat.id)) await combat.delete();
@@ -12331,8 +12400,8 @@ async function probes(page) {
   /*
    * **[BUILT 2026-11-16] The two Tactics that are engine rules rather than prose.**
    *
-   * For fifty of the fifty-two a Tactic is derived text: `tacticOf` reads the deepest title and the
-   * sheet prints it. Two of them do not describe a position, they **set a casting rule aside** --
+   * For fifty of the fifty-two a Tactic was derived text: `tacticOf` read the deepest title and the
+   * sheet printed it (every title's since 2026-12-31, `tacticsOf`). Two of them do not describe a position, they **set a casting rule aside** --
    * *Nothing to Prepare* and *One Hand Free* -- and that is a claim about a grant accumulator, a
    * data model and a getter all agreeing, which is the exact shape a grep passes and a game fails.
    *
@@ -17847,7 +17916,7 @@ async function probes(page) {
     });
   });
 
-  await probe("a tattoo mage casts with both hands full and through Silenced", async () => {
+  await probe("a tattoo mage casts through Silenced, and a Half-mage with both hands full", async () => {
     return page.evaluate(async () => {
       const { hero } = LIVE;
       const before = [...(hero.system.nodes ?? [])];
@@ -17859,7 +17928,7 @@ async function probes(page) {
       const plainExempt = hero.system.exemptFrom.has("silenced");
       const plainBlocked = hero.system.blockedIcons.has(icon);
 
-      /* The school. `mind.tattoo` grants a feature and the two flags, and asks no question. */
+      /* The school. `mind.tattoo` grants a feature and the Silenced flag (the hand went 2026-12-31). */
       await hero.update({ "system.nodes": ["root", "mind.tattoo"] });
       const mageFree = hero.system.castsFreehanded;
       const mageExempt = hero.system.exemptFrom.has("silenced");
@@ -17877,7 +17946,7 @@ async function probes(page) {
       return [
         ["a character with neither node is not exempt from Silenced", plainExempt, false],
         ["and Silenced blocks their magic", plainBlocked, true],
-        ["Tattoo Magic casts with both hands full", mageFree, true],
+        ["Tattoo Magic needs a free hand like anyone now", mageFree, false],
         ["and is exempt from Silenced", mageExempt, true],
         ["so Silenced blocks nothing of theirs", mageBlocked, false],
         ["while still being on them, because exempt is not dispelled", stillOn, true],
@@ -19361,15 +19430,15 @@ async function probes(page) {
       const chips = g.groundChips(hero)
         .map(c => `${c.label}${c.ignored ? "(ignored)" : ""}`).sort().join(", ");
 
-      /* And the Ironclad says the same thing in different words. */
+      /* [RULED 2026-12-31] And the Ironclad no longer does: armour does not wade mud. */
       await hero.update({ "system.nodes": ["root", "strength.ironclad"] });
       const ironclad = [...hero.system.ignoresGround].join(",");
 
-      /* **[RULED 2026-12-12]** And a deeper title takes the Tactic, and its rule, away: a Burglar
-       * who went on to Acrobat feels difficult ground again. */
+      /* **[RULED 2026-12-31]** Titles accumulate: a Burglar who went on to Acrobat holds both
+       * Tactics, and still walks difficult ground as a Burglar does. */
       await hero.update({ "system.nodes": ["root", "shade.burglar", "shade.acrobat"] });
       const acrobat = [...hero.system.ignoresGround].join(",");
-      const acrobatTactic = hero.system.tactic?.name ?? "";
+      const acrobatTactic = hero.system.heldTactics.map(t => t.from).join(", ");
 
       await hero.update({ "system.nodes": was });
       await tok.delete();
@@ -19383,9 +19452,9 @@ async function probes(page) {
         ["and what they do not feel is still named", unfelt, "difficult"],
         ["their HUD says both, and which is which", chips,
           "difficult ground(ignored), high ground"],
-        ["the Ironclad gets there by another road", ironclad, "difficult"],
-        ["a Burglar who went on to Acrobat has the Acrobat's tactic", acrobatTactic, "Never Cornered"],
-        ["and feels difficult ground again", acrobat, ""]
+        ["the Ironclad feels difficult ground like anyone", ironclad, ""],
+        ["a Burglar who went on to Acrobat holds both titles' Tactics", acrobatTactic, "Burglar, Acrobat"],
+        ["and still sets difficult ground aside", acrobat, "difficult"]
       ];
     });
   });

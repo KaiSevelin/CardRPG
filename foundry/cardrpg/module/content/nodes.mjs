@@ -778,10 +778,11 @@ export const NODES = [
     /* [RULED 2026-12-27] It paid in deck size while Up the Sleeve took a card into your deck. It
      * takes an item now, so the price is the room to put it in -- Thief's own price, deepened,
      * which keeps Assassin, Cutpurse and Burglar apart on both halves (specializations.md). */
-    /* [RULED 2026-12-27] Position, not Deck shape: nothing it does touches a deck, and Light
-     * Fingers fires on where you end your turn. Its crossing goes to Acrobat now (specializations). */
+    /* [RULED 2026-12-27] Position, not Deck shape: nothing it does touches a deck. Its crossing
+     * goes to Acrobat now (specializations). [RULED 2026-12-31] No Tactic: *Light Fingers* stole
+     * what *Up the Sleeve* already steals. */
     axis: "Position", resource: "a slot kept free",
-    signature: "Up the Sleeve", tactic: "Light Fingers",
+    signature: "Up the Sleeve",
     grants: { card: "Up the Sleeve" },
     lore:
       "A crowd specialist. The Cutpurse works in markets, processions and the press at a "
@@ -862,9 +863,10 @@ export const NODES = [
     id: "shade.trapmaker", name: "Trapmaker", after: ["shade.scout.spy", "shade.cross.wire"],
     title: "Trapmaker",
     axis: "Preparation", resource: "a turn spent early",
-    signature: "Set", tactic: "The Ground You Chose",
-    tacticGrants: { rules: ["trail"] },
-    grants: { card: "Set" },
+    /* [RULED 2026-12-31] No Tactic: a trail behind you was a fugitive's, not a trapmaker's. The
+     * craft is a skill tag instead, so finding, making safe and lifting a trap earns advantage. */
+    signature: "Set",
+    grants: { card: "Set", skillTag: "Trapcraft" },
     lore:
       "Patience as a weapon. A trapmaker does not win the fight they are in; they win the one they "
       + "arranged two rooms ago.\n\nThe price is **a turn spent early** -- a turn that does nothing "
@@ -1227,8 +1229,9 @@ export const NODES = [
      * waited on forced movement existing at all, which it now does (resolve.mjs `forceMove`).
      */
     grants: { feature: "Nothing Gets Through" },
-    /* The Tactic's own rule, which goes when a deeper title replaces the Tactic (graph.mjs). */
-    tacticGrants: { ignoresGround: ["difficult"], immovable: true },
+    /* The Tactic's own rule, kept with the title (graph.mjs). [RULED 2026-12-31] Armour does not
+     * wade mud: the difficult-ground half went, and the Burglar keeps the climbing. */
+    tacticGrants: { immovable: true },
     lore:
       "Armour as an identity. The Ironclad is slower than everything else on the board and "
       + "does not care, because the plan was never to be anywhere else.\n\n**Weight** is the "
@@ -1355,8 +1358,9 @@ export const NODES = [
     title: "Musketeer", axis: "Preparation", resource: "range",
     signature: "Loaded Before the Bell", tactic: "The Firing Step",
     grants: { feature: "Loaded Before the Bell" },
-    /* [RULED 2026-12-27] The half of the Tactic the engine has a rule for. */
-    tacticGrants: { pointBlank: true, rules: ["noCloseStrike"] },
+    /* [RULED 2026-12-27] The half of the Tactic the engine has a rule for. [RULED 2026-12-31] The
+     * other half, never Striking an adjacent enemy, went: a drilled shot fires calmly beside one. */
+    tacticGrants: { pointBlank: true },
     lore:
       "Powder and a long reload. The best firearms on the continent come off Wolf Peak, and a "
       + "musketeer's whole discipline is the thirty seconds before anybody needs them.\n\nYou spend "
@@ -1706,8 +1710,8 @@ export const NODES = [
   {
     id: "mind.necromancy", name: "Necromancy", after: ["mind.blood.anatomy"], title: "Necromancy",
     axis: "Preparation", resource: "a bound Taint",
-    signature: "Call the Unquiet", tactic: "The Dead Are Furniture",
-    tacticGrants: { rules: ["deadFurniture"] },
+    /* [RULED 2026-12-31] No Tactic: corpses are not to be the battlefield's furniture. */
+    signature: "Call the Unquiet",
     /* **Reversed** is *reversed elvish used by undead* (Firma.md), so it is the one language in
      * the world that is a derivation rather than a tongue -- and the school that calls the unquiet
      * is the only one with anybody to practise it on. */
@@ -1790,8 +1794,8 @@ export const NODES = [
   {
     id: "mind.poison", name: "Poison", after: ["mind.blood.measures"], title: "Poison",
     axis: "Control", resource: "Focus",
-    signature: "Wither", tactic: "The Patient Hand",
-    tacticGrants: { rules: ["patientHand"] },
+    /* [RULED 2026-12-31] No Tactic: a poisoner is not in the fight, so none rewards standing in it. */
+    signature: "Wither",
     grants: { slotLimit: 1, spell: "Wither" },
     lore:
       "Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a "
@@ -1977,8 +1981,9 @@ export const NODES = [
      * ever had an exemption from it.
      */
     grants: { slotLimit: 1, feature: "Graven Strength" },
-    /* The Tactic's own rule, which goes when a deeper title replaces the Tactic (graph.mjs). */
-    tacticGrants: { freehandCast: true, castsSilenced: true },
+    /* The Tactic's own rule, kept with the title (graph.mjs). [RULED 2026-12-31] Silenced only: the
+     * free hand is the Half-mage's Tactic and Vax's gift, and no Tactic may hold another whole. */
+    tacticGrants: { castsSilenced: true },
     lore:
       "Magic worked into skin. Wolf Peak's priesthood is covered in it and will not discuss it, and "
       + "what a tattoo mage has is permanent, visible and already paid for.\n\nThe resource is **a "
@@ -2527,8 +2532,7 @@ export const NODES = [
    * **`exclusive: "order"` is the second family the group rule has ever had**, and it is the proof
    * that the rule was written general rather than for the gods: one order, for good, the same way
    * one religion is for good. A priest pays BOTH vows, because `termsOf` accumulates every
-   * obedience owned and only the Tactic is singular -- so the deepest title's Tactic is now the
-   * order's and the god's Obedience still stands.
+   * obedience owned -- and since 2026-12-31 holds both Tactics too, the god's and the order's.
    */
   { id: "faith.ordination", name: "Ordination",
     after: ["faith.eternalgod", "faith.eternalspirit", "faith.vax", "faith.first",
@@ -2629,8 +2633,9 @@ export const NODES = [
       + "next one. The cloister keeps them.",
     obedienceRule: "cloister",
     grants: { slotLimit: 1, card: "The Long Silence" },
-    /* [RULED 2026-12-27] The Empty Cell's load half, through the Immune condition. */
-    tacticGrants: { immune: ["burdened", "overloaded"] },
+    /* [RULED 2026-12-31] The Empty Cell is a strong mind: Heckled and Compelled kept off through the
+     * Immune machinery, and a smaller dose of every intruder that works on the mind. */
+    tacticGrants: { immune: ["heckled", "compelled"], rules: ["emptyCell"] },
     lore:
       "Walled in, on purpose. An anchorite's cell is a room with a window onto a church and no "
       + "door, and the practice is old enough that nobody questions it.\n\nYou spend **approach cards** "

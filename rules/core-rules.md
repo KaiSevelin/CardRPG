@@ -4136,7 +4136,7 @@ Three kinds of square, and all three were being used by spells before any of the
 
 **Difficult ground is the only one that costs anything**, and it costs Move rather than forbidding it,
 so a Move 3 crosses one square of rubble and stands on the second. Spells can create it, and some
-cards and Tactics ignore it, for example *Light Feet* (way-cards §3.3) and the Ironclad's *Immovable*.
+cards and Tactics ignore it, for example *Light Feet* (way-cards §3.3) and the Burglar's *Through the Window*.
 
 **Shadowed carries no rules at all**, which is deliberate and is the same decision as an **opening**
 (§7): a whole school reads it, and if the square itself did anything the school would be reading a
@@ -4312,8 +4312,8 @@ The rest are still waiting, and on three things rather than on ground:
 | What they want | Who | State |
 |---|---|---|
 | **forced movement** | *The Line*, *The Door*, *Nobody Falls Beside You* and four more | **built 2026-11-16** — `forceMove` and the `shove` field, and `immovable` refuses it, which is the Ironclad's half. This row read *no representation at all* two screens below the note that built it |
-| **cover from figures** | *Furthest Forward*, *No Shelter for the Guilty*, *The Line of Vax* | deliberately absent **from the engine**, which declares cover rather than tracing it. **[RULED 2026-12-30]** So the three are said in what it can tell apart: *Furthest Forward* and *The Line of Vax* put you **in cover against ranged attacks**, and *No Shelter for the Guilty* takes **every** cover from enemies against your ranged attacks and Casts. All three are built (`tactic-rules.mjs`) |
-| **a zone that is difficult for its maker's enemies only** | *The Ground You Chose*, *The Dead Are Furniture*, *Roots* | **built 2026-12-30.** A zone may name its owner and say it is ground only for the owner or only for the owner's enemies (`zoneAppliesTo`). Foundry's ruler charges everybody alike, so a one-sided zone is charged by this system's reachable-square highlight instead. The trail lasts until the Trapmaker's next turn, *Roots* for the fight, and a corpse is difficult ground for a necromancer's enemies wherever it lies |
+| **cover from figures** | *No Shelter for the Guilty*, *The Line of Vax* | deliberately absent **from the engine**, which declares cover rather than tracing it. **[RULED 2026-12-30]** So the two are said in what it can tell apart: *The Line of Vax* puts you **in cover against ranged attacks**, and *No Shelter for the Guilty* takes **every** cover from enemies against your Casts (Casts only since 2026-12-31). Both are built (`tactic-rules.mjs`) |
+| **a zone that is difficult for its maker's enemies only** | *Roots* (and, until 2026-12-31, *The Ground You Chose* and *The Dead Are Furniture*) | **built 2026-12-30.** A zone may name its owner and say it is ground only for the owner or only for the owner's enemies (`zoneAppliesTo`). Foundry's ruler charges everybody alike, so a one-sided zone is charged by this system's reachable-square highlight instead. The trail lasts until the Trapmaker's next turn, *Roots* for the fight, and a corpse is difficult ground for a necromancer's enemies wherever it lies |
 
 Phases 0 to 2 needed no movement machinery at all, which is what made them the sweet spot: they
 are most of the card content, and the rule this document already states about **forced movement

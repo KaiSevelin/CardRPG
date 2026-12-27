@@ -234,7 +234,7 @@ Watch **Controlling** on your own sheet. Damage can call for a concentration sav
 
 When the GM awards a level, open the graph on your sheet. The available choices connected to what you already own are your **frontier**. Select a node to preview its rewards and any branches it closes. Confirm one choice and finish the prompts for cards, spells or equipment.
 
-You can own **many specializations**, including ones from different Ways. Your deepest title supplies the active Tactic. You retain the other rewards you earned. A school of magic is a specialization in its own Way. You can follow a different branch next time unless an exclusive choice closed it.
+You can own **many specializations**, including ones from different Ways. You hold every title you earn, and each title's Tactic. You retain the other rewards you earned. A school of magic is a specialization in its own Way. You can follow a different branch next time unless an exclusive choice closed it.
 
 Look for nodes that increase **Focus** or **tokens**, grow a hand, teach a skill or grant a feature. Features stack unless they share a named group. Only one bonus in a group applies, and that holds between a feature and an item too: Good Name and a Signet Ring are both Station, so only the better counts. Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery have no group. Each copy adds one to that approach.
 
@@ -246,7 +246,7 @@ Start as a **Warrior**. Where you stand can decide who gets home. Which person o
 - **Executioner** follows a decisive blow with a step towards the next fight.
 - **Gladiator** draws attention and answers attacks in front of a crowd.
 - **Guardian** turns a narrow doorway into a place enemies struggle to pass.
-- **Ironclad** stands firm against forced movement and difficult ground.
+- **Ironclad** stands firm against forced movement.
 - **Artillerist** chooses a position early and makes distant cover less useful.
 - **Tactician** marks the square where a companion could turn the fight.
 - **Knight** needs a clear lane to deliver a charge.
@@ -260,13 +260,13 @@ Start as a **Warrior**. Where you stand can decide who gets home. Which person o
 Start as a **Shade**. A snapped rope, a moment of distraction and an open window can be worth a dozen allies.
 
 - **Thief** slips away from an enemy who misses.
-- **Scout** gets ahead of the company and is hard to shoot while out in front.
+- **Scout** gets ahead of the company and acts before every enemy as a fight begins.
 - **Duellist** isolates one opponent to gain the upper hand.
 - **Assassin** exploits the distraction a nearby ally creates.
 - **Cutpurse** gets close enough to lift something from a belt.
 - **Burglar** finds a route through obstacles and difficult ground.
 - **Archer** watches a lane and reacts when someone crosses it.
-- **Trapmaker** makes pursuit costly over ground already crossed.
+- **Trapmaker** lays traps ahead of a fight and knows how to find and lift them.
 - **Acrobat** steps out of trouble just as an attack arrives.
 - **Bard** uses a running commentary to spoil an enemy’s advantage.
 - **Gambler** takes bigger chances as enemies close in.
@@ -280,10 +280,10 @@ Start as a **Scholar**. A workshop, a pact or a line of ink on the skin can be t
 - **Blood Magic** pays with Health and casts as easily with an enemy close as far away.
 - **Elemental Magic** turns natural forces into changes on the battlefield.
 - **Spiritualism** listens to unseen neighbours and finds the invisible enemy nearby.
-- **Necromancy** calls the dead and finds shelter where others see corpses.
+- **Necromancy** calls the dead back to fight for a while.
 - **Asceticism** turns stillness and restraint into protection.
 - **Demonology** studies names and terms that make a binding hold.
-- **Poison** lets a carefully chosen condition put an opponent at a disadvantage.
+- **Poison** weakens an enemy slowly with a dose that armour does not stop.
 - **Shadow Magic** makes darkness a refuge from distant eyes.
 - **Ward Magic** answers hostile spells. Individual ritual wards have their own recipes.
 - **Household Magic** finds doors and safe routes inside a building.
@@ -305,11 +305,11 @@ Start as **Sworn**. Read the obligations of a creed or order before you promise 
 - **Vulpet** protects an outcast when allies are far away.
 - **Brendan** puts down roots where you stand long enough.
 - **The Grey** closes the last few steps to an enemy in silence.
-- **The Purple** dazes the enemy that walks up close.
+- **The Purple** takes the corruption meant for the companion beside them.
 - **The Yellow** leaves enemies chasing the place you used to be.
 - **Inquisitor** exploits an opening to deny a reaction.
 - **Shieldsworn** anchors a companion at your side and spoils the blows aimed at them.
-- **Anchorite** guards the contents of your decks and bears heavy burdens.
+- **Anchorite** keeps a mind no voice can command and no fear can fill.
 - **Flagellant** finds resolve when badly hurt.
 
 ### Way of Oblivion

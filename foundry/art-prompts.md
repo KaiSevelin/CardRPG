@@ -1,6 +1,6 @@
 # Art prompts
 
-**1021 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1017 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 1010 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1006 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -10441,16 +10441,16 @@ Draw what the vow costs or gives and never the god or the priest -- one object, 
 
 ## Tactics
 
-**54 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/tactics/`.
+**50 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/tactics/`.
 
-How a title stands in a fight, on the sheet for as long as it is the deepest title held. **Draw the stance in one moment** -- the footing, the guard, the choice being made -- rather than a blow landing or a portrait posing as the title.
+How a title stands in a fight, on the sheet for as long as its title is held. **Draw the stance in one moment** -- the footing, the guard, the choice being made -- rather than a blow landing or a portrait posing as the title.
 
 <details><summary><b>The capsule — paste this once, at the top of a fresh chat</b></summary>
 
 ```text
 A single illustration for a playing card in a tabletop fantasy RPG.
 
-THIS GROUP. How a title stands in a fight, on the sheet for as long as it is the deepest title held. **Draw the stance in one moment** -- the footing, the guard, the choice being made -- rather than a blow landing or a portrait posing as the title.
+THIS GROUP. How a title stands in a fight, on the sheet for as long as its title is held. **Draw the stance in one moment** -- the footing, the guard, the choice being made -- rather than a blow landing or a portrait posing as the title.
 
 FORMAT.
 - Portrait, aspect ratio exactly 2:3, 1024 x 1536.
@@ -10606,7 +10606,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Ger
 File: `features/tactics/furthest-forward.webp`
 
 ```text
-SUBJECT. "Furthest Forward" — While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
+SUBJECT. "Furthest Forward" — In a fight's first round you act before every enemy. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low behind a fold of ground, watching the far side.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10618,23 +10618,11 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/tactics/immovable.webp`
 
 ```text
-SUBJECT. "Immovable" — Forced movement never moves you, and you ignore difficult ground. · The Tactic of Ironclad. An armoured figure with heels dug into the ground, a charging beast's horns broken against a braced shield.
+SUBJECT. "Immovable" — Forced movement never moves you. · The Tactic of Ironclad. An armoured figure with heels dug into the ground, a charging beast's horns broken against a braced shield.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Nordic appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### Light Fingers
-
-File: `features/tactics/light-fingers.webp`
-
-```text
-SUBJECT. "Light Fingers" — The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. · The Tactic of Cutpurse. Two fingers lifting a pouch off an enemy's belt in the press of a crowd, the owner's attention turned the other way.
-
-Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Never Cornered
@@ -10702,7 +10690,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Hor
 File: `features/tactics/no-shelter-for-the-guilty.webp`
 
 ```text
-SUBJECT. "No Shelter for the Guilty" — Enemies get no cover against your ranged attacks and Casts. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling straight through the shield a guilty man hides behind.
+SUBJECT. "No Shelter for the Guilty" — Enemies get no cover against your Casts. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling straight through the shield a guilty man hides behind.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10774,7 +10762,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of W
 File: `features/tactics/nothing-to-prepare.webp`
 
 ```text
-SUBJECT. "Nothing to Prepare" — You may Cast with both hands full, and Silenced does not stop you -- your spells are on your skin, not in your mouth. · The Tactic of Tattoo Magic. A tattooed mage with both hands gripping a haft, the ink on their forearms lit up and casting on its own.
+SUBJECT. "Nothing to Prepare" — Silenced does not stop you -- your spells are on your skin, not in your mouth. · The Tactic of Tattoo Magic. A tattooed mage with both hands gripping a haft, the ink on their forearms lit up and casting on its own.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10918,23 +10906,11 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/the-cup-passes.webp`
 
 ```text
-SUBJECT. "The Cup Passes" — An enemy that ends its own movement adjacent to you is Dazed until the end of its turn. · The Tactic of The Purple. A priest offering a dark cup toward an enemy who has just stepped close, the enemy faltering mid-step.
+SUBJECT. "The Cup Passes" — Taint another figure would put on an ally adjacent to you comes to you instead. · The Tactic of The Purple. A priest drinking from a dark cup while a wounded companion leans on their shoulder, the black stain leaving the companion's arm and climbing the priest's.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Slavic appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### The Dead Are Furniture
-
-File: `features/tactics/the-dead-are-furniture.webp`
-
-```text
-SUBJECT. "The Dead Are Furniture" — While a corpse lies adjacent to you, you are in cover against ranged attacks, and corpses are difficult ground for your enemies. · The Tactic of Necromancy. A necromancer crouched behind a heap of fallen bodies as if behind a wall, arrows sticking out of the dead.
-
-Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Levantine appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### The Door
@@ -10966,7 +10942,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Wes
 File: `features/tactics/the-empty-cell.webp`
 
 ```text
-SUBJECT. "The Empty Cell" — You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. · The Tactic of Anchorite. An anchorite sitting on the floor of a bare stone cell, nothing on the floor and nothing in the hands, light from one small window.
+SUBJECT. "The Empty Cell" — You cannot be Heckled or Compelled, and every dose of Fear, Doubt, Rage, Compulsion or Confusion another figure deals you is one card smaller. · The Tactic of Anchorite. An anchorite sitting on the floor of a bare stone cell, nothing on the floor and nothing in the hands, light from one small window.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10978,23 +10954,11 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `features/tactics/the-firing-step.webp`
 
 ```text
-SUBJECT. "The Firing Step" — You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A musketeer stepping back from a lunging blade to put a barrel's length between them, gun already coming up.
+SUBJECT. "The Firing Step" — Your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A musketeer stepping back from a lunging blade to put a barrel's length between them, gun already coming up.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Mediterranean appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### The Ground You Chose
-
-File: `features/tactics/the-ground-you-chose.webp`
-
-```text
-SUBJECT. "The Ground You Chose" — Every square you have occupied since your last turn began is difficult ground for your enemies. · The Tactic of Trapmaker. A trapmaker's boot stepping back off a patch of loose earth where a thin wire glints, the ground ahead already laid with snares.
-
-Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Central Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### The House Helps
@@ -11043,18 +11007,6 @@ SUBJECT. "The Long Odds" — While two or more enemies are adjacent to you, you 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Mediterranean appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
-```
-
-### The Patient Hand
-
-File: `features/tactics/the-patient-hand.webp`
-
-```text
-SUBJECT. "The Patient Hand" — An enemy you have put a condition on this fight has disadvantage against you. · The Tactic of Poison. A poisoner stepping back with a stained needle between two fingers, watching a sweating enemy sway.
-
-Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of West African appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### The Running Commentary
@@ -15241,7 +15193,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**454 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**450 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15263,7 +15215,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
 | **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |
-| **133** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+128 |
+| **129** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+124 |
 | **8** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` `items/surveyors-chain` …+3 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
 | **5** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` |

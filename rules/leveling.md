@@ -733,9 +733,9 @@ body.
 >
 > **[RULED 2026-12-27] Every Obedience, every gift and the Tactic is a feature slate.** What changes
 > a card should be something the player can read, so each vow sworn puts its Obedience on the sheet
-> as a feature slate, a lone god's gift beside it, and the deepest title's Tactic as one more. The
-> node keeps them: renounce the vow and its slates go, take a deeper title and its Tactic replaces
-> the old one. The engine reads the slate and never the node, and the chat names the slate when it
+> as a feature slate, a lone god's gift beside it, and each title's Tactic as one more. The
+> node keeps them: renounce the vow and its slates go, take another title and its Tactic joins
+> the others **[RULED 2026-12-31]**. The engine reads the slate and never the node, and the chat names the slate when it
 > acts: *Solidarity* keeps a miracle prepared, *The Purple's Obedience* deals the Taint. An ally's
 > Bodyguard or Mend that would fire by itself passes over a character holding *Vulpet's
 > Obedience*; a card an ally chooses to play on them still lands, and the breach is announced.
@@ -772,8 +772,9 @@ Way of Shade → Thief → Assassin → …
 ```
 
 Each is reached by walking the nodes between, so a title is **earned through the levels that lead to
-it**, not picked off a list at creation. Your current title is the **deepest** specialization node
-you own.
+it**, not picked off a list at creation. **[RULED 2026-12-31]** A specialization node is a node
+like any other: you hold **every** title you have earned, and the sheet names them in the order
+you took them.
 
 ## 5a. Writing a major node
 
@@ -805,7 +806,7 @@ builds. Four things do:
 | **Leans on** | the **one** axis it pushes, from the list below |
 | **Pays in** | the resource it spends, and what it is therefore bad at |
 | **Signature** | the single card or feature the build is named for |
-| **Tactic** | a standing feature that makes a different **position** correct ([way-cards.md](way-cards.md) §2.5) — always on, never a number, and you only ever have your deepest title's |
+| **Tactic** | a standing feature that makes a different **position** correct ([way-cards.md](way-cards.md) §2.5) — always on, never a number, and kept with the title like any other feature |
 | **Not** | what it is *not* about — a major node is a fighting identity, so skills belong on the minor nodes around it, never here |
 | **Opens** | which nodes it puts on the frontier |
 

@@ -580,8 +580,8 @@ const PROSE = {
       + "lone god gives back is something the player can see and the chat can name. Draw what the "
       + "vow costs or gives, never the god: one object, one place or one mark." },
   "features/tactics": { title: "Tactics",
-    why: "**The deepest title's Tactic is a slate on the sheet** (ruled 2026-12-27), replaced when "
-      + "a deeper title arrives. How a title stands in a fight, drawn as one moment." },
+    why: "**Every title's Tactic is a slate on the sheet** (ruled 2026-12-27, 2026-12-31), kept "
+      + "with its title. How a title stands in a fight, drawn as one moment." },
   "items": { title: "Items",
     why: "The largest group and the least urgent: an item is named on a sheet far more often than "
       + "it is looked at. A generic picture per KIND would serve until there is art per item." },

@@ -1478,9 +1478,8 @@ CARDRPG.tacticRules = {
   /*
    * **The Tactics the engine plays by name.**  **[BUILT 2026-12-30]**
    *
-   * A title's `tacticGrants.rules` lists these keys, read off the deepest title only, as every
-   * Tactic's grant is (`grantsOf`, graph.mjs): a deeper title that replaces the Tactic takes its
-   * rule with it. The value is the Tactic the rule belongs to, which is also what chat says when
+   * A title's `tacticGrants.rules` lists these keys, read off every title held, as every node's
+   * grants are (`grantsOf`, graph.mjs; ruled 2026-12-31). The value is the Tactic the rule belongs to, which is also what chat says when
    * the rule does something. One list rather than a flag apiece, because each rule is read in
    * exactly one place (tactic-rules.mjs) and a flag apiece would be a copy of the same four
    * lines for every rule.
@@ -1488,18 +1487,14 @@ CARDRPG.tacticRules = {
   furthestForward: "Furthest Forward",
   oneAtATime: "One at a Time",
   fromBehind: "From Behind",
-  trail: "The Ground You Chose",
   commentary: "The Running Commentary",
   longOdds: "The Long Odds",
   theLine: "The Line",
   ranging: "Ranging",
   charge: "The Charge",
   forwardOnly: "Forward Only",
-  noCloseStrike: "The Firing Step",
   bloodNearest: "Your Own Blood Is Nearest",
-  deadFurniture: "The Dead Are Furniture",
   sphereHolds: "The Sphere Holds",
-  patientHand: "The Patient Hand",
   neverQuiteThere: "Never Quite There",
   stillPoint: "The Still Point",
   homeInDark: "At Home in the Dark",
@@ -1518,6 +1513,7 @@ CARDRPG.tacticRules = {
   nobodyLies: "Nobody Lies Twice",
   nobodyFalls: "Nobody Falls Beside You",
   pastCaring: "Past Caring",
+  emptyCell: "The Empty Cell",
   secondThought: "No Second Thought",
   theDoor: "The Door",
   theAlley: "The Alley"

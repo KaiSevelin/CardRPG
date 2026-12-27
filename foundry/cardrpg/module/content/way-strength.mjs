@@ -477,7 +477,7 @@ export const STRENGTH_SIGNATURES = [
 ];
 
 /**
- * Way of Strength's Tactics (way-cards 2.5), derived from the deepest title like Shade's.
+ * Way of Strength's Tactics (way-cards 2.5), one for every title held, like Shade's.
  *
  * **Infantry's was renamed.** The document called both its Signature and its Tactic *Shoulder to
  * Shoulder*, so a player would hold a card and carry a standing feature with one name doing two
@@ -491,7 +491,7 @@ export const STRENGTH_TACTICS = {
     /* [RULED 2026-12-31] Said as a stop the engine can make (`holdsTheWay`). */
     "An enemy that begins its move adjacent to you ends that move as soon as it enters another square "
     + "adjacent to you. You do not pin them; you stop them getting past.",
-  "Immovable": "Forced movement never moves you, and you ignore difficult ground.",
+  "Immovable": "Forced movement never moves you.",
   "Ranging": "If you did not Move this turn, your ranged attacks ignore cover.",
   "The Call":
     "At the start of a round, name a square. The first ally to end movement there draws fate with "
@@ -505,8 +505,7 @@ export const STRENGTH_TACTICS = {
     "You may never move away from the nearest enemy -- and while two or more enemies are adjacent "
     + "to you, you cannot be Dazed or Compelled.",
   "The Firing Step":
-    "You may not Strike an adjacent enemy at all -- and your ranged attacks never take the "
-    + "ranged-in-melee penalty.",
+    "Your ranged attacks never take the ranged-in-melee penalty.",
   "The Crowd Wants Blood":
     /* [RULED 2026-12-29] Crisp: an adjacent attacker, and the two reactions that reduce. */
     "Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not.",

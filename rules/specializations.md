@@ -728,6 +728,7 @@ most identity for the least arithmetic. And each is worth a closed door, which i
 > doors. The validator computes both and subtracts them, so *a religion's size is its price* is
 > arithmetic rather than an intention.
 >
+> **[SUPERSEDED 2026-12-31: every title is held, and every title's Tactic with it.]**
 > **One thing the fourth Way broke that the first three never could.** *You only ever have your
 > deepest title's Tactic* ordered three Ways completely, because their titles sit at different
 > depths. Twelve gods are **siblings at one depth**, so a devotee of Valtor and Sessyfyn owns two

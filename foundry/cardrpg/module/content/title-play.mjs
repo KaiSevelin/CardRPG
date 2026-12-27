@@ -55,8 +55,7 @@ export const TITLE_PLAY = [
       + "into it." },
   { title: "Ironclad",
     text: "**A build that wants to be over the limit.** *Nothing Gets Through* counts your armour "
-      + "double while you are Overloaded and *Immovable* ignores forced movement and difficult "
-      + "ground, so a state other characters avoid is your best one. It spends **weight**: "
+      + "double while you are Overloaded and *Immovable* ignores forced movement, so a state other characters avoid is your best one. It spends **weight**: "
       + "Overloaded is Burdened, which is Slowed, and it charges you for the load every round "
       + "it is on your back." },
   { title: "Artillerist",
@@ -82,8 +81,8 @@ export const TITLE_PLAY = [
   { title: "Musketeer",
     text: "**The first shot of the fight.** Your first shot of each fight with a reload weapon "
       + "hits harder, and *The Firing Step* removes the penalty other shooters take with an "
-      + "enemy in their face. It spends **range**, with a hard clause: you may not Strike an "
-      + "adjacent enemy **at all**, so anything that closes has to be walked away from." },
+      + "enemy in their face. It spends **range**: the reload is long, and a musket is only "
+      + "loaded once before the bell." },
   { title: "Street Fighter",
     text: "**Bare hands on purpose.** With both hands empty the Signature Grapples with **no "
       + "save** and *The Alley* forbids the enemy to walk away, which together hold one target "
@@ -105,9 +104,9 @@ export const TITLE_PLAY = [
       + "the opening." },
   { title: "Scout",
     text: "**Information bought with exposure.** Foresee reads what the enemy intends, an extra "
-      + "type while you are furthest forward, and *Furthest Forward* puts you in cover "
-      + "against ranged attacks while you are the one out in front. It spends **being alone**: the moment an "
-      + "ally gets ahead of you, both halves of the build switch off." },
+      + "type while you are furthest forward, and *Furthest Forward* has you act before every "
+      + "enemy in a fight's first round. It spends **being alone**: the moment an ally gets "
+      + "ahead of you, the extra type switches off." },
   { title: "Duellist",
     text: "**One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against "
       + "the enemy you Marked, and *One at a Time* gives you advantage and them disadvantage "
@@ -121,8 +120,7 @@ export const TITLE_PLAY = [
       + "the card leaves your hand for the rest of the fight, so the whole build is one turn." },
   { title: "Cutpurse",
     text: "**Takes things, and keeps them.** *Up the Sleeve* takes an item the target carries "
-      + "when it hits, and *Light Fingers* takes another off an enemy's belt once a fight, so a "
-      + "Cutpurse ends a fight richer than they started. It spends **a slot kept free**: what "
+      + "when it hits, so a Cutpurse ends a fight richer than they started. It spends **a slot kept free**: what "
       + "you lift has to go somewhere, and a hand or a belt that is already full has no room "
       + "for it." },
   { title: "Burglar",
@@ -137,9 +135,8 @@ export const TITLE_PLAY = [
       + "spoils every shot you take." },
   { title: "Trapmaker",
     text: "**Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square "
-      + "that Slows whoever walks into it and deals your Strike value, and *The Ground You "
-      + "Chose* makes every square you have stood in since your turn began difficult for the enemy. It spends **a "
-      + "turn spent early**, which is a turn in which you did nothing to anybody." },
+      + "that Slows whoever walks into it and deals your Strike value, and *Trapcraft* is the "
+      + "skill tag for finding, making safe and lifting a trap. It spends **a turn spent early**, which is a turn in which you did nothing to anybody." },
   { title: "Acrobat",
     text: "**Never where the blow lands.** *Over and Past* moves you through enemy squares, and "
       + "*Never Cornered* steps you aside as a reaction before damage is worked out, once a round, so a blow "
@@ -183,9 +180,7 @@ export const TITLE_PLAY = [
       + "arrives is the GM's answer and not your plan." },
   { title: "Necromancy",
     text: "**A second body, out of a dead one.** *Call the Unquiet* raises a corpse that fights "
-      + "until the fight ends, and *The Dead Are Furniture* makes every body on the floor cover "
-      + "for you and difficult ground for them, so the battlefield improves as it fills. It "
-      + "spends **a bound Taint**, and bound means no cure lifts it." },
+      + "until the fight ends. It spends **a bound Taint**, and bound means no cure lifts it." },
   { title: "Asceticism",
     text: "**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your "
       + "last point of Health while your hand is empty, and *The Still Point* makes a stretch in "
@@ -199,8 +194,7 @@ export const TITLE_PLAY = [
       + "compounding debt**, which doubles every time you use it." },
   { title: "Poison",
     text: "**Slow, and certain.** *Wither* Poisons: damage every turn that armour does not stop, "
-      + "and the target is Dazed while it lasts. *The Patient Hand* gives every enemy you have "
-      + "already put a condition on this fight disadvantage against you. Preparing a dose "
+      + "and the target is Dazed while it lasts. Preparing a dose "
       + "spends **Focus**, so every dose makes the rest of the day's checks harder." },
   { title: "Shadow Magic",
     text: "**Arrives, and cannot be shot.** *Step Through* crosses to any shadowed square you can "
@@ -226,7 +220,7 @@ export const TITLE_PLAY = [
   { title: "Tattoo Magic",
     text: "**Magic you never prepare.** *Graven Strength* makes your Strikes with heavy weapons "
       + "hit harder, permanently and without a slot being renewed, and *Nothing to Prepare* "
-      + "lets you Cast with both hands full and through Silenced. It spends **a secret**, and "
+      + "lets you Cast through Silenced. It spends **a secret**, and "
       + "the slot is gone for good: nothing on your skin can be changed once it is there." },
   { title: "Divination",
     text: "**Knows what is coming.** *The Reading* looks down somebody else's deck and *Already "
@@ -237,7 +231,7 @@ export const TITLE_PLAY = [
   { title: "The Eternal God",
     text: "**A promise to an ally.** *The Clean Hand* can soften a failed check or protect an "
       + "attack. A Fate Miss still fails a check. *No Shelter for the Guilty* denies every "
-      + "enemy cover against your ranged attacks and Casts. It spends **deck size**, and the gift is never "
+      + "enemy cover against your Casts. It spends **deck size**, and the gift is never "
       + "yours: this is a title that decides which of your party's rolls is the important one." },
   { title: "The Eternal Spirit",
     text: "**Healing with no range on it.** The Mend reaction answers a blow as it lands, and "
@@ -288,8 +282,8 @@ export const TITLE_PLAY = [
       + "is." },
   { title: "The Purple",
     text: "**Rot, and you taste it first.** *The First Taste* puts Tainting into one adjacent "
-      + "enemy's own deck, and *The Cup Passes* Dazes an enemy that ends its own movement "
-      + "beside you. It spends **Taint**: Body Taint into you on the first miracle of every "
+      + "enemy's own deck, and *The Cup Passes* takes the Taint meant for an ally beside you. It "
+      + "spends **Taint**: Body Taint into you on the first miracle of every "
       + "fight, and enough of it shows as Signs of Corruption." },
   { title: "The Yellow",
     text: "**A lie, maintained.** *The Rumour* names something untrue before the fight and one "
@@ -309,9 +303,9 @@ export const TITLE_PLAY = [
       + "not defend itself: every point of this title lands on the person next to you." },
   { title: "Anchorite",
     text: "**Stillness as a resource.** *The Long Silence* gets items Ready and sheds a condition "
-      + "on the same card, but only if you did not move, and *The Empty Cell* makes you immune "
-      + "to Burdened, Overloaded and anything that takes a card from your decks against your "
-      + "will. It spends **approach cards**, and the Signature is worth nothing on a turn you "
+      + "on the same card, but only if you did not move, and *The Empty Cell* keeps Heckled "
+      + "and Compelled off you and makes every Fear, Doubt, Rage, Compulsion or Confusion dealt "
+      + "you a card smaller. It spends **approach cards**, and the Signature is worth nothing on a turn you "
       + "had to walk." },
   { title: "Flagellant",
     text: "**Pays first, strikes harder.** *The Scourge* makes you Burn before the blow lands and "

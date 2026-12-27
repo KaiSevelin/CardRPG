@@ -840,8 +840,8 @@ through, and the GM fills it by casting at them.
 >
 > **A god's Obedience is on the node, not on the card**, because it applies to everything that god
 > ever grants &mdash; and it is derived rather than granted, which makes it a Tactic's opposite
-> number: you have exactly **one** Tactic, your deepest title's, and **every** god's Obedience. A
-> devotee of two of The Five pays both.
+> number: you hold **every** title's Tactic and **every** god's Obedience. A devotee of two of The
+> Five pays both.
 >
 > **The four lone gods' gifts sit beside their obediences**, as the two halves of one bargain. Three
 > of the four are prose the table applies; **Vax's is not** &mdash; *his miracles need no free hand*
@@ -915,8 +915,8 @@ that reads a turn in which you did not move** &mdash; the engine has `charging`,
 opposite.
 
 **A priest pays both vows.** An order carries an **Obedience** like a god's, and obediences
-accumulate where Tactics do not (§2.5): your Tactic becomes the order's, because it is your deepest
-title's, and your god's Obedience still stands beside the order's rule.
+accumulate as Tactics do (§2.5): the order's Tactic joins your god's title's, and your god's
+Obedience still stands beside the order's rule.
 
 | Order | Takes | Its rule |
 |---|---|---|
@@ -962,11 +962,12 @@ title's, and your god's Obedience still stands beside the order's rule.
 
 ### 2.5 Tactics — how each specialization fights  **[DRAFT]**
 
-> **[BUILT 2026-11-01, RULED 2026-12-27] A Tactic is derived from your deepest title and kept as a
-> feature slate.** *You only ever have your deepest title's*: granting one per title would
-> accumulate them. So the Tactic is computed beside the title, and its feature slate is kept by
-> that title: when a deeper title arrives, its Tactic's slate replaces the old one. A Cutpurse
-> who crossed to Acrobat holds both titles' nodes and exactly one Tactic slate — *Never Cornered*.
+> **[BUILT 2026-11-01, RULED 2026-12-27, RULED AGAIN 2026-12-31] Every title's Tactic is a
+> feature slate, kept by that title.** A specialization node is a node like any other: what it
+> gives, you keep. So a character holds **every** title it has earned and **every** one of their
+> Tactics, each a slate kept by its own title's node. A Cutpurse who crossed to Acrobat holds
+> *Never Where You Looked* and *Never Cornered* both. The old rule (only the deepest title's) is gone: it
+> fought the group rule, which already says what may and may not stack.
 
 A Signature says what a node lets you *do*. A **tactic** says how it makes you *stand*.
 
@@ -997,11 +998,14 @@ with almost nothing written about it.
 > rather than the rule. It now hooks that threshold instead, which is a better fit for the node
 > anyway: a Gladiator answers everything, and pays for it in cards.
 
-#### The three rules that stop 48 of these being power creep
+#### The rules that stop these being power creep
 
-**1. One tactic per character — the deepest title you own.** An Assassin does not also fight like a
-Thief; the tactic is **replaced**, not accumulated ([leveling.md](leveling.md) §5). So however deep
-the graph runs, a character has exactly one, and each can therefore be strong.
+**1. Tactics accumulate, like every other feature.** **[RULED 2026-12-31]** An Assassin fights like
+the Thief it was as well ([leveling.md](leveling.md) §5). What keeps two from adding up is rules 2
+and 3: a tactic grants a position, not a number, and advantage does not stack. Two tactics that
+reward the same place to stand give one advantage; two that reward different places give a choice
+of where to stand. A downside a title carries (*Forward Only*, *The Drum Does Not Stop*, the
+Musketeer's) stays as well: it was the price of the title, and keeping the title keeps the price.
 
 **2. A tactic names a position or a behaviour, never a number.** It may grant **advantage**, **remove
 a penalty**, **add a reaction**, or **restrict movement** — it may never add +N to anything. Advantage
@@ -1009,6 +1013,14 @@ does not stack, which caps it for free; a flat bonus would not be capped at all.
 
 **3. A tactic must fail the swap test.** Offer it to a sibling node: if it would work there, it is not
 a tactic, it is a house rule with a name on it ([leveling.md](leveling.md) §5a.2).
+
+**4. No tactic sits wholly inside another.** **[RULED 2026-12-31]** Titles accumulate, so a second
+title must always add something. Two tactics may share an effect only when it fires in different
+situations; a tactic whose every effect another already gives, as often or more, is a dead
+purchase. The validator holds a table of every tactic's effects and when each fires, and fails on
+any tactic another contains. It found two: the Half-mage's *One Hand Free* inside Tattoo Magic's
+*Nothing to Prepare* (Tattoo Magic keeps Silenced only), and the Artillerist's *Ranging* inside *No
+Shelter for the Guilty* (the Eternal God's priest sees through cover with Casts only).
 
 > **This is also the answer to a question §11 raises.** That section recommends **no flanking bonus**,
 > because positioning already swings more than three damage rungs. A tactic looks like the opposite —
@@ -1019,17 +1031,16 @@ a tactic, it is a house rule with a name on it ([leveling.md](leveling.md) §5a.
 
 #### What the engine enforces  **[2026-11-16]**
 
-A Tactic is **derived and printed**, and for most of this list that is the whole of it. `tacticOf`
-reads your deepest title and puts the name and the text on the character sheet and in the level-up
-pane, and **nothing in the engine reads `system.tactic`** — not the resolver, not the tray, not
-combat. For a rule about where people stand that is the right default: the ones below name advantage,
+A Tactic is **derived and printed**, and for most of this list that is the whole of it. `tacticsOf`
+reads every title you hold and puts each name and text on the character sheet and in the level-up
+pane, and the engine reads them only by name (`system.heldTactics`) where a rule needs it. For a rule about where people stand that is the right default: the ones below name advantage,
 cover and adjacency, which the engine already scores, so a table applying them is applying
 arithmetic the engine knows.
 
 > **[2026-12-12] Four now, and each goes with its tactic.** *Immovable* and *Through the Window*
 > joined the two below once forced movement and difficult ground existed. All four are
-> `tacticGrants` on the title's node, read off the **deepest** title only, so a deeper title that
-> replaces the tactic takes its rule away too. **[2026-12-27]** *The Firing Step* and *The Empty Cell* joined them
+> `tacticGrants` on the title's node, read off **every** title held, so each title's rules come
+> and go with its own Tactic. **[2026-12-27]** *The Firing Step* and *The Empty Cell* joined them
 > (below).
 >
 > **[BUILT 2026-12-30, WIDENED 2026-12-31] Most Tactics are the engine's now, by name.** A title's
@@ -1039,9 +1050,22 @@ arithmetic the engine knows.
 > whose reactions are silenced, a Strike nobody may answer, a target nobody may single out, a walk
 > cut short or refused (*The Door*, *The Alley*), and ground for one side only. *No Second Thought*
 > is said in chat when a Strike drops an enemy, and the player takes the step. What stays the
-> table's is a choice a person makes: *Light Fingers*, *Never Cornered*, *The Call*, *Never Leave
+> table's is a choice a person makes: *Never Cornered*, *The Call*, *Never Leave
 > Them*, *The House Helps*, *Already Seen* and *The Tide Comes In*, and the half of *Through the
 > Window* that is about obstacles.
+>
+> **[RULED 2026-12-31] A title may have no Tactic.** A Tactic is a feature, and a title has one
+> only where the specialization would naturally fight that way. The Cutpurse (whose Signature
+> already steals), Necromancy (corpses are not to be the battlefield's furniture), Poison (a
+> poisoner is not in the fight) and the Trapmaker (a trail behind you was a fugitive's) hold none.
+> The Trapmaker has the skill tag **Trapcraft** instead: finding, making safe and lifting a trap.
+> Three were cut back to the half that fits: *Immovable* lost the difficult ground (armour does
+> not wade mud), *The Firing Step* lost the ban on Striking an adjacent enemy, and *Furthest
+> Forward* is now the Scout acting before every enemy in a fight's first round (the drawn order
+> comes back in the second; `firstRoundOrder`). *The Cup Passes* takes the Taint meant for an
+> ally beside the priest, always, so nobody stops to choose. *The Empty Cell* is a strong mind
+> rather than a still body: Heckled and Compelled never take the Anchorite, and every dose of
+> Fear, Doubt, Rage, Compulsion or Confusion another figure deals them is one card smaller.
 >
 > **[RULED 2026-12-31] Sides are the token's.** A character is always the party's; an npc is the
 > party's when its token is Friendly, nobody's when Neutral, and the opposition's when Hostile or
@@ -1109,12 +1133,12 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | **Executioner** | **No Second Thought** | When an enemy drops to 0 Health from your Strike, Move 1 at once. |
 | **Gladiator** | **The Crowd Wants Blood** | Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. |
 | **Guardian** | **The Door** | An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop them getting past. |
-| **Ironclad** | **Immovable** | Forced movement never moves you, and you ignore difficult ground. |
+| **Ironclad** | **Immovable** | Forced movement never moves you. |
 | **Artillerist** | **Ranging** | If you did not Move this turn, your ranged attacks ignore cover. |
 | **Tactician** | **The Call** | At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. |
 | **Knight** | **The Charge** | If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. |
 | **Berserker** | **Forward Only** | You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. |
-| **Musketeer** | **The Firing Step** | You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. |
+| **Musketeer** | **The Firing Step** | Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | **The Alley** | While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
 | **Bodyguard** | **Never Leave Them** | When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move. |
 
@@ -1127,13 +1151,11 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | Node | Tactic | |
 |---|---|---|
 | **Thief** | **Never Where You Looked** | When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. |
-| **Scout** | **Furthest Forward** | While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks. |
+| **Scout** | **Furthest Forward** | In a fight's first round you act before every enemy. |
 | **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
 | **Assassin** | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. |
-| **Cutpurse** | **Light Fingers** | The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. |
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
-| **Trapmaker** | **The Ground You Chose** | Every square you have occupied since your last turn began is difficult ground for your enemies. |
 | **Acrobat** | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
 | **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. |
@@ -1160,15 +1182,13 @@ sight, and their own Blast. Every tactic here is about that.
 | **Blood Magic** | **Your Own Blood Is Nearest** | You never take disadvantage for casting with an enemy adjacent. |
 | **Elemental Magic** | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | **Something Is Always Listening** | An enemy within 6 of you is never Invisible to you. |
-| **Necromancy** | **The Dead Are Furniture** | While a corpse lies adjacent to you, you are in cover against ranged attacks, and corpses are difficult ground for your enemies. |
 | **Asceticism** | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. |
 | **Demonology** | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. |
-| **Poison** | **The Patient Hand** | An enemy you have put a condition on this fight has disadvantage against you. |
 | **Shadow Magic** | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
 | **Ward Magic** | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. |
 | **Household Magic** | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. |
 | **Glamour** | **Never Quite There** | Ranged attacks against you from more than 3 squares always have disadvantage. |
-| **Tattoo Magic** | **Nothing to Prepare** | You may Cast with both hands full, and Silenced does not stop you -- your spells are on your skin, not in your mouth. |
+| **Tattoo Magic** | **Nothing to Prepare** | Silenced does not stop you -- your spells are on your skin, not in your mouth. |
 | **Divination** | **Already Seen** | You are never surprised, and at the start of any round you may swap your place in the initiative order with a willing ally's. |
 
 <!-- /generated: tactics-mind -->
@@ -1186,7 +1206,7 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 
 | Node | Tactic | |
 |---|---|---|
-| **The Eternal God** | **No Shelter for the Guilty** | Enemies get no cover against your ranged attacks and Casts. |
+| **The Eternal God** | **No Shelter for the Guilty** | Enemies get no cover against your Casts. |
 | **The Eternal Spirit** | **Where the Air Goes** | An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
 | **Vax** | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. |
 | **The First** | **What Is Left** | At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
@@ -1196,7 +1216,7 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 | **Vulpet** | **Alone and Unafraid** | While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | **Roots** | A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. |
 | **The Grey** | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. |
-| **The Purple** | **The Cup Passes** | An enemy that ends its own movement adjacent to you is Dazed until the end of its turn. |
+| **The Purple** | **The Cup Passes** | Taint another figure would put on an ally adjacent to you comes to you instead. |
 | **The Yellow** | **Nobody Knows Where You Are** | Ranged attacks and Casts against you have disadvantage if you have moved since the round began. |
 
 <!-- /generated: tactics-faith -->
@@ -1210,7 +1230,7 @@ same bargain one layer down.
 |---|---|---|
 | **Inquisitor** | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. |
 | **Shieldsworn** | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally. |
-| **Anchorite** | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you gave. |
+| **Anchorite** | **The Empty Cell** | You cannot be Heckled or Compelled, and every dose of Fear, Doubt, Rage, Compulsion or Confusion another figure deals you is one card smaller. |
 | **Flagellant** | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. |
 
 <!-- /generated: tactics-orders -->
@@ -1227,8 +1247,9 @@ decision, which is the god of the rumour doing on the battlefield exactly what s
 - **Three lean on terrain the simulator does not model**: *The Ground You Chose*, *At Home in the Dark*
   and *Roots*. The rules for difficult ground, shadow and high ground are new (§11) and the map in
   [../sim/](../sim/) is still open ground.
-- **[RULED 2026-12-12]** A character may **not** keep an earlier tactic, by a node or by a choice:
-  the deeper title replaces, as rule 1 says. Each tactic names the right place to stand, several
+- **[RULED 2026-12-12, OVERTURNED 2026-12-31]** A character used to lose an earlier tactic when a
+  deeper title arrived. **It keeps it now**, as rule 1 says; what follows is the history.
+  ~~The deeper title replaces.~~ Each tactic names the right place to stand, several
   pull opposite ways (*The Still Point* against *The Charge*), and each is written strong on the
   understanding that nobody holds two. **The engine now agrees.** The four tactics it enforces
   (*Immovable*, *Through the Window*, *One Hand Free*, *Nothing to Prepare*) used to set their rule

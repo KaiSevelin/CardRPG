@@ -8,14 +8,15 @@
  * shove does not move anybody, a condition is kept off. Every reason names its Tactic, so chat says
  * why.
  *
- * **One Tactic per character, and these read the character's own list.** `system.tacticRules` is
- * the deepest title's `tacticGrants.rules` (graph.mjs), so a deeper title that replaces a Tactic
- * takes its rule with it. What two figures' Tactics do to each other is settled by the caller's
- * order: every advantage is gathered before *The Running Commentary* takes it away, and cover a
- * Tactic gives is cover a Tactic that ignores cover goes through.
+ * **Every title's Tactic, and these read the character's own list.** `system.tacticRules` is every
+ * held title's `tacticGrants.rules` (graph.mjs; ruled 2026-12-31): a title keeps its Tactic as any
+ * node keeps its grants. Two that do the same thing do it once, since none of them is a number.
+ * What Tactics do to each other is settled by the caller's order: every advantage is gathered
+ * before *The Running Commentary* takes it away, and cover a Tactic gives is cover a Tactic that
+ * ignores cover goes through.
  *
- * Pure questions, no writes, except for the two records a Tactic keeps of the fight: who has
- * already attacked the Fagar priest, and who the poisoner has put a condition on.
+ * Pure questions, no writes, except for the one record a Tactic keeps of the fight: who has
+ * already attacked the Fagar priest.
  */
 import { opposed, allied } from "./sides.mjs";
 import { CARDRPG } from "./config.mjs";
@@ -73,7 +74,6 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
   if (!actor) return out;
   const say = key => ruleName(key);
   const enemy = target && opposed(target, actor);
-  const reaching = ranged || area || cast;
 
   if (target && enemy) {
     /* The attacker's own. */
@@ -91,15 +91,12 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
       out.advantage.push(`${say("pastCaring")}: at half Health or less`);
     }
     if (hasRule(actor, "ranging") && ranged && !movedThisTurn(actor)) out.ignoresCover = say("ranging");
-    if (hasRule(actor, "noShelter") && reaching) out.ignoresCover = say("noShelter");
+    if (hasRule(actor, "noShelter") && cast) out.ignoresCover = say("noShelter");
 
     /* The target's. */
     if (hasRule(target, "oneAtATime")) {
       const close = adjacentEnemies(target);
       if (close.length === 1 && close[0] === actor) out.disadvantage.push(`${say("oneAtATime")}: the only enemy beside ${target.name}`);
-    }
-    if (hasRule(target, "patientHand") && poisonedBy(target).includes(actor.id)) {
-      out.disadvantage.push(`${say("patientHand")}: ${target.name} put a condition on you this fight`);
     }
     if (hasRule(target, "neverQuiteThere") && ranged && (away(actor, target) ?? 0) > 3) {
       out.disadvantage.push(`${say("neverQuiteThere")}: a ranged attack from more than 3 squares`);
@@ -121,9 +118,6 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
       out.disadvantage.push(`${say("nobodyKnows")}: ${target.name} has Moved this round`);
     }
     if (ranged || area) {
-      if (hasRule(target, "furthestForward") && furthestForward(target)) out.cover = say("furthestForward");
-      /* [RULED 2026-12-31] The Dead Are Furniture: a corpse beside the necromancer is cover. */
-      if (hasRule(target, "deadFurniture") && corpseBeside(target)) out.cover = say("deadFurniture");
       const vax = vaxLine(target);
       if (vax) out.cover = say("lineOfVax");
     }
@@ -171,24 +165,6 @@ export function saveTactics(actor) {
   return out;
 }
 
-/** Whether a fallen figure lies beside this one. */
-function corpseBeside(who) {
-  return figures().some(o => o !== who && o.id !== who.id && !living(o) && (away(who, o) ?? 2) <= 1);
-}
-
-/** Whether no ally of the Scout's stands nearer the Scout's nearest enemy than the Scout does. */
-function furthestForward(scout) {
-  const foes = enemiesOf(scout);
-  if (!foes.length) return false;
-  let nearest = null, gap = Infinity;
-  for (const foe of foes) {
-    const d = away(scout, foe);
-    if (d !== null && d < gap) { gap = d; nearest = foe; }
-  }
-  if (!nearest) return false;
-  return !alliesOf(scout).some(ally => { const d = away(ally, nearest); return d !== null && d < gap; });
-}
-
 /** The Vax figure whose line holds this one, or null: Vax with two or more allies beside them. */
 function vaxLine(who) {
   const holds = vax => hasRule(vax, "lineOfVax") && living(vax) && adjacentAllies(vax).length >= 2;
@@ -207,19 +183,15 @@ export async function noteAttacked(actor, targets = []) {
   }
 }
 
-/** The ids a poisoner has put a condition on this fight. */
-function poisonedBy(poisoner) {
-  const record = poisoner?.getFlag?.("cardrpg", "patientHand");
-  return record?.fight === fightId() ? record.ids ?? [] : [];
-}
-
-/** A condition has landed: the Patient Hand remembers whom it landed on. */
-export async function notePoisoned(actor, target) {
-  const fight = fightId();
-  if (!fight || !hasRule(actor, "patientHand") || !target || !opposed(target, actor)) return;
-  const ids = poisonedBy(actor);
-  if (ids.includes(target.id)) return;
-  await actor.setFlag("cardrpg", "patientHand", { fight, ids: [...ids, target.id] });
+/**
+ * **The Empty Cell**  **[RULED 2026-12-31]**: a dose of an intruder that works on the mind, dealt by
+ * somebody else, is one card smaller. The Anchorite's own prices are theirs to pay.
+ */
+const MIND_INTRUDERS = ["fear", "doubt", "rage", "compulsion", "confusion"];
+export function steadyMind(target, dealer, kind) {
+  if (!hasRule(target, "emptyCell") || !MIND_INTRUDERS.includes(kind)) return 0;
+  if (dealer && (dealer === target || dealer.id === target.id)) return 0;
+  return 1;
 }
 
 /** Whether a Cast with an enemy adjacent is spared its disadvantage (Blood Magic). */
@@ -232,9 +204,6 @@ export const castsInMelee = actor => hasRule(actor, "bloodNearest");
 /** Why this figure cannot single out that one at all, or "". */
 export function cannotTarget(actor, target, { verb = "" } = {}) {
   if (!actor || !target || !opposed(target, actor)) return "";
-  if (verb === "strike" && hasRule(actor, "noCloseStrike") && (away(actor, target) ?? 2) <= 1) {
-    return `${ruleName("noCloseStrike")}: ${actor.name} may not Strike an adjacent enemy.`;
-  }
   if (hasRule(target, "homeInDark") && (away(actor, target) ?? 0) > 2
       && groundFor(target).effects.has("shadowed")) {
     return `${ruleName("homeInDark")}: ${target.name} stands in the dark, and nobody more than 2 squares off can target them.`;
@@ -342,12 +311,37 @@ export function bindsOwnRemoval(actor, target, condition) {
 }
 
 /*
- * ---- The board: who ends beside whom, and where the Trapmaker has walked ----
+ * ---- Who takes what, and who goes first ----
  */
 
-/** The Purple priests a mover has just ended its own move beside. */
-export function cupsPassed(mover, square) {
-  return enemiesOf(mover).filter(o => hasRule(o, "cupPasses") && (away(square, o) ?? 2) <= 1);
+/**
+ * **The Cup Passes**  **[RULED 2026-12-31]**: Taint another figure would put on an ally adjacent to
+ * a priest of the Purple goes to the priest instead. Always, with no choice to make, so the fight
+ * does not wait on one. A price somebody pays themselves (`dealer` is the target) is theirs, and a
+ * priest does not drink from their own cup when they are the one pouring it.
+ */
+export function cupBearer(target, dealer) {
+  if (!target || !dealer || dealer === target || dealer.id === target.id) return null;
+  if (hasRule(target, "cupPasses")) return null;
+  return adjacentAllies(target).find(o => hasRule(o, "cupPasses") && o !== dealer && o.id !== dealer.id) ?? null;
+}
+
+/**
+ * **Furthest Forward**  **[RULED 2026-12-31]**: in a fight's first round a Scout acts before every
+ * enemy. `order` is the drawn initiative order, best first; `leads(entry)` says who holds the rule
+ * and `opposes(a, b)` whether two entries are on opposite sides. Each Scout keeps their drawn place
+ * if it is already ahead of every enemy, and otherwise moves to just before the first enemy, so the
+ * Scout's allies keep the order they drew. Pure, so it is asked without a board.
+ */
+export function firstRoundOrder(order, { leads, opposes }) {
+  const out = [...order];
+  for (const scout of order.filter(leads)) {
+    const at = out.indexOf(scout);
+    out.splice(at, 1);
+    const foe = out.findIndex(other => opposes(other, scout));
+    out.splice(foe !== -1 && foe < at ? foe : at, 0, scout);
+  }
+  return out;
 }
 
 /**

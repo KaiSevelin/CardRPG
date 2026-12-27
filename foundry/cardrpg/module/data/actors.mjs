@@ -12,7 +12,7 @@ import { available } from "../decks.mjs";
 import { isMounted, mountOf } from "../mount-link.mjs";
 import { draughtsOn, draughtSum } from "../draughts.mjs";
 import {
-  ownedIds, grantsOf, levelOf, titleOf, tacticOf, waysOf, frontier, elementOf,
+  ownedIds, grantsOf, levelOf, titleOf, tacticsOf, waysOf, frontier, elementOf,
   refusedTagsOf
 } from "../graph.mjs";
 /* The one place the grant sum lives, in a module with no Foundry global so the validator can ask
@@ -628,10 +628,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     for (const k of Object.keys(grants)) grants[k] += fromNodes[k] ?? 0;
 
     this.level = levelOf(owned);
+    /* [RULED 2026-12-31] Every title held, and every one's Tactic: a specialization node is a node
+     * like any other. The slates are kept on the sheet by `syncProjectedSlates` (ruled 2026-12-27). */
     this.title = titleOf(owned);
-    /* One Tactic, the deepest title's -- way-cards 2.5 says you only ever have that one. Its slate,
-     * and every Obedience's, is kept on the sheet by `syncProjectedSlates` (ruled 2026-12-27). */
-    this.tactic = tacticOf(owned);
+    this.heldTactics = tacticsOf(owned);
     this.waysOwned = waysOf(owned);
     this.frontier = frontier(owned);
     /* Trainings and know-how are additive rather than overwritten: a background gives some and the
@@ -865,9 +865,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     for (const d of draughtsOn(this.parent)) {
       for (const key of d.immune ?? []) if (!this.immunities.has(key)) this.immunities.set(key, "draught:" + d.name);
     }
-    /* And what a Tactic keeps off you (The Empty Cell): the keeper is the Tactic's name. */
+    /* And what a Tactic keeps off you (The Empty Cell's Heckled and Compelled): the keeper is the Tactic that names it. */
     for (const key of fromNodes.immune ?? []) {
-      if (!this.immunities.has(key)) this.immunities.set(key, "tactic:" + (this.tactic?.name ?? "a Tactic"));
+      const keeper = this.heldTactics.find(t => t.immune.includes(key));
+      if (!this.immunities.has(key)) this.immunities.set(key, "tactic:" + (keeper?.name ?? "a Tactic"));
     }
     /* [RULED 2026-12-27] And what a feature keeps off you (*The Whole Skin*), what a prepared
      * spell keeps off you while its state holds (*Nothing to Carry*, both hands empty), and what
@@ -899,7 +900,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.carry.value = gear + Math.floor(this.cash.gold / d.goldPerKilo);
     this.encumbrance = CharacterData.encumbranceTier(this.carry.value, this.carry.max);
     /* [RULED 2026-12-27] An immunity to a load state is an immunity to what it costs: the Mantle of
-     * the Unburdened and The Empty Cell. Never Overloaded, whatever you carry, is never past
+     * the Unburdened. Never Overloaded, whatever you carry, is never past
      * Burdened -- and never Burdened as well is unburdened. */
     if (["overloaded", "immobile"].includes(this.encumbrance) && this.exemptFrom.has("overloaded")) {
       this.encumbrance = "burdened";

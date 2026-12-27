@@ -2730,8 +2730,8 @@ export const FRAME = {
   "features/vows": "A vow a priest lives under, on their sheet for as long as they keep it. **Draw "
     + "what the vow costs or gives, never the god and never the priest**: one object, one place or "
     + "one mark, lit from outside the frame. No deity, no halo, no face.",
-  "features/tactics": "How a title stands in a fight, on the sheet for as long as it is the "
-    + "deepest title held. **Draw the stance in one moment** -- the footing, the guard, the "
+  "features/tactics": "How a title stands in a fight, on the sheet for as long as its title "
+    + "is held. **Draw the stance in one moment** -- the footing, the guard, the "
     + "choice being made -- rather than a blow landing or a portrait posing as the title.",
   items: "An object, drawn as a plate from a catalogue of things: one item, one light, no hand.",
   "items/npc": "A monster's kit -- cruder than a player's, made or scavenged rather than bought.",

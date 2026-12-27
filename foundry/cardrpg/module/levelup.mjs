@@ -942,8 +942,7 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       if (node.tactic) {
         /* The text as well as the name, because a Tactic is the half of a major node that changes
-         * where you stand -- and you only keep the deepest one, so a player comparing two titles
-         * is comparing the tactics as much as the Signatures. */
+         * where you stand, and you keep it with the title (ruled 2026-12-31). */
         const text = ALL_TACTICS[node.tactic] ?? "";
         rows.push(`<p><em>${game.i18n.localize("CARDRPG.Level.Tactic")}:</em>
           ${esc(node.tactic)}${text ? ` \u2014 ${esc(text)}` : ""}</p>`);

@@ -548,42 +548,41 @@ export function levelOf(owned) {
   return [...owned].filter(id => id !== ROOT && !GRAPH.get(id)?.free).length;
 }
 
-/** Your title is the deepest specialization node you own (§5). */
-export function titleOf(owned) {
-  return deepestTitled(owned)?.title ?? null;
-}
-
 /**
- * The deepest titled node owned, and **the tie-break is the interesting part.**
+ * **Every title you hold, in the order you took them.**  **[RULED 2026-12-31]**
  *
- * Three Ways never produced a tie: their titles sit at different depths, so *the deepest title you
- * own* ordered them completely. Way of Faith is wide -- twelve gods are siblings at one depth -- so
- * a devotee of Valtor and Sessyfyn owns two titles that are exactly as deep as each other, and the
- * rule said nothing at all about that case.
- *
- * It is settled by **the order the nodes were taken**, which costs nothing because `system.nodes`
- * is an array and an array remembers: the ids are in acquisition order, so the set this iterates is
- * a character's history. The comparison is strictly greater-than, so an exact tie keeps the
- * EARLIER node -- **your first vow is the one that names you**, and the second god of a pantheon
- * adds miracles without changing how you stand. That also makes it stable: a priest who swears
- * again does not silently re-style themselves.
+ * A specialization node is a node like any other: what it grants, it grants for good, and that
+ * includes the name. So a character is every title they have taken -- a Cutpurse who went on to
+ * Acrobat is both -- and the order is `system.nodes`', which is the order they were taken in. This
+ * used to be the *deepest* title alone, with a tie-break for the gods of one depth; there is no
+ * longer anything to break a tie between.
  */
-function deepestTitled(owned) {
-  let best = null;
-  for (const id of owned) {
+export function titlesOf(owned) {
+  const out = [];
+  for (const id of owned ?? []) {
     const node = GRAPH.get(id);
-    if (!node?.title) continue;
-    if (!best || (DEPTH.get(id) ?? 0) > (DEPTH.get(best.id) ?? 0)) best = node;
+    if (node?.title && !out.includes(node.title)) out.push(node.title);
   }
-  return best;
+  return out;
+}
+
+/** The titles as one line for a header, or null for somebody who has none yet. */
+export function titleOf(owned) {
+  return titlesOf(owned).join(" \u00b7 ") || null;
+}
+
+/** Every titled node owned, in the order taken: each one's Tactic is the character's. */
+function titledNodes(owned) {
+  return [...(owned ?? [])].map(id => GRAPH.get(id)).filter(node => node?.title);
 }
 
 /**
- * Your Tactic: the one your deepest title carries, and only that one.
+ * **Your Tactics: one from every title you hold.**  **[RULED 2026-12-31]**
  *
- * way-cards 2.5 says *you only ever have your deepest title's*, so this is derived beside the title.
- * Its slate is kept rather than granted (`projectedSlatesOf`): a deeper title takes the old one
- * back as it puts its own down, so a Cutpurse-Gambler holds one Tactic and not both.
+ * A Tactic is the title's own feature and stays with the title, the way every node's grants stay:
+ * nothing replaces it and nothing takes it back. Two Tactics that do the same thing do it once,
+ * because none of them is a number (way-cards 2.5, rule 2) -- the group concept caps what adds, and
+ * nothing here adds. Each slate is kept on the sheet by `projectedSlatesOf`.
  */
 /**
  * **The element this character is sworn to**, or "" -- the `creed` of the one `element` node they
@@ -611,12 +610,10 @@ export function refusedTagsOf(owned) {
   return out;
 }
 
-export function tacticOf(owned) {
-  /* The same node `titleOf` picked, by the same tie-break: a title and its Tactic are one choice. */
-  const best = deepestTitled(owned);
-  return best?.tactic
-    ? { name: best.tactic, text: ALL_TACTICS[best.tactic] ?? "", from: best.title }
-    : null;
+export function tacticsOf(owned) {
+  return titledNodes(owned).filter(node => node.tactic)
+    .map(node => ({ name: node.tactic, text: ALL_TACTICS[node.tactic] ?? "", from: node.title,
+      immune: [...(node.tacticGrants?.immune ?? [])] }));
 }
 
 export const SLATES = byName(SIGNATURES);
@@ -748,17 +745,14 @@ export function grantsOf(owned) {
     }
   }
   /*
-   * **A Tactic's rule is the deepest title's, like the Tactic.**  **[RULED 2026-12-12]**
+   * **Every title's Tactic rule, as every node's grants are.**  **[RULED 2026-12-31]**
    *
-   * way-cards 2.5: *one tactic per character, the deepest title you own; it is replaced, not
-   * accumulated.* Four Tactics set a rule aside that the engine has, and those four were granted on
-   * the title's node -- and a node is owned for good. So an Ironclad who went on to Berserker kept
-   * *Immovable* under a sheet that said *Forward Only*, and a Burglar who became a Trapmaker still
-   * walked through difficult ground. The keys are `tacticGrants` now, read off the one node
-   * `tacticOf` reads, so the rule goes when the Tactic does. A god's gift (Vax's club) is not a
-   * Tactic and stays a grant.
+   * The rules a Tactic plays are `tacticGrants` on the title's node. They were read off the deepest
+   * title alone (ruled 2026-12-12), so a deeper title took the old Tactic's rule away with it. A
+   * specialization node is a node like any other now, so each title you hold keeps its rule: an
+   * Ironclad who went on to Berserker is Immovable and Forward Only both.
    */
-  setAside(out, deepestTitled(owned)?.tacticGrants ?? {});
+  for (const node of titledNodes(owned)) setAside(out, node.tacticGrants ?? {});
   return out;
 }
 
@@ -789,11 +783,9 @@ function setAside(out, g) {
 /**
  * The standing terms a character lives under: one per god sworn to.
  *
- * **An Obedience is a Tactic's opposite number and the difference is the point.** A Tactic is your
- * *deepest* title's and you have exactly one (way-cards 2.5); an Obedience is **every** god's, and
- * a devotee of two of The Five pays both. So this returns a list where `tacticOf` returns one --
- * and both are derived from the owned nodes, which is what lets `projectedSlatesOf` keep their
- * slates in step with them.
+ * **Every god's, as every title's Tactic is** (ruled 2026-12-31): a devotee of two of The Five pays
+ * both, as they hold both Tactics. Both are derived from the owned nodes, which is what lets
+ * `projectedSlatesOf` keep their slates in step with them.
  *
  * `gift` is there only for the four gods who are alone in their religion. A religion of one must be
  * worth it (specializations.md), so each lone god bends a rule the other eleven obey, and the gift
@@ -836,10 +828,10 @@ export function projectedSlatesOf(owned) {
         rule: node.giftRule ?? "" });
     }
   }
-  const best = deepestTitled(owned ?? []);
-  if (best?.tactic) {
-    out.push({ key: `${best.id}:tactic`, name: best.tactic, text: ALL_TACTICS[best.tactic] ?? "",
-      rule: "" });
+  /* [RULED 2026-12-31] One Tactic slate for every title held, each kept by its own title's node. */
+  for (const node of titledNodes(owned)) {
+    if (!node.tactic) continue;
+    out.push({ key: `${node.id}:tactic`, name: node.tactic, text: ALL_TACTICS[node.tactic] ?? "", rule: "" });
   }
   return out;
 }

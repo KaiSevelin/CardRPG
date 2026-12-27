@@ -1,6 +1,6 @@
 # Art list
 
-**1021 pieces**, of which **1021** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1017 pieces**, of which **1017** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1010 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1006 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -1024,9 +1024,9 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 ## Tactics
 
-**The deepest title's Tactic is a slate on the sheet** (ruled 2026-12-27), replaced when a deeper title arrives. How a title stands in a fight, drawn as one moment.
+**Every title's Tactic is a slate on the sheet** (ruled 2026-12-27, 2026-12-31), kept with its title. How a title stands in a fight, drawn as one moment.
 
-**54 pieces**, 54 wired up. Suggested path: `cardrpg/art/features/tactics/`
+**50 pieces**, 50 wired up. Suggested path: `cardrpg/art/features/tactics/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1036,21 +1036,20 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground and never sets off a reaction. · The Tactic of The Grey. A grey-robed priest gli... | `features/tactics/close-enough-to-touch.webp` |
 | ✓ | **Forward Only** | You may never move away from the nearest enemy -- and while two or more enemies are adjacent to you, you cannot be Dazed or Compelled. · The Tactic... | `features/tactics/forward-only.webp` |
 | ✓ | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. · The Tactic of Assassin. A hand on a dagger hilt at the edge of a mel... | `features/tactics/from-behind.webp` |
-| ✓ | **Furthest Forward** | While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks. · The Tactic of Scout. A scout crouched alone at the l... | `features/tactics/furthest-forward.webp` |
-| ✓ | **Immovable** | Forced movement never moves you, and you ignore difficult ground. · The Tactic of Ironclad. An armoured figure with heels dug into the ground, a ch... | `features/tactics/immovable.webp` |
-| ✓ | **Light Fingers** | The first time each fight you end your turn adjacent to an enemy that has not attacked you, take one item from its belt. · The Tactic of Cutpurse. ... | `features/tactics/light-fingers.webp` |
+| ✓ | **Furthest Forward** | In a fight's first round you act before every enemy. · The Tactic of Scout. A scout crouched alone at the lip of a ridge ahead of everyone, low beh... | `features/tactics/furthest-forward.webp` |
+| ✓ | **Immovable** | Forced movement never moves you. · The Tactic of Ironclad. An armoured figure with heels dug into the ground, a charging beast's horns broken again... | `features/tactics/immovable.webp` |
 | ✓ | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your h... | `features/tactics/never-cornered.webp` |
 | ✓ | **Never Leave Them** | When an ally moves, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. Figures never block that move.... | `features/tactics/never-leave-them.webp` |
 | ✓ | **Never Quite There** | Ranged attacks against you from more than 3 squares always have disadvantage. · The Tactic of Glamour. A glamoured figure blurring into three faint... | `features/tactics/never-quite-there.webp` |
 | ✓ | **Never Where You Looked** | When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. · The Tactic of Thief... | `features/tactics/never-where-you-looked.webp` |
 | ✓ | **No Second Thought** | When an enemy drops to 0 Health from your Strike, Move 1 at once. · The Tactic of Executioner. An executioner already stepping over a fallen foe, a... | `features/tactics/no-second-thought.webp` |
-| ✓ | **No Shelter for the Guilty** | Enemies get no cover against your ranged attacks and Casts. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of ligh... | `features/tactics/no-shelter-for-the-guilty.webp` |
+| ✓ | **No Shelter for the Guilty** | Enemies get no cover against your Casts. · The Tactic of The Eternal God. A priest's pointing finger, and a bright shaft of light falling straight ... | `features/tactics/no-shelter-for-the-guilty.webp` |
 | ✓ | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally. · The Tactic of Shieldsworn. ... | `features/tactics/nobody-falls-beside-you.webp` |
 | ✓ | **Nobody Knows Where You Are** | Ranged attacks and Casts against you have disadvantage if you have moved since the round began. · The Tactic of The Yellow. A yellow-scarfed figure... | `features/tactics/nobody-knows-where-you-are.webp` |
 | ✓ | **Nobody Lies Twice** | An enemy carrying an opening you put there may not take a reaction against you. · The Tactic of Inquisitor. An inquisitor's level stare across a ta... | `features/tactics/nobody-lies-twice.webp` |
 | ✓ | **Nobody Remembers Your Face** | The first enemy to attack you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd... | `features/tactics/nobody-remembers-your-face.webp` |
 | ✓ | **Nothing Is Scrap** | Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no ... | `features/tactics/nothing-is-scrap.webp` |
-| ✓ | **Nothing to Prepare** | You may Cast with both hands full, and Silenced does not stop you -- your spells are on your skin, not in your mouth. · The Tactic of Tattoo Magic.... | `features/tactics/nothing-to-prepare.webp` |
+| ✓ | **Nothing to Prepare** | Silenced does not stop you -- your spells are on your skin, not in your mouth. · The Tactic of Tattoo Magic. A tattooed mage with both hands grippi... | `features/tactics/nothing-to-prepare.webp` |
 | ✓ | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. · The Tactic of Duellist. A duellist... | `features/tactics/one-at-a-time.webp` |
 | ✓ | **One Hand Free** | Casting never needs a hand free. · The Tactic of Half-mage. A half-mage with a sword in one hand and a shield in the other, sparks of a spell flari... | `features/tactics/one-hand-free.webp` |
 | ✓ | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. · The T... | `features/tactics/overwatch.webp` |
@@ -1062,18 +1061,15 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **The Call** | At the start of a round, name a square. The first ally to end movement there draws fate with advantage on their next action. · The Tactic of Tactic... | `features/tactics/the-call.webp` |
 | ✓ | **The Charge** | If you moved 3 or more squares in a straight line this turn, your Strike cannot be answered by a reaction. · The Tactic of Knight. A knight on foot... | `features/tactics/the-charge.webp` |
 | ✓ | **The Crowd Wants Blood** | Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. · The Tactic of Gladiator. A gladiator in the sand with arms... | `features/tactics/the-crowd-wants-blood.webp` |
-| ✓ | **The Cup Passes** | An enemy that ends its own movement adjacent to you is Dazed until the end of its turn. · The Tactic of The Purple. A priest offering a dark cup to... | `features/tactics/the-cup-passes.webp` |
-| ✓ | **The Dead Are Furniture** | While a corpse lies adjacent to you, you are in cover against ranged attacks, and corpses are difficult ground for your enemies. · The Tactic of Ne... | `features/tactics/the-dead-are-furniture.webp` |
+| ✓ | **The Cup Passes** | Taint another figure would put on an ally adjacent to you comes to you instead. · The Tactic of The Purple. A priest drinking from a dark cup while... | `features/tactics/the-cup-passes.webp` |
 | ✓ | **The Door** | An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop the... | `features/tactics/the-door.webp` |
 | ✓ | **The Drum Does Not Stop** | You may never play a Defend or Block half, nor a Block or Parry reaction -- and your Strike against an enemy you moved toward this turn cannot be a... | `features/tactics/the-drum-does-not-stop.webp` |
-| ✓ | **The Empty Cell** | You cannot be Burdened or Overloaded, and no enemy or effect may take a card from your decks against your will. What your own cloister keeps, you g... | `features/tactics/the-empty-cell.webp` |
-| ✓ | **The Firing Step** | You may not Strike an adjacent enemy at all -- and your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A muskete... | `features/tactics/the-firing-step.webp` |
-| ✓ | **The Ground You Chose** | Every square you have occupied since your last turn began is difficult ground for your enemies. · The Tactic of Trapmaker. A trapmaker's boot stepp... | `features/tactics/the-ground-you-chose.webp` |
+| ✓ | **The Empty Cell** | You cannot be Heckled or Compelled, and every dose of Fear, Doubt, Rage, Compulsion or Confusion another figure deals you is one card smaller. · Th... | `features/tactics/the-empty-cell.webp` |
+| ✓ | **The Firing Step** | Your ranged attacks never take the ranged-in-melee penalty. · The Tactic of Musketeer. A musketeer stepping back from a lunging blade to put a barr... | `features/tactics/the-firing-step.webp` |
 | ✓ | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. · The Tactic of Household Magic. A household mage striding... | `features/tactics/the-house-helps.webp` |
 | ✓ | **The Line** | While an ally is adjacent to you, forced movement never moves either of you. · The Tactic of Infantry. Two soldiers shoulder to shoulder with shiel... | `features/tactics/the-line.webp` |
 | ✓ | **The Line of Vax** | While two or more allies are adjacent to you, forced movement never moves any of you, and each of you is in cover against ranged attacks. · The Tac... | `features/tactics/the-line-of-vax.webp` |
 | ✓ | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemie... | `features/tactics/the-long-odds.webp` |
-| ✓ | **The Patient Hand** | An enemy you have put a condition on this fight has disadvantage against you. · The Tactic of Poison. A poisoner stepping back with a stained needl... | `features/tactics/the-patient-hand.webp` |
 | ✓ | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mo... | `features/tactics/the-running-commentary.webp` |
 | ✓ | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. · The Tactic of Elemental Magic. A mage standing untouched in the eye of their own blast, ... | `features/tactics/the-sphere-holds.webp` |
 | ✓ | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage hol... | `features/tactics/the-standing-guard.webp` |

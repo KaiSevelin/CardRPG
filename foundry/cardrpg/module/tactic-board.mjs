@@ -1,68 +1,24 @@
 /**
  * **The Tactics that change the board or the gear, at the moment they do it.**  **[BUILT 2026-12-30]**
  *
- * `tactic-rules.mjs` answers questions. These four act, each on a beat the engine already keeps:
+ * `tactic-rules.mjs` answers questions. These two act, each on a beat the engine already keeps:
  *
- * - **The Ground You Chose** (Trapmaker): the squares walked since your last turn began are
- *   difficult ground for your enemies. Laid as the figure moves, and again on the square it stands
- *   in when its turn begins; each piece goes at the start of its next turn, which is the clock
- *   `nextTurn` already keeps for ground (ground.mjs).
  * - **Roots** (Brendan): a square held for a whole round becomes difficult ground for your
  *   enemies, and a square forced movement cannot move you off, for the rest of the fight. Asked
  *   at the top of each round.
- * - **The Cup Passes** (The Purple): an enemy that ends its own move beside you is Dazed until the
- *   end of its turn. The condition is the mover's own, so it ticks off when that turn ends.
  * - **Nothing Is Scrap** (Engineer): when the fight ends, Corrode and Blunt come off your gear and
  *   an adjacent ally's.
  *
  * Every one of them says so in chat, because a consequence nobody can see is one nobody believes.
  */
 import { allied, sideOf } from "./sides.mjs";
-import { hasRule, ruleName, cupsPassed, squaresWalked } from "./tactic-rules.mjs";
+import { hasRule, ruleName, squaresWalked } from "./tactic-rules.mjs";
 import { layGround, zonesOn } from "./ground.mjs";
 import { squaresBetween } from "./board.mjs";
 
 const say = async (actor, html) => ChatMessage.create({
   speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="cardrpg"><p>${html}</p></div>`
 });
-
-function combatantOf(combat, actor) {
-  return combat?.combatants?.find(c => c.actor?.id === actor?.id || c.actor === actor) ?? null;
-}
-
-/** Lay the Trapmaker's trail over these squares, until the start of the Trapmaker's next turn. */
-async function layTrail(actor, squares) {
-  const combat = game.combat;
-  const scene = canvas?.scene;
-  const mine = combatantOf(combat, actor);
-  if (!combat?.started || !scene || !mine || !squares.length) return null;
-  return layGround(scene, {
-    squares, effects: ["difficult"], until: combat.round + 1,
-    nextTurn: { combatId: combat.id, combatantId: mine.id, round: combat.round, index: combat.turn },
-    only: "enemies", owner: actor.id, ownerType: actor.type, ownerSide: sideOf(actor), by: actor.name,
-    name: `${ruleName("trail")} (${actor.name})`
-  });
-}
-
-/** A Trapmaker walked from one square to another: the walk is difficult ground for its enemies. */
-export async function trailWalked(actor, from, to) {
-  if (!hasRule(actor, "trail") || !from || !to) return null;
-  return layTrail(actor, squaresWalked(from, to, canvas.grid.size));
-}
-
-/** A Trapmaker's turn has begun: the old trail has gone, and the square underfoot starts the new one. */
-export async function trailAtTurnStart(actor) {
-  if (!hasRule(actor, "trail")) return null;
-  const doc = actor.getActiveTokens?.()[0]?.document;
-  if (!doc) return null;
-  const region = await layTrail(actor, squaresWalked(doc, doc, canvas.grid.size));
-  /* Said once a fight, on the first turn it is laid: after that the map shows it. */
-  if (!region || actor.getFlag("cardrpg", "trailSaid") === game.combat.id) return region;
-  await actor.setFlag("cardrpg", "trailSaid", game.combat.id);
-  await say(actor, `<strong>${actor.name}</strong>'s ground: every square walked from here `
-    + `is difficult for their enemies until their next turn (<em>${ruleName("trail")}</em>).`);
-  return region;
-}
 
 /**
  * The top of a round: a Brendan priest who held one square through the last round puts down roots.
@@ -98,17 +54,6 @@ export async function growRoots(combat, roundStarting) {
     await say(actor, `<strong>${actor.name}</strong> has held this square a whole round: for the rest of the `
       + `fight it is difficult ground for their enemies, and forced movement cannot move them off it `
       + `(<em>${ruleName("roots")}</em>).`);
-  }
-}
-
-/** An enemy ended its own move beside a priest of the Purple: it is Dazed until its turn ends. */
-export async function passCup(mover, square) {
-  if (!game.combat?.started || !mover || !square) return;
-  const { resolveCondition } = await import("./resolve.mjs");
-  for (const priest of cupsPassed(mover, square)) {
-    await say(priest, `<strong>${mover.name}</strong> comes to stand beside <strong>${priest.name}</strong> `
-      + `and is Dazed until the end of its turn (<em>${ruleName("cupPasses")}</em>).`);
-    await resolveCondition(priest, { step: { condition: "dazed", duration: 1 }, target: mover, creatorId: mover.id });
   }
 }
 

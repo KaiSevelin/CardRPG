@@ -64,8 +64,9 @@ import { ruleSlate } from "./rule-slates.mjs";
 import { isMounted } from "./mount-link.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
 import {
-  attackTactics, castsInMelee, cannotTarget, sparedByOwnBlast, noteAttacked, notePoisoned, conditionSaveTactics,
-  silenced, unanswerable, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly, hasRule, ruleName
+  attackTactics, castsInMelee, cannotTarget, sparedByOwnBlast, noteAttacked, conditionSaveTactics,
+  silenced, unanswerable, heldInPlace, keepsOff, bindsOwnRemoval, reachesAnyAlly, hasRule, ruleName, cupBearer,
+  steadyMind
 } from "./tactic-rules.mjs";
 /* Re-exported so a probe that holds the resolver holds these too. */
 export { movedThisTurn, noteMoved };
@@ -1817,6 +1818,15 @@ export async function resolveTaint(actor,
   { amount = 1, target, flavour = "body", fast = false, source = "", school = "", quiet = false,
     bound = false }) {
   if (!target) return null;
+  /* [RULED 2026-12-31] The Cup Passes: Taint dealt to an ally beside a priest of the Purple is the
+   * priest's. Asked first, so every check below is the priest's. */
+  const bearer = bound ? null : cupBearer(target, actor);
+  if (bearer) {
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: bearer }),
+      content: `<div class="cardrpg"><p><strong>${bearer.name}</strong> takes the Taint meant for `
+        + `<strong>${target.name}</strong> (<em>${ruleName("cupPasses")}</em>).</p></div>` });
+    target = bearer;
+  }
   // Taint has an effect only when the card is drawn.
   fast = false;
   if (target.type==="npc" && flavour==="body" && !await (await import("./decks/stacks.mjs")).privateDeck(target)) return null;
@@ -1922,18 +1932,20 @@ export async function bindTaintFor(actor, spell) {
  * dose of nothing is a mistake in content, and a dose of one that a feature refuses is the feature
  * working. The floor is applied first and the shrug after it, so the two rules do not fight.
  */
-function dosesOf(target, kind, amount) {
+function dosesOf(target, kind, amount, dealer = null) {
   const asked = Math.max(1, amount);
-  const shrugged = steeledAgainst(target?.items, kind);
-  return { asked, shrugged, n: Math.max(0, asked - shrugged) };
+  /* [RULED 2026-12-31] The Empty Cell takes one card off a mind's dose another figure deals. */
+  const cell = steadyMind(target, dealer, kind);
+  const shrugged = steeledAgainst(target?.items, kind) + cell;
+  return { asked, shrugged, n: Math.max(0, asked - shrugged), why: cell ? ruleName("emptyCell") : "" };
 }
 
 /** The line a refused intruder prints, because nothing happening needs saying out loud. */
-async function sayShrugged(actor, target, what) {
+async function sayShrugged(actor, target, what, why = "") {
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${what} &mdash; `
-      + `<strong>shrugged off</strong>. No card is dealt.</p></div>`
+      + `<strong>shrugged off</strong>${why ? ` (<em>${why}</em>)` : ""}. No card is dealt.</p></div>`
   });
 }
 
@@ -1946,9 +1958,9 @@ export async function resolveFear(actor, { amount = 1, target, fast = false, sou
     return null;
   }
 
-  const { n, shrugged } = dosesOf(target, "fear", amount);
+  const { n, shrugged, why } = dosesOf(target, "fear", amount, actor);
   if (!n) {
-    await sayShrugged(actor, target, `Fear ${shrugged === 1 ? "1" : shrugged}`);
+    await sayShrugged(actor, target, `Fear ${shrugged === 1 ? "1" : shrugged}`, why);
     return { amount: 0, fast, shrugged };
   }
   const made = await stack.createEmbeddedDocuments("Card",
@@ -2009,9 +2021,9 @@ export async function resolveDoubt(actor, { amount = 1, target, fast = false, so
     return null;
   }
 
-  const { n, shrugged } = dosesOf(target, "doubt", amount);
+  const { n, shrugged, why } = dosesOf(target, "doubt", amount, actor);
   if (!n) {
-    await sayShrugged(actor, target, "Doubt");
+    await sayShrugged(actor, target, "Doubt", why);
     return { amount: 0, fast, shrugged };
   }
   if (target.type==="npc") {
@@ -2064,10 +2076,10 @@ async function dealIntruder(actor, kind, { amount = 1, target, fast = false, sou
     return null;
   }
 
-  const { n, shrugged } = dosesOf(target, kind, amount);
+  const { n, shrugged, why } = dosesOf(target, kind, amount, actor);
   /* Named by the builder, so the capitalisation rule is in one place rather than two. */
   if (!n) {
-    await sayShrugged(actor, target, harmCardData(kind, { source }).name);
+    await sayShrugged(actor, target, harmCardData(kind, { source }).name, why);
     return { amount: 0, fast, kind, shrugged };
   }
   const made = Array.from({ length: n }, () => harmCardData(kind, { source }));
@@ -3015,7 +3027,7 @@ function countersWith(item, rule) {
  */
 export const STANDING_GUARD = "The Standing Guard";
 export function standingGuardReady(actor) {
-  if (actor?.system?.tactic?.name !== STANDING_GUARD) return false;
+  if (!actor?.system?.heldTactics?.some?.(t => t.name === STANDING_GUARD)) return false;
   const mark = actor.getFlag?.("cardrpg", "standingGuard");
   const combat = globalThis.game?.combat;
   return !(mark && mark.combat === (combat?.id ?? null) && mark.round === (combat?.round ?? 0));
@@ -5075,7 +5087,7 @@ export async function resolveAttack(actor, {
         + "An area reaches them; a single target does not.");
       return null;
     }
-    /* [BUILT 2026-12-30] The Firing Step and At Home in the Dark refuse a target outright. */
+    /* [BUILT 2026-12-30] At Home in the Dark refuses a target outright. */
     const refused = targets.map(t => cannotTarget(actor, t, { verb })).find(Boolean);
     if (refused) {
       ui.notifications?.warn(refused);
@@ -6898,7 +6910,6 @@ export async function resolveCondition(actor, {
         creatorId:creatorId??actor.id,round:game.combat?.round??null,duration:landed.duration});
     }
     await target.update({ "system.conditions": conditions });
-    if (landed) await notePoisoned(actor, target);
     if (step.ground?.shape && cancelled.includes(step.ground.onCancel)) {
       const { region, named } = await layStepGround(actor, step, { at: target });
       line += region ? ` Their square provides <strong>${named}</strong> until the caster’s next turn.`

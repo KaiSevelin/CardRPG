@@ -463,25 +463,22 @@ export const SHADE_SIGNATURES = [
  * The twelve Tactics (way-cards 2.5): a standing feature that makes a different **position**
  * correct, always on and never a number.
  *
- * **These are not granted.** way-cards says *you only ever have your deepest title's*, so a Tactic
- * is a property of the title you currently hold, not a slate you accumulate -- otherwise a
- * Cutpurse-Gambler would carry both. It is derived in `graph.mjs` beside the title itself, from
- * this table, keyed by the Tactic's name as the node prints it.
+ * **Every title keeps its own.**  **[RULED 2026-12-31]** A specialization node is a node like any
+ * other, so a Cutpurse-Gambler carries both Tactics, as they carry both Signatures. They are derived
+ * in `graph.mjs` beside the titles, from this table, keyed by the Tactic's name as the node prints it.
  */
 export const TACTICS = {
   "Never Where You Looked":
     /* [RULED 2026-12-29] A miss is an opening, and The Opening cashes it. */
     "When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance "
     + "until the end of your next turn.",
+  /* [RULED 2026-12-31] Already a mile ahead: the round the fight starts in is the Scout's. */
   "Furthest Forward":
-    "While no ally is nearer the nearest enemy than you, you are in cover against ranged attacks.",
+    "In a fight's first round you act before every enemy.",
   "One at a Time":
     "While exactly one enemy is adjacent to you, it has disadvantage against you and you have "
     + "advantage against it.",
   "From Behind": "You have advantage against any enemy that is adjacent to one of your allies.",
-  "Light Fingers":
-    "The first time each fight you end your turn adjacent to an enemy that has not attacked you, "
-    + "take one item from its belt.",
   "Through the Window":
     "You ignore difficult ground, and no enemy blocks your movement in a square that holds an "
     + "obstacle.",
@@ -496,9 +493,6 @@ export const TACTICS = {
   "Overwatch":
     "An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like "
     + "any reaction: one upright card from your hand.",
-  /* [RULED 2026-12-30] A trail that follows you, not a map that fills up. */
-  "The Ground You Chose":
-    "Every square you have occupied since your last turn began is difficult ground for your enemies.",
   /* [RULED 2026-12-30] Once a round: a step out of reach answers any blade, so it is rationed. */
   "Never Cornered":
     "Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like "

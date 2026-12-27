@@ -42,7 +42,6 @@ import { registerBoardHooks } from "./module/board.mjs";
 import { registerFateShow } from "./module/fateshow.mjs";
 import { notePath } from "./module/moved.mjs";
 import { arrivesUnanswered } from "./module/tactic-rules.mjs";
-import { trailWalked, passCup } from "./module/tactic-board.mjs";
 import { buildThirdLanding, buildThirdLandingTrial, openThirdLanding } from "./module/third-landing.mjs";
 import { registerCheckHooks } from "./module/checks.mjs";
 import { registerObedienceHooks } from "./module/obediences.mjs";
@@ -829,12 +828,11 @@ async function onArrival(mover, from, moved = null, to = null, { forced = false 
 
   /*
    * **[BUILT 2026-12-30] What a few Tactics make of a move.** The walk goes on the turn's record
-   * (*The Charge*, *The Drum Does Not Stop*, *Roots*), and a Trapmaker leaves it behind as ground.
+   * (*The Charge*, *The Drum Does Not Stop*, *Roots*).
    * The Grey's priest arriving beside an enemy is answered by nobody, which is the whole of
    * *Close Enough to Touch*; a shove is not the figure's own move and keeps every answer.
    */
   await notePath(mover, from, now, { forced });
-  await trailWalked(mover, from, now);
   const quiet = !forced && arrivesUnanswered(mover, now);
 
   for (const placed of canvas.tokens.placeables) {
@@ -845,8 +843,6 @@ async function onArrival(mover, from, moved = null, to = null, { forced = false 
     if (quiet) continue;
     await answerArrival(who, mover);
   }
-  /* The Cup Passes: an enemy that ends its own move beside a priest of the Purple is Dazed. */
-  if (!forced) await passCup(mover, now);
 
   /*
    * **And then the held shots, which are a different question.**
