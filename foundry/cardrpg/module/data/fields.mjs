@@ -152,7 +152,7 @@ export function oneOf(table, { initial = null, blank = null, required = null } =
 export function extendedGroupField() {
   return new fields.SchemaField({
     enabled: new fields.BooleanField({ initial: false }),
-    group: pick(CARDRPG.bonusGroups),
+    group: pick(CARDRPG.extendableGroups),
     uses: new fields.SetField(oneOf(CARDRPG.extendedUses)),
     requiredTags: new fields.SetField(oneOf(CARDRPG.itemTags)),
     prohibitedTags: new fields.SetField(oneOf(CARDRPG.itemTags))

@@ -4489,7 +4489,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           speaker: ChatMessage.getSpeaker({ actor }),
           content: `<div class="cardrpg"><p><strong>${actor.name}</strong> covers `
             + given.map(g => `${g.actor.name} (Block ${g.block})`).join(", ")
-            + " until the start of their next turn.</p></div>"
+            + ` until the start of ${actor.name}'s next turn.</p></div>`
         });
         return;
       }

@@ -585,7 +585,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 | Node | Signature | What it is |
 |---|---|---|
 | **Infantry** | **Shoulder to Shoulder** | Primary: Strike. Every **ally adjacent to you** gains Block 1 until your next turn. |
-| **Guardian** | **The Wall** | Feature: **every Block you raise on yourself holds until the start of your next turn**, so a Defend secondary lasts as long as a primary. Blocks add for everyone (core-rules §4, **[RULED 2026-12-27]**); this is how long they last. |
+| **Guardian** | **The Wall** | Feature: **every Block your own actions raise on you holds until the start of your next turn**, so a Defend secondary lasts as long as a primary; a reaction still answers only the hit it meets (**[RULED 2026-12-27]**). Blocks add for everyone (core-rules §4, **[RULED 2026-12-27]**); this is how long they last. |
 | **Ironclad** | **Nothing Gets Through** | Feature: while you are **Overloaded**, your armor counts **double**. The one build that wants to be over the limit. |
 | **Artillerist** | **Ranging Shot** | Primary: a ranged Strike with an **Aimed** area — or **Blast** instead, if you did not Move this turn. |
 | **Tactician** | **On My Call** | Reaction, on an ally's turn: they may play the card in their hand **halves swapped** — its secondary as a primary. |
@@ -606,7 +606,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 > | ✓ | **Nothing Gets Through** | nothing — one field, like the Thief's (below) |
 > | ✓ | **Interpose** | nothing at all: the reaction was already there |
 > | | Shoulder to Shoulder | granting Block to an ally |
-> | ✓ | The Wall | nothing — the Defend resolver reads it (2026-12-25) |
+> | ✓ | The Wall | nothing — `addBlock` reads it, for a Block an action raised (2026-12-27) |
 > | | Ranging Shot | the Blast alternative, which has to know you did not Move |
 > | | On My Call | a trigger for an ally's turn, and swapping a card's halves |
 > | ✓ | Cleave to the Bone | nothing now: it confuses a wounded creature's kind (2026-12-13) |
@@ -2443,7 +2443,7 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
 - **Nothing here is simulated.** The four Signatures that most need it: **Double or Nothing** (two
   fate cards, both applying, is a new distribution and nothing else in the game does it),
   **Cleave to the Bone** (a Confusion into a wounded creature's kind, worth most against a swarm),
-  **The Wall** (stacking Blocks against the measured value of a Defend primary) and
+  **The Wall** (a Defend secondary lasting as long as a primary, against the measured value of one) and
   **Nothing Gets Through** (doubled armor against the cliff-edge behaviour armor already has). §3.7
   names the four minor-node cards with the same claim on a simulator.
 - **[MEASURED 2026-12-14] How a combo actually performs.** Strength's pair (*Shoulder Check* and

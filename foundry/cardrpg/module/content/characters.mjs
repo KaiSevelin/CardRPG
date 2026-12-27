@@ -375,9 +375,12 @@ export const FEATURES = [
   {
     name: "Two Blades",
     text: "A Light weapon in your other hand joins your Strike and adds its own Strike line, and "
-      + "joins your Parry with its Defend line if it has one. Neither weapon may be Heavy.",
+      + "joins your Parry with its Defend line if it has one, as a Parrying Dagger does. Neither "
+      + "may be Heavy, and a shield never joins.",
+    /* [RULED 2026-12-27] Prohibited Shield: a Wooden Shield is Medium and strikes for 1, so without
+     * it a dagger and a shield were a pair. The Parry half is what the Parrying Dagger is for. */
     extendedGroup: { enabled: true, group: "tool", uses: ["strike", "parry"],
-      requiredTags: ["light"], prohibitedTags: ["heavy"] }
+      requiredTags: ["light"], prohibitedTags: ["heavy", "shield"] }
   },
   /*
    * **Six more extended groups, each on the node whose kit it pairs.**  **[BUILT 2026-12-27]**
@@ -385,22 +388,26 @@ export const FEATURES = [
    * slot and pay only a character who carries two of the right things, so none is a flat +1.
    */
   /* Guardian. Wooden Shield and Kite Shield Defend for 4 between them; both hands are full, so the
-   * Strike is bare-handed, and a Tower Shield never takes a partner. */
+   * Strike is a shield's edge at best, and a Tower Shield never takes a partner. **[RULED
+   * 2026-12-27]** Prohibited Melee as well: every weapon with a Defend line is Melee and no shield
+   * is, and without it a sword and a shield summed their Defend as if the sword were a shield. */
   {
     name: "Bulwark",
     text: "A second shield in your other hand joins your Defend and your Block, adding its own "
-      + "Defend line. Neither shield may be Heavy.",
+      + "Defend line. Neither shield may be Heavy, and a weapon never joins.",
     extendedGroup: { enabled: true, group: "tool", uses: ["defend", "block"],
-      requiredTags: ["shield"], prohibitedTags: ["heavy"] }
+      requiredTags: ["shield"], prohibitedTags: ["heavy", "melee"] }
   },
-  /* Scout's Ranges. Two daggers thrown as one, at range: weaker than a sword and a dagger in melee,
-   * which is the point -- it is the skirmisher's pair, and nothing Medium or Heavy may join it. */
+  /* **[RULED 2026-12-27] The Street Urchin's**, which is earlier than the Duellist and on another
+   * path: two Light weapons and nothing else, the alley's pair. Two Blades takes a Medium blade
+   * beside a Light one and a parry; this never does. Every item with a Strike line carries a
+   * weight tag (the validator holds it), so prohibiting Medium and Heavy leaves two Light ones. */
   {
     name: "A Knife in Each Hand",
-    text: "A Light thrown weapon in your other hand joins your Strike and adds its own Strike "
-      + "line. Nothing Medium or Heavy in either hand.",
+    text: "Two knives, one in each fist. When both weapons in your Strike are Light, the second "
+      + "adds its own Strike line, stabbed or thrown. Nothing Medium or Heavy joins.",
     extendedGroup: { enabled: true, group: "tool", uses: ["strike"],
-      requiredTags: ["light", "thrown"], prohibitedTags: ["heavy", "medium"] }
+      requiredTags: ["light"], prohibitedTags: ["heavy", "medium"] }
   },
   /* A Steady Hand, off the Guild Floor. Repair Kit and Smith's Hammer on a repair; Loupe and
    * Lantern on a setting. */
@@ -411,11 +418,14 @@ export const FEATURES = [
     extendedGroup: { enabled: true, group: "tool", uses: ["lore", "wits"],
       requiredTags: [], prohibitedTags: [] }
   },
-  /* Thief. Lockpicks beside The Kit, or a Travelling Cloak beside it, when the Kit comes. */
+  /* Thief. The Kit beside a Travelling Cloak on Shadow, or Lockpicks on the Agility half of an
+   * attempt with The Kit on its Shadow half. **[RULED 2026-12-27]** The text says that: the only
+   * Agility tool is Lockpicks, so *both tools work the lock* never happened. */
   {
     name: "Light Fingers",
-    text: "Picks between the fingers, a shim in the palm. On an Agility or Shadow check both "
-      + "tools work the lock at once, and each adds what it prints.",
+    text: "Picks in the fingers, the kit at the belt. On an Agility or Shadow attempt a second "
+      + "tool counts beside the first: the kit with a cloak, or picks on the Agility half and the "
+      + "kit on the Shadow half.",
     extendedGroup: { enabled: true, group: "tool", uses: ["agility", "shadow"],
       requiredTags: [], prohibitedTags: [] }
   },

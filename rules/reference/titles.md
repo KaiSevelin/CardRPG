@@ -82,9 +82,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A lightning rod that bites.** The Signature wants you hit: its Block fires as you are struck and Compels the one who struck you with no save, and *The Crowd Wants Blood* lets your reactions answer every blow rather than only the dangerous ones. It spends **Health**, which is exactly what standing in front of people costs.
 
-**Guardian** -- ***The Wall*** (feature): Every Block you raise on yourself holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary.
+**Guardian** -- ***The Wall*** (feature): Every Block your own actions raise on you holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary. A reaction still answers only the hit it meets.
 
-**A door, in one square.** *The Wall* keeps every Block you raise up until your next turn, so a Defend secondary holds as long as a stance and two defensive halves hold their sum through a whole enemy turn, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage of its own: the title holds a corridor and leaves the killing to the deck you brought into it.
+**A door, in one square.** *The Wall* keeps every Block your actions raise up until your next turn, so a Defend secondary holds as long as a stance and two defensive halves hold their sum through a whole enemy turn, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage of its own: the title holds a corridor and leaves the killing to the deck you brought into it.
 
 **Ironclad** -- ***Nothing Gets Through*** (feature): While you are Overloaded, your armour counts double.
 

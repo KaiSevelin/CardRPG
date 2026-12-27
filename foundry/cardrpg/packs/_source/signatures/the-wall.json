@@ -10,6 +10,6 @@
   "type": "feature",
   "img": "systems/cardrpg/art/signatures/strength/the-wall.webp",
   "system": {
-    "text": "Every Block you raise on yourself holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary."
+    "text": "Every Block your own actions raise on you holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary. A reaction still answers only the hit it meets."
   }
 }

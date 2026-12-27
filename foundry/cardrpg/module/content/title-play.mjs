@@ -48,8 +48,8 @@ export const TITLE_PLAY = [
       + "Blood* lets your reactions answer every blow rather than only the dangerous ones. It "
       + "spends **Health**, which is exactly what standing in front of people costs." },
   { title: "Guardian",
-    text: "**A door, in one square.** *The Wall* keeps every Block you raise up until your next "
-      + "turn, so a Defend secondary holds as long as a stance and two defensive halves hold their "
+    text: "**A door, in one square.** *The Wall* keeps every Block your actions raise up until your "
+      + "next turn, so a Defend secondary holds as long as a stance and two defensive halves hold their "
       + "sum through a whole enemy turn, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage "
       + "of its own: the title holds a corridor and leaves the killing to the deck you brought "
       + "into it." },

@@ -903,9 +903,16 @@ CARDRPG.bonusGroups = {
 CARDRPG.lineGroup = "tool";
 
 /**
+ * **The groups an extended group may widen**  **[RULED 2026-12-27]**: every one but Wonder, which
+ * is singular by its own rule -- *only one Wonder bonus applies to any action* -- and a field that
+ * offered it would let a slate say the opposite of the rule it lives under.
+ */
+CARDRPG.extendableGroups = Object.fromEntries(Object.entries(CARDRPG.bonusGroups).filter(([key]) => key !== "wonder"));
+
+/**
  * **What an extended group may be for**  **[BUILT 2026-12-27]** (module/extended-group.mjs): the
  * two verbs that read an item's line, the two reactions that do, and the six approaches a check
- * is made with. Blank on a slate means all of them.
+ * is made with. **[RULED 2026-12-27]** Blank on a slate means none of them.
  */
 CARDRPG.extendedUses = {
   strike: { label: "CARDRPG.Verb.Strike" },

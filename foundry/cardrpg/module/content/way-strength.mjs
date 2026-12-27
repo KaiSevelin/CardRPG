@@ -367,10 +367,12 @@ export const STRENGTH_SIGNATURES = [
   {
     name: "The Wall", kind: "feature", node: "strength.guardian",
     /* [RULED 2026-12-25] Read by `resolveDefend`: it printed a rule nothing applied.
-     * [RULED 2026-12-27] Blocks add for everyone now, so The Wall is how long they last (addBlock). */
+     * [RULED 2026-12-27] Blocks add for everyone now, so The Wall is how long they last (addBlock),
+     * and only for a Block your own action raised: a reaction answers the hit it meets. */
     needs: [],
-    text: "Every Block you raise on yourself holds against every attack until the start of your "
-      + "next turn: a Defend secondary lasts as long as a primary."
+    text: "Every Block your own actions raise on you holds against every attack until the start of "
+      + "your next turn: a Defend secondary lasts as long as a primary. A reaction still answers "
+      + "only the hit it meets."
   },
   {
     /*

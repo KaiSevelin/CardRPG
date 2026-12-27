@@ -21,10 +21,11 @@
         "shield"
       ],
       "prohibitedTags": [
-        "heavy"
+        "heavy",
+        "melee"
       ]
     },
-    "text": "A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy."
+    "text": "A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy, and a weapon never joins."
   },
   "folder": "EFvJ1BagdaFC5iq4"
 }

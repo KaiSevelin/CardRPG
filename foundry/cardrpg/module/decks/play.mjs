@@ -582,6 +582,7 @@ export async function afterCombat(actor) {
   await actor.update({
     "system.block": 0,
     "system.blockOnce": 0,
+    "system.blockGiven": [],
     "system.stamina.value": actor.system.stamina?.max ?? CARDRPG.defaults.stamina
   });
 }

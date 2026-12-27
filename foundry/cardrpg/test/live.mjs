@@ -2950,9 +2950,9 @@ async function probes(page) {
           ["without it one Strike reads one weapon", /Dagger/.test(alone) ? alone : "sword only", "sword only"],
           ["with Two Blades the Dagger joins the Arming Sword", joined ? `${joined.item.name} ${joined.value}` : "nothing", "Dagger 2"],
           ["and the chat names it and the slate that allowed it", /Dagger \+2 \(Two Blades\)/.test(both) ? "yes" : both, "yes"],
-          ["the sheet shows the five fields as authored", fields, "true tool strike,parry light heavy"],
+          ["the sheet shows the five fields as authored", fields, "true tool strike,parry light heavy,shield"],
           ["and writes the rule out", sentence,
-            "One action may take one more from the Tool group, for Strike or Parry. One of the two must be Light. Nothing used may be Heavy."],
+            "One action may take one more from the Tool group, for Strike or Parry. One of the two must be Light. Nothing used may be Heavy or Shield."],
           ["unticking Enabled switches the whole rule off", off, null]
         ];
       } finally {
@@ -2980,7 +2980,7 @@ async function probes(page) {
         return out;
       };
       const rows = [];
-      for (const [id, names] of [["strength.guardian", ["The Wall", "Bulwark"]], ["shade.scout.ranges", ["A Knife in Each Hand"]],
+      for (const [id, names] of [["strength.guardian", ["The Wall", "Bulwark"]], ["background.urchin", ["Agility Mastery", "A Knife in Each Hand"]],
         ["faith.pilgrimage", ["Pilgrim's Bundle"]], ["background.vintner", ["Good Name", "Dressed for It"]]]) {
         const hero = await LIVE.copyActor(LIVE.hero, `Node hero ${id}`);
         try {
@@ -2993,7 +2993,7 @@ async function probes(page) {
           const ext = got.find(i => i?.system.extendedGroup?.enabled);
           rows.push([`and ${ext?.name ?? "its feature"} arrives with its rule switched on`,
             ext ? `${ext.system.extendedGroup.group} ${[...ext.system.extendedGroup.uses].join(",")}` : "none",
-            { "strength.guardian": "tool defend,block", "shade.scout.ranges": "tool strike",
+            { "strength.guardian": "tool defend,block", "background.urchin": "tool strike",
               "faith.pilgrimage": "power lore", "background.vintner": "station presence" }[id]]);
         } finally {
           for (const stack of LIVE.allStacks(hero)) await stack.delete();
@@ -3042,6 +3042,94 @@ async function probes(page) {
           ["with The Wall two secondaries add and both last", walled, [small * 2, 0].join(" ")],
           ["and the card says how long, not that they stack",
             /until the start of your next turn/.test(text) && !/stack/i.test(text) ? "yes" : text, "yes"]];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /* [RULED 2026-12-27] Block an ally gives lasts until the start of the giver's next turn. */
+  await probe("an ally's Block outlasts the holder's turn and ends at the giver's", async () => {
+    return page.evaluate(async () => {
+      const { addBlock } = await import("/systems/cardrpg/module/resolve.mjs");
+      const giver = await LIVE.copyActor(LIVE.hero, "Cover giver");
+      const holder = await LIVE.copyActor(LIVE.hero, "Cover holder");
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [
+          { actorId: giver.id, initiative: 20 }, { actorId: holder.id, initiative: 10 }]);
+        const turnOf = async actor => LIVE.until(() => combat.combatant?.actorId === actor.id
+          && combat.getFlag("cardrpg", "turnDone") === `${combat.round}:${combat.turn}`);
+        await combat.startCombat();
+        const first = await turnOf(giver);
+        await holder.update({ "system.block": 0, "system.blockOnce": 0, "system.blockGiven": [] });
+        await addBlock(holder, 1, { lasting: true });
+        await addBlock(holder, 2, { lasting: true, from: giver.uuid });
+        const held = [holder.system.block, holder.system.blockGiven.map(p => `${p.from === giver.uuid}:${p.amount}`).join(",")].join(" ");
+        await combat.nextTurn();
+        const second = await turnOf(holder);
+        await LIVE.until(() => holder.system.block === 2);
+        const afterOwn = holder.system.block;
+        await combat.nextTurn();
+        const third = await turnOf(giver);
+        await LIVE.until(() => holder.system.block === 0);
+        const afterGiver = [holder.system.block, holder.system.blockGiven.length].join(" ");
+        return [["the turns came round", [first, second, third].join(","), "true,true,true"],
+          ["own Block 1 and the giver's 2 add, the given part kept by giver", held, "3 true:2"],
+          ["the holder's own turn takes their own and leaves the giver's", afterOwn, 2],
+          ["the giver's next turn takes it back", afterGiver, "0 0"]];
+      } finally {
+        if (combat) await combat.delete();
+        for (const actor of [giver, holder]) {
+          for (const stack of LIVE.allStacks(actor)) await stack.delete();
+          await actor.delete();
+        }
+      }
+    });
+  });
+
+  /* [RULED 2026-12-27] The Parrying Dagger is the Light weapon Two Blades parries with. */
+  await probe("Two Blades parries with a Parrying Dagger beside a sword, and Bulwark refuses the sword", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor, lineExtra } = await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Parry hero");
+      try {
+        const held = hero.items.filter(i => i.type === "item" && i.system.equipped);
+        if (held.length) await hero.updateEmbeddedDocuments("Item", held.map(i => ({ _id: i.id, "system.equipped": false })));
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const data = ["Arming Sword", "Parrying Dagger"].map(name => {
+          const d = pack.find(i => i.name === name).toObject();
+          delete d._id;
+          d.system.equipped = true;
+          d.system.equippedTo = "hands";
+          return d;
+        });
+        await hero.createEmbeddedDocuments("Item", data);
+        await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card",
+          [{ name: "Quick guard", type: "action", system: { reaction: "parry" } }]);
+        const parry = () => reactionsFor(hero, "hit", { melee: true }).find(o => o.key === "parry");
+        const alone = parry()?.reduce ?? 0;
+        const features = await game.packs.get("cardrpg.features").getDocuments();
+        const docs = ["Two Blades", "Bulwark"].map(name => {
+          const d = features.find(i => i.name === name).toObject();
+          delete d._id;
+          return d;
+        });
+        await hero.createEmbeddedDocuments("Item", [docs[0]]);
+        const paired = parry();
+        await hero.deleteEmbeddedDocuments("Item", hero.items.filter(i => i.name === "Two Blades").map(i => i.id));
+        await hero.createEmbeddedDocuments("Item", [docs[1]]);
+        const sword = hero.items.find(i => i.name === "Arming Sword");
+        const bulwark = lineExtra(hero, "defend", sword);
+        return [["a sword parries alone for its own line", alone, sword.system.verbs.defend.value],
+          /* Both defend for 1, and a tie keeps whichever came first, so the pair is read either way round. */
+          ["with Two Blades the sword and the Parrying Dagger parry as one",
+            [[paired?.item?.name, paired?.joined].sort().join("+"), paired?.reduce].join(" "),
+            ["Arming Sword+Parrying Dagger", sword.system.verbs.defend.value + 1].join(" ")],
+          ["and Bulwark never lets a weapon into a Defend", bulwark?.item?.name ?? "none", "none"]];
       } finally {
         for (const stack of LIVE.allStacks(hero)) await stack.delete();
         await hero.delete();
@@ -22481,7 +22569,11 @@ async function probes(page) {
       let own = null, mine = null, loose = null;
       try {
       own = await Folder.create({ name: "Probe Shelf", type: "Item" });
-      [loose, mine] = await Item.createDocuments([{ ...sword, folder: null }, { ...sword, folder: own.id }]);
+      /* [FIXED 2026-12-27] Picked by folder, never by position: created documents come back in any
+       * order, and the two copies share a name. */
+      const made2 = await Item.createDocuments([{ ...sword, folder: null }, { ...sword, folder: own.id }]);
+      loose = made2.find(i => !i.folder);
+      mine = made2.find(i => i.folder?.id === own.id);
       await game.cardrpg.fileItems();
       const kept = game.items.get(mine.id)?.folder?.id === own.id;
       const filed = where(game.items.get(loose.id));

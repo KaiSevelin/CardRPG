@@ -1,0 +1,36 @@
+{
+  "_id": "v9crWQkGK2ZxVnFz",
+  "_key": "!items!v9crWQkGK2ZxVnFz",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Parrying Dagger",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/parrying-dagger.webp",
+  "system": {
+    "ammo": "blade",
+    "slot": "hands",
+    "fits": [
+      "belt"
+    ],
+    "hands": 1,
+    "tags": [
+      "light",
+      "melee"
+    ],
+    "weight": 0,
+    "value": 8,
+    "blurb": "A long guard and a notched spine, made to catch a blade rather than find a gap.",
+    "verbs": {
+      "strike": {
+        "value": 1
+      },
+      "defend": {
+        "value": 1
+      }
+    }
+  },
+  "folder": "XI3fD52O0ME2NXtm"
+}

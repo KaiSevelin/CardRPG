@@ -17,15 +17,14 @@
         "strike"
       ],
       "requiredTags": [
-        "light",
-        "thrown"
+        "light"
       ],
       "prohibitedTags": [
         "heavy",
         "medium"
       ]
     },
-    "text": "A Light thrown weapon in your other hand joins your Strike and adds its own Strike line. Nothing Medium or Heavy in either hand."
+    "text": "Two knives, one in each fist. When both weapons in your Strike are Light, the second adds its own Strike line, stabbed or thrown. Nothing Medium or Heavy joins."
   },
   "folder": "EFvJ1BagdaFC5iq4"
 }

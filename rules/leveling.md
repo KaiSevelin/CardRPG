@@ -931,7 +931,7 @@ thing the engine can actually be bent into, and **a Way may use each shape at mo
 | 6 | **A change to a fate deck** — yours, or the enemy's |
 | 7 | **A slot rule** — a third hot slot; a worn slot that behaves like a hot one |
 | 8 | **A deck or hand rule** — draw one more, see the top card, Catch Breath differently |
-| 9 | **A bonus group only you may stack in** — the one exception to *highest wins* |
+| 9 | **An extended group** — one more from a bonus group, in one action (core-rules §5). **[RULED 2026-12-27]** It was *a bonus group only you may stack in*, the exception to *highest wins* that Blocks adding retired |
 | 10 | **A turn-structure change** — act out of order, two secondaries, a half you take back |
 
 The budget is the point. Shapes 2 and 10 are the strongest and the most expensive to balance; shapes

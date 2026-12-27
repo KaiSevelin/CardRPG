@@ -22,7 +22,8 @@ import {
 /* `applyRage` because a Rage card is a Strike and the deck layer does not resolve Strikes: the
  * turn-start deal needs the same handler the deck button has always passed. */
 import {
-  resolveDue, clearDue, applyRage, imposeAuras, conditionSway, resolveTaint
+  resolveDue, clearDue, applyRage, imposeAuras, conditionSway, resolveTaint,
+  blockAtOwnTurn, blockGivenEnds, whoseBlock
 } from "./resolve.mjs";
 import { collectPact } from "./pacts.mjs";
 import { applyHarm } from "./harm.mjs";
@@ -596,7 +597,16 @@ export async function onTurnStart(combat, updateData = null) {
   /* [BUILT 2026-12-30] Their own turn begins: The Still Point's clock restarts. */
   await noteOwnTurn(actor);
 
-  await actor.update({ "system.block": 0, "system.blockOnce": 0 });
+  /* [RULED 2026-12-27] Their own Block goes; Block an ally gave them waits for that ally's turn. */
+  await actor.update(blockAtOwnTurn(actor));
+  /* And the Block this figure gave others lasted until now, the start of the giver's turn. */
+  const giver = whoseBlock(actor);
+  for (const other of combat.combatants ?? []) {
+    const holder = other.actor;
+    if (!holder || holder === actor) continue;
+    const ends = blockGivenEnds(holder, giver);
+    if (Object.keys(ends).length) await holder.update(ends);
+  }
 
   /* The turn that just finished is the clock that just ran, so the tick belongs to that actor and
    * not to the one about to play. On the first turn of a fight there is nothing behind us. */

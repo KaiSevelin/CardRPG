@@ -499,10 +499,10 @@
       <label class="cr-stat">Group
         <select name="system.extendedGroup.group">
           <option value="">&mdash;</option>
-          {{selectOptions groups selected=extended.group labelAttr="label" localize=true}}
+          {{selectOptions extendGroups selected=extended.group labelAttr="label" localize=true}}
         </select>
       </label>
-      <label class="cr-stat cr-extended__list" data-tooltip="Which actions or checks. None ticked means all of them.">For
+      <label class="cr-stat cr-extended__list" data-tooltip="Which actions or checks. None ticked means it does nothing.">For
         <multi-checkbox name="system.extendedGroup.uses">{{selectOptions extendedUses selected=extended.uses labelAttr="label" localize=true}}</multi-checkbox>
       </label>
       <label class="cr-stat cr-extended__list" data-tooltip="One of the two things used must carry every tag ticked here.">Required tags

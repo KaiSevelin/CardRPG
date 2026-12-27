@@ -5958,7 +5958,7 @@ export async function resolveDefend(actor, { item, half = "primary", spent = nul
   const value = own + (joined?.value ?? 0);
 
   // [RULED 2026-12-27] Blocks add, each for as long as it was played to last (addBlock).
-  const { block, once, lasting } = await addBlock(actor, value, { lasting: half === "primary" });
+  const { block, once, lasting } = await addBlock(actor, value, { lasting: half === "primary", action: true });
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
@@ -5981,15 +5981,51 @@ export async function resolveDefend(actor, { item, half = "primary", spent = nul
  * secondary of 2 meet the next attack with 5 and every attack after it with 3 -- summing into one
  * number with one duration would have had to lie in one direction or the other.
  *
- * *The Wall* (Guardian) now says how long: every Block you raise on yourself lasts until the start
- * of your next turn, so a Defend secondary holds like a primary.
+ * *The Wall* (Guardian) now says how long: every Block your own **actions** raise on you lasts
+ * until the start of your next turn, so a Defend secondary holds like a primary.  **[RULED
+ * 2026-12-27]** `action` is that filter: a Defend and a card printing Block pass it, and nothing
+ * else does -- a reaction answers the hit it meets and never stands, and Block an ally gave you
+ * is the ally's to time.
+ *
+ * **Block given by somebody else lasts until the start of the giver's next turn**  **[RULED
+ * 2026-12-27]**, because that is what every card printing it says. It used to go when the
+ * holder's own turn started, so an ally who acted straight after the giver lost it at once.
+ * `from` is the giver's uuid; the part is kept in `blockGiven` so the giver's turn can take back
+ * exactly what it gave (`blockGivenEnds`), and the holder's own turn leaves it (`blockAtOwnTurn`).
  */
-export async function addBlock(actor, amount = 0, { lasting = false } = {}) {
-  const lasts = lasting || theWall(actor);
-  const block = (actor.system.block ?? 0) + Math.max(0, amount);
-  const once = Math.min(block, (actor.system.blockOnce ?? 0) + (lasts ? 0 : Math.max(0, amount)));
+export async function addBlock(actor, amount = 0, { lasting = false, action = false, from = "" } = {}) {
+  const add = Math.max(0, amount);
+  const block = (actor.system.block ?? 0) + add;
+  if (from && from !== whoseBlock(actor) && add) {
+    const blockGiven = [...(actor.system.blockGiven ?? []).map(p => ({ from: p.from, amount: p.amount })), { from, amount: add }];
+    await actor.update({ "system.block": block, "system.blockGiven": blockGiven });
+    return { block, once: actor.system.blockOnce ?? 0, lasting: true, given: true };
+  }
+  const lasts = lasting || (action && theWall(actor));
+  const once = Math.min(block, (actor.system.blockOnce ?? 0) + (lasts ? 0 : add));
   await actor.update({ "system.block": block, "system.blockOnce": once });
   return { block, once, lasting: lasts };
+}
+
+/** Who a Block is told apart by: the uuid, so two tokens of one creature are two givers. */
+export const whoseBlock = actor => actor?.uuid ?? actor?.id ?? "";
+
+/** What a figure's own turn leaves of its Block: its own goes, Block others gave it stays. */
+export function blockAtOwnTurn(actor) {
+  const me = whoseBlock(actor);
+  const kept = (actor?.system?.blockGiven ?? []).filter(p => p.from && p.from !== me && p.amount > 0)
+    .map(p => ({ from: p.from, amount: p.amount }));
+  return { "system.block": kept.reduce((n, p) => n + p.amount, 0), "system.blockOnce": 0, "system.blockGiven": kept };
+}
+
+/** And what a giver's turn leaves of the Block it gave `holder`: it lasted until now. */
+export function blockGivenEnds(holder, giver) {
+  const parts = holder?.system?.blockGiven ?? [];
+  const ending = parts.filter(p => p.from === giver).reduce((n, p) => n + (p.amount ?? 0), 0);
+  if (!parts.some(p => p.from === giver)) return {};
+  const once = holder.system.blockOnce ?? 0;
+  return { "system.block": Math.max(once, (holder.system.block ?? 0) - ending),
+    "system.blockGiven": parts.filter(p => p.from !== giver).map(p => ({ from: p.from, amount: p.amount })) };
 }
 
 /** *The Wall*: the Guardian's Signature, read wherever a Block is raised on its holder. */
@@ -6044,7 +6080,7 @@ function blockLasts(block, once) {
  */
 export async function raiseOwnBlock(actor, amount = 0) {
   if (!actor || amount <= 0) return null;
-  const { block, once, lasting } = await addBlock(actor, amount);
+  const { block, once, lasting } = await addBlock(actor, amount, { action: true });
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> raises Block by ${amount}: `
@@ -6070,8 +6106,8 @@ export async function grantBlock(actor, { amount = 0, radius = 1, includeSelf = 
 
   const given = [];
   for (const other of within) {
-    /* Until your next turn, which is what every card printing this says, so it lasts. */
-    const { block } = await addBlock(other.actor, amount, { lasting: true });
+    /* Until the start of the giver's next turn, which is what every card printing this says. */
+    const { block } = await addBlock(other.actor, amount, { lasting: true, from: whoseBlock(actor) });
     given.push({ actor: other.actor, block });
   }
   return given;

@@ -9,15 +9,18 @@ import { usableEquipment } from "./equipment.mjs";
  * *here, two*. It is written in five fields a GM can read without knowing the code:
  *
  * - **Enabled** -- the whole rule is off until this is ticked.
- * - **Group** -- which group gets the second place.
- * - **For** -- which actions or checks: Strike, Defend, Parry, Block, or an approach. Blank is all.
+ * - **Group** -- which group gets the second place: any but Wonder, which is singular.
+ * - **For** -- which actions or checks: Strike, Defend, Parry, Block, or an approach. **[RULED
+ *   2026-12-27]** None ticked means it does nothing, so a rule meant for a check never widens a
+ *   Strike by being left blank.
  * - **Required tags** -- one of the two things used must carry every one of them.
  * - **Prohibited tags** -- nothing used may carry any of them.
  *
  * **Tags, because every item already has them and they mean the same in every group.** Two-weapon
  * fighting is *Tool, for Strike and Parry, required Light, prohibited Heavy*, which reads a Medium
  * sword with a Light dagger, or two Light blades, and never a Heavy one. Two shields is *Tool, for
- * Defend and Block, required Shield*. A craftsman with two tools on one check is *Tool, for Lore*.
+ * Defend and Block, required Shield, prohibited Melee*, so a weapon never joins it. A craftsman
+ * with two tools on one check is *Tool, for Lore*.
  * Nothing here knows what a weapon is.
  *
  * **One more, never two more.** The second place is the whole of it, so there is no number to set.
@@ -88,7 +91,7 @@ export function extensionFor(actor, group, use, used = []) {
   if (!actor || !group) return null;
   for (const ext of extendedGroupsOf(actor)) {
     if (ext.group !== group) continue;
-    if (ext.uses.length && !ext.uses.includes(use)) continue;
+    if (!ext.uses.includes(use)) continue;
     if (admits(ext, used)) return ext;
   }
   return null;
@@ -112,6 +115,9 @@ export function extraFor(actor, { group, use, main, candidates = [], worth }) {
   return best;
 }
 
+/** The uses that read an item's line in a fight; every other use is an approach. */
+const LINE_USES = ["strike", "defend", "parry", "block"];
+
 /** The labels a sentence names things by. */
 function labelOf(table, key, localize) {
   const label = table?.[key]?.label ?? key;
@@ -132,7 +138,13 @@ export function describeExtendedGroup(raw, { localize = key => globalThis.game?.
   const group = labelOf(CARDRPG.bonusGroups, ext.group, localize);
   const uses = ext.uses.map(u => labelOf(CARDRPG.extendedUses, u, localize));
   const words = [`One action may take one more from the ${group} group`
-    + (uses.length ? `, for ${either(uses)}.` : ", for anything it helps.")];
+    + (uses.length ? `, for ${either(uses)}.` : ".")];
+  /* [RULED 2026-12-27] Nothing ticked is nothing extended, and the sentence says so. */
+  if (!uses.length) words.push("Pick what it is for: with nothing ticked it does nothing.");
+  /* Training groups a bonus in a fight only (core-rules 5), so an approach gains nothing from it. */
+  const checks = ext.uses.filter(u => !LINE_USES.includes(u));
+  if (ext.group === "training" && checks.length) words.push("Training adds nothing on a check, so it does "
+    + `nothing for ${either(checks.map(u => labelOf(CARDRPG.extendedUses, u, localize)))}.`);
   if (ext.requiredTags.length) words.push(`One of the two must be ${ext.requiredTags.map(tagLabel).join(" and ")}.`);
   if (ext.prohibitedTags.length) words.push(`Nothing used may be ${either(ext.prohibitedTags.map(tagLabel))}.`);
   if (!ext.enabled) words.push("(Disabled.)");

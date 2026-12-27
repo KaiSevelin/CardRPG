@@ -284,19 +284,26 @@ discipline the magic schools' prices got.
 | Weapon | Fits | Tags | Hands | kg | Value | Strike | For |
 |---|---|---|---|---|---|---|---|
 | **Dagger** | 1 hand, Belt | Light, Melee, Thrown | 1 | 0 | 2 g | 2 (adjacent, or range 3 thrown) | dagger specialists |
-| **Arming Sword** | 1 hand, Back | Melee | 1 | 1 | 12 g | 3 | sword specialists |
+| **Arming Sword** | 1 hand, Back | Medium, Melee | 1 | 1 | 12 g | 3 | sword specialists |
 | **Longsword** | 1 hand, Back | Heavy, Melee | 1 | 2 | 15 g | 3 | sword specialists |
 | **Greatsword** | 2 hands, Back | Heavy, Melee | 2 | 3 | 40 g | **5** | two-handed specialists |
 | **Great Axe** | 2 hands, Back | Heavy, Melee | 2 | 4 | 30 g | **5** | berserkers |
 | **Mace** | 1 hand, Belt | Heavy, Melee | 1 | 2 | 10 g | 3, **ignores 1 armor** | blunt-weapon specialists |
 | **Warhammer** | 1 hand, Back | Heavy, Melee | 1 | 3 | 25 g | 4, **ignores 1 armor** | blunt-weapon specialists |
-| **Spear** | 1 hand, Back | Melee, Thrown | 1 | 2 | 8 g | 3 (adjacent, or range 3 thrown) | formation |
+| **Spear** | 1 hand, Back | Medium, Melee, Thrown | 1 | 2 | 8 g | 3 (adjacent, or range 3 thrown) | formation |
 | **Halberd** | 2 hands, Back | Heavy, Melee | 2 | 3 | 35 g | 4, **reach 2** | polearm specialists |
 | **Pike** | 2 hands | Heavy, Melee | 2 | 4 | 20 g | 3, **reach 3** from **2** — useless adjacent | formation specialists |
 | **Lance** | 1 hand | Heavy, Melee | 1 | 3 | 30 g | **5** — **needs a mount** | cavalry |
-| **Trident** | 1 hand, Back | Melee | 1 | 2 | 18 g | 3, **reach 2** | gladiators |
+| **Trident** | 1 hand, Back | Medium, Melee | 1 | 2 | 18 g | 3, **reach 2** | gladiators |
 | **Net** | Belt, 1 hand | Light, Thrown | 1 | 1 | 5 g | — · range 3: **Grappled (1)**, save Might 3 or Agility 4 | gladiators |
+| **Parrying Dagger** | 1 hand, Belt | Light, Melee | 1 | 0 | 8 g | 1 · **Defend 1** | duellists |
 | **Bare hands** | — | Light, Melee | 0 | 0 | — | 0 (1 with *Bare-Knuckle*) | unarmed specialists |
+
+**Every weapon carries a weight tag: Light, Medium or Heavy.**  **[RULED 2026-12-27]** An extended
+group reads them (core-rules §5), so a weapon without one would slip past a rule that prohibits
+Medium and Heavy; the validator holds every item with a Strike line to exactly one. The **Trident**
+is Medium, as the Spear is. The **Parrying Dagger** is the Light weapon with a Defend line, so
+*Two Blades* has a Parry to read: weaker than a Dagger in the Strike, and not thrown.
 
 **Reach is what a polearm sells, and it has a field of its own now — it did not before.** This
 paragraph used to say the rules already had the field, and they did not: `range` was carrying both
@@ -317,9 +324,9 @@ it 1, and that is the floor those three are measured against.
 
 | Weapon | Fits | Tags | Hands | kg | Value | Strike |
 |---|---|---|---|---|---|---|
-| **Shortbow** | 2 hands, Back | Ranged | 2 | 1 | 25 g | 2, range 6 |
+| **Shortbow** | 2 hands, Back | Medium, Ranged | 2 | 1 | 25 g | 2, range 6 |
 | **Longbow** | 2 hands, Back | Heavy, Ranged | 2 | 2 | 50 g | 3, range 10 |
-| **Crossbow** | 2 hands, Back | Ranged | 2 | 3 | 60 g | 4, range 8, **ignores 1 armor** — ⇄ Ready to reload |
+| **Crossbow** | 2 hands, Back | Medium, Ranged | 2 | 3 | 60 g | 4, range 8, **ignores 1 armor** — ⇄ Ready to reload |
 | **Heavy Crossbow** | 2 hands | Heavy, Ranged | 2 | 5 | 120 g | **5**, range 10, **ignores 1 armor** — ⇄ Ready to reload |
 
 **The longbow is the one that does not reload**, and that is its whole argument against a crossbow
@@ -364,7 +371,7 @@ Matchlocks. Loud, slow, and the reason plate stopped being worth its weight. **N
 
 | Weapon | Fits | Tags | Hands | kg | Value | Strike |
 |---|---|---|---|---|---|---|
-| **Matchlock Pistol** | 1 hand, Belt | Ranged | 1 | 1 | 70 g | 3, range 4, **ignores 2 armor** — ⇄ Ready to reload |
+| **Matchlock Pistol** | 1 hand, Belt | Medium, Ranged | 1 | 1 | 70 g | 3, range 4, **ignores 2 armor** — ⇄ Ready to reload |
 | **Arquebus** | 2 hands, Back | Heavy, Ranged | 2 | 4 | 90 g | **5**, range 8, **ignores 2 armor** — ⇄ Ready to reload |
 | **Matchlock Musket** | 2 hands | Heavy, Ranged | 2 | 5 | 150 g | **6**, range 12, **ignores 2 armor** — ⇄ Ready to reload |
 | **Culverin** | *not carried* | Heavy, Ranged | 2 | 180 | 900 g | **6**, ✸ Blast 2, range 16, **ignores 2 armor** — two ⇄ Readies to reload |
@@ -389,7 +396,7 @@ on.
 | **Brigandine** | Body | Armor, Heavy | 12 | 140 g | Armor 3 · blocks ⚡ Sidestep |
 | **Plate** | Body | Armor, Heavy | 20 | 400 g | Armor 4 · blocks ⚡ Sidestep |
 | **Buckler** | 1 hand, Belt | Shield | 1 | 6 g | Defend 1 |
-| **Wooden Shield** | 1 hand, Back | Shield | 3 | 10 g | Strike 1 · Defend 2 |
+| **Wooden Shield** | 1 hand, Back | Shield, Medium | 3 | 10 g | Strike 1 · Defend 2 |
 | **Kite Shield** | 1 hand, Back | Shield | 4 | 24 g | Defend 2 · **Defend 3 against Ranged** |
 | **Tower Shield** | 1 hand | Shield, Heavy | 8 | 45 g | Defend 3 · your Move is **halved** while it is in hand |
 | **Light Helm** | Head | Armor | 1 | 15 g | Armor 1 |
@@ -1193,7 +1200,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Fifty-four of the 191 items are consumed** — 19 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Fifty-four of the 192 items are consumed** — 19 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1281,7 +1288,7 @@ validator can hold this page to it:
 |---|---|---|
 | **Cursed** | 8 of the 77 findable permanent magic items | **1 in 10** |
 | **A bad potion** | 6 of the 19 potions | **32%** |
-| **Arrives unidentified** | 16 of 191 items — the cursed items, the bad potions and the relics that arrive unknown | every one of them |
+| **Arrives unidentified** | 16 of 192 items — the cursed items, the bad potions and the relics that arrive unknown | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

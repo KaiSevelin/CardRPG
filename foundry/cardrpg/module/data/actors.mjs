@@ -471,6 +471,12 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       // the part of `block` that goes after the next attack, the rest holds until your turn.
       block: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       blockOnce: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+      /* [RULED 2026-12-27] The parts of `block` somebody else gave, each until the start of its
+       * giver's next turn (resolve.mjs, `addBlock`). */
+      blockGiven: new fields.ArrayField(new fields.SchemaField({
+        from: new fields.StringField({ required: true, blank: true, initial: "" }),
+        amount: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 })
+      })),
       /*
        * Standing behind something (core-rules 11): ranged attacks against this figure have
        * disadvantage. Declared by the GM rather than traced across the canvas -- see advantageFor
@@ -1135,7 +1141,12 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
 
   /** The part of Block that outlasts the next attack, for the tray's figure. */
   get blockLasting() {
-    return Math.max(0, (this.block ?? 0) - (this.blockOnce ?? 0));
+    return Math.max(0, (this.block ?? 0) - (this.blockOnce ?? 0) - this.blockFromOthers);
+  }
+
+  /** [RULED 2026-12-27] The part of Block an ally gave, which lasts until that ally's next turn. */
+  get blockFromOthers() {
+    return (this.blockGiven ?? []).reduce((n, p) => n + (p.amount ?? 0), 0);
   }
 
   /** How much a condition takes off a Move after halving. The highest applies; they do not add. */
@@ -1261,6 +1272,12 @@ export class NpcData extends foundry.abstract.TypeDataModel {
       }),
       block: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       blockOnce: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+      /* [RULED 2026-12-27] The parts of `block` somebody else gave, each until the start of its
+       * giver's next turn (resolve.mjs, `addBlock`). */
+      blockGiven: new fields.ArrayField(new fields.SchemaField({
+        from: new fields.StringField({ required: true, blank: true, initial: "" }),
+        amount: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 })
+      })),
       /*
        * Standing behind something (core-rules 11): ranged attacks against this figure have
        * disadvantage. Declared by the GM rather than traced across the canvas -- see advantageFor
@@ -1438,7 +1455,12 @@ export class NpcData extends foundry.abstract.TypeDataModel {
   }
 
   get blockLasting() {
-    return Math.max(0, (this.block ?? 0) - (this.blockOnce ?? 0));
+    return Math.max(0, (this.block ?? 0) - (this.blockOnce ?? 0) - this.blockFromOthers);
+  }
+
+  /** [RULED 2026-12-27] The part of Block an ally gave, which lasts until that ally's next turn. */
+  get blockFromOthers() {
+    return (this.blockGiven ?? []).reduce((n, p) => n + (p.amount ?? 0), 0);
   }
 
   /** And a monster with a bow reads its range the same way. */

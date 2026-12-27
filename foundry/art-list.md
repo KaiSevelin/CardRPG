@@ -1,6 +1,6 @@
 # Art list
 
-**1024 pieces**, of which **1017** are drawn and **7** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1025 pieces**, of which **1017** are drawn and **8** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1013 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1014 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -642,7 +642,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Red Mist** | Strike · / Move 1 | `signatures/strength/red-mist.webp` |
 | ✓ | **Shoulder to Shoulder** | Strike, Block 1 area 1 · / Move 1 | `signatures/strength/shoulder-to-shoulder.webp` |
 | ✓ | **The Lance** | Move 3, Strike · / Move 1 | `signatures/strength/the-lance.webp` |
-| ✓ | **The Wall** | Every Block you raise on yourself holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary. | `signatures/strength/the-wall.webp` |
+| ✓ | **The Wall** | Every Block your own actions raise on you holds against every attack until the start of your next turn: a Defend secondary lasts as long as a prima... | `signatures/strength/the-wall.webp` |
 
 ## Signatures — Way of Mind
 
@@ -968,17 +968,17 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 | | Name | What it is | File |
 |---|---|---|---|
-|   | **A Knife in Each Hand** | A Light thrown weapon in your other hand joins your Strike and adds its own Strike line. Nothing Medium or Heavy in either hand. | `features/a-knife-in-each-hand.webp` |
+|   | **A Knife in Each Hand** | Two knives, one in each fist. When both weapons in your Strike are Light, the second adds its own Strike line, stabbed or thrown. Nothing Medium or... | `features/a-knife-in-each-hand.webp` |
 | ✓ | **Agility Mastery** | +1 on Agility checks and saves. Where to put a foot, decided before you need it. | `features/light-step.webp` |
 | ✓ | **Alert** | You draw with advantage on initiative. | `features/alert.webp` |
 | ✓ | **Arcane Focus** | +1 to all Cast values. | `features/arcane-focus.webp` |
 | ✓ | **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. | `features/bare-knuckle.webp` |
-|   | **Bulwark** | A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy. | `features/bulwark.webp` |
+|   | **Bulwark** | A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy, and a weapon never jo... | `features/bulwark.webp` |
 |   | **Dressed for It** | Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two marks of station speak for you together, and both are counted. | `features/dressed-for-it.webp` |
 | ✓ | **Good Aim** | +2 range on Ranged and Thrown items. | `features/good-aim.webp` |
 | ✓ | **Good Name** | +1 on Presence checks and saves. People have heard of you, and most of it was good. | `features/good-name.webp` |
 | ✓ | **Heavy Bones** | +1 on Might checks and saves. Not practice -- there is simply more of you than of other people. | `features/heavy-bones.webp` |
-|   | **Light Fingers** | Picks between the fingers, a shim in the palm. On an Agility or Shadow check both tools work the lock at once, and each adds what it prints. | `features/light-fingers.webp` |
+|   | **Light Fingers** | Picks in the fingers, the kit at the belt. On an Agility or Shadow attempt a second tool counts beside the first: the kit with a cloak, or picks on... | `features/light-fingers.webp` |
 | ✓ | **Loose Joints** | +1 on Agility checks and saves. You bend where other people brace. | `features/loose-joints.webp` |
 | ✓ | **Lore Mastery** | +1 on Lore checks and saves. Somebody has written this down, and you have read them. | `features/well-read.webp` |
 |   | **Master's Bench** | Your bench is laid out before the work begins. On a Lore or Wits check a second tool lies ready beside the first, and its bonus counts as well. | `features/masters-bench.webp` |
@@ -997,7 +997,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Strong** | +1 damage on Strike with Heavy items. | `features/strong.webp` |
 | ✓ | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
 | ✓ | **Tough** | +4 max Health. | `features/tough.webp` |
-|   | **Two Blades** | A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one. Neither ... | `features/two-blades.webp` |
+|   | **Two Blades** | A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one, as a Par... | `features/two-blades.webp` |
 | ✓ | **Wits Mastery** | +1 on Wits checks and saves. You notice the thing that is about to happen. | `features/quick-eye.webp` |
 
 ## Obediences and gifts
@@ -1092,7 +1092,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**187 pieces**, 187 wired up. Suggested path: `cardrpg/art/items/`
+**188 pieces**, 187 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1211,6 +1211,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Oil of Mislaid Courage** | Potion · Whatever was going to make you flinch has been taken out. | `items/oil-of-mislaid-courage.webp` |
 | ✓ | **Oil-wrapped Shaft** | Ammunition · Bow or crossbow. Burning 1 (2). · Tow and pitch below the head. Lit from the match in your teeth. | `items/oil-wrapped-shaft.webp` |
 | ✓ | **Pact Iron** | Wonder · Cold iron takes a debt and holds it for a while. · One Taint card is set aside for the rest of the fight. | `items/pact-iron.webp` |
+|   | **Parrying Dagger** | Weapon · A long guard and a notched spine, made to catch a blade rather than find a gap. | `items/parrying-dagger.webp` |
 | ✓ | **Philtre of Borrowed Courage** | Potion · Somebody else's nerve, and they are not getting it back. | `items/philtre-of-borrowed-courage.webp` |
 | ✓ | **Philtre of the Loose Tongue** | Potion · You will mean to stop talking. | `items/philtre-of-the-loose-tongue.webp` |
 | ✓ | **Pike** | Weapon · Eighteen feet. Magnificent in a line and worthless on your own. | `items/pike.webp` |

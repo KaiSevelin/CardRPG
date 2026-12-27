@@ -1104,6 +1104,8 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       extended: readExtension(slate.system.extendedGroup),
       extendedSentence: describeExtendedGroup(slate.system.extendedGroup),
       extendedUses: CARDRPG.extendedUses,
+      /* [RULED 2026-12-27] Any group but Wonder, which is singular. */
+      extendGroups: CARDRPG.extendableGroups,
       tagChoices: Object.fromEntries(CARDRPG.itemTags.map(t => [t, t.charAt(0).toUpperCase() + t.slice(1)])),
       /* A secret has three things to say, so its sheet says three things (ruled 2026-12-13). */
       isSecret: slate.type === "secret",

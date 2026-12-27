@@ -3,6 +3,7 @@ import test from "node:test";
 import { admits, describeExtendedGroup, extensionFor, lineGroupOf } from "../module/extended-group.mjs";
 import { collectBonuses, lineExtra } from "../module/resolve.mjs";
 import { contribute, suggestedItems, withItem } from "../module/challenges/selection.mjs";
+import { FEATURES } from "../module/content/characters.mjs";
 
 /*
  * **Extended group: one more from a bonus group, in one action.**  [BUILT 2026-12-27]
@@ -140,4 +141,59 @@ test("a weapon or a shield wears the Tool rim, unless its bonus has a group of i
   assert.equal(lineGroupOf({ system: { group: "make", verbs: { strike: { value: 3 } } } }), "make");
   assert.equal(lineGroupOf({ system: { group: "", verbs: { use: { value: 2 } } } }), "");
   assert.equal(extensionFor(actorWith(), "tool", "strike", []), null);
+});
+
+/* -------------------------------------------- */
+/*  [RULED 2026-12-27] The thirty-seventh sweep  */
+/* -------------------------------------------- */
+
+const rule = name => FEATURES.find(f => f.name === name).extendedGroup;
+const defender = (id, d, tags, strike = null) => ({ id, name: id, type: "item",
+  system: { equippedSlot: "hands", tags: new Set(tags), group: "",
+    verbs: { ...(strike === null ? {} : { strike: { value: strike, range: 1 } }), defend: { value: d } } } });
+
+test("Bulwark takes a second shield, and never a sword beside a shield", () => {
+  const sword = defender("Arming Sword", 1, ["medium", "melee"], 3);
+  const kite = defender("Kite Shield", 2, ["shield"]);
+  const wood = defender("Wooden Shield", 2, ["shield", "medium"], 1);
+  const bulwark = feature(rule("Bulwark"), "Bulwark");
+  assert.equal(lineExtra(actorWith(sword, kite, bulwark), "defend", kite), null);
+  assert.equal(lineExtra(actorWith(sword, kite, bulwark), "defend", sword), null);
+  assert.equal(lineExtra(actorWith(wood, kite, bulwark), "defend", kite)?.item.name, "Wooden Shield");
+});
+
+test("Two Blades parries with a Parrying Dagger beside a sword, and a shield never joins its Strike", () => {
+  const sword = defender("Arming Sword", 1, ["medium", "melee"], 3);
+  const parrying = defender("Parrying Dagger", 1, ["light", "melee"], 1);
+  const wood = defender("Wooden Shield", 2, ["shield", "medium"], 1);
+  const dagger = weapon("Dagger", 2, ["light", "melee", "thrown"]);
+  const blades = feature(rule("Two Blades"));
+  assert.deepEqual([lineExtra(actorWith(sword, parrying, blades), "parry", sword)?.item.name,
+    lineExtra(actorWith(sword, parrying, blades), "parry", sword)?.value], ["Parrying Dagger", 1]);
+  assert.equal(lineExtra(actorWith(dagger, wood, blades), "strike", dagger), null);
+});
+
+test("A Knife in Each Hand takes two Light weapons and nothing else", () => {
+  const knife = feature(rule("A Knife in Each Hand"), "A Knife in Each Hand");
+  const dagger = weapon("Dagger", 2, ["light", "melee", "thrown"]);
+  const parrying = weapon("Parrying Dagger", 1, ["light", "melee"]);
+  const sword = weapon("Arming Sword", 3, ["medium", "melee"]);
+  assert.equal(lineExtra(actorWith(dagger, parrying, knife), "strike", dagger)?.item.name, "Parrying Dagger");
+  assert.equal(lineExtra(actorWith(dagger, sword, knife), "strike", dagger), null);
+  assert.equal(lineExtra(actorWith(sword, dagger, knife), "strike", sword), null);
+});
+
+test("For left blank extends nothing, and the sentence says so", () => {
+  const blank = { enabled: true, group: "tool", uses: [], requiredTags: [], prohibitedTags: [] };
+  const sword = weapon("Arming Sword", 3, ["medium", "melee"]);
+  const hammer = weapon("Warhammer", 4, ["heavy", "melee"]);
+  assert.equal(lineExtra(actorWith(sword, hammer, feature(blank, "Blank")), "strike", sword), null);
+  assert.equal(extensionFor(actorWith(feature(blank, "Blank")), "tool", "lore", []), null);
+  assert.match(describeExtendedGroup(blank, { localize: k => k }), /with nothing ticked it does nothing\.$/);
+});
+
+test("a Training rule for an approach is said to do nothing", () => {
+  const say = describeExtendedGroup({ enabled: true, group: "training", uses: ["strike", "lore"] },
+    { localize: k => ({ "CARDRPG.Group.Training": "Training", "CARDRPG.Verb.Strike": "Strike", "CARDRPG.Approach.Lore": "Lore" }[k] ?? k) });
+  assert.match(say, /Training adds nothing on a check, so it does nothing for /);
 });

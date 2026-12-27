@@ -610,8 +610,13 @@ How long it lasts depends on how you played it:
 | **Primary** | Against **every** attack until the start of your next turn. |
 | **Secondary** | Against the **next** attack only. |
 | **Reaction** | Against the attack that triggered it. |
+| **Given by an ally** | Against **every** attack until the start of **the giver's** next turn. |
 
 A Defend primary is a real defensive stance: it costs you your strong half, so it has to hold up against a whole enemy turn. A Defend secondary or reaction is a one-off.
+
+**Block an ally gives you is the ally's to time.**  **[RULED 2026-12-27]** A card that covers the
+people beside you says *until your next turn*, and it means the giver's: your own turn starting
+takes away your own Block and leaves theirs, and theirs goes when the giver's turn starts.
 
 **Blocks add.**  **[RULED 2026-12-27]** Block is in no bonus group, and only a group caps stacking
 (section 5), so every Block you are given adds to the one you hold, whether it comes from a second
@@ -1350,8 +1355,9 @@ Always in this order:
 
 **Only a bonus group caps stacking.**  **[RULED 2026-12-27]** Bonuses in different groups add, and so
 does everything in no group at all: Block and armour. Advantage is not a number and stays
-one advantage however many sources give it, and a condition you already have cannot be given to you
-twice.
+one advantage however many sources give it, and a halving halves once. **A condition given twice is
+still one condition**: its durations add (section 7). **Penalties from different conditions add**
+**[RULED 2026-12-27]**, since no group caps them: a figure on fire and poisoned takes both.
 
 Bonuses don't stack from the same kind of source. Every slate that grants a **numeric bonus** belongs
 to one of the groups below, shown as a coloured rim with the group's icon in the corner (see
@@ -1403,10 +1409,13 @@ feature carries it while you hold it and an item while it is in use, and it is f
 | Field | What it says |
 |---|---|
 | **Enabled** | The whole rule is off until this is ticked. |
-| **Group** | Which group gets the second place. |
-| **For** | Which actions or checks: Strike, Defend, Parry, Block, or an approach. None picked means all. |
+| **Group** | Which group gets the second place: any but **Wonder**, which is singular. |
+| **For** | Which actions or checks: Strike, Defend, Parry, Block, or an approach. **None picked means it does nothing** **[RULED 2026-12-27]**, so a rule meant for a check never widens a Strike by being left blank. |
 | **Required tags** | One of the two things used must carry every tag listed. |
 | **Prohibited tags** | Nothing used may carry any tag listed. |
+
+Training groups a bonus in a fight only, so a Training rule for an approach does nothing, and the
+sheet's sentence says so.
 
 It is always **one** more, never two. The second thing adds what it prints: a second weapon its own
 Strike line, a second shield its Defend line, a second tool its bonus. It adds only what it could have
@@ -1422,11 +1431,16 @@ applies.
 
 | Written as | Allows | The feature, and where it is earned |
 |---|---|---|
-| Tool · for Strike, Parry · required *Light* · prohibited *Heavy* | A Medium and a Light weapon, or two Light ones | *Two Blades*, Duellist |
-| Tool · for Strike · required *Light*, *Thrown* · prohibited *Heavy*, *Medium* | Two Light thrown weapons, thrown as one | *A Knife in Each Hand*, Scout's *Ranges* |
-| Tool · for Defend, Block · required *Shield* · prohibited *Heavy* | Two shields, neither a Tower Shield | *Bulwark*, Guardian |
+| Tool · for Strike, Parry · required *Light* · prohibited *Heavy*, *Shield* | A Medium and a Light weapon, or two Light ones, and a Parrying Dagger's parry beside a sword's | *Two Blades*, Duellist |
+| Tool · for Strike · required *Light* · prohibited *Heavy*, *Medium* | Two Light weapons and nothing else, stabbed or thrown | *A Knife in Each Hand*, the Street Urchin |
+| Tool · for Defend, Block · required *Shield* · prohibited *Heavy*, *Melee* | Two shields, neither a Tower Shield, and never a weapon | *Bulwark*, Guardian |
 | Tool · for Lore, Wits | Two tools on one Lore or Wits check | *Master's Bench*, *A Steady Hand* |
-| Tool · for Agility, Shadow | Two tools on one Agility or Shadow check | *Light Fingers*, Thief |
+| Tool · for Agility, Shadow | The Kit with a cloak on Shadow, or picks on the Agility half and the Kit on the Shadow half | *Light Fingers*, Thief |
+
+**Every weapon carries a weight tag**, *Light*, *Medium* or *Heavy* ([equipment.md](equipment.md) §2),
+and the validator holds it, so a rule that prohibits Medium and Heavy leaves two Light weapons.
+*A Knife in Each Hand* comes from the Street Urchin, earlier than *Two Blades* and on another path:
+the alley's pair first, the duellist's later.
 | Station · for Presence | Two marks of station on one Presence check | *Dressed for It*, the Vintner |
 | Power · for Lore | Two tokens of faith on one Lore check | *Pilgrim's Bundle*, *Pilgrimage* |
 
@@ -2269,7 +2283,7 @@ deck more than once, and seeing it costs nothing. Playing is what costs.
   that rewrites every deck in the game rather than one card.
 
   > **But a named thing may.** This is a rule worth one owner, the way *Over and Past* owns walking
-  > through enemies (section 11) and *The Wall* owns stacking Blocks (section 4): a specific spell,
+  > through enemies (section 11) and *The Wall* owns how long a Block lasts (section 4): a specific spell,
   > a specific node or a specific combo may reach into a discard **by name**, and then it is that
   > character's trick rather than everybody's habit. Two of the three conditions on it still hold,
   > and the one that set the **number** has lost its anchor:

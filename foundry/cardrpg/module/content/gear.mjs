@@ -139,7 +139,9 @@ export const ITEMS = [
     verbs: { strike: verb(5, { text: "needs a mount" }) }
   },
   {
-    name: "Trident", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "heavy"],
+    /* [RULED 2026-12-27] Medium, as the Spear is: one hand, 2 kg, Strike 3. It was Heavy here and
+     * untagged in equipment.md, and a weight tag is what an extended group reads. */
+    name: "Trident", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "medium"],
     weight: 2, value: 18, kind: "Weapon",
     blurb: "Arena work. The crowd likes the shape of it.",
     verbs: { strike: verb(3, { reach: 2, text: "reach 2" }) }
@@ -149,6 +151,14 @@ export const ITEMS = [
     weight: 1, value: 5, kind: "Weapon",
     blurb: "Weighted at the edges. The other half of a trident.",
     verbs: { strike: verb(0, { range: 3, text: "Grappled (1) (save with Might 3 or Agility 4)" }) }
+  },
+  {
+    /* [RULED 2026-12-27] The Light weapon with a Defend line, so *Two Blades* has a Parry to read:
+     * a sword and this parry with both. Weaker than a Dagger in the Strike, and not thrown. */
+    name: "Parrying Dagger", ammo: "blade", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "melee"],
+    weight: 0, value: 8, kind: "Weapon",
+    blurb: "A long guard and a notched spine, made to catch a blade rather than find a gap.",
+    verbs: { strike: verb(1), defend: verb(1) }
   },
 
   /* ---- bows and crossbows ---- */

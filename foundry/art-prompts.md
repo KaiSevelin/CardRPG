@@ -1,6 +1,6 @@
 # Art prompts
 
-**1024 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1025 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 1013 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1014 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -6251,7 +6251,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `signatures/strength/the-wall.webp`
 
 ```text
-SUBJECT. "The Wall" — Every Block you raise on yourself holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary.
+SUBJECT. "The Wall" — Every Block your own actions raise on you holds against every attack until the start of your next turn: a Defend secondary lasts as long as a primary. A reaction still answers only the hit it meets.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -9866,7 +9866,7 @@ Use the full range, both ends of it:
 File: `features/a-knife-in-each-hand.webp`
 
 ```text
-SUBJECT. "A Knife in Each Hand" — A Light thrown weapon in your other hand joins your Strike and adds its own Strike line. Nothing Medium or Heavy in either hand.
+SUBJECT. "A Knife in Each Hand" — Two knives, one in each fist. When both weapons in your Strike are Light, the second adds its own Strike line, stabbed or thrown. Nothing Medium or Heavy joins.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -9926,7 +9926,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Med
 File: `features/bulwark.webp`
 
 ```text
-SUBJECT. "Bulwark" — A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy.
+SUBJECT. "Bulwark" — A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy, and a weapon never joins.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -9986,7 +9986,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/light-fingers.webp`
 
 ```text
-SUBJECT. "Light Fingers" — Picks between the fingers, a shim in the palm. On an Agility or Shadow check both tools work the lock at once, and each adds what it prints.
+SUBJECT. "Light Fingers" — Picks in the fingers, the kit at the belt. On an Agility or Shadow attempt a second tool counts beside the first: the kit with a cloak, or picks on the Agility half and the kit on the Shadow half.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10214,7 +10214,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/two-blades.webp`
 
 ```text
-SUBJECT. "Two Blades" — A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one. Neither weapon may be Heavy.
+SUBJECT. "Two Blades" — A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one, as a Parrying Dagger does. Neither may be Heavy, and a shield never joins.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11215,7 +11215,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 
 ## Items
 
-**187 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**188 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -12613,6 +12613,18 @@ SUBJECT. "Pact Iron" — Wonder · Cold iron takes a debt and holds it for a whi
 Draw one hand's worth of object, drawn close and large.
 ```
 
+### Parrying Dagger
+
+File: `items/parrying-dagger.webp`
+
+```text
+SUBJECT. "Parrying Dagger" — Weapon · A long guard and a notched spine, made to catch a blade rather than find a gap.
+
+Draw quickness: the object is balanced on almost nothing; an edge, worn and sharpened back more than once.
+
+MADE OF. 8gp -- plain iron, barely better than a tool.
+```
+
 ### Philtre of Borrowed Courage
 
 File: `items/philtre-of-borrowed-courage.webp`
@@ -13286,7 +13298,7 @@ File: `items/trident.webp`
 ```text
 SUBJECT. "Trident" — Weapon · Arena work. The crowd likes the shape of it.
 
-Draw an edge, worn and sharpened back more than once; weight: the object sits, and the surface under it knows.
+Draw an edge, worn and sharpened back more than once.
 
 MADE OF. 18gp -- wrought iron and seasoned wood.
 ```
@@ -15277,7 +15289,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**457 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**458 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15296,9 +15308,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **9** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/jewellers-loupe` `items/lantern` `items/repair-kit` …+4 |
 | **8** | 2 | an object with more inside it than its size allows | `features/arcane-focus` `items/aechts-obol` `items/focus-pendant` `items/holy-symbol` `items/pilgrims-token` …+3 |
 | **3** | 2 | a blow stopped flat, its force going sideways | `cards/shade-starter/shed-the-blow` `cards/caster-starter/turn-the-blow` `signatures/faith/the-orders-shield` |
+| **3** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/trident` `items/npc/goblin-spear` |
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
-| **2** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/npc/goblin-spear` |
 | **136** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+131 |
 | **8** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` `items/surveyors-chain` …+3 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |

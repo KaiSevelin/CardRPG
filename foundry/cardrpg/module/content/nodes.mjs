@@ -372,7 +372,8 @@ export const NODES = [
     grants: {
       gold: 0,
       skill: ["Out of the Light", "Nimble Fingers"], skillTag: "Streetwise",
-      feature: "Agility Mastery", training: "lockpicks", item: ["Lockpicks", "Dagger"],
+      /* [RULED 2026-12-27] Two knives: earlier than Two Blades, and on another path. */
+      feature: ["Agility Mastery", "A Knife in Each Hand"], training: "lockpicks", item: ["Lockpicks", "Dagger"],
       knowHow: "streets, alleys and the poor of big cities"
     },
     lore:
@@ -815,7 +816,7 @@ export const NODES = [
   },
 
   /* --- Scout's two --- */
-  { id: "shade.scout.ranges", name: "Ranges", after: ["shade.scout"], grants: { card: "Call the Shot", feature: "A Knife in Each Hand" } },
+  { id: "shade.scout.ranges", name: "Ranges", after: ["shade.scout"], grants: { card: "Call the Shot" } },
   { id: "shade.scout.breathing", name: "Breathing", after: ["shade.scout.ranges"], grants: { health: 1 } },
   {
     id: "shade.archer", name: "Archer", after: ["shade.scout.breathing"], title: "Archer",

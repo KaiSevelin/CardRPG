@@ -4,7 +4,7 @@ import { CARDRPG } from "../module/config.mjs";
 import { MIND_POOL, SHADE_POOL, STRENGTH_POOL } from "../module/content.mjs";
 import { available, dealSkillHand, harmCardData, refill } from "../module/decks.mjs";
 import { registerDownTrigger } from "../module/harm.mjs";
-import { addBlock, bestDefender, counter, overwatchShot, raiseOwnBlock, resolveAttack, resolveDefend, resolveTaint, resolveUse,
+import { addBlock, blockAtOwnTurn, blockGivenEnds, bestDefender, counter, overwatchShot, raiseOwnBlock, resolveAttack, resolveDefend, resolveTaint, resolveUse,
   spentBlock, worthAnswering } from "../module/resolve.mjs";
 
 class Collection extends Map {
@@ -372,9 +372,30 @@ test("The Wall makes every Block its holder raises last until their next turn", 
   actor.items = [{ type: "feature", name: "The Wall", system: {} }];
   const wood = { name: "Wooden Shield", system: { tableName: "Wooden Shield", verbs: { defend: { value: 2 } } } };
   await resolveDefend(actor, { item: wood, half: "secondary" });
-  await addBlock(actor, 1);
+  await addBlock(actor, 1, { action: true });
   assert.deepEqual([actor.system.block, actor.system.blockOnce], [3, 0]);
   assert.deepEqual(spentBlock(actor), {});
+  /* [RULED 2026-12-27] Only an action's Block: anything else keeps its own duration. */
+  await addBlock(actor, 2);
+  assert.deepEqual([actor.system.block, actor.system.blockOnce], [5, 2], "a Block no action raised is not The Wall's");
+});
+
+/* [RULED 2026-12-27] Block an ally gives lasts until the start of the giver's next turn. */
+test("Block an ally gave survives the holder's turn and ends at the giver's", async t => {
+  const { figure } = fixture(t);
+  const { actor } = figure("holder");
+  actor.uuid = "Actor.holder";
+  const wood = { name: "Wooden Shield", system: { tableName: "Wooden Shield", verbs: { defend: { value: 2 } } } };
+  await resolveDefend(actor, { item: wood, half: "primary" });
+  await addBlock(actor, 1, { lasting: true, from: "Actor.cleric" });
+  assert.deepEqual([actor.system.block, actor.system.blockOnce, actor.system.blockGiven.length], [3, 0, 1]);
+  await actor.update(blockAtOwnTurn(actor));
+  assert.deepEqual([actor.system.block, actor.system.blockOnce], [1, 0], "their own goes, the cleric's stays");
+  assert.deepEqual(blockGivenEnds(actor, "Actor.other"), {}, "somebody else's turn takes nothing");
+  await actor.update(blockGivenEnds(actor, "Actor.cleric"));
+  assert.deepEqual([actor.system.block, actor.system.blockGiven.length], [0, 0], "the cleric's turn takes it back");
+  await addBlock(actor, 2, { lasting: true, from: "Actor.holder" });
+  assert.deepEqual([actor.system.block, (actor.system.blockGiven ?? []).length], [2, 0], "cover you give yourself is your own");
 });
 
 test("a Parry or Block reaction reads the best item in hand, not the first", () => {

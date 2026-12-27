@@ -26,8 +26,9 @@
 | **Halberd** | hands (2h) | Heavy | 3 | 35 | Strike 4 (reach 2) | Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. |
 | **Pike** | hands (2h) | Heavy | 4 | 20 | Strike 3 (reach 3; useless adjacent) | Eighteen feet. Magnificent in a line and worthless on your own. |
 | **Lance** | hands (1h) | Heavy | 3 | 30 | Strike 5 (reach 1, needs a mount) | A couched lance is a horse's weight arriving at one point. Needs the horse. |
-| **Trident** | hands (1h) | Heavy | 2 | 18 | Strike 3 (reach 2) | Arena work. The crowd likes the shape of it. |
+| **Trident** | hands (1h) | Medium | 2 | 18 | Strike 3 (reach 2) | Arena work. The crowd likes the shape of it. |
 | **Net** | hands (1h) | Light | 1 | 5 | Strike 0 (range 3, Grappled (1) (save with Might 3 or Agility 4)) | Weighted at the edges. The other half of a trident. |
+| **Parrying Dagger** | hands (1h) | Light | 0 | 8 | Strike 1 (reach 1), Defend 1 | A long guard and a notched spine, made to catch a blade rather than find a gap. |
 | **Longbow** | hands (2h) | Heavy | 2 | 50 | Strike 3 (range 10) | A yew stave taller than the archer. No reload -- that is what you are buying. |
 | **Crossbow** | hands (2h) | Medium | 3 | 60 | Strike 4 (range 8, ignores 1 armour; Ready to reload) | Anyone can be taught one in a week, which is why lords dislike them. |
 | **Heavy Crossbow** | hands (2h) | Heavy | 5 | 120 | Strike 5 (range 10, ignores 1 armour; Ready to reload) | Cranked with a windlass. It goes through mail and the man inside it. |

@@ -21,10 +21,11 @@
         "light"
       ],
       "prohibitedTags": [
-        "heavy"
+        "heavy",
+        "shield"
       ]
     },
-    "text": "A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one. Neither weapon may be Heavy."
+    "text": "A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one, as a Parrying Dagger does. Neither may be Heavy, and a shield never joins."
   },
   "folder": "EFvJ1BagdaFC5iq4"
 }
