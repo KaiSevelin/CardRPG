@@ -13805,6 +13805,96 @@ async function probes(page) {
     ];
   });
 
+  /*
+   * **A move enters every square it crosses.**  **[RULED 2026-12-27]** Three figures walk four
+   * squares along their own rows over a trap in the middle one, each with a fate deck of the -2
+   * alone so the save fails by arithmetic. A light trap springs and the walk goes on; a lethal one
+   * drops the figure and holds it where the trap was; and a figure the engine sets down across the
+   * same lethal trap passes over it.
+   */
+  await probe("a move springs the trap it crosses, and a lethal one holds the figure there", async () => {
+    return page.evaluate(async () => {
+      const g = await import("/systems/cardrpg/module/ground.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const made = [];
+      const actors = [];
+      const traps = [];
+      const at = (col, row) => ({ x: col * size, y: row * size });
+      const staged = async (name, health) => {
+        const who = await LIVE.copyActor(LIVE.hero, name);
+        actors.push(who);
+        const fate = LIVE.deckOf(who, "fate");
+        const keep = fate.cards.find(c => c.name === "−2")?.id;
+        if (!keep) throw new Error("no -2 in the fate deck");
+        await fate.deleteEmbeddedDocuments("Card", fate.cards.filter(c => c.id !== keep).map(c => c.id));
+        const hand = LIVE.deckOf(who, "actionHand");
+        if (hand?.cards.size) await hand.deleteEmbeddedDocuments("Card", hand.cards.map(c => c.id));
+        await who.update({ "system.health.value": health, "system.stamina.value": 14, "system.conditions": [] });
+        return who;
+      };
+      const walk = async (who, row, damage, options = {}) => {
+        const [tok] = await scene.createEmbeddedDocuments("Token",
+          [{ ...who.prototypeToken.toObject(), actorId: who.id, actorLink: true, ...at(4, row) }]);
+        made.push(tok.id);
+        await LIVE.until(() => !!tok.object);
+        const trap = await g.layGround(scene, {
+          name: `Probe pit ${row}`, shape: "underfoot", effects: ["trap"],
+          origin: { x: 6 * size + size / 2, y: row * size + size / 2 }, damage, until: null
+        });
+        traps.push(trap.id);
+        const said = [...game.messages].map(m => m.id);
+        const before = who.system.health.value;
+        await tok.update(at(8, row), { animate: false, ...options });
+        return { tok, trap, said, before };
+      };
+      const col = tok => Math.round(tok.x / size);
+      const lines = said => [...game.messages].filter(m => !said.includes(m.id))
+        .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
+      try {
+        const light = await staged("Probe Light Step", LIVE.hero.system.health.max);
+        const lethal = await staged("Probe Lethal Step", 6);
+        const set = await staged("Probe Set Down", 6);
+
+        const a = await walk(light, 3, 1);
+        await LIVE.until(() => !scene.regions.has(a.trap.id), { tries: 200 });
+        const lightSprung = !scene.regions.has(a.trap.id);
+        /* The trap can go before the walk has settled on its last square: wait for the square. */
+        await LIVE.until(() => col(a.tok) === 8, { tries: 100 });
+        const lightEnds = col(a.tok);
+
+        const b = await walk(lethal, 5, 30);
+        /* The token is put back before the line is said, so the wait is for both. */
+        await LIVE.until(() => lethal.system.health.value <= 0 && col(b.tok) === 6
+          && /falls where the trap was/.test(lines(b.said)), { tries: 200 });
+        const lethalLeft = lethal.system.health.value;
+        const lethalEnds = col(b.tok);
+        const lethalSays = /falls where the trap was/.test(lines(b.said));
+
+        const c = await walk(set, 7, 30, { cardrpgPlaced: true });
+        await LIVE.until(() => col(c.tok) === 8);
+        await new Promise(res => setTimeout(res, 1500));
+        return [
+          ["a light trap on the way springs", lightSprung, true],
+          ["and the walk goes on to its end", lightEnds, 8],
+          ["a lethal trap on the way drops the figure", lethalLeft <= 0, true],
+          ["and holds it on the trap's square", lethalEnds, 6],
+          ["and says so", lethalSays, true],
+          ["a figure set down across the same trap passes over it", scene.regions.has(c.trap.id), true],
+          ["and is untouched", set.system.health.value, c.before],
+          ["and lands where it was put", col(c.tok), 8]
+        ];
+      } finally {
+        await scene.deleteEmbeddedDocuments("Token", made.filter(id => scene.tokens.has(id)));
+        await scene.deleteEmbeddedDocuments("Region", traps.filter(id => scene.regions.has(id)));
+        for (const who of actors) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
   await probe("an ally can Mend while the struck character still Parries", async () => {
     const out = await page.evaluate(async () => {
       const { resolveAttack, redirectHit } = await import("/systems/cardrpg/module/resolve.mjs");
@@ -15104,6 +15194,68 @@ async function probes(page) {
         ["the landed bolts apply Frozen 1 then 2 and renew at 2", intensities.join("/"), "1/2/2"],
         ["and every piece fired is spent", kept, 0]
       ];
+    });
+  });
+
+  /*
+   * **A thrown weapon leaves the hand, and a brace does not.**  **[RULED 2026-12-27]** A Spear and
+   * a Dagger in the same two hands, each thrown at a figure with no token to stand beside, so the
+   * Strike is a throw by its range. The Spear goes and the chat says a Ready takes it back up; the
+   * Dagger, one of a brace, is still in hand.
+   */
+  await probe("a thrown Spear leaves the hand and a Dagger stays in it", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hero } = LIVE;
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        await made.update({ "system.conditions": [] });
+        return made;
+      };
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const who = await clean("Probe Thrower");
+      const foe = await clean("Probe Throw Target");
+      try {
+        const make = async name => {
+          const def = ITEMS.find(d => d.name === name);
+          if (!def) throw new Error(`no content for ${name}`);
+          return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+        };
+        const spear = await make("Spear");
+        const dagger = await make("Dagger");
+        await spear.update({ "system.equipped": true, "system.equippedTo": "hands" });
+        await dagger.update({ "system.equipped": true, "system.equippedTo": "hands" });
+        await wait(300);
+        const said = [...game.messages].map(m => m.id);
+        await foe.update({ "system.health.value": foe.system.health.max });
+        await r.resolveAttack(who, { verb: "strike", item: spear, targets: [foe] });
+        await wait(350);
+        const spearKept = who.items.get(spear.id)?.system.equipped;
+        const line = [...game.messages].filter(m => !said.includes(m.id))
+          .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
+        await foe.update({ "system.health.value": foe.system.health.max });
+        await r.resolveAttack(who, { verb: "strike", item: dagger, targets: [foe] });
+        await wait(350);
+        return [
+          ["a thrown Spear is out of the hand", spearKept, false],
+          ["but still carried", !!who.items.get(spear.id), true],
+          ["and the chat says a Ready takes it back up", /is thrown and out of .*Ready takes it back up/.test(line), true],
+          ["a thrown Dagger, one of a brace, stays in hand", who.items.get(dagger.id)?.system.equipped, true]
+        ];
+      } finally {
+        await who.delete();
+        await foe.delete();
+      }
     });
   });
 
@@ -23424,7 +23576,15 @@ async function probes(page) {
         { name: "Probe Pair Second", type: "action",
           system: { primary: [{ verb: "move", param: 1 }], secondary: [{ verb: "strike" }] } }
       ]);
-      return { held, made: made.map(i => i.id), cards: cards.map(c => c.id) };
+      /* By name: a batch create does not hand the cards back in the order asked. [2026-12-27] */
+      const ids = cards.map(c => c.id);
+      const byName = name => {
+        const found = hand.cards.contents.find(c => ids.includes(c.id) && (c._source?.name ?? c.name) === name);
+        if (!found) throw new Error(`no created card named ${name}: ${hand.cards.contents.filter(c => ids.includes(c.id)).map(c => `${c._source?.name}/${c.name}`).join(", ")}`);
+        return found.id;
+      };
+      const order = ["Probe Pair Strike", "Probe Pair Off-Hand", "Probe Pair Followup", "Probe Pair Second"];
+      return { held, made: made.map(i => i.id), cards: order.map(byName) };
     });
     const [strike, offHand, followup, second] = setup.cards;
     const face = async (secondId, secondName) => {

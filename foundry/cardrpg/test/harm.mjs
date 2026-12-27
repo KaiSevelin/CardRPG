@@ -4,7 +4,7 @@ import { CARDRPG } from "../module/config.mjs";
 import { MIND_POOL, SHADE_POOL, STRENGTH_POOL } from "../module/content.mjs";
 import { available, dealSkillHand, harmCardData, refill } from "../module/decks.mjs";
 import { registerDownTrigger } from "../module/harm.mjs";
-import { addBlock, blockAtOwnTurn, blockGivenEnds, bestDefender, counter, overwatchShot, raiseOwnBlock, resolveAttack, resolveDefend, resolveTaint, resolveUse,
+import { addBlock, blockAtOwnTurn, blockGivenEnds, throwAway, leavesTheHand, bestDefender, counter, overwatchShot, raiseOwnBlock, resolveAttack, resolveDefend, resolveTaint, resolveUse,
   spentBlock, worthAnswering } from "../module/resolve.mjs";
 
 class Collection extends Map {
@@ -410,4 +410,25 @@ test("a Parry or Block reaction reads the best item in hand, not the first", () 
   assert.equal(bestDefender([wood, kite], {}, false)?.name, "Wooden Shield", "and a tie keeps the first");
   assert.equal(bestDefender([tower, dagger], { needsTag: "parry" }), null, "a tag the rule needs still decides");
   assert.equal(bestDefender([]), null);
+});
+
+/* [RULED 2026-12-27] A thrown weapon leaves the hand, unless it is a Brace. */
+test("a thrown Spear leaves the hand, a Dagger is a brace, and a flask is not this rule's", async t => {
+  const { figure, messages } = fixture(t);
+  const { actor } = figure("thrower");
+  const item = (id, tags) => ({ id, name: id, type: "item", system: { tags: new Set(tags), equipped: true } });
+  const spear = item("Spear", ["medium", "melee", "thrown"]);
+  const dagger = item("Dagger", ["light", "melee", "thrown", "brace"]);
+  const flask = item("Flask of Oil", ["thrown", "consumable"]);
+  const list = [spear, dagger, flask];
+  actor.items = Object.assign(list, { get: id => list.find(i => i.id === id) });
+  actor.updateEmbeddedDocuments = async (type, rows) => {
+    for (const row of rows) actor.items.get(row._id).system.equipped = row["system.equipped"];
+  };
+  assert.deepEqual([spear, dagger, flask].map(leavesTheHand), [true, false, false]);
+  const gone = await throwAway(actor, [spear, dagger, flask, spear]);
+  assert.deepEqual(gone.map(i => i.name), ["Spear"], "once each, and only what leaves");
+  assert.deepEqual([spear.system.equipped, dagger.system.equipped, flask.system.equipped], [false, true, true]);
+  assert.ok(messages.some(m => /Spear is thrown and out of thrower's hand/.test(m.content ?? "")));
+  assert.deepEqual(await throwAway(actor, [dagger]), [], "a brace throws and stays");
 });

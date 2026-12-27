@@ -1341,7 +1341,7 @@ ordinary improvement.
 
 | Card | ▲ Primary | ▼ Secondary | ⚡ Reaction | Cost |
 |---|---|---|---|---|
-| **Off-Hand Blow** | ⚔ Strike | ⚔ Strike −1 | – | – |
+| **Off-Hand Blow** | ⚔ Strike | ⚔ Strike −1, needs a **Light** weapon and **no Heavy one in hand** | Parry | – |
 | **Measure** | ⚔ Strike +1 | 👣 Move 1 | Parry | – |
 | **Hold the Line** | 🛡 Defend | ⚔ Strike −1 | Parry | – |
 | **Press** | ⚔ Strike, then 👣 Move 1 | 👣 Move 2 | Sidestep | – |

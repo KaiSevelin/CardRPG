@@ -1,5 +1,5 @@
 import { opposed } from "./module/sides.mjs";
-import { holdsTheWay } from "./module/tactic-rules.mjs";
+import { holdsTheWay, squaresWalked } from "./module/tactic-rules.mjs";
 import { draughtRefunds } from "./module/conditions.mjs";
 /**
  * Card RPG for Foundry VTT 14.
@@ -750,7 +750,7 @@ Hooks.once("ready", async () => {
          * not move anything on a Foundry that has already turned them into waypoints, and the
          * shorter walk is still an arrival the hooks below answer. */
         const stop = { x: held.stop.x, y: held.stop.y };
-        setTimeout(() => token.update(stop, { cardrpgPlaced: true }).catch(err =>
+        setTimeout(() => token.update(stop, { cardrpgPlaced: true, cardrpgCutShort: true }).catch(err =>
           console.warn("Card RPG | the Door could not stop the walk", err)), 0);
         return false;
       }
@@ -763,6 +763,8 @@ Hooks.once("ready", async () => {
     // Let the GM tab that moved the token resolve its arrival once.
     if (game.users.get(userId)?.isGM && options.cardrpgArrivalGM && options.cardrpgArrivalGM !== game.socket?.id) return;
     if (change.x === undefined && change.y === undefined) return;
+    /* [RULED 2026-12-27] The engine putting a held figure back on the trap that held it is no walk. */
+    if (options.cardrpgHeld) return;
     const mover = token.actor;
     const from = options.cardrpgFrom?.[token.id];
     if (!mover || !from || !canvas?.ready) return;
@@ -774,7 +776,8 @@ Hooks.once("ready", async () => {
     if (destination.x === from.x && destination.y === from.y) return;
     const runnerTurn = sceneUseTurn(token);
     await oneArrivalAtATime(async () => {
-      await onArrival(mover, from, token, destination, { forced: !!options.cardrpgForced, placed: !!options.cardrpgPlaced });
+      await onArrival(mover, from, token, destination, { forced: !!options.cardrpgForced,
+        placed: !!options.cardrpgPlaced, walked: !options.cardrpgPlaced || !!options.cardrpgCutShort });
       if (runnerTurn) await finishSceneUseRunner(token, runnerTurn, destination);
     });
   });
@@ -820,7 +823,7 @@ function oneArrivalAtATime(work) {
  * one square has not arrived, and answering that would cost a card for nothing -- the simulator
  * measures both readings and this is the one it measures by default (`sidestep_mode`).
  */
-async function onArrival(mover, from, moved = null, to = null, { forced = false, placed = false } = {}) {
+async function onArrival(mover, from, moved = null, to = null, { forced = false, placed = false, walked = !placed } = {}) {
   const size = canvas.grid.size;
   const reach = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) / size <= 1;
   /*
@@ -860,6 +863,20 @@ async function onArrival(mover, from, moved = null, to = null, { forced = false,
    */
   await notePath(mover, from, now, { forced });
   const touch = forced ? "" : closeTouchArrival(mover, now);
+
+  /*
+   * **[RULED 2026-12-27] The way, square by square, before the square it stops on.** A trap is
+   * set off by whoever *enters* it and a held shot answers whoever walks into the lane, and both
+   * were read off the last square alone: a figure dragged across a pit, or across an archer's
+   * lane to the far side of it, met nothing. Ground is entered on the way too, so a figure that
+   * wades through water is Wet. **Arrival** stays where it was ruled, at the end of the move.
+   * Only a walk or a shove crosses anything: a figure the engine sets down (a swap, a flight, a
+   * Sidestep) passes over nothing, and the Door's shortened walk is still a walk.
+   */
+  const way = walked
+    ? await crossTheWay(mover, from, now, moved, { halved: touch })
+    : { stopped: false, last: from, fired: new Set() };
+  if (way.stopped) return;
 
   for (const placed of canvas.tokens.placeables) {
     const doc = placed.document;
@@ -905,7 +922,7 @@ async function onArrival(mover, from, moved = null, to = null, { forced = false,
    * under it before anybody chose to shoot.
    */
   // Overwatch measures both squares from their grid origins and traces to the centre itself.
-  await answerWatch(mover, now, from, { halved: touch });
+  await answerWatch(mover, now, way.last, { halved: touch, skip: way.fired });
 
   /*
    * **[BUILT 2026-12-31] And what an ally's walk asks of the Tactics beside it.** *The Call* is
@@ -916,6 +933,40 @@ async function onArrival(mover, from, moved = null, to = null, { forced = false,
     await answerCall(mover, now);
     await followAlly(mover, from, now);
   }
+}
+
+/**
+ * **The squares a move passes through, between where it starts and where it stops.**
+ * **[RULED 2026-12-27]** Each is entered in order: its ground, then its traps, then the held
+ * shots that cover it -- the order the last square has always used. A trap that drops the figure
+ * or leaves it unable to Move holds it on that square, and the token is put back there.
+ * A watcher answers one approach a move: once it has fired it is not asked again on the way.
+ */
+async function crossTheWay(mover, from, now, moved, { halved = "" } = {}) {
+  const size = canvas.grid.size;
+  const fired = new Set();
+  const squares = squaresWalked(from, now, size).slice(1, -1)
+    .map(r => ({ x: r.x, y: r.y, width: now.width ?? 1, height: now.height ?? 1 }));
+  const middle = d => ({ x: d.x + (size * (d.width ?? 1)) / 2, y: d.y + (size * (d.height ?? 1)) / 2 });
+  const down = () => (mover.system?.health?.value ?? 1) <= 0;
+  const stuck = () => !!mover.system?.blockedIcons?.has?.(CARDRPG.verbs.move?.icon);
+  const holdAt = async (at, why) => {
+    await moved?.update?.({ x: at.x, y: at.y }, { cardrpgPlaced: true, cardrpgHeld: true, animate: false });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: mover }),
+      content: `<div class="cardrpg"><p><strong>${mover.name}</strong> ${why} and goes no further.</p></div>` });
+    return { stopped: true, last: at, fired };
+  };
+  let last = from;
+  for (const at of squares) {
+    await imposeGround(mover, at);
+    const sprung = await springTraps(mover, middle(at));
+    if (down()) return holdAt(at, "falls where the trap was");
+    if (sprung?.length && stuck()) return holdAt(at, "is held where the trap was");
+    await answerWatch(mover, at, last, { halved, skip: fired });
+    if (down()) return holdAt(at, "falls in the lane");
+    last = at;
+  }
+  return { stopped: false, last, fired };
 }
 
 /**

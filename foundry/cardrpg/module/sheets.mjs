@@ -18,7 +18,7 @@ import { isSole } from "./monsters.mjs";
 import { chargesLeft } from "./charges.mjs";
 /* What a spell costs, asked of the one routine that charges it: the sheet and the card in the tray
  * must not be able to quote different bills for the same cast. See `spellPrice`. */
-import { spellPrice, priceWords, targetRequirementText } from "./resolve.mjs";
+import { spellPrice, priceWords, targetRequirementText, requireText } from "./resolve.mjs";
 import { startChallenge } from "./checks.mjs";
 import { lendableDef } from "./triggers.mjs";
 import { CardRPGTray } from "./tray.mjs";
@@ -1458,6 +1458,8 @@ export class CardConfigSheet extends HandlebarsApplicationMixin(
       if (s.reach) bits.push(`reach ${s.reach}${s.reachMin > 1 ? ` from ${s.reachMin}` : ""}`);
       if (s.area) bits.push(`${s.areaKind || "blast"} ${s.area}`);
       if (s.requiresTarget?.length) bits.push(targetRequirementText(s));
+      /* [RULED 2026-12-27] The kit a half needs is printed, as the tray prints it. */
+      if (s.requires && requireText(s.requires)) bits.push(`needs ${requireText(s.requires)}`);
       if (s.text) bits.push(s.text);
       return { icon, num, text: bits.join(", ") };
     };

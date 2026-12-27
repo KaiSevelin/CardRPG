@@ -2974,7 +2974,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (followup) {
       for (const id of this.#claimed(half, verb)) {
         const again = id === BARE_HANDS.id ? BARE_HANDS : this.actor.items.get(id);
-        if (again && itemMeets(again, requires)) return again;
+        /* [RULED 2026-12-27] And still in use: a thrown Spear is not there to swing again. */
+        if (again && itemMeets(again, requires)
+          && (again === BARE_HANDS || usableEquipment(again, this.#slotFor(again)))) return again;
       }
       /*
        * **A Followup reuses or it does not happen.**  **[RULED 2026-11-26]**

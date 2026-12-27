@@ -80,7 +80,8 @@
         "tags": [
           "light",
           "melee",
-          "thrown"
+          "thrown",
+          "brace"
         ],
         "weight": 0,
         "value": 2,

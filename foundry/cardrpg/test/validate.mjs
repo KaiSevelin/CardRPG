@@ -3820,8 +3820,9 @@ for (const block of wayDoc.split(/\n\s*\n/)) {
 }
 const column = poolRows.filter(e => e.cell && e.cell !== "-" && e.cell !== "\u2013");
 const bare = column.filter(e => reactionKeys.includes(e.cell.toLowerCase()));
-check("reaction cells in the card pools", column.length, 20);
-check("cells that are a bare key", bare.length, 18);
+/* 21 and 19 on 2026-12-27: Off-Hand Blow's row says Parry, as the card does. */
+check("reaction cells in the card pools", column.length, 21);
+check("cells that are a bare key", bare.length, 19);
 const needKeys = column.filter(e => !bare.includes(e)).map(e => e.name);
 check("cells no key could express", needKeys.join(", "), "Set Spear, Roll With It");
 /* Which must be exactly the cards the engine carries, or the selection rule is a story. */
@@ -6423,7 +6424,8 @@ check("and both of those are derived in one place",
 /* The two vocabularies, pinned, so a sweep against an empty set cannot read as clean. */
 /* [RULED 2026-12-13] Mounts: the Riding Horse and the Warhorse, the Lance's `mounted` tag. */
 check("the tag vocabulary", CARDRPG.itemTags.join(" "),
-  "heavy medium light melee ranged thrown arcane shield armor consumable natural mounted bare");
+  /* brace on 2026-12-27: one of several, so a throw leaves the rest in hand. */
+  "heavy medium light melee ranged thrown arcane shield armor consumable natural mounted brace bare");
 /*
  * **And every tag a bonus requires** [FIXED 2026-12-19]. The sweep above reads gear, and
  * Bare-Knuckle's `requiresTag: "bare"` sat on a feature where it read nothing. The schema refused
@@ -18388,7 +18390,7 @@ section("thirty-second sweep: the Tactics the engine plays");
     inOrder(resolveSource, ["if (target.system?.immovable) return { moved: 0,", "const held = heldInPlace(target);",
       "await shoved.update({ x, y }, { cardrpgForced: true });"]), "in order");
   check("a shove is not the figure's own move",
-    [/onArrival\(mover, from, token, destination, \{ forced: !!options\.cardrpgForced, placed: !!options\.cardrpgPlaced \}\)/.test(entry),
+    [/onArrival\(mover, from, token, destination, \{ forced: !!options\.cardrpgForced,\s*placed: !!options\.cardrpgPlaced, walked: !options\.cardrpgPlaced \|\| !!options\.cardrpgCutShort \}\)/.test(entry),
       /* [RULED 2026-12-31] The Cup Passes takes Taint now, and asks nothing of a move. */
       !/passCup/.test(entry),
       /const touch = forced \? "" : closeTouchArrival\(mover, now\);/.test(entry),
@@ -18576,7 +18578,7 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
   check("a walk is held before it happens, and no engine placement is a walk",
     [/if \(!options\.cardrpgForced && !options\.cardrpgPlaced && !options\.cardrpgMount && token\.actor && canvas\?\.ready\) \{/.test(entrySource),
       /if \(held\.refuse\) \{\s*\n\s*ui\.notifications\?\.warn\(held\.why \+ "\."\);\s*\n\s*return false;/.test(entrySource),
-      /setTimeout\(\(\) => token\.update\(stop, \{ cardrpgPlaced: true \}\)/.test(entrySource),
+      /setTimeout\(\(\) => token\.update\(stop, \{ cardrpgPlaced: true, cardrpgCutShort: true \}\)/.test(entrySource),
       /* 5 on 2026-12-31: Never Cornered's step and Never Leave Them's follow are placings too. */
       (resolveSource.match(/cardrpgPlaced: true/g) ?? []).length,
       /update\(\{ x: to\.x, y: to\.y \}, \{ cardrpgPlaced: true \}\)/.test(fs.readFileSync(path.join(root, "module/decks/play.mjs"), "utf8"))].join(","),
@@ -18914,6 +18916,73 @@ section("thirty-seventh sweep: the pairs say what they take, and a given Block i
   check("and the rows it read", rowTags38.length, 24);
 }
 
+section("thirty-eighth sweep: the way is walked, the belt strikes, and a thrown weapon goes");
+{
+  /* 1. Every square of a move is entered: traps, held shots and ground on the way. */
+  check("a move is entered square by square before the square it stops on",
+    [/const way = walked\s*\? await crossTheWay\(mover, from, now, moved, \{ halved: touch \}\)\s*: \{ stopped: false, last: from, fired: new Set\(\) \};\s*if \(way\.stopped\) return;/.test(entry),
+      /squaresWalked\(from, now, size\)\.slice\(1, -1\)/.test(entry),
+      /await imposeGround\(mover, at\);\s*const sprung = await springTraps\(mover, middle\(at\)\);/.test(entry)].join(","),
+    "true,true,true");
+  check("a trap that drops the figure or stops its Move holds it there, and putting it back is no walk",
+    [/if \(sprung\?\.length && stuck\(\)\) return holdAt\(at, "is held where the trap was"\);/.test(entry),
+      /if \(options\.cardrpgHeld\) return;/.test(entry)].join(","), "true,true");
+  check("and a watcher answers one approach a move",
+    [/\.filter\(\(\{ who, shot \}\) => shot && !skip\?\.has\?\.\(who\.id\)/.test(resolveSource),
+      /if \(fired\) skip\?\.add\?\.\(who\.id\);/.test(resolveSource)].join(","), "true,true");
+  check("and the core rules say both",
+    [coreRules.includes("**Every square of a move is entered, not only the last.**"),
+      coreRules.includes("Whoever enters it sets it off, **on the way as much as at the end of a")].join(","), "true,true");
+  check("and only a walk or a shove crosses the squares between, the Door's shortened walk included",
+    [/walked: !options\.cardrpgPlaced \|\| !!options\.cardrpgCutShort/.test(entry),
+      /token\.update\(stop, \{ cardrpgPlaced: true, cardrpgCutShort: true \}\)/.test(entry),
+      /somewhere else \(a swap, a flight, a Sidestep\) passes over nothing/.test(coreRules)].join(","), "true,true,true");
+  /* 2. A weapon on the belt strikes from it. */
+  check("the belt strikes, in the rules as in the engine",
+    [coreRules.includes("| Dagger | Hands, **Belt** | **It strikes straight off the belt**"),
+      /moving it into your hand to strike with uses the Hands rule/.test(coreRules),
+      !CARDRPG.slots.belt.stows].join(","), "true,false,true");
+  /* 3. A thrown weapon leaves the hand, unless it is a Brace. */
+  const thrown38 = [...content.ITEMS, ...(content.NPC_GEAR ?? [])].filter(i => (i.tags ?? []).includes("thrown")
+    && !(i.tags ?? []).includes("consumable"));
+  check("the thrown weapons, and which of them are a brace",
+    thrown38.map(i => `${i.name}${(i.tags ?? []).includes("brace") ? " (brace)" : ""}`).join(", "),
+    "Dagger (brace), Spear, Net, Balanced Dagger (brace)");
+  check("and every brace is a Light thrown weapon",
+    [...content.ITEMS, ...(content.NPC_GEAR ?? [])].filter(i => (i.tags ?? []).includes("brace")
+      && !((i.tags ?? []).includes("light") && (i.tags ?? []).includes("thrown"))).map(i => i.name).join(", ") || "none", "none");
+  check("a throw takes the weapon out of use, hit or miss, and a Followup will not swing it",
+    [/if \(verb === "strike" && ranged\) await throwAway\(actor, \[item, joined\?\.item\]\);/.test(resolveSource),
+      /return item\?\.type === "item" && !!tags\?\.has\?\.\("thrown"\) && !tags\.has\("brace"\) && !tags\.has\("consumable"\);/.test(resolveSource),
+      /again === BARE_HANDS \|\| usableEquipment\(again, this\.#slotFor\(again\)\)/.test(traySource)].join(","), "true,true,true");
+  check("and the rules say it",
+    [coreRules.includes("**A thrown weapon leaves your hand.**"), equipDoc.includes("**A thrown weapon leaves your hand**")].join(","),
+    "true,true");
+  /* 4. Off-Hand Blow's row says what the card does, and a card's face prints its kit. */
+  check("Off-Hand Blow's row matches the card",
+    wayDoc.includes("| **Off-Hand Blow** | ⚔ Strike | ⚔ Strike −1, needs a **Light** weapon and **no Heavy one in hand** | Parry | – |")
+      && content.COMMON_POOL.find(c => c.name === "Off-Hand Blow")?.reaction === "parry", true);
+  check("and a card's face prints the kit a half needs",
+    /if \(s\.requires && requireText\(s\.requires\)\) bits\.push\(`needs \$\{requireText\(s\.requires\)\}`\);/
+      .test(fs.readFileSync(path.join(root, "module/sheets.mjs"), "utf8")) ? "yes" : "no", "yes");
+  /* 5. Four ammunition classes. */
+  check("ammunition has four classes, and the rules count four",
+    [Object.keys(CARDRPG.ammoKinds).join(" "), coreRules.includes("there are **four classes**"),
+      /Three and no more/.test(coreRules)].join(" | "), "bow crossbow firearm blade | true | false");
+  /* 6. The coating list names every ordinary weapon that takes one. */
+  const coated38 = content.ITEMS.filter(i => i.ammo === "blade" && !i.group).map(i => i.name);
+  check("the coating list names every ordinary weapon that takes a coating",
+    coated38.filter(n => !new RegExp(`\\b${n}\\b`).test(equipDoc.slice(equipDoc.indexOf("take no coating"), equipDoc.indexOf("take no coating") + 400)))
+      .join(", ") || "none", "none");
+  /* 7, 8, 9. Counter's arrival, a Ready's three things, the weight tags' readers. */
+  check("Counter answers an arrival, a Ready does three things, and the tags have two readers",
+    [coreRules.includes("*an enemy that arrives next to you takes your Strike*"),
+      /ending its move adjacent takes your Strike/.test(coreRules),
+      coreRules.includes("**One Ready does one of three things:**"),
+      coreRules.includes("| **Heavy / Medium / Light tags** | How the thing handles when wielded | Features like *Strong*, and every **extended group** (section 5) |")].join(","),
+    "true,false,true,true");
+}
+
 section("bonus groups at a glance, and the Items in folders");
 {
   /* [BUILT 2026-12-27] A rim all the way round, and the group's icon in the corner. */
@@ -19016,7 +19085,9 @@ section("thirty-sixth sweep: every Tactic played, and no wall left");
   check("a Strike The Grey's arrival sets off is halved, Counter and Overwatch both",
     [/const damage = halved \? Math\.floor\(full \/ 2\) : full;/.test(resolveSource),
       /await answerArrival\(who, mover, \{ halved: touch \}\)/.test(entry),
-      /await answerWatch\(mover, now, from, \{ halved: touch \}\)/.test(entry)].join(","), "true,true,true");
+      /* [RULED 2026-12-27] Read square by square on the way, and at the end from the last square walked. */
+      /await answerWatch\(mover, now, way\.last, \{ halved: touch, skip: way\.fired \}\)/.test(entry)
+        && /crossTheWay\(mover, from, now, moved, \{ halved: touch \}\)/.test(entry)].join(","), "true,true,true");
 
   check("the six that are a choice carry a rule the engine reads",
     ["Acrobat", "Bodyguard", "Tactician", "Household Magic", "Divination", "Sessyfyn"]
@@ -26412,7 +26483,8 @@ check("chat messages the action and harm resolvers create",
   /* 60 on 2026-12-31: the Tactics a condition's save heard, and No Second Thought's step. */
   /* 61 the same day: the line The Cup Passes says when the priest takes an ally's Taint. */
   /* 63 the same day: Never Cornered's step and Never Leave Them's follow. */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "63, 3");
+  /* 64 on 2026-12-27: the line a thrown weapon says as it leaves the hand (`throwAway`). */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "64, 3");
 
 /* -------------------------------------------- */
 
@@ -31004,6 +31076,11 @@ check("greps a second printer could answer",
  * the sentence does not carry one.
  */
 const absentGreps = [
+  /* 164 to 166 on 2026-12-27: the thirty-eighth sweep. No Counter on a move that merely ends
+   * adjacent, no third-and-last ammunition class, and no belt knife that must be drawn to strike. */
+  String.raw`Counter answers an arrival, a Ready does three things, and the tags have two readers :: ending its move adjacent takes your Strike`,
+  String.raw`ammunition has four classes, and the rules count four :: Three and no more`,
+  String.raw`the belt strikes, in the rules as in the engine :: moving it into your hand to strike with uses the Hands rule`,
   /* 160 to 163 on 2026-12-27: the thirty-seventh sweep. No stacking Wall, no shape 9 only you
    * stack in, and no condition that cannot be given twice. */
   String.raw`and way-cards no longer calls The Wall stacking, nor the Defend its reader :: The Wall \| nothing — the Defend resolver reads it`,
@@ -31266,7 +31343,8 @@ const absentGreps = [
 /* 154 on 2026-12-31: no title says "none" where it means No Tactic. 155: and no reaction is silenced. */
 /* 159 on 2026-12-27: Blocks add, and a reaction reads the best item. */
 /* 163 on 2026-12-27: the thirty-seventh sweep. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 163);
+/* 166 on 2026-12-27: the thirty-eighth sweep. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 166);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

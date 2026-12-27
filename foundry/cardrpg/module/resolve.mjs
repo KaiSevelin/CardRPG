@@ -1828,6 +1828,30 @@ export async function drawCritEffect(actor) {
 }
 
 /**
+ * **A thrown weapon leaves your hand.**  **[RULED 2026-12-27]** It was thrown every turn and still
+ * held, which arrows get away with because nobody counts arrows -- but a thrown weapon *is* the
+ * weapon. So a thrown one goes out of use, and a Ready takes it back up (it is put among the
+ * things you carry rather than tracked to a square). **A Brace is the exception**: a Light knife
+ * is one of several you carry, uncounted like arrows, so the Dagger throws as it was measured. A
+ * consumable is spent by its own rule and is not this.
+ */
+export function leavesTheHand(item) {
+  const tags = item?.system?.tags;
+  return item?.type === "item" && !!tags?.has?.("thrown") && !tags.has("brace") && !tags.has("consumable");
+}
+export async function throwAway(actor, items = []) {
+  const gone = items.filter((item, n) => item && items.indexOf(item) === n && leavesTheHand(item)
+    && actor?.items?.get?.(item.id));
+  if (!gone.length) return [];
+  await actor.updateEmbeddedDocuments("Item", gone.map(item => ({ _id: item.id, "system.equipped": false })));
+  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
+    content: `<div class="cardrpg"><p>${gone.map(i => i.name).join(" and ")} `
+      + `${gone.length > 1 ? "are" : "is"} thrown and out of ${actor.name}'s hand: a \u21c4 Ready takes `
+      + `${gone.length > 1 ? "each" : "it"} back up.</p></div>` });
+  return gone;
+}
+
+/**
  * **A Kite Shield's Block against a ranged hit.**  **[RULED 2026-12-26]** It prints *Defend 3 against
  * Ranged* on a Defend 2, so against a ranged hit its Block and its Block reaction count one more.
  */
@@ -3996,7 +4020,7 @@ export async function overwatchShot(actor, enemy, option, { halved = "" } = {}) 
  * The first eligible watcher in initiative answers the enemy's entry with one shot.
  * A selective card takes priority over an ordinary watch card in the same hand.
  */
-export async function answerWatch(mover, point, from = null, { halved = "" } = {}) {
+export async function answerWatch(mover, point, from = null, { halved = "", skip = null } = {}) {
   if (!mover || !canvas?.ready) return null;
   const order = game.combat?.turns ?? [];
   const place = who => {
@@ -4019,7 +4043,8 @@ export async function answerWatch(mover, point, from = null, { halved = "" } = {
      * has already had their moment: one shot answers one approach, and a figure crossing a long
      * lane would otherwise be shot at every step of it.
      */
-    .filter(({ who, shot }) => shot
+    /* [RULED 2026-12-27] `skip`: watchers who already answered this move, further back along it. */
+    .filter(({ who, shot }) => shot && !skip?.has?.(who.id)
       && watches(who, point, shot.item)
       && !(from && watches(who, from, shot.item)))
     .sort((a, b) => place(a.who) - place(b.who));
@@ -4029,6 +4054,7 @@ export async function answerWatch(mover, point, from = null, { halved = "" } = {
   for (const { who, shot } of watchers) {
     if ((mover.system?.health?.value ?? 0) <= 0) break;
     const fired = await overwatchShot(who, mover, shot, { halved });
+    if (fired) skip?.add?.(who.id);
     first ??= fired;
   }
   return first;
@@ -5298,6 +5324,8 @@ export async function resolveAttack(actor, {
   await noteAttacked(actor, targets);
   /* The shot is gone the moment it is drawn for, hit or miss. */
   if (verb === "strike") await spendShot(actor, item);
+  /* [RULED 2026-12-27] And so is a thrown weapon that is not one of a brace, hit or miss. */
+  if (verb === "strike" && ranged) await throwAway(actor, [item, joined?.item]);
   /* Spent by the action it was claimed for. The reason is already in `reasons`, so the record
    * survives the claim. */
   await clearEdge(actor);

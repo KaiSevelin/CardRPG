@@ -22,7 +22,8 @@ export const ITEMS = [
     verbs: { strike: verb(3), defend: verb(1) }
   },
   {
-    name: "Dagger", ammo: "blade", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "melee", "thrown"],
+    /* [RULED 2026-12-27] A brace: one of several, so a throw leaves the rest in hand. */
+    name: "Dagger", ammo: "blade", slot: "hands", fits: ["belt"], hands: 1, tags: ["light", "melee", "thrown", "brace"],
     weight: 0, value: 2, kind: "Weapon",
     blurb: "Short, quick, and easy to hide.",
     verbs: { strike: verb(2, { range: 3, text: "adjacent, or range 3 thrown" }) }
@@ -1257,7 +1258,7 @@ export const ITEMS = [
   /* ---- smith and jeweller, two more each ---- */
   {
     name: "Balanced Dagger", slot: "hands", fits: ["belt"], hands: 1,
-    tags: ["light", "melee", "thrown"],
+    tags: ["light", "melee", "thrown", "brace"],
     weight: 0, value: 70, kind: "Make", group: "make",
     blurb: "Weighted at the tang. It goes where you looked.",
     verbs: { strike: verb(3, { range: 5, text: "adjacent, or range 5 thrown" }) }

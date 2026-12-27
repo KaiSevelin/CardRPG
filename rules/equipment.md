@@ -283,7 +283,7 @@ discipline the magic schools' prices got.
 
 | Weapon | Fits | Tags | Hands | kg | Value | Strike | For |
 |---|---|---|---|---|---|---|---|
-| **Dagger** | 1 hand, Belt | Light, Melee, Thrown | 1 | 0 | 2 g | 2 (adjacent, or range 3 thrown) | dagger specialists |
+| **Dagger** | 1 hand, Belt | Light, Melee, Thrown, Brace | 1 | 0 | 2 g | 2 (adjacent, or range 3 thrown) | dagger specialists |
 | **Arming Sword** | 1 hand, Back | Medium, Melee | 1 | 1 | 12 g | 3 | sword specialists |
 | **Longsword** | 1 hand, Back | Heavy, Melee | 1 | 2 | 15 g | 3 | sword specialists |
 | **Greatsword** | 2 hands, Back | Heavy, Melee | 2 | 3 | 40 g | **5** | two-handed specialists |
@@ -301,7 +301,10 @@ discipline the magic schools' prices got.
 
 **Every weapon carries a weight tag: Light, Medium or Heavy.**  **[RULED 2026-12-27]** An extended
 group reads them (core-rules §5), so a weapon without one would slip past a rule that prohibits
-Medium and Heavy; the validator holds every item with a Strike line to exactly one. The **Trident**
+Medium and Heavy; the validator holds every item with a Strike line to exactly one.
+**A thrown weapon leaves your hand** (core-rules §4, *Ammunition*), hit or miss, and a Ready takes
+it back up, unless it is a **Brace**: the Dagger and the Balanced Dagger are one of several, so
+they throw and stay. The Spear and the Net go. The **Trident**
 is Medium, as the Spear is. The **Parrying Dagger** is the Light weapon with a Defend line, so
 *Two Blades* has a Parry to read: weaker than a Dagger in the Strike, and not thrown.
 
@@ -1502,9 +1505,9 @@ onto a bow: the same dialog, the same suitability rule, the same spending. *A pi
 weapon, spent on the swing whether or not it lands, that delivers a condition where it connects* is
 one mechanism with two names, and this is the second name.
 
-**The Mace and the Warhammer take no coating** — there is no edge or point to hold one. Ten weapons
-do: Longsword, Arming Sword, Greatsword, Dagger, Great Axe, Spear, Halberd, Pike, Lance and
-Trident. That puts the coating on the versatile side of a trade the blunt weapons win elsewhere:
+**The Mace and the Warhammer take no coating** — there is no edge or point to hold one. Eleven weapons
+do: Longsword, Arming Sword, Greatsword, Dagger, Great Axe, Spear, Halberd, Pike, Lance,
+Trident and the Parrying Dagger. That puts the coating on the versatile side of a trade the blunt weapons win elsewhere:
 they pierce armour, and **no poison does**, so a vial never hands a sword the one thing a mace is
 for.
 

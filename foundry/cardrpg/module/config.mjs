@@ -820,6 +820,9 @@ CARDRPG.itemTags = [
   "natural",
   /* **[RULED 2026-12-13]** Usable only from the saddle: the Lance. */
   "mounted",
+  /* **[RULED 2026-12-27]** One of several carried, so throwing it leaves the rest: a Light knife
+   * is thrown without leaving the hand, and any other thrown weapon goes (resolve.mjs, `throwAway`). */
+  "brace",
   /* **[FIXED 2026-12-19]** The empty hand: `BARE_HANDS` carries it and Bare-Knuckle requires it.
    * It was in neither list, so the schema refused the feature and "Rebuild world content" stopped
    * on it. */

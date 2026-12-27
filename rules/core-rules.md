@@ -203,7 +203,7 @@ If one side has clearly caught the other — an ambush, a sprung trap, a charge 
   reason Spent exists: it is out *for the rest of the fight*, and there is no fight.
 - **Two attacks in one turn are allowed** if they come from two different cards, e.g. a Strike primary plus a card with Strike on its secondary. You can never use both halves of the same card.
 - **A weapon serves one Strike a turn.** The second attack uses a different weapon — your off hand,
-  a knife on your belt, or your fists if that is all that is left.
+  a knife on your belt (it strikes straight off the belt), or your fists if that is all that is left.
 - **A Followup is the exception**, and the only one: a secondary half printed *Followup* swings the
   **same weapon the primary just swung**. It may only be played as a secondary, and only when the
   primary is a Strike.
@@ -363,6 +363,11 @@ Two things are true of every reaction in the game:
 > ground. When both forms of Overwatch are armed in the shooter's hand, the selective shot fires
 > first against a Marked enemy.
 >
+> **Every square of a move is entered, not only the last.**  **[RULED 2026-12-27]** A figure that
+> crosses the lane and stops beyond it walked into the ground you watch on the way, and it is
+> answered there. A watcher answers one approach a move: once its shots have fired, the rest of
+> the walk does not ask it again.
+>
 > And the Archer's Tactic has been **called Overwatch** since that title was written, promising
 > *when an enemy ends its movement in your line of sight and within range, Strike it as a reaction*
 > with no trigger in the engine that could raise it. Its wording now matches the ground, which is
@@ -520,11 +525,19 @@ something an ordinary one cannot:
   is free to reach into (§4, *What fits where*). A magic arrow that cost an action would never be
   worth firing.
 - **One piece per Strike**, and it is **gone** whether the shot lands or misses.
-- **It must suit the weapon**, and there are **three classes** — **bow**, **crossbow** and
-  **firearm**. An arrow is not a ball. Three and no more: this rule is only ever about whether a
-  piece fits what is in your hands, so a fourth class would have to be a fourth kind of weapon.
+- **It must suit the weapon**, and there are **four classes** — **bow**, **crossbow**,
+  **firearm** and **blade**. An arrow is not a ball. The fourth is how a poison is delivered: a
+  coating readied onto an edge is ammunition whose weapon is a blade ([equipment.md](equipment.md)
+  §11.6). This rule is only ever about whether a piece fits what is in your hands, so a fifth class
+  would have to be a fifth kind of weapon.  **[RULED 2026-12-27]**
 - **It has to be within reach**, which is that same belt rule and not a new one: a shaft on your
   belt rides the Strike, a shaft in your pack is a ⇄ Ready you have not paid.
+
+**A thrown weapon leaves your hand.**  **[RULED 2026-12-27]** Arrows are not counted, but a thrown
+weapon *is* the weapon. Thrown, hit or miss, it is out of use, and a ⇄ Ready takes it back up.
+**A Brace is the exception**: a Light knife is one of several you carry, uncounted as arrows are,
+so a Dagger or a Balanced Dagger throws and stays in hand. A Spear or a Net goes. A consumable
+thrown is spent by its own rule.
 
 > **This is how an archer gets what a caster has.** A caster prepares spells and chooses before the
 > fight what they can do; an archer carries shafts and chooses the same way. It is the one place in
@@ -735,7 +748,7 @@ where a thing sits changes what it can do:
 
 | Item | Fits | Why it matters |
 |---|---|---|
-| Dagger | Hands, **Belt** | On your belt it is out of the way; moving it into your hand to strike with uses the Hands rule |
+| Dagger | Hands, **Belt** | **It strikes straight off the belt**, the way a potion is drunk off it, with no Ready  **[RULED 2026-12-27]**. Only an extended group's second weapon must be in hand, so a sword, a shield and a belt knife are never a pair |
 | Healing Potion | **Belt**, Hands | **Use it straight off the belt**, with no Ready and no free hand. In a hand it works the same and costs you the hand |
 | Longsword, Shield, Bow | Hands, **Back** | Slung, it stays in reach without occupying a hand |
 | Plate mail | Body | One slot, so it is never asked about — and never goes in a hand |
@@ -748,7 +761,7 @@ object. Two hands is a fact about using it, not about carrying it.
 **Everything you are not using is in your pack**, and everything in your pack can be reached. There
 is no third place to keep things and nothing is out of bounds — what retrieving costs is a card.
 
-**One Ready does one of two things:**
+**One Ready does one of three things:**
 
 | | Costs |
 |---|---|
@@ -765,7 +778,7 @@ its own Ready.
 
 Two things cost nothing: **the belt**, either way, and **drawing off your back**, because that Ready
 was already paid. Drawing into Hands still needs room. Moving an item from Belt into Hands uses
-the Hands rule.
+the Hands rule, and a weapon never has to be moved to strike: it strikes from the belt.
 
 **During combat you can choose a gear change in advance.** Your current equipment stays in use
 until you play the Ready that pays for the change. You can cancel the planned change before you play
@@ -1244,12 +1257,12 @@ helpless — just easy to catch.
   and still leaves you Overloaded; a heavier one takes two to carry. That is intended: getting
   someone out should cost something.
 
-Weight and the **Heavy** / **Light** tags measure different things and shouldn't be confused:
+Weight and the **Heavy** / **Medium** / **Light** tags measure different things and shouldn't be confused:
 
 | | What it measures | Read by |
 |---|---|---|
 | **Weight (kg)** | What the thing costs to haul | The carry limit |
-| **Heavy / Light tags** | How the thing handles when wielded | Features like *Strong* |
+| **Heavy / Medium / Light tags** | How the thing handles when wielded | Features like *Strong*, and every **extended group** (section 5) |
 
 A Heavy weapon usually weighs more, but the tag is about swinging it, not carrying it.
 
@@ -4137,7 +4150,7 @@ card stays in your hand.
 still any free square out of that enemy's reach, just further out.
 
 **Or you answer instead of leaving.** ⚡ **Counter** is the other thing an arrival can be met with —
-*an enemy ending its move adjacent takes your Strike* — and it is flat, draws no fate, and nothing
+*an enemy that arrives next to you takes your Strike* — and it is flat, draws no fate, and nothing
 answers it (section 3). Both may fire on one arrival: **every Counter strikes first**, and then,
 if the enemy is still standing, every Sidestep steps (section 3, *Every Counter, then every
 Sidestep, then one Heckle*, gives the order).
@@ -4404,7 +4417,12 @@ says which of the three a square is doing to you.
 
 #### Traps  **[BUILT 2026-12-01]**
 
-A square may be a **trap**. Whoever enters it sets it off.
+A square may be a **trap**. Whoever enters it sets it off, **on the way as much as at the end of a
+move**  **[RULED 2026-12-27]**: a figure dragged across a pit meets the pit. A trap that drops the
+figure, or leaves it unable to Move, holds it on that square and the walk ends there. Ground is
+entered on the way too, so wading through water leaves you Wet; arriving next to an enemy is still
+read where the move ends. Only a walk or a shove crosses the squares between: a figure set down
+somewhere else (a swap, a flight, a Sidestep) passes over nothing and meets only where it lands.
 
 - **A trap is a saving throw: Agility 3 or Shadow 4**, unless the trap prints its own numbers (the
   Bear Trap's are *Might 3 or Agility 4*). You got out of the way, or you saw the trick. The figure
