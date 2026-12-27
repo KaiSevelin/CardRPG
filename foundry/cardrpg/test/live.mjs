@@ -1692,7 +1692,6 @@ async function probes(page) {
       const { deckOf } = LIVE;
       const { rest } = await import("/systems/cardrpg/module/decks.mjs");
       const { resolveUse } = await import("/systems/cardrpg/module/resolve.mjs");
-      const { twistCounts } = await import("/systems/cardrpg/module/checks.mjs");
       const api = game.cardrpg.challenges;
       const actor = await LIVE.copyActor(LIVE.hero,"Ritual test");
       const level = () => actor.system.conditions.find(c => c.key === "toxicity")?.value ?? 0;
@@ -1723,7 +1722,9 @@ async function probes(page) {
         await api.startStaged(definition,[actor.id],{supplied:true});
         results.push(["prepared ritual count", recipes.length,37], ["calling stages",api.staged().stages.length,3],
           ["calling failure allowance",api.staged().allowed,1]);
-        results.push(["ritual uses its own deck",twistCounts().kind,"ritual"]);
+        /* A ritual run draws its Twist from the ritual deck (ritualMishap); the old twist panel went
+         * with the first check system on 2026-12-27. */
+        results.push(["ritual uses its own deck",api.staged().ritual,true]);
         const taint = count("skillDiscard","taint");
         const wounds = count("actionDiscard","wound");
         for (const [i,face] of [0,0,"miss"].entries()) {
@@ -2284,7 +2285,6 @@ async function probes(page) {
     return page.evaluate(async () => {
       const { deckOf } = LIVE;
       const { rest } = await import("/systems/cardrpg/module/decks.mjs");
-      const { drawTwist } = await import("/systems/cardrpg/module/checks.mjs");
       const { bestApproach } = await import("/systems/cardrpg/module/challenges/rules.mjs");
       const api = game.cardrpg.challenges;
       const hero = await LIVE.copyActor(LIVE.hero,"Fate probe");
@@ -2335,8 +2335,9 @@ async function probes(page) {
         await LIVE.plainFateFirst(hero);
         await attempt(last,{picks});
         await act("pay");
-        const twist = await drawTwist();
-        results.push(["optional Twist drawn",!!twist?.length,true],["paid final victory stands",api.staged().won,true],
+        /* The GM's Twist after a Partial, through the staged action that draws it. */
+        await act("twist");
+        results.push(["optional Twist drawn",!!api.staged()?.last?.twisted,true],["paid final victory stands",api.staged().won,true],
           ["Twist adds no failure",api.staged().failures,0],["one token left",hero.system.rest.tokens,1]);
       } finally {
         if (api.staged()) await act("close");
@@ -18584,10 +18585,8 @@ async function probes(page) {
     const { hero } = LIVE;
     const api=game.cardrpg.challenges;
     const { rest }=await import("/systems/cardrpg/module/decks.mjs");
-    const { endChallenge,clearCall }=await import("/systems/cardrpg/module/checks.mjs");
     for (const c of [...game.combats]) await c.delete();
-    await endChallenge();
-    await clearCall();
+    if (api.staged()) await api.stageAction(api.staged(),"close");
     const patient=await LIVE.copyActor(hero,"Regrowth subject");
     const results=[];
     const advance=()=>api.stageAction(api.staged(),"bypass",patient);

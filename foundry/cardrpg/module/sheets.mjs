@@ -19,7 +19,6 @@ import { chargesLeft } from "./charges.mjs";
 /* What a spell costs, asked of the one routine that charges it: the sheet and the card in the tray
  * must not be able to quote different bills for the same cast. See `spellPrice`. */
 import { spellPrice, priceWords, targetRequirementText, requireText } from "./resolve.mjs";
-import { startChallenge } from "./checks.mjs";
 import { lendableDef } from "./triggers.mjs";
 import { CardRPGTray } from "./tray.mjs";
 import { describeExtendedGroup, readExtension } from "./extended-group.mjs";

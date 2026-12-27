@@ -126,6 +126,10 @@ Every card also carries an **edge**: a line of prose that happens when the card 
 > bargain that may hold a failure, and whether a token is offered. The training floor went with
 > training (approach-cards 0.1).
 >
+> The first engine's table went with it: the GM's call on the scene, a challenge's Progress and
+> Pressure tracks moved by a stamped result, owed twists, help asked of an ally and a Catch Breath
+> inside a challenge. Nothing fed any of them once the staged challenge (§3) replaced them.
+>
 > **The four results are a band, not a threshold**, which is the part worth getting right — and
 > because they are a pure function of the margin and the fate card, they are pulled out where the
 > validator can ask them rather than read them. A **Critical comes off the card**, so a crit that

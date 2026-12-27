@@ -158,8 +158,9 @@ check("modules using CARDRPG without importing it",
  * 40 the same day: `dying.mjs` reads `injuryCategories` for a death refused.
  * 41 the same day: `creature-tactics.mjs` reads `tactics` and the Move icon.
  * 42 the same day: `steps.mjs` reads `conditions`, `liftable` and `shakeable` for the hand-free steps.
- * 43 the same day: `can-act.mjs` reads `conditions` to name what took the turn. */
-check("modules that use it at all", importers, 43);
+ * 43 the same day: `can-act.mjs` reads `conditions` to name what took the turn.
+ * 42 the same day: `checks.mjs` no longer does, its call and challenge tracks having gone. */
+check("modules that use it at all", importers, 42);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -19275,6 +19276,15 @@ section("structural sweep: one door for a step, a turn, a check and a timing");
     arrivalGM("s3", usersOf([a, b, c], a)) ?? "nobody", "nobody");
   check("and the hook asks it",
     /: named \? named !== game\.user\.id : !\(game\.users\.activeGM\?\.isSelf \?\? true\)\) return;/.test(entrySource), true);
+
+  /* 9. The first skill-check system went with its engine: what is left is what the staged
+   * challenge stands on (checks.mjs). */
+  const checksExports = Object.keys(await import("../module/checks.mjs")).sort().join(", ");
+  check("checks.mjs keeps only what the staged challenge stands on", checksExports,
+    "burnApproach, inTurn, payTwistBurns, readChallenge, readObstacle, registerCheckHooks, ritualMishap, stageTwist, writeObstacle");
+  check("and the tray keeps no owed-twist panel",
+    /scene\.twists|data-action="(twist|forgiveTwist|chooseTwist)"/.test(fs.readFileSync(path.join(root, "templates/tray.hbs"), "utf8"))
+      ? "still there" : "gone", "gone");
 }
 
 section("bonus groups at a glance, and the Items in folders");
@@ -23964,81 +23974,10 @@ check("the pact is the spell that prints it",
 
 /* ---- the call for a check, and the two defects it closed  [BUILT 2026-11-02] ---- */
 
-/*
- * **Step 1 of skill-rules 2 is "the GM describes the obstacle and sets a difficulty", and the first
- * build gave it to the player.** The tray offered Easy 3 to Heroic 9 to whoever clicked their own
- * card, so a player set the difficulty of their own obstacle and nothing in the software disagreed.
- *
- * **And advantage was unreachable.** `resolveCheck` has taken a `mode` since it was written, the
- * dialog never set it, and skill-rules 2 gives advantage for *a good plan, a clever use of the
- * environment, or a fitting background* -- the GM's main lever, used twice in section 3's own
- * worked example, with no way to pull it. Both are the same omission seen twice: the half of a
- * check that belongs to the GM had nowhere to be said.
- *
- * A **call** is that half. It lives as a flag on the active scene rather than in a chat message,
- * because it is a state of the table and not an event in its history: true until answered or
- * withdrawn, read identically by every client, and `updateScene` already redraws the tray.
- */
+/* The GM's call and the old challenge tracks went with the first check engine (2026-12-27): a staged
+ * challenge is the call now, and checks.mjs keeps only what it stands on. */
 const checksSource = fs.readFileSync(path.join(root, "module/checks.mjs"), "utf8");
 const tableSource = fs.readFileSync(path.join(root, "module/table.mjs"), "utf8");
-
-check("the call is a module of its own",
-  /export function readCall\(/.test(checksSource) ? "yes" : "no", "yes");
-/*
- * Read from `readCall`'s own body. Nine functions in that module reach for the active scene, so a
- * file-wide grep was a claim about the module and not about the call: any one of the other eight
- * would have answered it.
- */
-/*
- * **How a challenge ends, which the handbook now prints to the player.** Progress full is a win,
- * Pressure full is a loss, and `won` is resolved BEFORE `lost`, so a check that fills both at once
- * is a win with the cost arriving alongside it. The handbook says exactly that, so the rule and
- * the sentence are pinned to each other rather than each to itself.
- */
-check("a challenge is won on the progress track",
-  /won: progress >= progressMax/.test(checksSource) ? "yes" : "no", "yes");
-check("and lost on the pressure track",
-  /lost: progress < progressMax && pressure >= pressureMax/.test(checksSource) ? "yes" : "no", "yes");
-check("and a win is read first, so filling both is a win",
-  /now\.won \? [\s\S]{0,80}: now\.lost \?/.test(checksSource) ? "yes" : "no", "yes");
-
-const readCallBody = checksSource.slice(checksSource.indexOf("export function readCall"),
-  checksSource.indexOf("export function setCall"));
-check("and it lives on the active scene",
-  /game\.scenes\?\.active/.test(readCallBody) ? "yes" : "no", "yes");
-/*
- * The ACTIVE scene and not the viewed one: a GM drawing next week's map must not take the call with
- * them, which is a different question from where the canvas happens to be.
- *
- * **Asked of the code with the comments stripped**, because the first version of this check read
- * the comment that says `canvas.scene` is not what is used and reported the opposite. A grep over a
- * file that explains itself will find the words it explains.
- */
-const checksCode = checksSource.replace(/\/\*[\s\S]*?\*\//g, "")
-  .split("\n").map(line => line.replace(/\/\/.*$/, "")).join("\n");
-check("the active scene rather than the viewed one",
-  /canvas\.scene/.test(checksCode) ? "the viewed one" : "the active one", "the active one");
-/*
- * Read from `setCall`'s OWN body. The guard is one line and `startChallenge` now carries the same
- * one, so a file-wide grep was satisfied by the second writer while the first had lost it -- which
- * is the shape of weakening this project has met before, and it only appeared when a second
- * function was written.
- */
-const setCallBody = checksSource.slice(checksSource.indexOf("export function setCall"),
-  checksSource.indexOf("export function clearCall"));
-check("only the GM may set one",
-  /if \(!game\.user\.isGM \|\| !scene\) return null;/.test(setCallBody) ? "yes" : "no", "yes");
-check("and only the GM may withdraw it",
-  /if \(!game\.user\.isGM/.test(bodyOf(checksSource, "export function clearCall")), true);
-
-/*
- * **Answering does not clear the call**, which is what makes a challenge work: section 3 says
- * *each round, every character may take one action*, so several characters answer the same obstacle
- * in turn. A call that cleared itself would make the GM re-state the gate for every player.
- */
-check("answering a call does not withdraw it",
-  /clearCall\(\)/.test(traySource.slice(traySource.indexOf("static async #onCheck")))
-    ? "it withdraws it" : "it stands", "it stands");
 
 /* The player cannot set a difficulty, and the refusal is a refusal rather than a default: a
  * Normal 5 for an uncalled check would be the same defect wearing a sensible-looking number. */
@@ -24062,9 +24001,6 @@ check("the tray builds no call dialog of its own",
  */
 check("any approach card can lead",stageRun.includes("const parts=readSelection(actor,request,run.treatment ? {fits:TREATMENT} : run.repair ? {fits:REPAIR} : {})"), true);
 
-check("and a wild answers any call",
-  /call\.approaches\.some\(a => !!card\.system\?\.serves\?\.\(a\)\)/.test(checksCode)
-    ? "yes" : "no", "yes");
 /*
  * **A call may name several approaches.**  [2026-11-15] One obstacle often has more than one
  * honest answer -- a stuck door yields to Might or to Agility -- and a single-approach call made
@@ -24073,14 +24009,7 @@ check("and a wild answers any call",
  * Any ONE of them is enough: the list is ways in, not requirements. An empty list is the old
  * "any", which is also the resting state of six empty boxes.
  */
-check("one of them is enough",
-  /the call is a list of ways in, not a list of requirements/.test(checksSource) ? "yes" : "no",
-  "yes");
-check("and none ticked is any of them",
-  /if \(!call \|\| !call\.approaches\.length\)/.test(checksSource) ? "yes" : "no", "yes");
 /* One reader for a value that arrives from a stored flag, the board's boxes and the enricher. */
-check("the list is cleaned in one place",
-  (checksSource.match(/export function approachList\(/g) ?? []).length, 1);
 check("and the enricher accumulates them",
   /out\.approaches\.push\(part\);/.test(fs.readFileSync(path.join(root, "module/enrichers.mjs"), "utf8"))
     ? "yes" : "no", "yes");
@@ -24374,22 +24303,8 @@ check("and the ownership is read lazily, not at module scope",
 check("the ritual twist deck is built into a world",
   /makeCards\("Ritual Twist Deck", "deck", "ritual-twist-deck"/.test(setupSource)
     ? "yes" : "no", "yes");
-/*
- * **Drawn by hand and never by a result**, which is §4's own instruction: *the GM can always choose
- * a cost directly... the deck is there for when inspiration runs out, not to override the GM*. So
- * the check's chat line says a twist is owed and the button is the GM's; nothing in the engine
- * draws one.
- */
-check("only the GM may draw one",
-  /if \(!game\.user\.isGM \|\| !scene\) return null;/
-    .test(bodyOf(checksSource, "export async function drawTwist")) ? "yes" : "no", "yes");
-check("nothing draws a twist automatically",
-  /drawTwist\(/.test(resolveSource) ? "something does" : "nothing does", "nothing does");
 check("the consequence of a paid win is discretionary",
   stageRun.includes("The GM may add a consequence."),true);
-/* Two and pick, for a dramatic failure or a card that does not fit the scene. */
-check("two may be drawn and one picked",
-  /two: target\.dataset\.two === "yes",/.test(traySource) ? "yes" : "no", "yes");
 /*
  * Reshuffled when it runs out, which is the only shuffle rule the deck has.
  *
@@ -24399,7 +24314,8 @@ check("two may be drawn and one picked",
  * its doc comment is *which cards are really there*.
  */
 check("the deck comes back when it runs out",
-  /if \(available\(deck\)\.length < want\)/.test(checksSource) ? "yes" : "no", "yes");
+  /if \(!available\(deck\)\.length\) \{\s*await move\(discard,deck,available\(discard\)\.map\(c=>c\.id\)\);/.test(bodyOf(checksSource, "export async function stageTwist"))
+    ? "yes" : "no", "yes");
 /*
  * **And a twist is announced only once it has moved.**
  *
@@ -24409,62 +24325,10 @@ check("the deck comes back when it runs out",
  * top N that are really there, in one call, and returns what actually moved.
  */
 /*
- * **Challenge bookkeeping runs one at a time.**  **[BUILT 2026-12-06]**
- *
- * The track and the twist debts are scene flags, and every writer reads one, awaits, then writes
- * it back. Two players resolving a check at the same moment produce two chat messages, the GM's
- * client runs the hook for both, and both read the same figure before either writes: two Partials
- * left **1 Progress and 1 Pressure instead of 2**, and one debt instead of two. Nothing failed --
- * the second write overwrote a number the first had already moved.
- *
- * A promise chain rather than a lock, because there is exactly one writer by construction: a
- * scene flag is the GM's to set and the hook is guarded by `isGM`. What was missing is ordering
- * within one client, not exclusion between several.
- *
- * **All three writers, counted**, because a fourth added beside them without the queue is the way
- * this comes back: the two that move the track and the two that move the debts are one shared
- * piece of state read three ways.
+ * **Bookkeeping runs one at a time.**  **[BUILT 2026-12-06]** The active GM settles requests in a
+ * promise chain, so each sees the scene flags the last one wrote; two writes at once used to leave
+ * one of them overwritten. What was missing was ordering within one client, not exclusion.
  */
-/*
- * **Help is a named ally, a real card and a shared consequence.**  **[BUILT 2026-12-06]**
- *
- * skill-rules 2: *another character plays any card and describes how they help. Add +1, or +2 if
- * their card has the same approach. Only one helper per check. If the check fails, the helper
- * shares the consequences.* Four clauses, and the engine had none of them:
- *
- *  - **It was offered to nobody.** `helpOptions` counted the other characters the acting user
- *    **owned**, which at a table where each player owns one character is zero. The one option in
- *    a check that needs another person was unreachable in every game with more than one player.
- *  - **Nothing was played.** The dialog applied a bare `+1 / +2` with no ally named and no card
- *    spent, so the bonus was a number a player chose rather than a card they persuaded somebody
- *    to give up.
- *  - **Nobody shared anything.** A failure recorded one debt, for the person who tried.
- *
- * **Settled on the GM's client**, because a card in somebody else's hand is not the acting
- * player's to move -- the same arrangement the challenge track and the twist ledger already use,
- * and the reason no socket layer is needed for any of it.
- */
-check("an applicable character with a connected owner can help",
-  /a\.id !== actor\?\.id\s*&& canHelp\(a\) && helpOwner\(a\)/
-    .test(checksSource) ? "yes" : "no", "yes");
-/* A positive rather than a negative: the new body REPLACES the old one, so a pin on the new form
- * cannot pass while the ownership filter survives, and the ledger wants no line for it. */
-check("and it returns the characters rather than a count",
-  new RegExp("export function helpOptions\\(actor\\) \\{\\s*\\n\\s*return game\\.actors\\.filter")
-    .test(checksSource) ? "yes" : "no", "yes");
-/* The bonus is read off the ally's card, so the +2 cannot be claimed by choosing it. */
-check("the help is priced from the card",
-  /bonus: helpWorth\(card, request\.approach\)/.test(checksSource), true);
-check("and the card is spent from the ally's own hand",
-  inOrder(checksSource, [
-    'const card = hand.cards.get(choice.id);',
-    'if (card?.type !== "skill") return null;',
-    'await discardSkillCards(ally, [card.id]);',
-    'bonus: helpWorth(card, request.approach)'
-  ]), "in order");
-/* And the clause that makes it a decision rather than a gift. */
-check("and the helper shares the consequences",
-  inOrder(checksSource, ['if (outcome === "fail" && helper) {', "actor: helper,"]), "in order");
 /* Named in the result, because a bonus with no ally in it is the number without the sentence. */
 check("and the result says who helped",
   stageRun.includes('ally ? "helped by "+ally.name'), true);
@@ -24473,18 +24337,9 @@ check("challenge bookkeeping is serialised",
   /let bookkeeping = Promise\.resolve\(\);/.test(checksSource) ? "yes" : "no", "yes");
 check("and a failed write does not stop the queue",
   /bookkeeping = next\.catch\(\(\) => \{\}\);/.test(checksSource) ? "yes" : "no", "yes");
-check("the result and Catch Breath take their turn",
-  inOrder(bodyOf(checksSource, "export function registerCheckHooks"), [
-    "return inTurn(async () => {",
-    "await catchBreathOnce(",
-    "return inTurn(async () => {",
-    "await commitObstacle(scene, obstacle, next);"
-  ]), "in order");
 
 check("the twist draw goes through the deck helpers",
-  /const taken = await moveTop\(deck, discard, want\);/.test(checksSource) ? "yes" : "no", "yes");
-check("and reads the cards back off the move",
-  /const drawn = taken\.map\(card => \(\{\s*name: card\.name/.test(checksSource) ? "yes" : "no", "yes");
+  /const \[card\] = await moveTop\(deck,discard,1\);/.test(bodyOf(checksSource, "export async function stageTwist")) ? "yes" : "no", "yes");
 /*
  * The positive is the whole check for both of these: `missed ? 0 : ...` and `moveTop` each
  * REPLACE the line that was wrong rather than sitting beside it, so a pin on the new form cannot
@@ -24494,205 +24349,16 @@ check("and reads the cards back off the move",
 check("and a twist is whispered to the GM",
   /whisper: ChatMessage\.getWhisperRecipients\("GM"\)/.test(checksSource) ? "yes" : "no", "yes");
 
-/*
- * **One boolean could not hold a group check.**  [BUILT 2026-11-15]
- *
- * A twist was owed by the challenge -- `owed: true` -- which records that somebody owes one
- * and not who, holds exactly one at a time, and exists only inside a challenge. Several
- * characters answering one call breaks all three at once: three of five may come up short, each
- * failure is a different person's problem, and none of it happens inside a challenge unless the
- * GM started one.
- *
- * So the debt is a list on the scene naming the character who incurred it, and the boolean is
- * gone rather than kept beside it -- two records of one fact is the thing this project keeps
- * finding as a bug months later.
- */
-check("the obstacle owns the current check, tracks, and debts",
+check("the obstacle is one flag on the scene",
   /const OBSTACLE = "obstacle";/.test(checksSource)
     && /scene\.setFlag\("cardrpg", OBSTACLE, obstacle\)/.test(checksSource) ? "yes" : "no", "yes");
-check("and the challenge no longer keeps a boolean of its own",
-  /owed: (!!move\.twist|false|!!live\.owed)/.test(checksSource) ? "it does" : "none", "none");
-check("and the panel reads the ledger rather than the challenge",
-  /needed: obstacle\.debts\.length > 0 \|\| obstacle\.choices\.length > 0/.test(checksSource)
-    ? "yes" : "no", "yes");
-/* skill-rules 4: the GM may always choose a cost directly, so a debt must be dismissable without
- * a card. A list of reminders that cannot be ticked off stops being read. */
-check("a debt can be settled without a card",
-  /forgiveTwist: CardRPGTray\.#onForgiveTwist,/.test(traySource) ? "yes" : "no", "yes");
-check("and the queue is drawn one row per debt",
-  /\{\{#each scene\.twists\.queue\}\}/.test(trayTemplate) ? "yes" : "no", "yes");
-check("the debt and choice rows both name the cost",
-  (trayTemplate.match(/class="cr-owed__who">\{\{this\.label\}\}/g) ?? []).length, 2);
-check("the result hook records debts with the tracks",
-  inOrder(bodyOf(checksSource, "export function registerCheckHooks"), [
-    "let next = moveTracks(obstacle, stride);", "if (stride.twist)", "next = addDebt(next,",
-    "await commitObstacle(scene, obstacle, next);"
-  ]), "in order");
-
-/*
- * **The challenge tracks, which are the table of §3 as data.** Critical +2 progress, Success +1,
- * Partial +1 and +1, Fail +1 pressure and a twist -- pulled out as a lookup rather than written as
- * four branches, because `checkOutcome` already decides which of the four a check produced and this
- * is the only other thing that reads it.
- */
-const checksModule = await import("../module/checks.mjs");
-check("the track table", Object.entries(checksModule.TRACK_MOVES)
-  .map(([k, v]) => `${k} +${v.progress}/+${v.pressure}${v.twist ? " twist" : ""}`).join(", "),
-  "critical +2/+0, success +1/+0, partial +1/+1 twist, fail +0/+1 twist");
-{
-  const saved = new Map(["game", "foundry", "Hooks", "ChatMessage"]
-    .map(key => [key, globalThis[key]]));
-  const flags = new Map();
-  const scene = {
-    id: "challenge-test",
-    getFlag: (_system, key) => flags.get(key),
-    async setFlag(_system, key, value) {
-      await Promise.resolve();
-      flags.set(key, value);
-    },
-    async unsetFlag(_system, key) { flags.delete(key); }
-  };
-  const speaker = { id: "speaker", name: "Speaker", system: { decks: {} } };
-  let nextId = 0;
-  let receive;
-  try {
-    globalThis.game = {
-      scenes: { active: scene }, user: { isGM: true },
-      users: { activeGM: { isSelf: true } }, i18n: { localize: key => key },
-      cards: new Map()
-    };
-    globalThis.foundry = { utils: { randomID: () => String(++nextId) } };
-    globalThis.Hooks = { on: (_name, callback) => { receive = callback; } };
-    globalThis.ChatMessage = { create: async () => {}, getSpeaker: () => ({}) };
-    checksModule.registerCheckHooks();
-    const report = (outcome, who, scope = checksModule.checkScope()) => receive({
-      getFlag: (_system, key) => ({ outcome, who, checkScope: scope })[key]
-    });
-    const card = { id: "card", type: "skill", getFlag: () => false };
-    function stack(type, cards = []) {
-      const entries = new Map(cards.map(entry => [entry.id, entry]));
-      return {
-        type,
-        cards: {
-          get contents() { return [...entries.values()]; },
-          get size() { return entries.size; },
-          filter: callback => [...entries.values()].filter(callback),
-          get: id => entries.get(id),
-          has: id => entries.has(id),
-          [Symbol.iterator]: () => entries.values()
-        },
-        async shuffle() {},
-        async pass(to, ids) {
-          const moved = ids.map(id => entries.get(id));
-          for (const entry of moved) {
-            entries.delete(entry.id);
-            to.add(entry);
-          }
-          return moved;
-        },
-        add(entry) { entries.set(entry.id, entry); }
-      };
-    }
-    game.cards.set("skill", stack("deck", [card]));
-    game.cards.set("hand", stack("hand", [{ id: "doubt", type: "doubt", getFlag: () => false }]));
-    game.cards.set("discard", stack("pile"));
-    game.cards.set("spent", stack("pile"));
-    speaker.system.decks = { skill: "skill", skillHand: "hand", skillDiscard: "discard", actionSpent: "spent" };
-    await checksModule.startChallenge({ who: ["speaker", "helper"] });
-    await Promise.all([report("partial", "speaker"), checksModule.catchBreathInChallenge(speaker, "card")]);
-    let active = checksModule.readChallenge();
-    check("concurrent check and Catch Breath preserve both Pressure increments",
-      [active.progress, active.pressure].join("/"), "1/2");
-    check("Catch Breath pays one available skill card and keeps Doubt in hand",
-      game.cards.get("spent").cards.has("card") && game.cards.get("hand").cards.has("doubt"), true);
-    await report("success", "outsider");
-    check("a named Challenge ignores a check from someone outside its cast",
-      checksModule.readChallenge().progress, 1);
-    const old = checksModule.checkScope();
-    await checksModule.endChallenge();
-    await checksModule.startChallenge({ progressMax: 1, pressureMax: 1, who: ["speaker"] });
-    await report("success", "speaker", old);
-    check("a late result cannot complete a newer Challenge", checksModule.readChallenge().won, false);
-    await report("fail", "speaker");
-    await report("success", "speaker");
-    active = checksModule.readChallenge();
-    check("Pressure filled on an earlier check locks in the loss", active.lost && !active.won, true);
-    await checksModule.endChallenge();
-    await checksModule.startChallenge({ progressMax: 1, pressureMax: 1, who: ["speaker"] });
-    await report("partial", "speaker");
-    active = checksModule.readChallenge();
-    check("one check filling both tracks still wins", active.won && !active.lost, true);
-
-    await checksModule.endChallenge();
-    const user = { id: "player", active: true, isGM: false };
-    const ally = {
-      id: "helper", name: "Helper", type: "character", testUserPermission: () => true,
-      system: { decks: { skillHand: "helperHand", skillDiscard: "helperDiscard" } }
-    };
-    speaker.testUserPermission = () => true;
-    game.user = user;
-    game.users = [user];
-    game.actors = new Map([[speaker.id, speaker], [ally.id, ally]]);
-    const helpful = { ...card, id: "helpful", name: "Help", system: { approach: "might" } };
-    const dead = { id: "dead", type: "doubt", name: "Doubt", getFlag: () => false };
-    game.cards.set("helperHand", stack("hand", [helpful, dead]));
-    game.cards.set("helperDiscard", stack("pile"));
-    let selection = "dead";
-    foundry.utils.escapeHTML = text => text;
-    foundry.applications = { api: { DialogV2: { prompt: async () => ({ id: selection, how: "" }) } } };
-    game.user = { isGM: true };
-    await checksModule.setCall({ who: [speaker.id] });
-    game.user = user;
-    const ask = () => checksModule.askForHelp(speaker, ally, "might", checksModule.checkScope());
-    check("Help refuses a dead card even if returned by the dialog", await ask(), null);
-    selection = "helpful";
-    check("Help prices a paid matching card at +2", (await ask()).bonus, 2);
-    check("the helper's chosen card is discarded before granting its bonus",
-      game.cards.get("helperDiscard").cards.has("helpful"), true);
-    check("Help refuses a card that has already been paid", await ask(), null);
-  } finally {
-    for (const [key, value] of saved) globalThis[key] = value;
-  }
-}
-check("and it matches the document's table",
-  [...skillDoc.matchAll(/^\| (Critical|Success|Partial|Fail) \| ([^|]*)\| ([^|]*)\|/gm)]
-    .map(m => `${m[1].toLowerCase()} ${m[2].trim() || "-"} ${m[3].trim() || "-"}`).join("; "),
-  "critical +2 –; success +1 –; partial +1 +1; fail – +1 (and a twist)");
-
-check("only the GM starts one",
-  /if \(!game\.user\.isGM \|\| !scene\) return null;/
-    .test(bodyOf(checksSource, "export function startChallenge")) ? "yes" : "no", "yes");
-/*
- * **And only the GM's client records a result**, which is not a policy but a fact about Foundry: a
- * scene flag is the GM's to write and a player resolves their own check. So the outcome travels as
- * a flag on the chat message and one hook, guarded by `isGM`, moves the tracks.
- */
-/* The message that stamped an outcome was `resolveCheck`'s, which went on 2026-12-27: a staged
- * challenge moves its own tracks (challenges/runtime.mjs, `finish`). The hook below still reads
- * such a message, for the twist debts it records. */
-check("and a hook on the GM's client reads it",
-  inOrder(checksSource, ['Hooks.on("createChatMessage"', "if (!isActiveGM()) return;",
-    'const outcome = flag("outcome");']), "in order");
+/* The one query a Burn Twist needs, registered at startup. */
 check("which is registered at startup",
   /registerCheckHooks\(\);/.test(entrySource)
     ? "yes" : "no", "yes");
-/* Neither track is clamped: a full track is reported and the GM decides what it means, because
- * both endings in §3 are about fiction rather than state. */
-check("a filled track is reported, not enforced",
-  /won: progress >= progressMax,/.test(checksSource) ? "yes" : "no", "yes");
 check("and both endings have words",
   ["CARDRPG.Challenge.Won", "CARDRPG.Challenge.Lost"].every(k => k in lang), true);
 
-/* Catch Breath in a challenge, which is the skill side's and not the combat one. */
-check("Catch Breath in a challenge exists",
-  /export async function catchBreathInChallenge/.test(checksSource) ? "yes" : "no", "yes");
-check("it costs a Pressure",
-  /await advanceOnce\(scene, \{ progress: 0, pressure: 1 \}\)/.test(checksSource), true);
-check("the discard comes back",
-  inOrder(bodyOf(checksSource, "async function catchBreathOnce"), [
-    "await move(source, spent, [spentCardId])", "await move(discard, deck, ids)",
-    "await dealSkillHand(actor, { newScene: false })"
-  ]), "in order");
 check("the tray offers a token refresh and tracks failures",skillTraySource.includes('step: "refresh"') && skillTraySource.includes('" · Failures " + c.failures'),true);
 check("the tray has no old tracks", !trayTemplate.includes("Pressure"),true);
 /*
@@ -27507,8 +27173,7 @@ check("and what a ward carries besides its prose",
 
 /* The draw is untouched, which is the whole of "not automated" said as a fact about the code. */
 check("the twist draw takes no ward",
-  /export async function drawTwist\(\{ two = false, pay = null, label = "", debt = null \} = \{\}\)/
-    .test(checksSource) ? "yes" : "no", "yes");
+  /ward: "",/.test(bodyOf(checksSource, "export async function stageTwist")) ? "yes" : "no", "yes");
 check("the GM sees the matching ritual ward on the drawn card",
   checksSource.includes("esc(twist.ward)") && content.RITUAL_TWISTS.every(t => !!t.ward), true);
 
@@ -31075,7 +30740,8 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
   check("a burned slot stays empty until the scene ends",
     playCode.includes("- burned);") && playCode.includes('if (newScene && actor.getFlag?.("cardrpg", "burnedSlots"))'), true);
   check("and the GM's draw pays it outside the twist queue",
-    read(path.join(root, "module", "checks.mjs")).includes("if (owed) await payBurns(owed.cards, owed.ids);"), true);
+    /await publish\(scene,run\);\s*if \(twist\.burn && run\.last\.actor\) payTwistBurns\(\[twist\],\[run\.last\.actor\]\)/
+      .test(read(path.join(root, "module", "challenges", "runtime.mjs"))), true);
   /* Poison: the Focus paid for an unused copy stays reserved through a rest. */
   check("a rest restores Focus less what Poison holds",
     playCode.includes("const focusTo = Math.max(0, (actor.system.focus?.max ?? CARDRPG.defaults.focus) - reserved);"), true);
@@ -31459,8 +31125,6 @@ const absentGreps = [
   /* The spell card prices itself through `spellPrice` now, so it cannot print one purse of
    * four and leave the player to find out about the other three at the click. */
   String.raw`and the card no longer reads one purse of four :: const cost = slate\.system\.cost\?\.health \?\? 0;`,
-  /* The challenge's one-twist boolean, replaced by a ledger that can name several people. */
-  String.raw`and the challenge no longer keeps a boolean of its own :: owed: (!!move\.twist|false|!!live\.owed)`,
   String.raw`and the copy that re-derived it is gone :: const serious = incoming >= CARDRPG\.defaults\.woundAt`,
   String.raw`and the dependency points one way :: from "\.\/graph\.mjs"`,
   String.raw`and the flat zero it used to draw with is gone :: drawFate\(target, score, 0,`,
@@ -31511,7 +31175,6 @@ const absentGreps = [
   String.raw`nor starts a challenge :: data-action="startChallenge"`,
   String.raw`nor the macro API :: grantLevel: async`,
   String.raw`nothing builds a fate card by hand any more :: createEmbeddedDocuments\("Card", \[\{\s*name: fateCard`,
-  String.raw`nothing draws a twist automatically :: drawTwist\(`,
   String.raw`nothing in the resolver reads a default :: defaultFor|system\.defaults`,
   String.raw`nothing on the sheet grants a level :: grantLevel`,
   String.raw`reaction timer retired from config :: reactionTimer`,
@@ -31616,7 +31279,7 @@ const absentGreps = [
 /* 159 on 2026-12-27: Blocks add, and a reaction reads the best item. */
 /* 163 on 2026-12-27: the thirty-seventh sweep. */
 /* 166 on 2026-12-27: the thirty-eighth sweep. 172: the thirty-ninth. 175: the fortieth. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 177);
+check("negatives in the ledger", absentGreps.split(" | ").length, 175);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

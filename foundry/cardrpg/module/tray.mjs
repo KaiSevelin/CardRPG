@@ -97,11 +97,7 @@ import { takeUpThread } from "./thread.mjs";
 import { handFree, resolveHandFreeStep } from "./steps.mjs";
 import { cannotAct } from "./can-act.mjs";
 import { fleeing, skirmishStep } from "./creature-tactics.mjs";
-import {
-  readChallenge, drawTwist, twistCounts,
-  chooseTwist, forgiveTwist,
-
-} from "./checks.mjs";
+import { readChallenge } from "./checks.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -303,9 +299,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       challengeAllow: CardRPGTray.#onChallengeAllow,
       challengeClose: CardRPGTray.#onChallengeClose,
       // The GM's own deck, drawn by hand because the rules say it is never forced.
-      twist: CardRPGTray.#onTwist,
-      forgiveTwist: CardRPGTray.#onForgiveTwist,
-      chooseTwist: CardRPGTray.#onChooseTwist,
       // The GM's passive panel, folded open or shut and remembered per client.
 
       // The claim: what somebody says should make this draw easier or harder, and why.
@@ -2239,9 +2232,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const cards = handCards(actor, this.skill, call);
     return {
       cards,
-      isGM: game.user.isGM,
       staged: call?.kind === "stage",
-      twists: game.user.isGM ? twistCounts() : null,
       deck: available(deck).length,
       discard: discard?.cards?.size ?? 0,
       /* The secrets still to play, which the sketch has always put on this line (hud-spec 5). */
@@ -3209,41 +3200,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const { drawn } = await dealSkillHand(this.actor, { newScene: false });
     if (!drawn) ui.notifications.info(this.actor.system.focus.value ? "Hand full or no cards available." : "Rest to restore Focus.");
     this.render();
-  }
-
-  /**
-   * Draw a twist, or two to pick from (skill-rules 4).
-   *
-   * **A button and never a consequence**, which is the rule rather than a UI choice: *the GM can
-   * always choose a cost directly... the deck is there for when inspiration runs out, not to
-   * override the GM*. A Partial's chat line says a twist is owed; whether the deck answers is the
-   * GM's decision, and so is putting one back that makes no sense here.
-   */
-  static async #onTwist(event, target) {
-    if (!game.user.isGM || !target.dataset.pay) return;
-    await drawTwist({ two: target.dataset.two === "yes", debt: target.dataset.pay });
-    for (const tray of CardRPGTray.openTrays) tray.render();
-  }
-
-  /**
-   * No card for this one.
-   *
-   * skill-rules 4 says the GM can always choose a cost directly and that a twist which makes no
-   * sense goes back, so the queue needs a way to say *I have handled this* that is not a draw.
-   * Without it a debt the GM narrated their own way would sit in the panel until the call was
-   * withdrawn, and a list of reminders that cannot be ticked off stops being read.
-   */
-  static async #onForgiveTwist(event, target) {
-    if (!game.user.isGM || !target.dataset.pay) return;
-    await forgiveTwist(target.dataset.pay);
-    for (const tray of CardRPGTray.openTrays) tray.render();
-  }
-
-  static async #onChooseTwist(event, target) {
-    if (!game.user.isGM || !target.dataset.choice) return;
-    const index = target.dataset.index === undefined ? null : Number(target.dataset.index);
-    await chooseTwist(target.dataset.choice, index);
-    for (const tray of CardRPGTray.openTrays) tray.render();
   }
 
   /**

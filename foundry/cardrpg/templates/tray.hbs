@@ -564,38 +564,6 @@
       </div>
 
       <div class="cr-scene__counts">
-        {{#if scene.isGM}}
-          {{!-- Only when a cost is actually due, and named. `TRACK_MOVES` owes a twist on a
-                Partial and a Fail and on nothing else, so these controls used to sit in the
-                scene area through every scene that never drew one.
-
-                One row per debt, at most two: the worst result draws its own and everybody else
-                shares one, because five twists for five failures is the deck narrating the scene
-                instead of the GM. Still drawn by hand and never by a result: skill-rules 4 says
-                the GM can always choose a cost directly, and the dismiss is how they say so. --}}
-          {{#each scene.twists.queue}}
-            <span class="cr-owed">
-              <span class="cr-owed__who">{{this.label}}</span>
-              <button type="button" data-action="twist" data-pay="{{this.id}}"
-                      data-tooltip="Draw a twist for {{this.label}}.">{{this.deckLabel}}</button>
-              <button type="button" data-action="twist" data-pay="{{this.id}}" data-two="yes"
-                      data-tooltip="Draw two and pick one — for a dramatic failure, or when the first card does not fit the scene.">×2</button>
-              <button type="button" data-action="forgiveTwist" data-pay="{{this.id}}"
-                      data-tooltip="No card: choose the cost yourself, or let this one go. skill-rules 4 leaves it to you.">&times;</button>
-            </span>
-          {{/each}}
-          {{#each scene.twists.choices}}
-            <span class="cr-owed">
-              <span class="cr-owed__who">{{this.label}}</span>
-              {{#each this.cards}}
-                <button type="button" data-action="chooseTwist" data-choice="{{../id}}" data-index="{{@index}}"
-                        data-tooltip="{{this.cost}}">{{this.name}}</button>
-              {{/each}}
-              <button type="button" data-action="chooseTwist" data-choice="{{this.id}}"
-                      data-tooltip="Settle the consequence yourself.">&times;</button>
-            </span>
-          {{/each}}
-        {{/if}}
         {{#unless scene.staged}}<button type="button" data-action="dealSkills" {{#if scene.full}}disabled{{/if}}
                 data-tooltip="Fill your hand for free.">Draw approaches</button>{{/unless}}
         <span class="cr-note">Approach deck {{scene.deck}} &middot; discard {{scene.discard}}{{#if scene.secrets}}

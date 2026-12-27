@@ -2868,11 +2868,6 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 /* The token HUD control, which Foundry styles for us; this only fixes the glyph's weight. */
 .cr-hud-board i { font-size: 1.1em; }
 
-/* --- a twist owed, and by whom --- */
-.cr-owed { display: inline-flex; align-items: center; gap: 0.25rem; }
-.cr-owed__who { font-weight: 700; white-space: nowrap; }
-.cr-owed button { flex: 0 0 auto; width: auto; padding: 0.1em 0.45em; line-height: 1.3; }
-
 /* --- the board's approach boxes and its three-way swing --- */
 .cr-board__approach { display: flex; align-items: center; gap: 0.35em; white-space: nowrap; }
 .cr-board__approach input { width: auto; flex: 0 0 auto; margin: 0; }
