@@ -342,9 +342,16 @@ with itself.
 
 A condition sits last in the stack, inset and without a rim, so it reads as the **circumstances**
 of the action rather than part of it. Everything the assist offered -- an item, a formula, a ready
-feature -- carries a cross to leave it out, and keeps the frame its bonus group gives it. An item
-that could serve but is not the one serving is dimmed and marked **spare**; leaving out the one in
-use hands the action to it. [RULED 2026-12-28]
+feature -- carries a cross to leave it out, and keeps the frame its bonus group gives it. The
+assist adds only the **best** item for a verb. Any other comes in by hand: take the one in use out
+with its cross, then click the item you want in the Items deck. An action takes one item from each
+group, and an item's own Strike or Defend line is in the Tool group: while the sword serves a
+Strike, clicking the shield is refused, and the warning names the group and the sword. Taking the
+best out never brings in the next best by itself. A cross takes an item out of **its own stack**
+only: with two Strikes, the first takes the sword and the second the shield, and crossing the
+sword out of the first hands it to the second, so the shield clicked in the Items deck joins the
+Strike left without an item. The arrow on a stacked item swaps them in one click. An item added by hand that is not the one serving is dimmed and marked
+**spare**. [RULED 2026-12-28]
 
 **Relevance is read off the condition's own config flags**, never from a list of names — the same
 arrangement the tray already uses for Dazed, Stunned and Halted, and for the same reason: a flag

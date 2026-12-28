@@ -52,7 +52,7 @@ import {
   applyRage,
   reachableAmmo, isUsable,
   resolveTaint, resolveGearEffect, resolveRepair, resolveRepairCheck,
-  liftCondition, resolveForesee, collectBonuses, lineExtra,
+  liftCondition, resolveForesee, collectBonuses, lineExtra, paysWithAnyCard,
   resolveConjure, resolveShape,
   BARE_HANDS,
   itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock, raiseOwnBlock,
@@ -155,10 +155,24 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * not a UI preference but a rule quietly unmade in the one place a player looks.
      *
      * It clears when the play area does, because it is about one staged action and not about the
-     * character.
+     * character. An item is left out of one stack instead, in `leftOut`.
      * @type {Set<string>}
      */
     this.waved = new Set();
+    /**
+     * **Items left out of one stack with their cross**, as `half:id`.  **[RULED 2026-12-28]**
+     * Crossing the sword out of one Strike leaves it free for the other, so two Strikes can share
+     * a sword and a shield either way round.
+     * @type {Set<string>}
+     */
+    this.leftOut = new Set();
+    /**
+     * **Items the player put in a stack by hand**, by the half they serve.  **[RULED 2026-12-28]**
+     * The assist adds only the best item for a verb; any other comes in from the Items deck, so a
+     * shield takes a Strike from the sword because somebody chose it and never by default.
+     * @type {Map<string, string>}
+     */
+    this.added = new Map();
     /**
      * Which half each played item is serving: "primary" or "secondary".
      *
@@ -1169,8 +1183,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * a record rather than a suggestion: it is in the stack to say the ability was used, and a
          * remove button on that would offer to un-spend it.
          */
-        /* [RULED 2026-12-28] And every item the assist put here too: it can be left out the same
-         * way, and leaving out the one in use hands the action to the next best. */
+        /* [RULED 2026-12-28] And every item in the stack too: it can be left out the same way.
+         * Leaving out the one in use leaves the verb without an item until one is added by hand. */
         const offered = (slate.type === "feature" && !slate.system.drained) || spell
           || (item && !slate.system.drained);
         /* [RULED 2026-12-28] An item that could serve but is not the one serving is a spare. */
@@ -1202,8 +1216,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
               ? `Disabled until it recharges: ${slate.system.rechargeLabel ?? "—"}. `
                 + "Click to put it back in the Items deck."
               : spare
-                ? "Spare: it could serve this action, but a better item in hand does. Click the "
-                  + "cross on the one in use to use this instead."
+                ? "Spare: added by hand, but a better item you added serves this action. Click "
+                  + "the cross on that one to use this instead."
               : offered
                 ? "Put here for this action because it can serve it. Click the cross to leave "
                   + "it out."
@@ -1447,11 +1461,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * a weapon the resolver will not hand over.
      */
     const claimed = new Set(verbs.flatMap(v => [...this.#claimed(half, v)]));
+    /* [RULED 2026-12-28] What serves this half, and what the player added to it by hand. */
+    const serving = this.#serving(half);
     const items = this.actor.items.filter(i =>
       usableEquipment(i, this.#slotFor(i))
       && !CARDRPG.slots[this.#slotFor(i)]?.worn
-      && this.#stackOf(i) === half
-      && !this.waved.has(i.id)
+      && (serving.has(i.id) || this.added.get(i.id) === half)
+      && !this.#isOut(i.id, half)
       && !claimed.has(i.id)
       && (i.system.availableVerbs ?? []).some(v => verbs.includes(v)));
 
@@ -2550,11 +2566,20 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const fires = watch ? `an enemy${opening ? ` carrying ${opening}` : ""} enters the watched ground.`
       : key === "bodyguard" ? `${trigger}.` : `${trigger}, if the hit would Wound you or drop you.`;
 
-    /* [RULED 2026-12-28] A card that prints no reaction has nothing to arm, so it says so and
-     * offers no switch: "armed" beside a dash promised a reaction that cannot fire. */
+    /* [RULED 2026-12-28] A card that prints no reaction has nothing to arm, so it says so: "armed"
+     * beside a dash promised a reaction that cannot fire. It keeps its switch while a ward or a
+     * granted reaction could spend it, because then turning it sideways is still a decision. */
     if (!key) {
-      return { label: "No reaction", none: true, reserved, blocked: false, armed: false,
-        tip: "This card prints no reaction, so nothing fires from it on another figure's turn." };
+      if (!paysWithAnyCard(this.actor)) {
+        return { label: "No reaction", none: true, reserved, blocked: false, armed: false,
+          tip: "This card prints no reaction, so nothing fires from it on another figure's turn." };
+      }
+      return { label: "No reaction", pays: true, reserved, blocked: false, armed: !reserved,
+        tip: reserved
+          ? "Turned sideways: it will not be spent paying for a ward or a granted reaction. "
+            + "Click to turn it back upright."
+          : "It prints no reaction, but it can be spent paying for a prepared ward or a reaction "
+            + "your Tactic grants. Click to turn it sideways and keep it." };
     }
     return {
       label: `${label}${reduction}${watchLimit}`,
@@ -2683,6 +2708,17 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     return used;
   }
 
+  /** Whether an item was crossed out of this half's stack. */
+  #isOut(id, half) {
+    return this.leftOut.has(`${half}:${id}`);
+  }
+
+  /** Forget what a half was given or refused by hand, once it leaves the play area. */
+  #forgetHalf(half) {
+    for (const key of [...this.leftOut]) if (key.startsWith(`${half}:`)) this.leftOut.delete(key);
+    for (const [id, to] of [...this.added]) if (to === half) this.added.delete(id);
+  }
+
   #stepFor(half, verb) {
     const entry = this.staged.find(s => s.half === half);
     const card = entry ? this.#resolvingCards?.get(entry.cardId)
@@ -2807,7 +2843,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (requires?.offHand && heldHeavy(this.actor)) return null;
     /* **[RULED 2026-12-13]** And a half that needs the saddle, without one. */
     if (requires?.mounted && !isMounted(this.actor)) return null;
-    const candidates = this.#itemsFor(verb, requires).filter(i => !taken.has(i.id));
+    /*
+     * **[RULED 2026-12-28] The assist adds the best item and no other.** What was added by hand
+     * serves first; otherwise the best item serves unless it was waved out -- and then nothing
+     * does, rather than the next best. A shield takes a Strike only when it is added by hand.
+     */
+    const every = this.#itemsFor(verb, requires).filter(i => !taken.has(i.id));
+    const byHand = every.filter(i => this.added.get(i.id) === half && !this.#isOut(i.id, half));
+    const best = this.#bestOf(byHand.length ? byHand : every, verb, half);
+    const candidates = best && !this.#isOut(best.id, half) ? [best] : [];
     /*
      * **And the fist, when there is nothing left.** Unconditional for a Strike that asks for no
      * particular kit, because bare hands are the one weapon that cannot be taken away -- and it is
@@ -2817,6 +2861,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!candidates.length) {
       return verb === "strike" && itemMeets(BARE_HANDS, requires) ? BARE_HANDS : null;
     }
+    return candidates[0];
+  }
+
+  /** The item a verb would take from these, by the half it was placed on, then the default. */
+  #bestOf(candidates, verb, half) {
     if (candidates.length < 2) return candidates[0] ?? null;
     const choosy = i => i.system.availableVerbs.length > 1;
     const preferred = this.actor.system.defaultFor?.(verb) ?? null;
@@ -2848,7 +2897,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * hero the sword that has been battered to 0 over the axe behind it. */
     const worth = i => i.system.valueFor?.(verb) ?? i.system.verbs?.[verb]?.value ?? 0;
     return this.actor.items
-      .filter(i => usableEquipment(i, this.#slotFor(i)) && !this.waved.has(i.id)
+      .filter(i => usableEquipment(i, this.#slotFor(i))
         && (i.system.verbs?.[verb]?.value != null || i.system.verbs?.[verb]?.text))
       /* A Lance off the horse is not offered at all (mounts.mjs). */
       .filter(i => !i.system.tags?.has?.("mounted") || isMounted(this.actor))
@@ -2877,10 +2926,18 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * out again is a helper that plays the turn for you.
    */
   static async #onWave(event, target) {
-    const { waveId } = target.dataset;
+    const { waveId, half } = target.dataset;
     if (!waveId) return;
-    if (this.waved.has(waveId)) this.waved.delete(waveId);
-    else this.waved.add(waveId);
+    /* [RULED 2026-12-28] An item leaves its own stack; a feature or a formula leaves the action. */
+    if (half && this.actor.items.get(waveId)?.type === "item") {
+      const key = `${half}:${waveId}`;
+      if (this.leftOut.has(key)) this.leftOut.delete(key);
+      else {
+        this.leftOut.add(key);
+        if (this.added.get(waveId) === half) this.added.delete(waveId);
+      }
+    } else if (this.waved.has(waveId)) this.waved.delete(waveId);
+    else { this.waved.add(waveId); this.added.delete(waveId); }
     this.render();
   }
 
@@ -2910,6 +2967,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const already = this.staged.findIndex(s => s.cardId === cardId && s.half === half);
     if (already >= 0) {
       this.staged.splice(already, 1);
+      this.#forgetHalf(half);
       /* Unstaging the last half ends the action, and the refusals were about that action. */
       if (!this.staged.length) this.waved.clear();
       return this.render();
@@ -4563,7 +4621,50 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
 
+    if (slate.type === "item") {
+      const joined = this.#joinStack(slate);
+      if (joined === "joined") return this.render();
+      if (joined) return ui.notifications.warn(joined);
+    }
     return this.stageEquipment(slate);
+  }
+
+  /**
+   * **Add an item in hand to the staged action that can use it.**  **[RULED 2026-12-28]**
+   * The assist adds only the best item, so this is how the shield takes a Strike: cross the sword
+   * out, then click the shield. **One item from each group**: an item's own line is in the Tool
+   * group, so while the sword serves the Strike the shield is refused, and the warning names the
+   * group and the sword. The first staged half (click order) that can use the item and has no
+   * item serving that verb takes it, so with two Strikes the shield goes to the one left without.
+   *
+   * @returns {"joined"|string|false} "joined"; the warning when every half that could use it is
+   *   taken; false when no staged half can use it, and the click goes on to equipping.
+   */
+  #joinStack(item) {
+    if (this.#sideNow() !== "action") return false;
+    const slot = this.#slotFor(item);
+    if (!usableEquipment(item, slot) || CARDRPG.slots[slot]?.worn || item.system.drained) return false;
+    const verbsOf = item.system.availableVerbs ?? [];
+    let full = null;
+    for (const { half } of this.staged) {
+      const verbs = this.#verbsOf(half).filter(v => verbsOf.includes(v));
+      if (!verbs.length) continue;
+      /* Serving already, the extended group's second item included. */
+      if (this.#serving(half).has(item.id)) return "joined";
+      const serving = verbs.map(verb => {
+        const step = this.#stepFor(half, verb);
+        return this.#itemFor(verb, half, step?.requires ?? null, !!step?.followup);
+      }).filter(i => i && i !== BARE_HANDS);
+      if (serving.length) { full ??= { half, verb: verbs[0], item: serving[0] }; continue; }
+      this.leftOut.delete(`${half}:${item.id}`);
+      this.added.set(item.id, half);
+      return "joined";
+    }
+    if (!full) return false;
+    const verb = game.i18n.localize(CARDRPG.verbs[full.verb]?.label ?? full.verb);
+    const group = game.i18n.localize(CARDRPG.bonusGroups[CARDRPG.lineGroup]?.label ?? CARDRPG.lineGroup);
+    return `The ${full.half} ${verb} already uses ${full.item.name} from the ${group} group, and an action `
+      + `takes one item from each group. Take ${full.item.name} out with its cross first, then add ${item.name}.`;
   }
 
   #equipmentContext() {
@@ -4628,6 +4729,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (slot !== null && item.system.availableVerbs.length > 1) this.roles.set(item.id, "primary");
     else this.roles.delete(item.id);
     this.waved.delete(item.id);
+    for (const key of [...this.leftOut]) if (key.endsWith(`:${item.id}`)) this.leftOut.delete(key);
     if (this.rendered) this.render();
     return true;
   }
@@ -4698,12 +4800,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
     if (slateId) {
       const slate = this.actor.items.get(slateId);
-      if (slate) await this.#takeOut(slate);
+      if (slate) await this.#takeOut(slate, half);
       return this.render();
     }
 
-    for (const slate of this.#assigned(half)) await this.#takeOut(slate);
+    for (const slate of this.#assigned(half)) await this.#takeOut(slate, half);
     this.staged = this.staged.filter(s => s.half !== half);
+    this.#forgetHalf(half);
     this.tops[half] = 0;
     this.render();
   }
@@ -4715,16 +4818,21 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     this.staged = [];
     this.tops = { primary: 0, secondary: 0 };
     this.waved.clear();
+    this.leftOut.clear();
+    this.added.clear();
     for (const plan of this.pendingEquips) this.roles.delete(plan.itemId);
     this.pendingEquips = [];
   }
 
-  async #takeOut(slate) {
+  async #takeOut(slate, half = null) {
     if (slate.type === "feature") {
       await slate.update({ "system.drained": false, "system.drainedFor": null });
     } else {
       this.#cancelEquipmentFrom(slate.id);
-      this.waved.add(slate.id);
+      /* [RULED 2026-12-28] An item leaves the stack it was taken from; the other may keep it. */
+      if (slate.type === "item" && half) this.leftOut.add(`${half}:${slate.id}`);
+      else this.waved.add(slate.id);
+      this.added.delete(slate.id);
     }
     this.roles.delete(slate.id);
   }

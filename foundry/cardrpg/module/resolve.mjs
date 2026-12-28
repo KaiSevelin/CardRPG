@@ -2878,6 +2878,17 @@ function readyReactionSpell(slate) {
 }
 
 /**
+ * **Whether any upright card in hand can be spent paying for a reaction.**  **[RULED 2026-12-28]**
+ * A prepared reaction spell (a ward) and a reaction a Tactic grants both take whatever upright card
+ * is spare, so a card that prints no reaction can still be spent -- and then it needs its switch.
+ */
+export function paysWithAnyCard(actor) {
+  if ((actor?.system?.grantedReactions ?? []).length) return true;
+  return [...(actor?.items ?? [])].some(slate => readyReactionSpell(slate)
+    && !!CARDRPG.reactions[slate.system.reaction]?.spell);
+}
+
+/**
  * What this actor may react with against one trigger (core-rules 3).
  *
  * Every option is a card and a number: the card that will be spent, and what it is worth against

@@ -19245,8 +19245,19 @@ section("forty-fourth sweep: no reaction, spare items, and a rebuild that reprin
   const styles = src("styles/cardrpg.css");
   const setup = src("module/setup.mjs");
   check("a card with no reaction says so and is not armed",
-    /if \(!key\) \{\s*return \{ label: "No reaction", none: true, reserved, blocked: false, armed: false,/
+    /if \(!paysWithAnyCard\(this\.actor\)\) \{\s*return \{ label: "No reaction", none: true, reserved, blocked: false, armed: false,/
       .test(tray), true);
+  check("unless a ward or a granted reaction could spend it, when it keeps its switch",
+    [/return \{ label: "No reaction", pays: true, reserved, blocked: false, armed: !reserved,/.test(tray),
+      /\{\{else if card\.reaction\.pays\}\}<span class="cr-half__state">— can pay<\/span>/.test(hbs)].join(","),
+    "true,true");
+  const { paysWithAnyCard } = await import("../module/resolve.mjs");
+  const ward = { type: "spell", system: { prepared: true, drained: false, reaction: "unmake" } };
+  check("a prepared ward or a granted reaction is what lets any card pay",
+    [paysWithAnyCard({ system: {}, items: [] }), paysWithAnyCard({ system: {}, items: [ward] }),
+      paysWithAnyCard({ system: { grantedReactions: ["overwatch"] }, items: [] }),
+      paysWithAnyCard({ system: {}, items: [{ ...ward, system: { ...ward.system, drained: true } }] })].join(","),
+    "false,true,true,false");
   check("and its row offers no switch",
     /\{\{#if card\.reaction\.none\}\}\s*<span class="cr-half__none"/.test(hbs), true);
   check("and the whole card is never its switch", tray.includes("!reaction.blocked && !reaction.none &&"), true);
@@ -19265,6 +19276,32 @@ section("forty-fourth sweep: no reaction, spare items, and a rebuild that reprin
     ["action:Taunt", "action:Draw Steel", "skill:Nimble Fingers", "twist:Doubt"]
       .map(k => printed.has(k)).join(","), "true,true,true,true");
   check("and Taunt prints Heckle", printed.get("action:Taunt")?.system.reaction, "heckle");
+  check("the assist adds the best item and no other; a waved best leaves nothing, not the next",
+    [/const best = this\.#bestOf\(byHand\.length \? byHand : every, verb, half\);/.test(tray),
+      /const candidates = best && !this\.#isOut\(best\.id, half\) \? \[best\] : \[\];/.test(tray)].join(","),
+    "true,true");
+  check("one item from each group: a second is refused while the first serves, and the warning names the group",
+    [/if \(serving\.length\) \{ full \?\?= \{ half, verb: verbs\[0\], item: serving\[0\] \}; continue; \}/.test(tray),
+      /from the \$\{group\} group, and an action `\s*\+ `takes one item from each group\. Take/.test(tray),
+      /CARDRPG\.bonusGroups\[CARDRPG\.lineGroup\]\?\.label/.test(tray),
+      /if \(joined\) return ui\.notifications\.warn\(joined\);/.test(tray)].join(","), "true,true,true,true");
+  check("and an item already serving, the extended group's second included, is not refused",
+    /if \(this\.#serving\(half\)\.has\(item\.id\)\) return "joined";/.test(tray), true);
+  check("a cross leaves an item out of its own stack only",
+    [/data-wave-id="\{\{this\.waveId\}\}" data-half="\{\{\.\.\/half\}\}"/.test(hbs),
+      /if \(half && this\.actor\.items\.get\(waveId\)\?\.type === "item"\) \{/.test(tray),
+      /&& !this\.#isOut\(i\.id, half\)\s*&& !claimed\.has\(i\.id\)/.test(tray),
+      /if \(slate\.type === "item" && half\) this\.leftOut\.add\(`\$\{half\}:\$\{slate\.id\}`\);/.test(tray)].join(","),
+    "true,true,true,true");
+  check("and no item is ever left out of the whole action",
+    /#itemsFor\(verb, requires = null\) \{/.test(tray) && !/this\.waved\.has\(i\.id\)/.test(tray), true);
+  check("and a half that leaves the play area forgets what was given or refused it",
+    (tray.match(/this\.#forgetHalf\(half\);/g) ?? []).length, 2);
+  check("an item in hand clicked in the Items deck joins the staged action by hand",
+    [/if \(joined === "joined"\) return this\.render\(\);/.test(tray),
+      /this\.added\.set\(item\.id, half\);/.test(tray),
+      /\(serving\.has\(i\.id\) \|\| this\.added\.get\(i\.id\) === half\)/.test(tray)].join(","),
+    "true,true,true");
   check("Rebuild World Content overwrites the cards already in the world",
     /r\.cards = await refreshPrintedCards\(\);/.test(setup), true);
   check("and writes a card's rules whole rather than merged",

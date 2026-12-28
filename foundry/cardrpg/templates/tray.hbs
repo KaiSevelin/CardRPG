@@ -295,7 +295,7 @@
                     what was used, and un-spending it is not what a cross should mean. --}}
               {{#if this.waveId}}
                 <button type="button" class="cr-card__wave" data-action="wave"
-                        data-wave-id="{{this.waveId}}"
+                        data-wave-id="{{this.waveId}}" data-half="{{../half}}"
                         data-tooltip="Put here for you. Click to leave it out of this action.">&#10005;</button>
               {{/if}}
               {{#if this.flippable}}
@@ -516,6 +516,7 @@
                         data-card-id="{{card.id}}" data-tooltip="{{card.reaction.tip}}">
                   {{card.reaction.label}}
                   {{#if card.reserved}}<span class="cr-half__state">— held</span>
+                  {{else if card.reaction.pays}}<span class="cr-half__state">— can pay</span>
                   {{else}}<span class="cr-half__state">— armed</span>{{/if}}
                 </button>
               {{/if}}

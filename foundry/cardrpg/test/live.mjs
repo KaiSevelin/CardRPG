@@ -686,6 +686,8 @@ async function arm(page) {
       const tray = game.cardrpg.openTray(globalThis.LIVE.hero);
       tray.staged = [];
       tray.waved.clear();
+      tray.leftOut?.clear();
+      tray.added?.clear();
       await tray.render();
     };
   });
@@ -8811,8 +8813,10 @@ async function probes(page) {
     rows.push(["a Strike is staged", !!staged, true]);
     const armed = await stackNames();
     rows.push(["the sword joins it", armed.includes("Longsword"), true]);
-    /* The shield strikes for 1 -- a bash -- so it belongs in a Strike stack and gets an arrow. */
-    rows.push(["and so does the shield, which can bash", armed.includes("Wooden Shield"), true]);
+    /* [RULED 2026-12-28] The shield strikes for 1, but the assist adds only the best item: the
+     * shield comes in by hand or not at all. */
+    rows.push(["and the shield, which bashes for less, waits outside",
+      armed.includes("Wooden Shield") ? "in the stack" : "out", "out"]);
     rows.push(["and the free feature is in it at last", armed.includes("Strong"), true]);
     /* **The row this probe exists for.** */
     rows.push(["and the potion, which strikes nothing, is not",
@@ -17498,6 +17502,7 @@ async function probes(page) {
       tray.pendingEquips = [];
       tray.roles.clear();
       tray.waved.clear();
+      tray.leftOut?.clear();
       tray.flipped.clear();
       tray.openPiles.clear();
       tray.playedAt = null;
@@ -21606,13 +21611,26 @@ async function probes(page) {
         const before = row()?.textContent.replace(/\s+/g, " ").trim() ?? "no row";
         const switchBefore = !!row()?.querySelector("[data-action='reserve']");
 
-        await card.setFlag("cardrpg", "reserved", true);
+        /* A prepared ward pays with any upright card, so the card can be spent after all: the
+         * switch comes back, and turning it sideways keeps it out of the payment. */
+        await who.createEmbeddedDocuments("Item", [{ name: "Probe Ward", type: "spell",
+          system: { prepared: true, reaction: "unmake" } }]);
+        await tray.render();
+        await LIVE.until(() => /can pay/.test(row()?.textContent ?? ""));
+        const paying = row()?.textContent.replace(/\s+/g, " ").trim() ?? "no row";
+        row()?.querySelector("[data-action='reserve']")?.click();
+        await LIVE.until(() => LIVE.isReserved(hand.cards.get(card.id)));
+        await LIVE.until(() => /held/.test(row()?.textContent ?? ""));
+        const turned = row()?.textContent.replace(/\s+/g, " ").trim() ?? "no row";
+
         const { refreshPrintedCards } = await import("/systems/cardrpg/module/setup.mjs");
         const changed = await refreshPrintedCards({ stacks: [hand] });
         const after = hand.cards.get(card.id);
         return [
           ["the row of a card with no reaction says so", before, "No reaction"],
           ["and offers no switch to arm it", switchBefore, false],
+          ["with a ward prepared it can pay, and has its switch back", paying, "No reaction — can pay"],
+          ["and the switch turns it sideways", turned, "No reaction — held"],
           ["the rebuild overwrites the stale card", changed >= 1, true],
           ["and it prints the content's reaction", after?.system.reaction, "heckle"],
           ["in the same hand, as the same card", !!after, true],
@@ -21627,17 +21645,16 @@ async function probes(page) {
   });
 
   /*
-   * **Every offer in a stack has a cross, and the item not in use says it is spare.**
-   * **[RULED 2026-12-28]**
+   * **The assist adds the best item and no other; a swap is made by hand.**  **[RULED 2026-12-28]**
    *
-   * The shield strikes for 1, so it joins a Strike's stack beside the sword that strikes for 3 --
-   * and adds nothing, because one item serves a Strike unless an extended group adds a second.
-   * It is dimmed and labelled spare; the dashed edge an offer used to wear is gone; and waving the
-   * sword out hands the Strike to the shield.
+   * The shield strikes for 1 and the sword for 3, so a Strike's stack takes the sword, with a cross,
+   * and leaves the shield out. Waving the sword out does not hand the Strike to the shield: the
+   * shield joins when it is clicked in the Items deck, with a cross of its own, and serves -- and
+   * only then: while the sword serves, the click is refused. No offer wears a dashed edge.
    */
-  await probe("every offer in a stack has a cross, and a spare item says it is spare", async () => {
+  await probe("the assist adds the best item, and a swap is made by hand", async () => {
     const rows = [];
-    await page.evaluate(async () => {
+    const ids = await page.evaluate(async () => {
       const { hero } = LIVE;
       for (const name of ["Longsword", "Wooden Shield"]) {
         const it = hero.items.find(i => i.name === name && i.type === "item");
@@ -21647,7 +21664,11 @@ async function probes(page) {
       tray.side = "action";
       tray.staged = [];
       tray.waved.clear();
+      tray.leftOut.clear();
+      tray.added.clear();
       await tray.render();
+      const id = name => hero.items.find(i => i.name === name && i.type === "item")?.id;
+      return { sword: id("Longsword"), shield: id("Wooden Shield") };
     });
     await page.waitForSelector(".cr-hud__play", { timeout: 20000 });
     rows.push(["a Strike is staged", !!(await page.evaluate(() => LIVE.stageStrike())), true]);
@@ -21658,21 +21679,161 @@ async function probes(page) {
           (e.querySelector(".cr-card__wave") ? "cross" : "no cross")
           + (e.classList.contains("cr-card--spare") ? ", spare" : "")])));
     const before = await read();
-    rows.push(["the sword has a cross and is in use", before["Longsword"], "cross"]);
-    rows.push(["the shield has a cross and is a spare", before["Wooden Shield"], "cross, spare"]);
+    rows.push(["the sword is in the stack, with a cross", before["Longsword"], "cross"]);
+    rows.push(["the shield is left out", before["Wooden Shield"] ?? "out", "out"]);
     rows.push(["Strong has its cross", before["Strong"], "cross"]);
     rows.push(["and nothing in the stack wears a dashed edge", await page.evaluate(() =>
       [...document.querySelectorAll(".cr-hud__play .cr-card--stacked")]
         .filter(e => getComputedStyle(e).borderTopStyle === "dashed").length), 0]);
+
+    /* One item to a verb: the shield is refused while the sword serves, and the warning says so. */
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
-      tray.waved.add(LIVE.hero.items.find(i => i.name === "Longsword" && i.type === "item").id);
+      tray.openPiles.add("items");
       await tray.render();
     });
-    const after = await read();
-    rows.push(["waving the sword out hands the Strike to the shield", after["Wooden Shield"], "cross"]);
-    rows.push(["and the sword leaves the stack", after["Longsword"] ?? "gone", "gone"]);
-    await page.evaluate(() => LIVE.unstage());
+    const warned = await page.evaluate(async id => {
+      const said = [];
+      const warn = ui.notifications.warn;
+      ui.notifications.warn = (msg, ...rest) => { said.push(String(msg)); return warn.call(ui.notifications, msg, ...rest); };
+      try {
+        document.querySelector(`.cr-card[data-action="playSlate"][data-slate-id="${id}"]`)?.click();
+        await new Promise(res => setTimeout(res, 500));
+      } finally { ui.notifications.warn = warn; }
+      return said.join(" | ");
+    }, ids.shield);
+    rows.push(["clicking the shield while the sword serves is refused",
+      (await read())["Wooden Shield"] ?? "out", "out"]);
+    rows.push(["and the warning names the group and the sword",
+      /The primary Strike already uses Longsword from the Tool group/.test(warned), true]);
+
+    /* Through its cross, as a player would. */
+    await page.evaluate(id => document.querySelector(
+      `.cr-stack .cr-card__wave[data-wave-id="${id}"]`)?.click(), ids.sword);
+    await page.waitForFunction(() => ![...document.querySelectorAll(".cr-hud__play .cr-card--stacked .cr-card__title")]
+      .some(e => e.textContent.trim() === "Longsword"), null, { timeout: 10000 }).catch(() => {});
+    const waved = await read();
+    rows.push(["waving the sword out takes it from the stack", waved["Longsword"] ?? "gone", "gone"]);
+    rows.push(["and does not bring the shield in by itself", waved["Wooden Shield"] ?? "out", "out"]);
+
+    /* By hand, with the sword out: click the shield in the Items deck. */
+    await page.locator(`.cr-card[data-action="playSlate"][data-slate-id="${ids.shield}"]`).first().click();
+    await page.waitForFunction(() => [...document.querySelectorAll(".cr-hud__play .cr-card--stacked .cr-card__title")]
+      .some(e => e.textContent.trim() === "Wooden Shield"), null, { timeout: 10000 }).catch(() => {});
+    const byHand = await read();
+    rows.push(["clicking the shield in the Items deck adds it, with a cross, in use",
+      byHand["Wooden Shield"] ?? "out", "cross"]);
+    rows.push(["and the Strike is the shield's", await page.evaluate(id => {
+      const tray = game.cardrpg.openTray(LIVE.hero);
+      return tray.added.get(id) ?? "not added";
+    }, ids.shield), "primary"]);
+    await page.evaluate(async () => {
+      const tray = game.cardrpg.openTray(LIVE.hero);
+      tray.openPiles.delete("items");
+      await LIVE.unstage();
+    });
+    return rows;
+  });
+
+  /*
+   * **Two Strikes, the sword in one and the shield in the other.**  **[RULED 2026-12-28]**
+   *
+   * The first Strike takes the sword and the second the shield. A cross leaves the sword out of its
+   * own stack only, so the second Strike takes it up, and the shield clicked in the Items deck joins
+   * the Strike left without an item. The arrow swaps them in one click. The hand is given two
+   * Strikes and handed back after, so the rows do not report the deal.
+   */
+  await probe("two Strikes split the sword and the shield, and either way round", async () => {
+    const rows = [];
+    const setup = await page.evaluate(async () => {
+      const { hero } = LIVE;
+      for (const name of ["Longsword", "Wooden Shield"]) {
+        const it = hero.items.find(i => i.name === name && i.type === "item");
+        if (it && !it.system.equipped) await it.update({ "system.equipped": true });
+      }
+      const cards = LIVE.deckOf(hero, "actionHand")?.cards?.contents ?? [];
+      if (cards.length < 2) return { fail: `only ${cards.length} cards in hand` };
+      const [a, b] = cards;
+      const was = [a, b].map(c => ({
+        id: c.id, primary: c.system.primary ?? [], secondary: c.system.secondary ?? []
+      }));
+      await a.update({ "system.primary": [{ verb: "strike" }] });
+      await b.update({ "system.secondary": [{ verb: "strike" }] });
+      const id = name => hero.items.find(i => i.name === name && i.type === "item")?.id;
+      return { a: a.id, b: b.id, was, sword: id("Longsword"), shield: id("Wooden Shield") };
+    });
+    if (setup.fail) {
+      rows.push(["a hand to stage two Strikes from", setup.fail, "two cards"]);
+      return rows;
+    }
+    try {
+      const stage = () => page.evaluate(async ({ a, b }) => {
+        const tray = game.cardrpg.openTray(LIVE.hero);
+        tray.side = "action";
+        tray.pendingEquips = [];
+        tray.roles.clear();
+        tray.waved.clear();
+        tray.leftOut.clear();
+        tray.added.clear();
+        tray.staged = [{ cardId: a, half: "primary" }, { cardId: b, half: "secondary" }];
+        await tray.render();
+      }, setup);
+      /* What serves each Strike: the sword or the shield, never a spare. */
+      const read = () => page.evaluate(() => [...document.querySelectorAll(".cr-stack[data-half]")]
+        .map(h => `${h.dataset.half}: ${[...h.querySelectorAll(".cr-card--stacked")]
+          .filter(e => !e.classList.contains("cr-card--spare"))
+          .map(e => e.querySelector(".cr-card__title")?.textContent.trim())
+          .filter(n => n === "Longsword" || n === "Wooden Shield").join(",") || "none"}`)
+        .sort().join(" | "));
+      const until = async want => {
+        let got = "";
+        for (let i = 0; i < 40 && got !== want; i++) {
+          if (i) await new Promise(res => setTimeout(res, 125));
+          got = await read();
+        }
+        return got;
+      };
+      const split = "primary: Longsword | secondary: Wooden Shield";
+      const swapped = "primary: Wooden Shield | secondary: Longsword";
+
+      await stage();
+      rows.push(["the first Strike takes the sword and the second the shield", await until(split), split]);
+
+      await page.evaluate(id => document.querySelector(
+        `.cr-stack[data-half="primary"] .cr-card__wave[data-wave-id="${id}"]`)?.click(), setup.sword);
+      const crossed = "primary: none | secondary: Longsword";
+      rows.push(["crossing the sword out of the first Strike leaves it to the second",
+        await until(crossed), crossed]);
+
+      await page.evaluate(async () => {
+        const tray = game.cardrpg.openTray(LIVE.hero);
+        tray.openPiles.add("items");
+        await tray.render();
+      });
+      await page.waitForSelector(`.cr-card[data-action="playSlate"][data-slate-id="${setup.shield}"]`,
+        { timeout: 10000 }).catch(() => {});
+      await page.evaluate(id => document.querySelector(
+        `.cr-card[data-action="playSlate"][data-slate-id="${id}"]`)?.click(), setup.shield);
+      rows.push(["and the shield clicked in the Items deck joins the Strike left without",
+        await until(swapped), swapped]);
+
+      await stage();
+      await until(split);
+      await page.evaluate(id => document.querySelector(
+        `.cr-stack[data-half="primary"] [data-action="moveHalf"][data-slate-id="${id}"]`)?.click(), setup.sword);
+      rows.push(["the arrow on the sword swaps them in one click", await until(swapped), swapped]);
+    } finally {
+      await page.evaluate(async ({ was }) => {
+        const hand = LIVE.deckOf(LIVE.hero, "actionHand");
+        for (const w of was) {
+          await hand?.cards?.get(w.id)?.update({ "system.primary": w.primary, "system.secondary": w.secondary });
+        }
+        const tray = game.cardrpg.openTray(LIVE.hero);
+        tray.openPiles.delete("items");
+        tray.roles.clear();
+        await LIVE.unstage();
+      }, setup);
+    }
     return rows;
   });
 
