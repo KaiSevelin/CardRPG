@@ -4304,12 +4304,14 @@ async function probes(page) {
 
     const reserveTargets = () => page.locator("[data-action=reserve]").count();
     const upWhenUp = await reserveTargets();
-    const armed = await page.locator(".cr-card .cr-half--reaction").first().innerText();
+    /* A row with a switch: a card that prints no reaction says so and has none (2026-12-28). */
+    const armed = await page.locator(".cr-card .cr-half--reaction:has([data-action='reserve'])").first().innerText();
 
     await page.click("[data-action=reserveAll]");
     await page.waitForSelector(".cr-card--reserved", { timeout: 10000 });
     const downTargets = await reserveTargets();
-    const heldText = await page.locator(".cr-card--reserved .cr-half--reaction").first().innerText();
+    const heldText = await page.locator(".cr-card--reserved .cr-half--reaction:has([data-action='reserve'])")
+      .first().innerText();
 
     /*
      * **Wait for the whole hand to be down, not for the first card that is.**  [2026-11-23]
@@ -21573,6 +21575,105 @@ async function probes(page) {
         await who.delete();
       }
     });
+  });
+
+  /*
+   * **A card with no reaction says so, and Rebuild World Content prints it again.**
+   * **[RULED 2026-12-28]**
+   *
+   * A world dealt before every card printed a reaction holds a Taunt with none: its row read
+   * *-- -- armed*, promising a reaction that could not fire. The row now says *No reaction* and
+   * offers no switch. The rebuild overwrites the card where it stands -- in a hand, turned
+   * sideways -- and leaves it there, turned, with the reaction the content prints.
+   */
+  await probe("a card with no reaction says so, and the rebuild prints it again in place", async () => {
+    return page.evaluate(async () => {
+      const who = await LIVE.copyActor(LIVE.hero, "Probe Old Taunt");
+      let tray = null;
+      try {
+        const hand = LIVE.deckOf(who, "actionHand");
+        const taunt = LIVE.content.WARRIOR_DECK.find(d => d.name === "Taunt");
+        const old = LIVE.actionCardData(taunt);
+        old.system.reaction = "";
+        const [card] = await hand.createEmbeddedDocuments("Card", [old]);
+        const row = () => [...document.querySelectorAll(".cr-hud__hand .cr-card")]
+          .find(e => e.querySelector(".cr-card__name")?.textContent.trim() === "Taunt")
+          ?.querySelector(".cr-half--reaction");
+        tray = game.cardrpg.openTray(who);
+        tray.side = "action";
+        await tray.render();
+        await LIVE.until(() => !!row());
+        const before = row()?.textContent.replace(/\s+/g, " ").trim() ?? "no row";
+        const switchBefore = !!row()?.querySelector("[data-action='reserve']");
+
+        await card.setFlag("cardrpg", "reserved", true);
+        const { refreshPrintedCards } = await import("/systems/cardrpg/module/setup.mjs");
+        const changed = await refreshPrintedCards({ stacks: [hand] });
+        const after = hand.cards.get(card.id);
+        return [
+          ["the row of a card with no reaction says so", before, "No reaction"],
+          ["and offers no switch to arm it", switchBefore, false],
+          ["the rebuild overwrites the stale card", changed >= 1, true],
+          ["and it prints the content's reaction", after?.system.reaction, "heckle"],
+          ["in the same hand, as the same card", !!after, true],
+          ["and still turned sideways", !!after?.getFlag("cardrpg", "reserved"), true]
+        ];
+      } finally {
+        await tray?.close();
+        for (const stack of LIVE.allStacks(who)) await stack.delete();
+        await who.delete();
+      }
+    });
+  });
+
+  /*
+   * **Every offer in a stack has a cross, and the item not in use says it is spare.**
+   * **[RULED 2026-12-28]**
+   *
+   * The shield strikes for 1, so it joins a Strike's stack beside the sword that strikes for 3 --
+   * and adds nothing, because one item serves a Strike unless an extended group adds a second.
+   * It is dimmed and labelled spare; the dashed edge an offer used to wear is gone; and waving the
+   * sword out hands the Strike to the shield.
+   */
+  await probe("every offer in a stack has a cross, and a spare item says it is spare", async () => {
+    const rows = [];
+    await page.evaluate(async () => {
+      const { hero } = LIVE;
+      for (const name of ["Longsword", "Wooden Shield"]) {
+        const it = hero.items.find(i => i.name === name && i.type === "item");
+        if (it && !it.system.equipped) await it.update({ "system.equipped": true });
+      }
+      const tray = game.cardrpg.openTray(hero);
+      tray.side = "action";
+      tray.staged = [];
+      tray.waved.clear();
+      await tray.render();
+    });
+    await page.waitForSelector(".cr-hud__play", { timeout: 20000 });
+    rows.push(["a Strike is staged", !!(await page.evaluate(() => LIVE.stageStrike())), true]);
+    const read = () => page.evaluate(() => Object.fromEntries(
+      [...document.querySelectorAll(".cr-hud__play .cr-card--stacked")]
+        .filter(e => !e.classList.contains("cr-card--base") && !e.classList.contains("cr-card--condition"))
+        .map(e => [e.querySelector(".cr-card__title")?.textContent.trim(),
+          (e.querySelector(".cr-card__wave") ? "cross" : "no cross")
+          + (e.classList.contains("cr-card--spare") ? ", spare" : "")])));
+    const before = await read();
+    rows.push(["the sword has a cross and is in use", before["Longsword"], "cross"]);
+    rows.push(["the shield has a cross and is a spare", before["Wooden Shield"], "cross, spare"]);
+    rows.push(["Strong has its cross", before["Strong"], "cross"]);
+    rows.push(["and nothing in the stack wears a dashed edge", await page.evaluate(() =>
+      [...document.querySelectorAll(".cr-hud__play .cr-card--stacked")]
+        .filter(e => getComputedStyle(e).borderTopStyle === "dashed").length), 0]);
+    await page.evaluate(async () => {
+      const tray = game.cardrpg.openTray(LIVE.hero);
+      tray.waved.add(LIVE.hero.items.find(i => i.name === "Longsword" && i.type === "item").id);
+      await tray.render();
+    });
+    const after = await read();
+    rows.push(["waving the sword out hands the Strike to the shield", after["Wooden Shield"], "cross"]);
+    rows.push(["and the sword leaves the stack", after["Longsword"] ?? "gone", "gone"]);
+    await page.evaluate(() => LIVE.unstage());
+    return rows;
   });
 
   /*

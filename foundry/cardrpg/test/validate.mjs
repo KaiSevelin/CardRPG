@@ -11132,8 +11132,9 @@ const setupCode = setupSource.replace(/\/\*[\s\S]*?\*\//g, "")
 check("the Shade deck is on an art shelf",
   (await import("../module/art.mjs")).SHELVES.some(s => s.list === content.SHADE_DECK)
     ? "yes" : "no", "yes");
+/* Built into no deck; the rebuild reads it only to know what its cards print. */
 check("and the starter routine deals one chassis, not two",
-  /SHADE_DECK/.test(setupCode) ? "two" : "one", "one");
+  /expand\(SHADE_DECK/.test(setupCode) ? "two" : "one", "one");
 check("and nothing builds a document for it",
   /goblin\.action/.test(setupCode) ? "still built" : "gone", "gone");
 /* And the grep is not vacuous: the key the creature builder DOES use is still there to be found. */
@@ -13176,7 +13177,7 @@ check("a card with nothing left to play carries the action itself",
  * rest of the hand can do exactly one thing each.
  */
 check("and it is both ways a card runs out of moves",
-  /const toggles = reserved \|\| \(!reaction\.blocked && halves\.every\(h => h\.blocked\)\);/
+  /const toggles = reserved \|\| \(!reaction\.blocked && !reaction\.none && halves\.every\(h => h\.blocked\)\);/
     .test(traySource) ? "yes" : "no", "yes");
 /* And only while it is down: an upright card is one you are reading and clicking to play, so the
  * whole of it being a switch would arm and disarm it by accident. */
@@ -19230,12 +19231,46 @@ section("structural sweep: one door for a step, a turn, a check and a timing");
 }
 
 /*
- * **The forty-second sweep: the scene side.**  [RULED 2026-12-28]
+ * **The forty-fourth sweep: what a card in hand and a stack say.**  [RULED 2026-12-28]
  *
- * Checks, saves, rests, repair and Twists, which the combat sweeps had passed over. A repair the
- * engine could run and nothing called, a rest in the middle of a fight, a dying character a fight
- * left behind, and Twists whose printed costs were only whispered.
+ * A card that prints no reaction said *armed*; an offer's dashed edge read as a group; a shield
+ * that adds nothing stood in a Strike's stack like a sword that does; and a world's old cards
+ * kept their old rules because a rebuild only rebuilt whole decks.
  */
+section("forty-fourth sweep: no reaction, spare items, and a rebuild that reprints cards");
+{
+  const src = rel => fs.readFileSync(path.join(root, rel), "utf8");
+  const tray = src("module/tray.mjs");
+  const hbs = src("templates/tray.hbs");
+  const styles = src("styles/cardrpg.css");
+  const setup = src("module/setup.mjs");
+  check("a card with no reaction says so and is not armed",
+    /if \(!key\) \{\s*return \{ label: "No reaction", none: true, reserved, blocked: false, armed: false,/
+      .test(tray), true);
+  check("and its row offers no switch",
+    /\{\{#if card\.reaction\.none\}\}\s*<span class="cr-half__none"/.test(hbs), true);
+  check("and the whole card is never its switch", tray.includes("!reaction.blocked && !reaction.none &&"), true);
+  check("no offer wears a dashed edge",
+    [/cr-card--assisted/.test(hbs), /cr-card--assisted/.test(styles), /assisted: true/.test(tray)].join(","),
+    "false,false,false");
+  check("every item the assist lays in a stack has a cross",
+    /\|\| \(item && !slate\.system\.drained\);/.test(tray), true);
+  check("an item not serving is marked spare, from the items the half uses",
+    [/const serving = this\.#serving\(half\);/.test(tray), /#serving\(half\) \{/.test(tray),
+      /cr-card--spare/.test(hbs), /\.cr-card--spare \{ opacity/.test(styles)].join(","),
+    "true,true,true,true");
+  const { printedCards } = await import("../module/setup.mjs");
+  const printed = printedCards();
+  check("every printed card is known by its type and name",
+    ["action:Taunt", "action:Draw Steel", "skill:Nimble Fingers", "twist:Doubt"]
+      .map(k => printed.has(k)).join(","), "true,true,true,true");
+  check("and Taunt prints Heckle", printed.get("action:Taunt")?.system.reaction, "heckle");
+  check("Rebuild World Content overwrites the cards already in the world",
+    /r\.cards = await refreshPrintedCards\(\);/.test(setup), true);
+  check("and writes a card's rules whole rather than merged",
+    /updateEmbeddedDocuments\("Card", updates, \{ recursive: false \}\)/.test(setup), true);
+}
+
 section("forty-third sweep: simpler rules and code");
 {
   /* [RULED 2026-12-28] A run for simplifications: one effect where two did the same thing, no
@@ -19290,6 +19325,13 @@ section("forty-third sweep: simpler rules and code");
       src("module/decks/play.mjs").includes("if (long) await clearLongRest(actor);")].join(","), "true,true,true");
 }
 
+/*
+ * **The forty-second sweep: the scene side.**  [RULED 2026-12-28]
+ *
+ * Checks, saves, rests, repair and Twists, which the combat sweeps had passed over. A repair the
+ * engine could run and nothing called, a rest in the middle of a fight, a dying character a fight
+ * left behind, and Twists whose printed costs were only whispered.
+ */
 section("forty-second sweep: repair is reachable, nobody rests in a fight, and a Twist offers its cost");
 {
   const src = rel => fs.readFileSync(path.join(root, rel), "utf8");
@@ -20953,8 +20995,8 @@ check("and nothing ever puts a condition in the waved set",
  * **A spent feature has no cross**, because it is a record rather than a suggestion: it is in the
  * stack to say the ability was used, and a cross on that would offer to un-spend it.
  */
-check("only an unspent feature or a formula is an offer",
-  /const offered = \(slate\.type === "feature" && !slate\.system\.drained\) \|\| spell;/
+check("only an unspent feature, a formula or an item in hand is an offer",
+  /const offered = \(slate\.type === "feature" && !slate\.system\.drained\) \|\| spell\s*\|\| \(item && !slate\.system\.drained\);/
     .test(traySource) ? "yes" : "no", "yes");
 
 /*
@@ -22205,8 +22247,8 @@ check("it asks before it rebuilds anything",
   /DialogV2\.confirm\(/.test(rebuildBody) ? "yes" : "no", "yes");
 check("and Cancel is the default answer",
   /defaultYes: false/.test(rebuildBody) ? "yes" : "no", "yes");
-check("and the question says a deck in play is left alone",
-  /left alone and named/.test(rebuildBody) ? "yes" : "no", "yes");
+check("and the question says a deck in play keeps its count",
+  /keeps its count and is named/.test(rebuildBody) ? "yes" : "no", "yes");
 check("and that an existing slate keeps its text",
   /already exists keeps its text/.test(rebuildBody) ? "yes" : "no", "yes");
 /* It prints what happened, which means the routine has to hand it back. */

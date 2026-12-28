@@ -91,12 +91,17 @@ made is reused rather than duplicated.
 
 **Run it after every system update**, which is why it is a button. A world does not reread the
 content when the system changes, so this is how a deck that gained a card, a back that got drawn or
-a picture that landed reaches a world somebody is already playing in. Two things it will not do,
-both named in the dialog before it runs:
+a picture that landed reaches a world somebody is already playing in.
 
-- **A deck with cards out in a hand, a discard or a pile is left alone** and listed afterwards.
-  There is no per-card identity to diff against, so applying a content change means rebuilding the
-  stack's cards — safe only while all of them are still in it. End the combat and run it again.
+- **Every printed card already in the world is overwritten** with what the system prints now —
+  action, skill, twist, critical and trap cards, wherever they are: a deck, a hand, a discard, a
+  character's own stacks. Where a card is and whether it is turned sideways stay as they are.
+
+Two things it will not do, both named in the dialog before it runs:
+
+- **A deck that gained or lost a card keeps its count while cards are out** in a hand, a discard or
+  a pile, and is listed afterwards. Adding or removing cards means rebuilding the stack, which is
+  safe only while all of them are still in it. End the combat and run it again.
 - **An item, feature or spell that already exists keeps its text.** Only its picture is repaired,
   because a picture is derived from the name and the shelf and so there is no edit of anybody's to
   lose. Wording, grants and tags are authored, and a world may have changed them.

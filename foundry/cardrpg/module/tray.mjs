@@ -1152,6 +1152,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       if (base) cards.push(base);
 
       const verbs = this.#verbsOf(half);
+      const serving = this.#serving(half);
 
       for (const slate of this.#assigned(half)) {
         const item = slate.type === "item";
@@ -1168,7 +1169,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * a record rather than a suggestion: it is in the stack to say the ability was used, and a
          * remove button on that would offer to un-spend it.
          */
-        const offered = (slate.type === "feature" && !slate.system.drained) || spell;
+        /* [RULED 2026-12-28] And every item the assist put here too: it can be left out the same
+         * way, and leaving out the one in use hands the action to the next best. */
+        const offered = (slate.type === "feature" && !slate.system.drained) || spell
+          || (item && !slate.system.drained);
+        /* [RULED 2026-12-28] An item that could serve but is not the one serving is a spare. */
+        const spare = item && !slate.system.drained && !serving.has(slate.id);
         /*
          * **A card with a cross on it does not say "always on".**  [2026-11-22]
          *
@@ -1189,11 +1195,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             // An arrow that points, not one that swaps: the rules already spend ⇄ on Ready.
             moveTo: movable ? (half === "primary" ? "secondary" : "primary") : null,
             moveArrow: half === "primary" ? "→" : "←",
-            ...(offered ? { waveId: slate.id, assisted: true } : {}),
+            ...(offered ? { waveId: slate.id } : {}),
+            ...(spare ? { spare: true } : {}),
             ...(boost ? { note: `${boost > 0 ? "+" : ""}${boost} in this action` } : {}),
             tip: slate.system.drained && item
               ? `Disabled until it recharges: ${slate.system.rechargeLabel ?? "—"}. `
                 + "Click to put it back in the Items deck."
+              : spare
+                ? "Spare: it could serve this action, but a better item in hand does. Click the "
+                  + "cross on the one in use to use this instead."
               : offered
                 ? "Put here for this action because it can serve it. Click the cross to leave "
                   + "it out."
@@ -2473,7 +2483,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * not when the reaction is blocked and the card is upright -- there is no decision there to
      * offer, only a card that can do nothing at all.
      */
-    const toggles = reserved || (!reaction.blocked && halves.every(h => h.blocked));
+    const toggles = reserved || (!reaction.blocked && !reaction.none && halves.every(h => h.blocked));
     return {
       id: card.id,
       name: cardName(card),
@@ -2540,6 +2550,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const fires = watch ? `an enemy${opening ? ` carrying ${opening}` : ""} enters the watched ground.`
       : key === "bodyguard" ? `${trigger}.` : `${trigger}, if the hit would Wound you or drop you.`;
 
+    /* [RULED 2026-12-28] A card that prints no reaction has nothing to arm, so it says so and
+     * offers no switch: "armed" beside a dash promised a reaction that cannot fire. */
+    if (!key) {
+      return { label: "No reaction", none: true, reserved, blocked: false, armed: false,
+        tip: "This card prints no reaction, so nothing fires from it on another figure's turn." };
+    }
     return {
       label: `${label}${reduction}${watchLimit}`,
       reserved,
@@ -2649,6 +2665,24 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * the question nobody asked.
    */
   /** The step a staged half runs for a verb, so its own kit requirement can be read off it. */
+  /**
+   * **The items this staged half will actually use**: the one each verb picks, and the second an
+   * extended group adds to a Strike or a Defend. Everything else in the stack is a spare.
+   */
+  #serving(half) {
+    const used = new Set();
+    for (const verb of this.#verbsOf(half)) {
+      const step = this.#stepFor(half, verb);
+      const item = this.#itemFor(verb, half, step?.requires ?? null, !!step?.followup);
+      if (!item) continue;
+      used.add(item.id);
+      const joined = verb === "strike" || verb === "defend"
+        ? lineExtra(this.actor, verb, item, { spent: this.#spentFor(half, verb, !!step?.followup) }) : null;
+      if (joined) used.add(joined.item.id);
+    }
+    return used;
+  }
+
   #stepFor(half, verb) {
     const entry = this.staged.find(s => s.half === half);
     const card = entry ? this.#resolvingCards?.get(entry.cardId)

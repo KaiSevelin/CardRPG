@@ -289,9 +289,10 @@
  *
  * Two states and they mean opposite things, so they must not look alike.
  *
- * `--assisted` is an **offer**: a formula or a ready feature that could serve the action staged
- * above it. A dashed edge, because dashed is the vocabulary for *provisional* and the card can be
- * waved out with the cross beside its name.
+ * An **offer** -- an item, a formula or a ready feature that could serve the action staged above
+ * it -- keeps the frame its bonus group gives it and carries a cross beside its name to wave it
+ * out. [RULED 2026-12-28] It was dashed as well, and a dashed group frame read as a barber pole or
+ * as the Station group.
  *
  * `--condition` is a **circumstance**: something done to you, with a duration, that ends when the
  * duration does. It has no control of any kind -- no cross, no arrow, and the stack does not even
@@ -299,9 +300,10 @@
  * you are carrying. So it reads as part of the table rather than part of the hand: no rim, inset
  * slightly, and unlifted.
  */
-.cardrpg .cr-card--assisted {
-  border-style: dashed;
-}
+/* [RULED 2026-12-28] An item in the stack that is not the one serving: there, and visibly idle. */
+.cardrpg .cr-card--spare { opacity: 0.55; }
+.cardrpg .cr-card--spare:hover { opacity: 0.85; }
+.cardrpg .cr-card__spare { font-style: italic; }
 .cardrpg .cr-card--condition {
   border-color: var(--cardrpg-rule);
   background-color: var(--cardrpg-scrim);
@@ -3073,3 +3075,6 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cardrpg .cr-extended__list multi-checkbox label.checkbox { display: inline-flex; align-items: center; gap: 3px; font-weight: normal; }
 .cardrpg .cr-extended--off .cr-vitals,
 .cardrpg .cr-extended--off [data-extended-sentence] { opacity: 0.55; }
+
+/* [RULED 2026-12-28] A card that prints no reaction: said in words, with no switch beside it. */
+.cardrpg .cr-half__none { color: var(--cardrpg-dim); font-style: italic; }

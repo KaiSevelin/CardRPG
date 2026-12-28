@@ -7,7 +7,7 @@
  */
 
 import { CARDRPG } from "./config.mjs";
-import { contentDocument, contentEntry, contentEntryFor } from "./catalogue.mjs";
+import { CATALOGUE, contentDocument, contentEntry, contentEntryFor } from "./catalogue.mjs";
 export { slateData } from "./catalogue.mjs";
 /* The one shape a skill card takes, shared with anything that grants one rather than spelled here. */
 import {
@@ -23,7 +23,7 @@ import {
   TWISTS, RITUAL_TWISTS, CRIT_EFFECTS, TRAP_FACES, INTENTS, NATURAL_WEAPONS, ROSTER,
   VARIANTS,
   SHADOW_FORMULAS, WILD_MAGIC,
-  WARRIOR, GOBLIN, GOBLIN_ARCHER
+  WARRIOR, GOBLIN, GOBLIN_ARCHER, SHADE_DECK, CASTER_DECK, ALL_SKILLS
 } from "./content.mjs";
 
 /* One spelling of the tag, shared with the folders that file what it marks. */
@@ -904,6 +904,82 @@ export async function buildMonster(name) {
 }
 
 /* -------------------------------------------- */
+/*  Printed cards                               */
+/* -------------------------------------------- */
+
+/**
+ * **What every printed card should be, by its type and name.**  **[RULED 2026-12-28]**
+ *
+ * Action, skill, twist, critical and trap cards, from the starter decks and the catalogue. One
+ * definition per name, which the suite holds. Harm and intent cards are not here: each copy of
+ * one carries who dealt it or which creature it belongs to, and content cannot say that.
+ */
+export function printedCards() {
+  const printed = new Map();
+  const add = data => { if (!printed.has(`${data.type}:${data.name}`)) printed.set(`${data.type}:${data.name}`, data); };
+  for (const def of [...WARRIOR_DECK, ...SHADE_DECK, ...CASTER_DECK]) add(actionCardData(def));
+  for (const entry of CATALOGUE) {
+    if (entry.kind === "card") add(actionCardData(entry.definition));
+    else if (entry.kind === "skill") add(skillCardData(entry.definition));
+  }
+  for (const def of ALL_SKILLS) add(skillCardData(def));
+  for (const def of TWISTS) add(twistCardData(def));
+  for (const def of RITUAL_TWISTS) add(twistCardData(def, "ritual"));
+  for (const def of CRIT_EFFECTS) add(critCardData(def));
+  for (const def of TRAP_FACES) add(trapCardData(def));
+  return printed;
+}
+
+/**
+ * **Overwrite every printed card in the world with what the system prints now.**
+ * **[RULED 2026-12-28]**
+ *
+ * Wherever it is: a world deck, a character's own deck, a hand, a discard. A deck is brought in
+ * line by rebuilding it, which waits while cards are out in play; this reaches the cards that are
+ * out, so a release reaches a game in progress. What a card IS comes from content -- its rules,
+ * its face and its back. Where it is, whether it is drawn, and whether it is turned sideways stay
+ * as they are, because none of that is written here.
+ *
+ * Its rules are written whole, through the card's own data model, so a field the content no
+ * longer prints goes back to its default rather than surviving from the old copy.
+ *
+ * @param {object} [options]
+ * @param {Iterable<Cards>} [options.stacks]  which stacks to overwrite; every stack in the world
+ * @returns {Promise<number>} how many cards changed
+ */
+export async function refreshPrintedCards({ stacks = game.cards } = {}) {
+  const printed = printedCards();
+  let refreshed = 0;
+  for (const stack of stacks ?? []) {
+    const updates = [];
+    for (const card of stack.cards) {
+      const want = printed.get(`${card.type}:${card.name}`);
+      const Model = card.system?.constructor;
+      if (!want || typeof Model !== "function") continue;
+      const system = new Model(foundry.utils.deepClone(want.system)).toObject();
+      const update = { _id: card.id, system };
+      if (want.faces) update.faces = want.faces;
+      if (want.back) update.back = want.back;
+      if (want.img) update.img = want.img;
+      /* Compared on what is written and nothing else, so a card already current is left alone. */
+      const source = card.toObject();
+      const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+      const changed = !same(source.system, system)
+        || (want.faces && !same(source.faces.map(f => ({ name: f.name, img: f.img || "" })),
+          want.faces.map(f => ({ name: f.name, img: f.img || "" }))))
+        || (want.back && source.back?.img !== want.back.img)
+        || (want.img && source.img !== want.img);
+      if (changed) updates.push(update);
+    }
+    if (!updates.length) continue;
+    /* Not merged: a rule the content dropped must not survive inside an object it no longer prints. */
+    await stack.updateEmbeddedDocuments("Card", updates, { recursive: false });
+    refreshed += updates.length;
+  }
+  return refreshed;
+}
+
+/* -------------------------------------------- */
 /*  Discoverability                             */
 /* -------------------------------------------- */
 
@@ -949,9 +1025,12 @@ export async function rebuildWorldContent() {
       + "<ul>"
       + "<li><strong>Nothing is duplicated.</strong> Everything this made before is marked, so a "
       + "second run finds it rather than making a second one.</li>"
+      + "<li><strong>Every card already in the world is overwritten</strong> with what the system "
+      + "prints now, wherever it is: a deck, a hand, a discard, a character’s own stacks. Where "
+      + "it is and whether it is turned sideways stay as they are.</li>"
       + "<li><strong>Decks are brought back in line</strong> with the content, backs included. A "
-      + "deck with cards still out in a hand, a discard or a pile is left alone and named "
-      + "afterwards — end the combat and run this again.</li>"
+      + "deck that has gained or lost a card while some are still out in a hand, a discard or a "
+      + "pile keeps its count and is named afterwards — end the combat and run this again.</li>"
       + "<li><strong>Only an empty picture is filled in.</strong> One you chose by hand stays.</li>"
       + "<li><strong>An item, feature or spell that already exists keeps its text.</strong> Only "
       + "its picture is repaired, so wording changed in a release will not reach a world that "
@@ -969,6 +1048,7 @@ export async function rebuildWorldContent() {
   const r = await createStarterContent();
   /* `createStarterContent` returns nothing when it refuses, and it has already said why. */
   if (!r) return;
+  r.cards = await refreshPrintedCards();
 
   /*
    * **The report is a dialog and not only a toast**, because the one line a GM needs to act on is
@@ -980,7 +1060,8 @@ export async function rebuildWorldContent() {
     ["Items, features and spells created", r.slates],
     ["Slates already here and reused", r.reused],
     ["Slates given the picture they were missing", r.pictures],
-    ["Decks brought in line with the content", r.rebuilt.length]
+    ["Decks brought in line with the content", r.rebuilt.length],
+    ["Cards overwritten with what the system prints now", r.cards]
   ].filter(([, n]) => n);
   await DialogV2.prompt({
     window: { title: "Card RPG: Rebuild world content" },

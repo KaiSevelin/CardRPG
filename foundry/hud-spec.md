@@ -341,8 +341,10 @@ tooltip saying *this cannot be removed* beside a button that removes it would be
 with itself.
 
 A condition sits last in the stack, inset and without a rim, so it reads as the **circumstances**
-of the action rather than part of it. An offer is dashed, because dashed is this interface's word
-for provisional.
+of the action rather than part of it. Everything the assist offered -- an item, a formula, a ready
+feature -- carries a cross to leave it out, and keeps the frame its bonus group gives it. An item
+that could serve but is not the one serving is dimmed and marked **spare**; leaving out the one in
+use hands the action to it. [RULED 2026-12-28]
 
 **Relevance is read off the condition's own config flags**, never from a list of names — the same
 arrangement the tray already uses for Dazed, Stunned and Halted, and for the same reason: a flag

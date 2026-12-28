@@ -269,7 +269,7 @@
                 Dropping `cr-card--takeable` and the unstack action is what says so -- a
                 tooltip saying "you cannot remove this" beside a button that removes it would be
                 the sheet arguing with itself. --}}
-          <div class="cr-card cr-card--spread cr-card--stacked{{#unless this.fixed}} cr-card--takeable{{/unless}}{{#if this.condition}} cr-card--condition{{/if}}{{#if this.assisted}} cr-card--assisted{{/if}}{{#if this.action}} cr-card--base{{/if}}{{#if this.disabled}} cr-card--disabled{{/if}}{{#if this.flipped}} cr-card--back{{/if}}"
+          <div class="cr-card cr-card--spread cr-card--stacked{{#unless this.fixed}} cr-card--takeable{{/unless}}{{#if this.condition}} cr-card--condition{{/if}}{{#if this.spare}} cr-card--spare{{/if}}{{#if this.action}} cr-card--base{{/if}}{{#if this.disabled}} cr-card--disabled{{/if}}{{#if this.flipped}} cr-card--back{{/if}}"
                style="--cr-depth: {{@index}}{{#if this.art}}; --cr-art: {{crArt this.art}}{{/if}}"
                data-group="{{this.group}}" data-tooltip="{{this.tip}}"
                {{#unless this.fixed}}role="button" tabindex="0" data-action="unstack" data-half="{{../half}}"{{/unless}}
@@ -291,7 +291,7 @@
                         data-slate-id="{{this.id}}"
                         data-tooltip="Move it to the {{this.moveTo}} stack">{{this.moveArrow}}</button>
               {{/if}}
-              {{!-- Only what the assist offered. A spent feature has no cross: it is a record of
+              {{!-- Everything the assist put here. A spent feature has no cross: it is a record of
                     what was used, and un-spending it is not what a cross should mean. --}}
               {{#if this.waveId}}
                 <button type="button" class="cr-card__wave" data-action="wave"
@@ -324,6 +324,7 @@
                   </div>
                 {{/if}}
                 {{#if this.note}}<p class="cr-note">{{this.note}}</p>{{/if}}
+                {{#if this.spare}}<p class="cr-note cr-card__spare">Spare: not used in this action</p>{{/if}}
               </div>
             {{/if}}
           </div>
@@ -503,7 +504,9 @@
             --}}
             <div class="cr-half cr-half--reaction{{#if card.reaction.blocked}} cr-half--blocked{{/if}}{{#if card.reaction.armed}} cr-half--armed{{/if}}">
               <span class="cr-half__marker">{{crIcon ../config.halfIcons.reaction}}</span>
-              {{#if card.reaction.blocked}}
+              {{#if card.reaction.none}}
+                <span class="cr-half__none" data-tooltip="{{card.reaction.tip}}">{{card.reaction.label}}</span>
+              {{else if card.reaction.blocked}}
                 <span data-tooltip="{{card.reaction.tip}}">{{card.reaction.label}}</span>
               {{else}}
                 {{!-- Both states are said in words, not by orientation alone: a card read on its
