@@ -1,9 +1,4 @@
 {
   "about": "Pieces failed by eye after passing the gate. Read by test/art-reshoot.mjs; a mark lapses when its picture is replaced. `node test/art-shoot.mjs --all --failed` redraws them.",
-  "marks": {
-    "cards/twist/doubt": {
-      "sha256": "4c1f72a3ec80211e",
-      "why": "Drawn for Burn, a card falling from a hand. The card is Doubt now: redraw from the new subject."
-    }
-  }
+  "marks": {}
 }

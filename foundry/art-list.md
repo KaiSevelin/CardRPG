@@ -1,6 +1,6 @@
 # Art list
 
-**1025 pieces**, of which **1017** are drawn (**1** of them marked for a reshoot, ↻ below) and **8** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1025 pieces**, of which **1017** are drawn and **8** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -383,7 +383,7 @@ Drawn on a Wild, so each one is a surprise and wants to look like one.
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Arrival** | Someone new. A third party walks into the scene. | `cards/twist/arrival.webp` |
-| ↻ | **Doubt** | Nerve. The lead takes a Doubt. | `cards/twist/doubt.webp` |
+| ✓ | **Doubt** | Nerve. The lead takes a Doubt. | `cards/twist/doubt.webp` |
 | ✓ | **Gear** | An item. It breaks or is lost: no bonus from it until repaired or replaced. | `cards/twist/gear.webp` |
 | ✓ | **Hurt** | Health. Lose 2 Health, or gain a condition that fits. | `cards/twist/hurt.webp` |
 | ✓ | **Noise** | Attention. The opposition now knows something is wrong. | `cards/twist/noise.webp` |
