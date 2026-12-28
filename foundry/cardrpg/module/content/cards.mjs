@@ -292,7 +292,7 @@ export const SHADE_DECK = [
   {
     // *Quick Hands*, down to the reaction: the Use trigger answers the hit after this one, and a
     // thief with a belt is the character it was written for. [RENAMED 2026-12-27] Was *Light
-    // Fingers*, the Cutpurse's Tactic's name (renames.mjs).
+    // Fingers*, the Cutpurse's Tactic's name.
     name: "Palm It", copies: 1, reaction: "use",
     primary: [{ verb: "use" }],
     secondary: [{ verb: "ready" }]

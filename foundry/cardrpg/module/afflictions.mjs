@@ -65,7 +65,7 @@ export const AFFLICTIONS = [
 ];
 
 /** What an affliction nobody recognises is called: the GM's, as the rule always said. */
-export const UNNAMED_AFFLICTION = {
+const UNNAMED_AFFLICTION = {
   key: "", name: "Afflicted", comesFrom: "",
   tell: "whatever the source leaves on you", standing: "the GM names it"
 };
@@ -82,11 +82,6 @@ export function afflictionKeyFor(...names) {
     if (key) return key;
   }
   return "";
-}
-
-/** The family by key, or the unnamed one. */
-export function afflictionByKey(key) {
-  return AFFLICTIONS.find(a => a.key === key) ?? UNNAMED_AFFLICTION;
 }
 
 /**
@@ -107,9 +102,3 @@ export function afflictionOf(cards) {
   return best ? best.a : UNNAMED_AFFLICTION;
 }
 
-/** One sentence for the sheet and the chat. */
-export function afflictionText(a) {
-  return a.key
-    ? `${a.name}: ${a.tell}. ${a.standing[0].toUpperCase()}${a.standing.slice(1)}.`
-    : "The GM names what it does to you.";
-}

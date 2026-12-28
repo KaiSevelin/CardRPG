@@ -310,6 +310,18 @@ async function arm(page) {
       import("/systems/cardrpg/module/content.mjs"),
       import("/systems/cardrpg/module/config.mjs")
     ]);
+    /*
+     * **[2026-12-28] The scratch copy keeps only what loads.** The smoke world was saved before the
+     * migrations were retired, so a copy of it still holds documents no data model reads now (a
+     * Frost in a sphere that is Water's). They are deleted from the copy, never from the source.
+     */
+    for (const coll of [game.items, game.actors]) {
+      for (const id of [...(coll.invalidDocumentIds ?? [])]) await coll.getInvalid(id)?.delete();
+    }
+    for (const actor of game.actors) {
+      const ids = [...(actor.items.invalidDocumentIds ?? [])];
+      if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids);
+    }
     const hero = game.actors.find(a => a.type === "character");
     if (!hero) throw new Error("The world holds no character to probe.");
     globalThis.LIVE = { ...decks, ...resolve, graph, content, CARDRPG: config.CARDRPG, hero };
@@ -1529,7 +1541,7 @@ async function probes(page) {
       const play={picks:[hand(actor)[0]],method:"Stitch the cut",mode:0};
       let refused=false;
       try { await api.stageAction(api.staged(),"lead",actor,play); } catch { refused=true; }
-      results.push(["kit required before payment",refused && !patient.getFlag("cardrpg","treated"),true]);
+      results.push(["kit required before payment",refused && !patient.getFlag("cardrpg","untilLongRest")?.treatment,true]);
       await api.stageAction(api.staged(),"lead",actor,{...play,items:[api.staged().treatment.kit]});
       results.push(["one Wound healed",count(patient),before-1],["patient cannot retry",canTreat(patient),false],
         ["one Focus for one card",actor.system.focus.value,1]);
@@ -1537,7 +1549,7 @@ async function probes(page) {
       await rest(actor,{long:true});
       results.push(["healer rest leaves limit intact",canTreat(patient),false]);
       await rest(patient,{long:true});
-      results.push(["patient rest clears treatment",!!patient.getFlag("cardrpg","treated"),false]);
+      results.push(["patient rest clears treatment",!!patient.getFlag("cardrpg","untilLongRest")?.treatment,false]);
       await actor.update({"system.focus.value":0});
       await dealSkillHand(actor);
       const cards=LIVE.deckOf(actor,"skillHand");
@@ -1606,7 +1618,7 @@ async function probes(page) {
     const {stageContext}=await import("/systems/cardrpg/module/challenges/player.mjs");
     const api=game.cardrpg.challenges;
     const {privatePage}=await import("/systems/cardrpg/module/challenges/manuscripts.mjs");
-    const {readObstacle}=await import("/systems/cardrpg/module/checks.mjs");
+    const {readObstacle}=await import("/systems/cardrpg/module/challenges/obstacle.mjs");
     const owner=await LIVE.copyActor(LIVE.hero,"Book carrier");
     const scribe=await LIVE.copyActor(LIVE.hero,"Scribe");
     await scribe.update({"system.languages":["Demonic","Imperial"]});
@@ -2174,21 +2186,10 @@ async function probes(page) {
     const hero = await page.evaluate(async () => {
       const { hero } = LIVE;
       const old = foundry.utils.deepClone(hero._source.system.rest);
-      // The old base of four with one spent moves to the base of one, and the spent token stays spent.
-      await hero.update({ "system.rest.max": 4, "system.rest.tokens": 3 });
-      const { openStagedBoard } = await import("/systems/cardrpg/module/challenges/gm.mjs");
-      window.boardAnswer = openStagedBoard();
       return {id:hero.id,old};
     });
     try {
 
-      const pick = page.locator("select[name=actionChoice]");
-      await pick.selectOption("tokens",{timeout:5000});
-      await page.getByRole("button",{name:"Continue",exact:true}).click();
-      await page.locator('input[name=actor][value="'+hero.id+'"]').check({timeout:5000});
-      await page.getByRole("button",{name:"Apply selected"}).click();
-      await page.waitForFunction(() => LIVE.hero._source.system.rest.max === 1,null,{timeout:5000});
-      const left = await page.evaluate(() => LIVE.hero.system.rest.tokens);
       await page.evaluate(() => { window.deckBuild = game.cardrpg.challenges.buildDeck(); });
       await page.locator(".cr-stage-form input[name=title]").fill("Prison Lock",{timeout:5000});
       await page.locator(".cr-stage-form:has([data-stack]) select[name=deck]").selectOption({label:"Delicacy · Pack"});
@@ -2219,7 +2220,7 @@ async function probes(page) {
       await start.click({timeout:5000});
       await page.getByRole("button",{name:"Begin challenge"}).waitFor({timeout:5000});
       await page.keyboard.press("Escape");
-      return [["spent token stays spent",left,0],["whole deck and three copies",count,9],
+      return [["whole deck and three copies",count,9],
         ["pack sheet opens cast chooser",true,true]];
     } finally {
       await page.evaluate(async old => {
@@ -3237,10 +3238,13 @@ async function probes(page) {
         const plain = hero.system.rangeOnLine(line, bow, "strike");
         await give("Far-sight Monocle", "head");
         const far = hero.system.rangeOnLine(line, bow, "strike");
+        /* [RULED 2026-12-28] No Exhausted: the Charm makes a breath buy one more Stamina. */
+        const { catchBreath } = await import("/systems/cardrpg/module/decks/play.mjs");
         await hero.update({ "system.stamina.value": 1 });
-        const tired = hero.system.exhausted;
+        const tired = (await catchBreath(hero))?.recovered;
+        await hero.update({ "system.stamina.value": 1 });
         await give("Vagrant's Charm", "neck");
-        const charmed = hero.system.exhausted;
+        const charmed = (await catchBreath(hero))?.recovered;
         const ground = hero.system.ignoresGround.includes("difficult");
         await give("Marching Boots", "feet");
         const booted = hero.system.ignoresGround.includes("difficult");
@@ -3248,7 +3252,7 @@ async function probes(page) {
           ["the Kite Shield blocks 2 in melee and 3 against a ranged hit", kiteBlocks, "2 3"],
           ["the Tower Shield halves a Move", towerWalk, Math.floor(walk / 2)],
           ["the Far-sight Monocle doubles a bow's range", far, plain * 2],
-          ["at 1 stamina you are Exhausted, and the Charm says not", [tired, charmed].join(" "), "true false"],
+          ["a breath buys 2 Stamina, and one more with the Charm", [tired, charmed].join(" "), "2 3"],
           ["Marching Boots ignore difficult ground", [ground, booted].join(" "), "false true"]
         ];
       } finally {
@@ -3442,7 +3446,7 @@ async function probes(page) {
   await probe("the Thimble, the Shoes, the Mantle, the Boots and The Empty Cell", async () => {
     return page.evaluate(async () => {
       const graph = await import("/systems/cardrpg/module/graph.mjs");
-      const { burnApproach } = await import("/systems/cardrpg/module/checks.mjs");
+      const { burnRelief, takeBurnRelief } = await import("/systems/cardrpg/module/once.mjs");
       const hero = await LIVE.copyActor(LIVE.hero, "Pilgrim hero");
       const api = foundry.applications.api.DialogV2;
       const wait = api.wait;
@@ -3458,11 +3462,9 @@ async function probes(page) {
         };
         /* The Thimble: the first Burn of the scene costs one card fewer, the second does not. */
         await give("Tinker's Thimble", "fingers");
-        const { dealSkillHand } = await import("/systems/cardrpg/module/decks.mjs");
-        await dealSkillHand(hero);
-        const handBefore = LIVE.deckOf(hero, "skillHand")?.cards.size ?? 0;
-        const firstBurn = await burnApproach(hero.id, 1);
-        const secondBurn = await burnApproach(hero.id, 1);
+        const firstBurn = burnRelief(hero, 1);
+        await takeBurnRelief(hero);
+        const secondBurn = burnRelief(hero, 1);
         /* Pilgrim's Shoes: one more token while worn. */
         const tokens = hero.system.rest.max;
         await give("Pilgrim's Shoes", "feet");
@@ -3497,8 +3499,7 @@ async function probes(page) {
         for (const stack of LIVE.allStacks(cell)) await stack.delete();
         await cell.delete();
         return [
-          ["the hero holds approach cards to burn", handBefore > 1, true],
-          ["the Thimble takes the first Burn, not the second", [firstBurn, secondBurn].join(" "), "0 1"],
+          ["the Thimble takes the first Burn, not the second", [firstBurn, secondBurn].join(" "), "1 0"],
           ["Pilgrim's Shoes hold one more token", shod, tokens + 1],
           ["Boots of the Longer Step add 2 to a Move", longer, plain + 2],
           ["a fortune in coin is a burden", loaded !== "unburdened", true],
@@ -4061,12 +4062,11 @@ async function probes(page) {
    * check was refused by design. Now a free check draws Fate on the halves with no difficulty, and
    * the GM's ready pass reprints a single-half card from the content, keeping a recorded raise.
    */
-  await probe("a free check with nothing called, and old approach cards reprinted", async () => {
+  await probe("a free check with nothing called", async () => {
     return page.evaluate(async () => {
       const api = game.cardrpg.challenges;
       const { freeCheck } = await import("/systems/cardrpg/module/challenges/runtime.mjs");
       const { skillCall, handCards } = await import("/systems/cardrpg/module/challenges/skill-tray.mjs");
-      const { reprintSkillCards } = await import("/systems/cardrpg/module/renames.mjs");
       const hero = await LIVE.copyActor(LIVE.hero, "Free hand");
       const results = [];
       try {
@@ -4076,23 +4076,8 @@ async function probes(page) {
         await hero.update({ "system.focus.value": 3 });
         const hand = LIVE.deckOf(hero, "skillHand");
         const def = LIVE.content.WARRIOR_SKILLS.find(c => c.name === "Out of the Light");
-        const old = LIVE.skillCardData(def);
-        const [plain, raised] = await hand.createEmbeddedDocuments("Card", [
-          { ...old, system: { ...old.system, approach: "shadow", value: 1, support: null } },
-          { ...old, system: { ...old.system, approach: "shadow", value: 2, support: null },
-            flags: { cardrpg: { advancement: [{ kind: "expertise", name: "Out of the Light" }] } } }]);
-        await reprintSkillCards();
-        /* Told apart by the raise each carries, not by the order the server returned them in. */
-        const ours = [plain.id, raised.id].map(id => hand.cards.get(id));
-        const flagged = c => !!c?.getFlag("cardrpg", "advancement")?.length;
-        const a = ours.find(c => !flagged(c)).system, b = ours.find(flagged).system;
-        /* And the plain card is the one the free check below plays, found the same way. */
-        const plainId = ours.find(c => !flagged(c)).id;
-        /* [RULED 2026-12-28] Out of the Light prints Shadow 2 and Wits 1 now. */
-        results.push(["a single-half card gets its secondary back", a.support?.approach + " " + a.support?.value, "wits 1"],
-          ["and takes its printed primary", a.approach + " " + a.value, "shadow 2"],
-          ["a recorded Expertise raise is kept", b.approach + " " + b.value, "shadow 3"],
-          ["a second pass changes nothing", await reprintSkillCards(), 0]);
+        const [plain] = await hand.createEmbeddedDocuments("Card", [LIVE.skillCardData(def)]);
+        const plainId = plain.id;
 
         const call = skillCall(hero);
         const live = handCards(hero, { picks: [] }, call).find(c => c.id === plainId);
@@ -6260,9 +6245,6 @@ async function probes(page) {
       const bash = deck.cards.get("TWiADJgXqxstWImq").toObject();
       delete bash._id;
       delete bash._stats;
-      const legacy = structuredClone(bash);
-      legacy.system.text = "No damage: push 2 and step into the square it left.";
-      delete legacy.system.primary[0].noDamage;
 
       const occupied = new Set(scene.tokens.map(token => `${token.x},${token.y}`));
       let lane;
@@ -6303,7 +6285,7 @@ async function probes(page) {
         from.object.control({ releaseOthers: true });
         to.object.setTarget(true, { releaseOthers: true });
         for (const [label, selected, data, distance] of [
-          ["positive Fate", c => c.system.value === 2, legacy, 1],
+          ["positive Fate", c => c.system.value === 2, bash, 1],
           ["Critical", c => c.system.special === "crit", bash, 1],
           ["Miss", c => c.system.special === "miss", bash, 0]
         ]) {
@@ -6319,7 +6301,7 @@ async function probes(page) {
           checks.push([label + " pushed the expected distance", (position() - x) / grid - 1, distance]);
           checks.push([label + " left Health and Block alone", `${target.system.health.value}/${target.system.block}`,
             `${health}/2`]);
-          if (data === legacy) {
+          if (label === "positive Fate") {
             checks.push(["the pushed figure landed in and sprang the snare",
               await until(() => !scene.regions.has(trap.id)), true]);
           }
@@ -6620,9 +6602,7 @@ async function probes(page) {
         const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
         const itemData = (name, slot) => contentDocument(contentEntry("item", name),
           { equipped: true, equippedTo: slot });
-        const oldArrowhead = itemData("Marked Arrowhead", "belt");
-        delete oldArrowhead.system.active.opening;
-        const [arrowhead] = await LIVE.createInOrder("name", actor, "Item", [oldArrowhead, itemData("Shortbow", "hands")]);
+        const [arrowhead] = await LIVE.createInOrder("name", actor, "Item", [itemData("Marked Arrowhead", "belt"), itemData("Shortbow", "hands")]);
         const combat = await Combat.create({ scene: scene.id, active: true });
         await combat.createEmbeddedDocuments("Combatant", [archer, first, second].map((token, i) => ({
           actorId: token.actor.id, tokenId: token.id, sceneId: scene.id, initiative: 30 - i
@@ -7035,13 +7015,6 @@ async function probes(page) {
             checks.push(["the fire trial prepares both Burning payoffs",
               `${scorch.effect.doubleWhen}/${smoke.prepared}/${smoke.effect.when.needs}/${smoke.effect.when.saves?.might}`,
               "burning/true/burning/5"]);
-            const legacy = setup.items.getName("Scorch").toObject();
-            delete legacy._id;
-            delete legacy.system.effect.doubleWhen;
-            legacy.system.description = "<p>Carries no combo clause at all, and is still the proof.</p>";
-            const [migrated] = await setup.createEmbeddedDocuments("Item", [legacy]);
-            checks.push(["a previously prepared Scorch keeps its preparation and gains the payoff",
-              `${migrated.system.prepared}/${migrated.system.effect.doubleWhen}`, "true/burning"]);
           }
           if (!fixedHand) {
             for (const actor of [setup, payoff]) await LIVE.refill(actor);
@@ -8274,9 +8247,6 @@ async function probes(page) {
         const printed = pool.cards.getName("Pull Them Down").toObject();
         delete printed._id;
         delete printed._stats;
-        const legacy = structuredClone(printed);
-        delete legacy.system.secondary[0].requiresTarget;
-        legacy.system.text = "The secondary only against a Prone or Grappled target.";
         const { sceneX, sceneY, size } = scene.dimensions;
         const tokens = await scene.createEmbeddedDocuments("Token", await Promise.all(
           [attacker, target].map(async (actor, index) => (await actor.getTokenDocument({
@@ -8308,11 +8278,10 @@ async function probes(page) {
           return hand.cards.get(card.id);
         };
         const followup = await deal(printed);
-        const migrated = await deal(legacy);
+        const migrated = await deal(structuredClone(printed));
         const knockdown = await deal({
           name: "Probe knockdown", type: "action", system: { primary: [{ condition: "prone", duration: 1 }] }
         });
-        const legacyRequirement = migrated.system.secondary[0].requiresTarget.join("/");
         victim.object.setTarget(true, { releaseOthers: true });
 
         const before = attacker.system.stamina.value;
@@ -8336,7 +8305,6 @@ async function probes(page) {
         return [
           ["an ineligible target leaves the card, Fate and stamina alone", refused, "true/0/0"],
           ["Prone from an earlier half makes the secondary legal and both cards pay", prone, "true/1/2"],
-          ["a legacy copy gains the shipped restriction", legacyRequirement, "prone/grappled"],
           ["a Grappled target also permits the secondary", `${!hand.cards.has(migrated.id)}/${fateDraws}`, "true/2"]
         ];
       } finally {
@@ -9870,34 +9838,6 @@ async function probes(page) {
     ];
   });
 
-  /*
-   * **A Burn Twist's slot stays empty until the scene ends.**  [RULED 2026-12-25]
-   * The draw and the owner's pick are prompts; what is probed here is the hand that follows: one
-   * card fewer on every refill while the slot is burned, and a full hand again at a new scene.
-   */
-  await probe("a burned approach slot stays empty until the scene ends", async () => {
-    return page.evaluate(async () => {
-      const actor = await LIVE.copyActor(LIVE.hero, "Burned slot");
-      try {
-        const size = actor.system.skillHandSize.max;
-        const hand = () => LIVE.deckOf(actor, "skillHand").cards.size;
-        await LIVE.dealSkillHand(actor);
-        const full = hand();
-        await LIVE.discardSkillCards(actor, [LIVE.deckOf(actor, "skillHand").cards.contents[0].id]);
-        await actor.setFlag("cardrpg", "burnedSlots", 1);
-        await LIVE.dealSkillHand(actor);
-        const burned = hand();
-        await LIVE.dealSkillHand(actor, { newScene: true });
-        return [["a full hand first", full, size], ["a refill leaves the burned slot empty", burned, size - 1],
-          ["a new scene fills it again", hand(), size],
-          ["and clears the mark", actor.getFlag("cardrpg", "burnedSlots") ?? null, null]];
-      } finally {
-        for (const deck of LIVE.allStacks(actor)) await deck.delete();
-        await actor.delete();
-      }
-    });
-  });
-
   await probe("Focus paid saves apply the printed lesser condition", async () => {
     const id=await page.evaluate(async()=>{
       const actor=await LIVE.copyActor(LIVE.hero,"Lesser condition");
@@ -10181,13 +10121,8 @@ async function probes(page) {
         made.actors.push(accuser.id, quarry.id, distant.id);
         const [ring] = await accuser.createEmbeddedDocuments("Item", [contentDocument(
           contentEntry("item", "Accuser's Ring"), { equipped: true, equippedTo: "fingers" })]);
-        /* A ring made before it applied anything, as one in an existing world was. */
-        const oldRing = contentDocument(contentEntry("item", "Accuser's Ring"), {});
-        delete oldRing.system.active.opening;
-        delete oldRing.system.active.range;
-        const [older] = await quarry.createEmbeddedDocuments("Item", [oldRing]);
-        rows.push(["an existing ring gains its opening and reach in Foundry",
-          `${older.system.active.opening},${older.system.active.range}`, "judged,3"]);
+        rows.push(["the ring carries its opening and reach",
+          `${ring.system.active.opening},${ring.system.active.range}`, "judged,3"]);
         /* Two figures rather than one that moves, and both inside the scene's 38 by 19 squares:
          * a figure placed off the map is clamped onto its edge, and a probe about reach should
          * not also be a probe about where Foundry puts things. */
@@ -12045,43 +11980,19 @@ async function probes(page) {
     });
   });
 
-  /* [RENAMED 2026-12-27] Palm It and All at Once, as the packs ship them and as an old world keeps them. */
+  /* [RENAMED 2026-12-27] Palm It and All at Once, as the packs ship them. */
   await probe("Palm It and All at Once replace the names the Tactics keep", async () => {
     return page.evaluate(async () => {
-      const { renameRetiredCards, renameRetiredItems } = await import("/systems/cardrpg/module/renames.mjs");
       const decks = await game.packs.get("cardrpg.decks").getDocuments();
       const shade = decks.find(d => d.name === "Starter Shade Action Deck") ?? decks.find(d => /shade/i.test(d.name) && /starter/i.test(d.name));
       const spells = await game.packs.get("cardrpg.spells").getDocuments();
       const once = spells.find(d => d.name === "All at Once");
-      const hero = await LIVE.copyActor(LIVE.hero, "Rename probe");
-      try {
-        const old = once.toObject();
-        delete old._id;
-        old.name = "The Charge";
-        old.img = old.img.replace("/faith/all-at-once.webp", "/faith/the-charge.webp");
-        const [spell] = await hero.createEmbeddedDocuments("Item", [old]);
-        const palm = LIVE.actionCardData(LIVE.content.SHADE_DECK.find(c => c.name === "Palm It"));
-        palm.name = "Light Fingers";
-        palm.faces = (palm.faces ?? []).map(f => ({ ...f, name: "Light Fingers",
-          img: typeof f.img === "string" ? f.img.replace("/palm-it.webp", "/light-fingers.webp") : f.img }));
-        const [card] = await LIVE.deckOf(hero, "actionHand").createEmbeddedDocuments("Card", [palm]);
-        await renameRetiredCards();
-        await renameRetiredItems();
-        const renamedCard = LIVE.deckOf(hero, "actionHand").cards.get(card.id);
-        const renamedSpell = hero.items.get(spell.id);
-        return [
-          ["the starter Shade deck ships Palm It", shade?.cards?.some?.(c => c.name === "Palm It") ?? "no deck", true],
-          ["and no card called Light Fingers", shade?.cards?.some?.(c => c.name === "Light Fingers") ?? "no deck", false],
-          ["the spells pack ships All at Once and no The Charge",
-            [!!once, spells.some(d => d.name === "The Charge")].join(" "), "true false"],
-          ["an old world's card is renamed, art and all",
-            [renamedCard?.name, /palm-it\.webp$/.test(renamedCard?.faces?.[0]?.img ?? "")].join(" "), "Palm It true"],
-          ["and its spell too", [renamedSpell?.name, /all-at-once\.webp$/.test(renamedSpell?.img ?? "")].join(" "), "All at Once true"]
-        ];
-      } finally {
-        for (const st of LIVE.allStacks(hero)) await st.delete();
-        await hero.delete();
-      }
+      return [
+        ["the starter Shade deck ships Palm It", shade?.cards?.some?.(c => c.name === "Palm It") ?? "no deck", true],
+        ["and no card called Light Fingers", shade?.cards?.some?.(c => c.name === "Light Fingers") ?? "no deck", false],
+        ["the spells pack ships All at Once and no The Charge",
+          [!!once, spells.some(d => d.name === "The Charge")].join(" "), "true false"]
+      ];
     });
   });
 
@@ -12089,7 +12000,7 @@ async function probes(page) {
     return page.evaluate(async () => {
       const api = game.cardrpg.challenges;
       const { stageContext } = await import("/systems/cardrpg/module/challenges/player.mjs");
-      const { readObstacle } = await import("/systems/cardrpg/module/checks.mjs");
+      const { readObstacle } = await import("/systems/cardrpg/module/challenges/obstacle.mjs");
       const hero = await LIVE.copyActor(LIVE.hero, "Surveyor probe");
       const label = () => {
         const run = readObstacle(canvas.scene).challenge;
@@ -12443,13 +12354,6 @@ async function probes(page) {
         const [gust] = await caster.createEmbeddedDocuments("Item", [
           contentDocument(contentEntry("spell", "Gust"), { prepared: true })
         ]);
-        const legacy = contentDocument(contentEntry("spell", "Frost"), { prepared: true });
-        legacy.system.effect.condition = "slowed";
-        /* Saved before the world's five elements (2026-12-13): Frost was its own sphere then. */
-        legacy.system.element = "frost";
-        delete legacy.system.effect.intensity;
-        delete legacy.system.effect.doubleWhen;
-        const [frost] = await caster.createEmbeddedDocuments("Item", [legacy]);
         scene = await Scene.create({ name: "Probe Gust", width: 800, height: 300, tokenVision: false,
           grid: { type: CONST.GRID_TYPES.SQUARE, size: 100 } });
         const { sceneX, sceneY, size } = scene.dimensions;
@@ -12466,9 +12370,7 @@ async function probes(page) {
         const fate = deckOf(caster, "fate");
         const currentToken = () => canvas.tokens.get(victim.id).document;
         const { x: start, y: row } = currentToken();
-        const checks = [["a prepared legacy Frost migrates to the new rule",
-          `${frost.system.effect.condition}/${frost.system.effect.intensity}/${frost.system.effect.doubleWhen}`,
-          "frozen/1/frozen"], ["and its old sphere is Water's now", frost.system.element, "water"]];
+        const checks = [];
         for (const value of [1, 2]) {
           await quarry.update({ "system.conditions": [{ key: "frozen", value, duration: 1 }] });
           checks.push([`Frozen ${value} subtracts ${value} from Move 3`, quarry.system.moveAsPlayed(3).played, 3 - value]);
@@ -13663,8 +13565,8 @@ async function probes(page) {
             Array.from({ length: 3 }, () => LIVE.actionCardData(plain)));
         }
         /*
-         * **Stamina as well as Health, and the reason is worth keeping.** `exhausted` is
-         * `stamina.value <= 1` and `reactionsFor` returns nothing at all for an exhausted figure --
+         * **Stamina as well as Health, and the reason is worth keeping.** `reactionsFor` returns
+         * nothing at all for a figure out of Stamina --
          * so a copy of a hero who has been played through three hundred probe actions can hold a
          * full hand and brace with none of it. The first version of this probe did exactly that and
          * reported the fix as broken.
@@ -13710,7 +13612,7 @@ async function probes(page) {
       return {
         handBefore, handAfter, coldStillReady,
         /* Why, if it did not fire: the two gates that make a hand worth nothing. */
-        upright: LIVE.uprightCards(armed.who).length, exhausted: !!armed.who.system.exhausted,
+        upright: LIVE.uprightCards(armed.who).length, outOfStamina: !!armed.who.system.outOfStamina,
         bracedSays: /braces against the trap/.test(braced.lines),
         bracedLeft: braced.left, bareLeft: unbraced.left,
         bareSays: /braces against the trap/.test(unbraced.lines)
@@ -13721,7 +13623,7 @@ async function probes(page) {
     return [
       /* The two gates first, so a failure here names itself instead of pointing at the engine. */
       ["the figure holds cards to spend", out.handBefore, 3],
-      ["and is not exhausted, which would refuse every reaction", out.exhausted, false],
+      ["and is not out of Stamina, which would refuse every reaction", out.outOfStamina, false],
       /* Nothing in the hand answered it, nothing was spent, and all of it landed. */
       ["nothing braces the failed save", out.bracedSays, false],
       ["and no card is spent", out.handBefore - out.handAfter, 0],
@@ -14640,15 +14542,10 @@ async function probes(page) {
         }
         return false;
       };
-      const make = async (name, { legacy = false } = {}) => {
+      const make = async name => {
         const def = ITEMS.find(d => d.name === name);
         if (!def) throw new Error(`no content for ${name}`);
-        const data = slateData({ ...def }, "item");
-        if (legacy) {
-          delete data.system.triggers[0].step.doubleWhen;
-          data.system.text = "Crossbow. Frozen 1 (1).";
-        }
-        return (await who.createEmbeddedDocuments("Item", [data]))[0];
+        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
       };
       const everywhere = name => {
         let n = 0;
@@ -15085,7 +14982,7 @@ async function probes(page) {
       await wait(400);
 
       /* What the documents say, before anything is fired. */
-      const sample = await make("Frost-dipped Bolt", { legacy: true });
+      const sample = await make("Frost-dipped Bolt");
       const suits = sample.system.suits(bow);
       const row = (sample.system.triggers ?? [])
         .map(t => `${t.at}:${t.step.condition}/${t.step.duration}/${t.step.intensity}/${t.step.doubleWhen}`).join(" ");
@@ -15117,7 +15014,7 @@ async function probes(page) {
       await foe.delete();
       return [
         ["the bolt suits the crossbow", suits, true],
-        ["and a legacy bolt migrates to the new hit rule", row, "hit:frozen/1/1/frozen"],
+        ["and it carries its hit rule", row, "hit:frozen/1/1/frozen"],
         ["while the shot is the four numbers alone", shotKeys, "mod area areaKind ignores"],
         ["and a bodkin still carries its pierce", pierce, 2],
         ["the landed bolts apply Frozen 1 then 2 and renew at 2", intensities.join("/"), "1/2/2"],
@@ -21556,6 +21453,90 @@ async function probes(page) {
         for (const c of [...game.combats]) await c.delete();
         for (const d of made) await d.delete();
         for (const stack of LIVE.allStacks(who)) await stack.delete();
+        await who.delete();
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-28] The forty-third sweep: simpler rules.** A Doubt Twist is applied from the
+   * whisper; there is no Exhausted, so a play is refused only past the Stamina left to pay for it;
+   * and the Vagrant's Charm makes a breath buy one more.
+   */
+  await probe("a Doubt Twist gives a Doubt, and a play needs the Stamina to pay", async () => {
+    return page.evaluate(async () => {
+      const { twistCosts, costButtons, applyTwistCost } = await import("/systems/cardrpg/module/twist-costs.mjs");
+      const { staged, stageAction } = await import("/systems/cardrpg/module/challenges/runtime.mjs");
+      const { hero, copyActor, deckOf, allStacks, until } = LIVE;
+      for (const c of [...game.combats]) await c.delete();
+      if (staged()) await stageAction(staged(), "close");
+      const who = await copyActor(hero, "Probe Simpler");
+      const scene = canvas.scene;
+      let combat, tray, token;
+      try {
+        await until(() => !!deckOf(who, "skillDiscard"));
+        /* 1. The Doubt Twist's button deals the lead a Doubt. */
+        const doubts = () => allStacks(who).flatMap(st => st.cards.contents).filter(c => c.type === "doubt").length;
+        const before = doubts();
+        const costs = twistCosts("Doubt", { lead: who.id, who: [who.id] });
+        const html = '<div class="cardrpg"><p><strong>Doubt</strong></p>';
+        const msg = await ChatMessage.create({ whisper: ChatMessage.getWhisperRecipients("GM"),
+          content: html + costButtons(costs) + "</div>", flags: { cardrpg: { twist: { name: "Doubt", html, costs } } } });
+        await applyTwistCost(msg, 0);
+        const dealt = doubts() - before;
+        await msg.delete();
+
+        /* 2. In a fight with 1 Stamina, a primary and a secondary together are refused. */
+        const { sceneX, sceneY, size } = scene.dimensions;
+        [token] = await scene.createEmbeddedDocuments("Token", [(await who.getTokenDocument({
+          x: sceneX + size * 2, y: sceneY + size * 16, actorLink: true, level: scene.initialLevel.id }, { parent: scene })).toObject()]);
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ tokenId: token.id, sceneId: scene.id, actorId: who.id, initiative: 20 }]);
+        await combat.startCombat();
+        await until(() => who.getFlag("cardrpg", "dealtAt") === `${combat.round}:${combat.turn}`, { tries: 200 });
+        const hand = deckOf(who, "actionHand");
+        const plain = LIVE.content.WARRIOR_DECK.find(d => d.name === "Strike");
+        const deck = deckOf(who, "action");
+        const { move } = await import("/systems/cardrpg/module/decks.mjs");
+        const made = await deck.createEmbeddedDocuments("Card", [LIVE.actionCardData(plain), LIVE.actionCardData(plain)]);
+        await move(deck, hand, made.map(c => c.id));
+        await until(() => made.every(c => hand.cards.has(c.id)));
+        await who.update({ "system.stamina.value": 1 });
+        tray = game.cardrpg.openTray(who);
+        const actions = tray.constructor.DEFAULT_OPTIONS.actions;
+        const warned = [];
+        const warn = ui.notifications.warn;
+        ui.notifications.warn = (m, ...rest) => { warned.push(String(m)); return warn.call(ui.notifications, m, ...rest); };
+        try {
+          tray.staged = [{ cardId: made[0].id, half: "primary" }, { cardId: made[1].id, half: "secondary" }];
+          await actions.play.call(tray);
+        } finally { ui.notifications.warn = warn; }
+        const refused = [made.every(c => hand.cards.has(c.id)), who.system.stamina.value].join(",");
+        const said = warned.some(m => /Each card costs 1 Stamina, and Probe Simpler has 1\./.test(m));
+        const sheetFlag = !!document.querySelector(".cr-tray__flag")?.textContent?.includes("Exhausted");
+
+        /* 3. The Vagrant's Charm: a breath buys one more. */
+        await combat.delete(); combat = null;
+        const pack = await game.packs.get("cardrpg.items").getDocuments();
+        const charm = pack.find(i => i.name === "Vagrant's Charm").toObject();
+        delete charm._id;
+        const [worn] = await who.createEmbeddedDocuments("Item", [charm]);
+        await who.items.get(worn.id).update({ "system.equipped": true, "system.equippedTo": "neck" });
+        const { catchBreath } = await import("/systems/cardrpg/module/decks/play.mjs");
+        await who.update({ "system.stamina.value": 1 });
+        const breath = (await catchBreath(who))?.recovered;
+        return [
+          ["the Doubt Twist's Apply deals the lead one Doubt", dealt, 1],
+          ["two cards on 1 Stamina are refused, and nothing is paid", refused, "true,1"],
+          ["and the warning says what a card costs", said, true],
+          ["and no Exhausted flag is shown", sheetFlag, false],
+          ["the Vagrant's Charm makes a breath buy 3", breath, 3]
+        ];
+      } finally {
+        await tray?.close();
+        if (combat) await combat.delete();
+        if (token) await scene.deleteEmbeddedDocuments("Token", [token.id]).catch(() => {});
+        for (const stack of allStacks(who)) await stack.delete();
         await who.delete();
       }
     });

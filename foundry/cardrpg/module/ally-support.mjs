@@ -7,6 +7,7 @@ import { dyingState, stabilize } from "./dying.mjs";
 import { equipmentOptions, equipmentSlots } from "./equipment.mjs";
 import { alliedMoveAmount, carries, isUsable, resolveShake, withinReach } from "./resolve.mjs";
 import { commitEquipment } from "./triggers.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 const QUERY = "cardrpg.allySupport";
 const CLAIM = "CardRPGAllyLock0";
@@ -109,7 +110,7 @@ function validate(request, user) {
         || (combat && !(actor.system.stamina?.value > 0))) return null;
     return { actor, ally, combat };
   }
-  if (cannotAct(actor, { half: "secondary" }) || actor.system.exhausted || !(ally.system.health?.value > 0)) return null;
+  if (cannotAct(actor, { half: "secondary" }) || (combat && actor.system.outOfStamina) || !(ally.system.health?.value > 0)) return null;
   const steps = card?.system.secondary;
   const step = card?.type === "action" && steps?.length === 1 ? steps[0] : null;
   if (!isAllySupport(step)) return null;
@@ -175,10 +176,7 @@ async function useAllySupport(request, user) {
       const detail = received
         ? `receives <strong>${escape(received.name)}</strong> in their ${received.system.equipped ? "belt" : "pack"}.`
         : `may immediately <strong>Move ${move}</strong>.`;
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="cardrpg"><p><strong>${escape(ally.name)}</strong> ${detail}</p></div>`
-      });
+      await sayLine(actor, `<strong>${escape(ally.name)}</strong> ${detail}`);
     }
     await actor.setFlag("cardrpg", RECEIPT, request.id);
     return true;

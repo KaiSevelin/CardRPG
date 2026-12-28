@@ -12,10 +12,10 @@
  */
 import { stateHolds, stateWords } from "./resolve.mjs";
 import { handFree, resolveHandFreeStep } from "./steps.mjs";
+import { esc, say as sayLine } from "./chat-result.mjs";
 
 export const REPEATS_FLAG = "repeats";
 
-const esc = text => foundry.utils.escapeHTML(String(text ?? ""));
 
 /** The repeats booked on this figure for this fight. */
 export function repeatsOn(actor, combat = game.combat) {
@@ -36,11 +36,8 @@ export async function bookRepeat(actor, slate, step) {
   const again = step.verb === "heal"
     ? `${esc(actor.name)} heals ${step.param ?? 0} again`
     : "it happens again";
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${esc(slate.name)}</strong> keeps working: `
-      + `${again} at the start of each of their turns until the fight ends.</p></div>`
-  });
+  await sayLine(actor, `<strong>${esc(slate.name)}</strong> keeps working: `
+      + `${again} at the start of each of their turns until the fight ends.`);
   return true;
 }
 
@@ -49,11 +46,8 @@ export async function runRepeats(actor, combat = game.combat) {
   let ran = 0;
   for (const r of repeatsOn(actor, combat)) {
     if (r.whileState && stateHolds(actor, r.whileState) === false) {
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="cardrpg"><p><strong>${esc(r.name)}</strong> heals nobody this turn: `
-          + `it works only ${esc(stateWords(r.whileState).toLowerCase())}.</p></div>`
-      });
+      await sayLine(actor, `<strong>${esc(r.name)}</strong> heals nobody this turn: `
+          + `it works only ${esc(stateWords(r.whileState).toLowerCase())}.`);
       continue;
     }
     const step = r.step ?? { verb: "heal", param: r.heal ?? 0 };

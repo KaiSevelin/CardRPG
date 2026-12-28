@@ -34,6 +34,7 @@ import {
 import { contentEntry } from "./catalogue.mjs";
 import { artIn } from "./decks.mjs";
 import { CARDRPG } from "./config.mjs";
+import { esc } from "./chat-result.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { DialogV2 } = foundry.applications.api;
@@ -504,11 +505,6 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **Every node can be read; only an available one can be marked.**  [CHANGED 2026-11-13]
    *
-   * It used to answer a tap on anything else with a toast and nothing else -- *Not yet*, *Closed*
-   * -- which tells a player the one thing they could already see from the colour and withholds
-   * the thing they actually wanted: **what is it, and what would it take.** A graph you cannot
-   * read ahead on is a graph you cannot plan on, and planning is the whole point of drawing it.
-   *
    * So the panel is written for whatever was tapped, and `tentative` -- the node a level would
    * actually be spent on -- stays separate from `inspecting`. Accept is live only when the two
    * are the same node, which is also what keeps reading ahead from arming the button.
@@ -918,7 +914,6 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
     const state = stateOf(showing, owned, closed, null, this.actor);
     const opens = (SUCCESSORS.get(showing) ?? []).map(id => GRAPH.get(id)?.name ?? id);
     const closes = wouldClose(showing, owned);
-    const esc = foundry.utils.escapeHTML;
 
     const rows = [];
     /* **The state, said in words and first.** The colour says it on the map and the map is behind
@@ -1110,12 +1105,6 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
     if (await takeNode(this.actor, this.tentative)) {
       /*
        * **And the pane moves on to the next thing that can be chosen.**  [FIXED 2026-11-14]
-       *
-       * It used to clear the mark and re-render, which left the panel describing the node you
-       * had just taken -- now owned, with its Accept button greyed out, and the player reading a
-       * decision they had already made. A level-up is not a destination; the question after
-       * taking one is always *what now*, and the pane knew the answer and was showing the
-       * previous one.
        *
        * `inspecting` has to go with `tentative`: the panel reads whichever is set, and leaving
        * the accepted id in it would survive the render and put the same node back on screen.

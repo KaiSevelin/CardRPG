@@ -12,10 +12,8 @@
  * the GM's client, once: the message records what was applied.
  */
 import { deckOf } from "./decks.mjs";
+import { esc } from "./chat-result.mjs";
 
-/* Foundry's own escape where it is loaded; the same five characters where it is not (the suite). */
-const esc = s => globalThis.foundry?.utils?.escapeHTML?.(String(s ?? ""))
-  ?? String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const actorFor = id => globalThis.game?.actors?.get(id) ?? null;
 const nameOf = id => actorFor(id)?.name ?? "Somebody";
 /** What a Twist's two Health is, in both decks: a Hurt is lost, a Backlash ignores armour. */
@@ -33,6 +31,7 @@ export function twistCosts(name, { lead = "", subject = "", who = [], items = []
   const hits = id => actorFor(id)?.system?.health?.value !== undefined;
   switch (name) {
     case "Hurt": return lead ? [hurt(lead, "loses " + TWIST_HARM + " Health")] : [];
+    case "Doubt": return lead ? [doubt(lead)] : [];
     case "Gear": {
       const owner = actorFor(lead);
       return items.map(id => owner?.items?.get(id)).filter(item => item && !item.system.broken)
@@ -70,7 +69,7 @@ export function costButtons(costs = []) {
 async function perform(cost, source) {
   const actor = actorFor(cost.actor);
   if (!actor) return null;
-  /* Loaded when a button is pressed, so the Twist draw (checks.mjs) stays light. */
+  /* Loaded when a button is pressed, so the Twist draw (challenges/twists.mjs) stays light. */
   const { applyHarm } = await import("./harm.mjs");
   const { resolveTaint, resolveDoubt, setEdge } = await import("./resolve.mjs");
   switch (cost.kind) {

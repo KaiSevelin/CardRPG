@@ -115,7 +115,7 @@ Outside combat you can lead again immediately. In combat a voluntary check or he
 
 You start with 12 Focus. **Spend one Focus per card you commit.** Your approach hand refills to your approach hand size for free, even at zero Focus. Keep the cards you did not play. When the deck runs out, Foundry shuffles your discards back in.
 
-**Refresh** costs one token to exchange as many playable cards as you like. Refresh cannot exchange **Doubt**. A Doubt blocks a slot until the GM ends the scene. It then goes to your discard pile and can come back later. A short or long rest removes one Doubt for good. A complication can make you **Burn** an approach card: discard one of your choice, and that slot stays empty until the scene ends or you rest.
+**Refresh** costs one token to exchange as many playable cards as you like. Refresh cannot exchange **Doubt**. A Doubt blocks a slot until the GM ends the scene. It then goes to your discard pile and can come back later. A short or long rest removes one Doubt for good.
 
 At zero Focus or with no playable cards, let someone else lead. If nobody can, you can still attempt. Foundry draws Fate, but with no card on the table only a Critical succeeds and no token can help. A short or long rest restores Focus.
 
@@ -135,7 +135,7 @@ Use **Resume save** if you close your tray. Finish your save before using Refres
 
 Your action hand refills to your action hand size twice a round: at the start of the round and as your own turn begins. Every card in it stands upright again. Levelling can raise your action hand size. If you need a breather, use **Catch Breath** on your turn before you play anything. It takes your whole turn, and you regain **2 stamina**, never above your maximum.
 
-At **1 Stamina** you are **Exhausted**: you may play only one card a turn, its primary or its secondary, and you cannot react. At **0** you play no card and fire no reaction, and the one thing you may still do is Catch Breath.
+Each card costs one Stamina, and you cannot spend Stamina you do not have. At **0** you play no card and fire no reaction, and the one thing you may still do is Catch Breath.
 
 ### Make your first play
 
@@ -193,14 +193,14 @@ Choose a safe place outside a fight or challenge. Foundry refuses a rest while e
 
 | Rest | Cost | Recovery |
 |---|---|---|
-| **Short** | About an hour and one token | Heal one Health, restore Focus, remove one Doubt and get burned slots back. |
-| **Long** | A night, once a day | Heal five Health, restore Focus, remove one Doubt and one Wound, restore tokens and spent preparations, get burned slots back and clear Toxicity. Shuffle both decks with your hands and deal fresh hands. |
+| **Short** | About an hour and one token | Heal one Health, restore Focus and remove one Doubt. |
+| **Long** | A night, once a day | Heal five Health, restore Focus, remove one Doubt and one Wound, restore tokens and spent preparations and clear Toxicity. Shuffle both decks with your hands and deal fresh hands. |
 
 After a fight you recover Stamina. Your approach hand and remaining Focus carry on. If the road ahead looks dangerous, that last token can mean either a short rest now or a second chance later.
 
 ### Mend your gear
 
-Acid can leave armour **Corroded** and a hard blow can leave a weapon **Blunted**. A mishap in a challenge can break a tool, and a broken tool adds nothing until it is mended. Click **Repair** beside the damaged item on your sheet. You lead a Lore or Wits check, and a Repair Kit adds one. A success mends one point of damage or a broken tool, and a Critical mends two.
+Acid can leave armour **Corroded** and a hard blow can leave a weapon **Blunted**. A mishap in a challenge can break a tool, and a broken tool adds nothing until it is mended. Click **Repair** beside the damaged item on your sheet. You lead a Lore 4 or Wits 4 check, and a Repair Kit adds one. A success mends one point of damage or a broken tool, and a Critical mends two.
 
 ## 8. Magic and rituals
 

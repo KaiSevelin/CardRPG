@@ -25,8 +25,8 @@
 import { CARDRPG } from "./config.mjs";
 import { allied } from "./sides.mjs";
 import { squaresBetween } from "./board.mjs";
-import { postResult } from "./chat-result.mjs";
 import { sparedByOwnBlast, reachesAnyAlly, cannotTarget } from "./tactic-rules.mjs";
+import { esc, postResult, say as sayLine } from "./chat-result.mjs";
 import {
   resolveCondition, resolveHeal, resolveShake, lastShakeable, liftCondition, resolveGearEffect,
   areaTargets, healTargets, raiseOwnBlock, grantBlock, accuse, resolveConjure, resolveShape
@@ -42,7 +42,6 @@ export function handFree(step) {
   return HAND_FREE_VERBS.includes(verb) || (!verb && !!step?.condition);
 }
 
-const esc = text => foundry.utils.escapeHTML(String(text ?? ""));
 
 /**
  * **A condition laid beyond its reach, said in chat.**  **[BUILT 2026-12-27]** Range is not
@@ -92,12 +91,9 @@ export async function resolveHandFreeStep(actor, step, {
         ui.notifications.info("Nobody is standing close enough to cover.");
         return [];
       }
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="cardrpg"><p><strong>${actor.name}</strong> covers `
+      await sayLine(actor, `<strong>${actor.name}</strong> covers `
           + given.map(g => `${g.actor.name} (Block ${g.block})`).join(", ")
-          + ` until the start of ${actor.name}'s next turn.</p></div>`
-      });
+          + ` until the start of ${actor.name}'s next turn.`);
       return given.map(g => g.actor);
     }
 
@@ -269,8 +265,7 @@ export async function resolveHandFreeStep(actor, step, {
         if (!step.area) {
           const refused = affected.map(target => cannotTarget(actor, target, { verb: "cast" })).filter(Boolean);
           for (const why of refused) {
-            await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-              content: `<div class="cardrpg"><p>${esc(why)}</p></div>` });
+            await sayLine(actor, `${esc(why)}`);
           }
           affected = affected.filter(target => !cannotTarget(actor, target, { verb: "cast" }));
         }

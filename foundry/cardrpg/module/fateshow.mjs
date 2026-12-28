@@ -229,12 +229,6 @@ function faceOf(card, caption = "", doubled = false) {
   /*
    * **And who drew it, and what for.**  **[BUILT 2026-11-23]**
    *
-   * Reported from a table as *mark the fate cards with the action or circumstance that makes them
-   * be drawn*, and the reason it had to be asked for is the reason it matters: a `−2` in the
-   * middle of the screen is a card with no question attached. It could be your Strike, the saving
-   * throw your spell just forced, or the injury of the goblin you dropped -- three different pieces
-   * of news wearing the same face, and the only way to tell was to count the cards and guess.
-   *
    * The NAME first, because the drawer is the half a player cannot infer at all. A goblin's draw
    * looks exactly like your own, and when two cards are parked side by side under the fate pile
    * the name is the whole of what distinguishes them.

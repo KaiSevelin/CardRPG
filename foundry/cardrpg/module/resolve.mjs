@@ -16,7 +16,7 @@
 
 import { opposed, allied } from "./sides.mjs";
 import { CARDRPG } from "./config.mjs";
-import { postResult } from "./chat-result.mjs";
+import { postResult, esc, say as sayAs, drawnSays } from "./chat-result.mjs";
 import {
   isShaft, keepForQuiver, loadWeapons, spendShot, unloaded, usableEquipment, wornQuiver, reloads, inFight,
   equipmentSlots
@@ -490,9 +490,7 @@ export function stealable(target) {
  */
 export async function stealItem(actor, target, { choose = null } = {}) {
   const pool = stealable(target);
-  const say = content => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p>${content}</p></div>` });
-  const esc = foundry.utils.escapeHTML;
+  const say = content => sayAs(actor, content);
   if (!pool.length) {
     await say(`<strong>${esc(actor.name)}</strong> finds nothing on ${esc(target.name)} worth taking.`);
     return null;
@@ -907,10 +905,7 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
     if (!kept) {
       await slate.update(spendPreparation(slate, nights > 1 ? { "system.nightsLeft": nights } : {}));
     } else {
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="cardrpg"><p><em>${kept.name}</em>: ${slate.name} stays prepared.</p></div>`
-      });
+      await sayAs(actor, `<em>${kept.name}</em>: ${slate.name} stays prepared.`);
     }
     /*
      * **`cast` fires here, for the reason the note above gives about this being the door every
@@ -1140,13 +1135,6 @@ export function conditionSway(actor, { approach = "", save = false } = {}) {
     /*
      * **A condition that names where it helps does not help anywhere else, and an attack is
      * anywhere else.**  **[CHANGED 2026-11-28]**
-     *
-     * This used to read `|| !approach`, so a list narrowed a **check** and reached every attack in
-     * the game -- and the comment said why: *no approach is an attack, which no list has ever
-     * applied to.* That was true of the only list there was until Invisible stopped being an
-     * attack bonus. Invisible is `advantageOn: ["shadow"]`, which is a sentence about sneaking
-     * past a guard, and under the old reading it also meant *and you swing better while unseen*,
-     * which nothing has ever printed.
      *
      * No list still reaches everything, so Heckled's disadvantage is untouched: it is declared
      * with `drawsWithDisadvantage` and names no approaches, because a heckle does not say where
@@ -1442,9 +1430,6 @@ export async function forceMove(mover, target, squares = 1, { token = null, from
    * whichever token came back first, which could be anywhere on the board. It is the only thing
    * in this game where that ambiguity is fatal: damage lands on an actor and is the same wherever
    * it is standing, and a push is *about* where it is standing.
-   *
-   * Caught by a probe reading *the edge of the map* for a push into open ground -- it had moved a
-   * different goblin, three hundred squares away, into the edge.
    */
   /*
    * **And read off the DOCUMENT, never off the placeable.**  [FIXED 2026-11-16]
@@ -1548,10 +1533,7 @@ export async function resolveTradePlaces(actor, step, plan) {
   let { source, target, updates, reason } = checkTradePlaces(plan.source, plan.target, step);
   if (reason) return ui.notifications.warn(reason);
   const escape = foundry.utils.escapeHTML;
-  const say = content => ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p>${content}</p></div>`
-  });
+  const say = content => sayAs(actor, content);
   if (opposed(target, actor)) {
     const opening = harderSave(step, need => carries(target.actor, need));
     const {outcome}=await makeSave(target.actor,saveTargets(step,opening,{might:3,agility:4}),"Trade Places",
@@ -1675,8 +1657,7 @@ export async function liftCondition(actor, { target, key }) {
   if (!conditions.some(c => c.key === key)) return null;
   const bound = bindsOwnRemoval(actor, target, conditions.find(c => c.key === key));
   if (bound) {
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot lift it: <em>${bound}</em>.</p></div>` });
+    await sayAs(actor, `<strong>${target.name}</strong> cannot lift it: <em>${bound}</em>.`);
     return null;
   }
 
@@ -1699,11 +1680,8 @@ export async function liftCondition(actor, { target, key }) {
     }
   }
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${label} <strong>lifted</strong>`
-      + (pulled ? `, and ${pulled} temporary card out of the fate deck` : "") + `.</p></div>`
-  });
+  await sayAs(actor, `<strong>${target.name}</strong>: ${label} <strong>lifted</strong>`
+      + (pulled ? `, and ${pulled} temporary card out of the fate deck` : "") + `.`);
   return { key, pulled };
 }
 
@@ -1843,10 +1821,9 @@ export async function throwAway(actor, items = []) {
     && actor?.items?.get?.(item.id));
   if (!gone.length) return [];
   await actor.updateEmbeddedDocuments("Item", gone.map(item => ({ _id: item.id, "system.equipped": false })));
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p>${gone.map(i => i.name).join(" and ")} `
+  await sayAs(actor, `${gone.map(i => i.name).join(" and ")} `
       + `${gone.length > 1 ? "are" : "is"} thrown and out of ${actor.name}'s hand: a \u21c4 Ready takes `
-      + `${gone.length > 1 ? "each" : "it"} back up.</p></div>` });
+      + `${gone.length > 1 ? "each" : "it"} back up.`);
   return gone;
 }
 
@@ -1912,9 +1889,8 @@ export async function resolveTaint(actor,
    * priest's. Asked first, so every check below is the priest's. */
   const bearer = bound ? null : cupBearer(target, actor);
   if (bearer) {
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: bearer }),
-      content: `<div class="cardrpg"><p><strong>${bearer.name}</strong> takes the Taint meant for `
-        + `<strong>${target.name}</strong> (<em>${ruleName("cupPasses")}</em>).</p></div>` });
+    await sayAs(bearer, `<strong>${bearer.name}</strong> takes the Taint meant for `
+        + `<strong>${target.name}</strong> (<em>${ruleName("cupPasses")}</em>).`);
     target = bearer;
   }
   // Taint has an effect only when the card is drawn.
@@ -1948,13 +1924,10 @@ export async function resolveTaint(actor,
 
   const dealt = 0;
   if (!quiet) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong>: Tainting <strong>${n}</strong> `
+    await sayAs(actor, `<strong>${target.name}</strong>: Tainting <strong>${n}</strong> `
         + `&mdash; ${n} ${flavour} Taint into the ${fast ? "hand" : "discard"}`
         + (dealt ? `, resolving at once for <strong>${dealt}</strong> past armour` : "")
-        + `.</p></div>`
-    });
+        + `.`);
   }
   if (before !== null && before + n >= CARDRPG.defaults.afflictedAt &&
       !target.system.conditions.some(c=>c.key==="signsOfCorruption")) {
@@ -1984,11 +1957,8 @@ export async function bindTaintFor(actor, spell) {
   const paid = await resolveTaint(actor, { amount: owed, target: actor, flavour: "mind",
     source: spell.name, school: spell.source ?? "", quiet: true, bound: true });
   if (!paid) return 0;
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> learns <em>${spell.name}</em>, `
-      + `and pays for it: ${owed} bound Taint (mind), which no cure lifts.</p></div>`
-  });
+  await sayAs(actor, `<strong>${actor.name}</strong> learns <em>${spell.name}</em>, `
+      + `and pays for it: ${owed} bound Taint (mind), which no cure lifts.`);
   return owed;
 }
 
@@ -2032,11 +2002,8 @@ function dosesOf(target, kind, amount, dealer = null) {
 
 /** The line a refused intruder prints, because nothing happening needs saying out loud. */
 async function sayShrugged(actor, target, what, why = "") {
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${what} &mdash; `
-      + `<strong>shrugged off</strong>${why ? ` (<em>${why}</em>)` : ""}. No card is dealt.</p></div>`
-  });
+  await sayAs(actor, `<strong>${target.name}</strong>: ${what} &mdash; `
+      + `<strong>shrugged off</strong>${why ? ` (<em>${why}</em>)` : ""}. No card is dealt.`);
 }
 
 export async function resolveFear(actor, { amount = 1, target, fast = false, source = "" }) {
@@ -2073,13 +2040,10 @@ export async function resolveFear(actor, { amount = 1, target, fast = false, sou
     }
   }
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: Fear <strong>${n}</strong> `
+  await sayAs(actor, `<strong>${target.name}</strong>: Fear <strong>${n}</strong> `
       + `&mdash; ${n} into the ${fast ? "hand" : "discard"}`
       + (moved ? `, resolving at once` : "")
-      + `.</p></div>`
-  });
+      + `.`);
   return { amount: n, fast, moved };
 }
 
@@ -2137,11 +2101,8 @@ export async function resolveDoubt(actor, { amount = 1, target, fast = false, so
    * means something: it puts the card in the hand the player is holding NOW, which costs them this
    * scene instead of a later one.
    */
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: Doubt <strong>${n}</strong> `
-      + `&mdash; ${n} into the skill ${fast ? "hand" : "discard"}.</p></div>`
-  });
+  await sayAs(actor, `<strong>${target.name}</strong>: Doubt <strong>${n}</strong> `
+      + `&mdash; ${n} into the skill ${fast ? "hand" : "discard"}.`);
   return { amount: n, fast };
 }
 
@@ -2176,22 +2137,14 @@ async function dealIntruder(actor, kind, { amount = 1, target, fast = false, sou
   const name = made[0].name;
   await stack.createEmbeddedDocuments("Card", made);
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${name} `
-      + `<strong>${n}</strong> &mdash; ${n} into the ${fast ? "hand" : "discard"}.</p></div>`
-  });
+  await sayAs(actor, `<strong>${target.name}</strong>: ${name} `
+      + `<strong>${n}</strong> &mdash; ${n} into the ${fast ? "hand" : "discard"}.`);
   return { amount: n, fast, kind };
 }
 
 /** Rage N: strikes the nearest ally within reach when drawn (core-rules 8). */
 export async function resolveRage(actor, options) {
   return dealIntruder(actor, "rage", options);
-}
-
-/** Compulsion N: dead cards that also forbid Catch Breath while held (core-rules 8). */
-export async function resolveCompulsion(actor, options) {
-  return dealIntruder(actor, "compulsion", options);
 }
 
 /**
@@ -2253,12 +2206,9 @@ export async function resolveHex(actor, { amount = 1, target, source = "a hex" }
   const n = Math.max(1, amount);
   // The source is what makes it liftable: a dealt Miss has one and the deck's own Miss does not.
   const made = await addFate(target, { special: "miss", count: n, temporary: false, source });
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: Hex <strong>${n}</strong> `
+  await sayAs(actor, `<strong>${target.name}</strong>: Hex <strong>${n}</strong> `
       + `&mdash; ${made} permanent Miss ${made === 1 ? "card" : "cards"} shuffled into the fate `
-      + `deck. Only a cure or an Unbinding takes one out.</p></div>`
-  });
+      + `deck. Only a cure or an Unbinding takes one out.`);
   return { amount: made };
 }
 
@@ -2342,14 +2292,11 @@ export async function resolveCleansing(actor, { amount = null, how = "a Cleansin
     ? ` <strong>${bound}</strong> bound Taint stay${bound === 1 ? "s" : ""}: an obligation put `
       + "it there, and only what the obligation names takes it back."
     : "";
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> is cleansed by ${how}: `
+  await sayAs(actor, `<strong>${actor.name}</strong> is cleansed by ${how}: `
       + (take
         ? `<strong>${take}</strong> Taint out of the decks.`
         : "there was none a cleansing could reach.")
-      + `${left}</p></div>`
-  });
+      + `${left}`);
   return { taken: take, bound };
 }
 
@@ -2396,12 +2343,9 @@ export async function applyInjury(actor, which, { cause = "", healsIn = 0, targe
   const ritual = slate.system.liftedBy;
   const lasts = healsIn ? `Heals after ${healsIn} days of rest.` : "<strong>Permanent.</strong>";
   const lift = ritual ? `Lifted by a ${ritual}.` : "No ritual lifts it.";
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor: target }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: `
+  await sayAs(target, `<strong>${target.name}</strong>: `
       + `<strong>${def.name}</strong> &mdash; ${slate.system.text}</p>`
-      + `<p>${lasts} ${lift}</p></div>`
-  });
+      + `<p>${lasts} ${lift}`);
   return slate;
 }
 
@@ -2468,11 +2412,8 @@ export async function liftInjury(actor, injury) {
   await injury.delete();
   const cards = pulled ? ` ${pulled} ${kind} card${pulled === 1 ? "" : "s"} gone.` : "";
   const misses = unhexed ? ` ${unhexed} Miss gone from the fate deck.` : "";
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong>: `
-      + `<strong>${how}</strong> lifts <strong>${name}</strong>.${cards}${misses}</p></div>`
-  });
+  await sayAs(actor, `<strong>${actor.name}</strong>: `
+      + `<strong>${how}</strong> lifts <strong>${name}</strong>.${cards}${misses}`);
   return true;
 }
 
@@ -2498,10 +2439,7 @@ export async function resolveCorrode(actor, { amount = 1, target }) {
     i.type === "item" && i.system.equipped && i.system.equippedSlot === "body" && i.system.armor > 0
   );
   if (!armour) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> has no armour to eat.</p></div>`
-    });
+    await sayAs(actor, `<strong>${target.name}</strong> has no armour to eat.`);
     return null;
   }
 
@@ -2509,11 +2447,8 @@ export async function resolveCorrode(actor, { amount = 1, target }) {
   const eaten = Math.min(before, Math.max(1, amount));
   await armour.update({ "system.corroded": (armour.system.corroded ?? 0) + eaten });
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${armour.name} armour `
-      + `${before} &rarr; <strong>${before - eaten}</strong>, until it is repaired.</p></div>`
-  });
+  await sayAs(actor, `<strong>${target.name}</strong>: ${armour.name} armour `
+      + `${before} &rarr; <strong>${before - eaten}</strong>, until it is repaired.`);
   return { item: armour.name, before, now: before - eaten };
 }
 
@@ -2562,11 +2497,8 @@ export async function resolveBlunt(actor, { amount = 1, target, item = null }) {
     usableEquipment(i) && (i.system.valueFor?.("strike") ?? 0) > 0);
   const weapon = item ?? bestWeapon(weapons);
   if (!weapon) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> has nothing in hand `
-        + `left to blunt.</p></div>`
-    });
+    await sayAs(actor, `<strong>${target.name}</strong> has nothing in hand `
+        + `left to blunt.`);
     return null;
   }
 
@@ -2641,11 +2573,8 @@ export async function resolveRepair(actor, { item, amount = 1, which = "" } = {}
   /* [RULED 2026-12-28] A tool a Gear Twist broke is mended first: the whole of it is out of use. */
   if (item.system.broken && !which) {
     await item.update({ "system.broken": false });
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> mends <strong>${item.name}`
-        + `</strong>: it works again.</p></div>`
-    });
+    await sayAs(actor, `<strong>${actor.name}</strong> mends <strong>${item.name}`
+        + `</strong>: it works again.`);
     return { item: item.name, field: "broken", back: 1 };
   }
   const take = (field, printed, now) => {
@@ -2660,27 +2589,21 @@ export async function resolveRepair(actor, { item, amount = 1, which = "" } = {}
     : take("blunted", item.system.verbs?.strike?.value ?? 0, item.system.valueFor?.("strike") ?? 0);
   const fix = armour ?? edge;
   if (!fix) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${item.name}</strong> has nothing wrong with `
-        + `it.</p></div>`
-    });
+    await sayAs(actor, `<strong>${item.name}</strong> has nothing wrong with `
+        + `it.`);
     return null;
   }
 
   await item.update({ [`system.${fix.field}`]: (item.system[fix.field] ?? 0) - fix.back });
   const what = fix.field === "corroded" ? "armor" : "strike";
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> mends <strong>${item.name}`
+  await sayAs(actor, `<strong>${actor.name}</strong> mends <strong>${item.name}`
       + `</strong>: ${what} ${fix.from} &rarr; <strong>${fix.to}</strong>`
-      + `${fix.to >= fix.printed ? ", as it was printed" : ""}.</p></div>`
-  });
+      + `${fix.to >= fix.printed ? ", as it was printed" : ""}.`);
   return { item: item.name, ...fix };
 }
 
-/** Repair consumes an approach card. A paid success restores one point. */
-export async function resolveRepairCheck(actor,{item,dc=CARDRPG.difficulties.normal}={}) {
+/** Repair consumes an approach card at Lore 4 or Wits 4, as treatment does. A paid success restores one point. */
+export async function resolveRepairCheck(actor,{item}={}) {
   if (!actor || !item?.system?.needsRepair || item.parent?.id!==actor.id) return null;
   const gm=game.users.activeGM;
   if (!gm) return ui.notifications.warn("Connect a GM to start a repair.");
@@ -2689,7 +2612,7 @@ export async function resolveRepairCheck(actor,{item,dc=CARDRPG.difficulties.nor
   const {staged}=await import("./challenges/runtime.mjs");
   const objective="Repair "+item.name;
   return chooseCast({objective,allowed:0,consequence:"The damage remains.",
-    stages:[{goal:objective,deck:"fixed/"+JSON.stringify({lore:dc-1,wits:dc}),modifier:0}]},
+    stages:[{goal:objective,deck:'fixed/{"lore":4,"wits":4}',modifier:0}]},
     [actor.id],null,{pause:staged()?.id,repair:{owner:actor.id,item:item.id}});
 }
 
@@ -2727,8 +2650,7 @@ export async function resolveShake(actor, { amount = 1, target = actor, key, all
   /* [BUILT 2026-12-30] The Terms Are Binding: not by the bound figure's own hand. */
   const bound = bindsOwnRemoval(actor, target, found);
   if (bound) {
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot shake it: <em>${bound}</em>.</p></div>` });
+    await sayAs(actor, `<strong>${target.name}</strong> cannot shake it: <em>${bound}</em>.`);
     return null;
   }
   await noteHelp(actor, target, "help shaking a condition");
@@ -2743,11 +2665,8 @@ export async function resolveShake(actor, { amount = 1, target = actor, key, all
       : conditions.map(c => (c === found ? { ...c, duration: now } : c))
   });
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong>: ${label} `
-      + (gone ? "<strong>ends</strong>" : `${was} &rarr; <strong>${now}</strong>`) + `</p></div>`
-  });
+  await sayAs(actor, `<strong>${target.name}</strong>: ${label} `
+      + (gone ? "<strong>ends</strong>" : `${was} &rarr; <strong>${now}</strong>`) + ``);
   return { key, was, now, gone };
 }
 
@@ -2884,16 +2803,13 @@ export async function resolveShape(actor, { step }) {
    *     and a pile is where this game already puts one it is not using. */
   const moved = await quarantineCards(actor, filter);
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> becomes <em>${name}</em>`
+  await sayAs(actor, `<strong>${actor.name}</strong> becomes <em>${name}</em>`
       + `${step.duration ? ` for ${step.duration} round${step.duration === 1 ? "" : "s"}` : ""}.`
       + `${form.blurb ? ` ${form.blurb}` : ""}</p>`
       + `<p>Gained: ${added.length ? added.map(a => a.name).join(", ") : "nothing"}. `
       + `Quarantined: ${[...taken.map(i => i.name), ...moved].join(", ") || "nothing"}.</p>`
       + `<p>Your deck, Health and conditions are your own still. `
-      + `End it with <code>game.cardrpg.endTransformation(actor)</code>.</p></div>`
-  });
+      + `End it with <code>game.cardrpg.endTransformation(actor)</code>.`);
   return true;
 }
 
@@ -2970,13 +2886,10 @@ export async function endTransformation(actor) {
   }
 
   await actor.unsetFlag("cardrpg", FORM_FLAG);
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> is themselves again`
+  await sayAs(actor, `<strong>${actor.name}</strong> is themselves again`
       + ` (<em>${worn.name}</em> ends).</p>`
       + `<p>Returned: ${[...(worn.slates ?? []).map(s => s.name), ...returned].join(", ")
-        || "nothing"}.</p></div>`
-  });
+        || "nothing"}.`);
   return true;
 }
 
@@ -3020,11 +2933,8 @@ async function pullShooterTo(actor, target) {
   const token = actor?.getActiveTokens?.()[0];
   const to = target?.getActiveTokens?.()[0];
   if (!token || !to) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> is pulled to a square `
-        + `adjacent to the target. <em>No tokens placed -- the GM moves it.</em></p></div>`
-    });
+    await sayAs(actor, `<strong>${actor.name}</strong> is pulled to a square `
+        + `adjacent to the target. <em>No tokens placed -- the GM moves it.</em>`);
     return;
   }
 
@@ -3166,7 +3076,7 @@ export function quickHandReady(actor) {
 
 function canReact(actor) {
   /* [BUILT 2026-12-31] A figure caught by a surprise answers nothing until the surprise round ends. */
-  return !!actor?.system && !actor.system.noReactions && !actor.system.exhausted && !caughtNow(actor);
+  return !!actor?.system && !actor.system.noReactions && !actor.system.outOfStamina && !caughtNow(actor);
 }
 
 function readyReactionSpell(slate) {
@@ -3559,12 +3469,6 @@ export function seriousHit({ incoming = 0, health = 0, floor = 0 } = {}) {
 /**
  * **Every reaction that answers the hit fires, and they stack.**  **[RULED 2026-12-11]**
  *
- * It used to be one reaction per trigger -- the best -- and Parry and Brace never stacked. Now a
- * serious hit is answered by **every** upright card whose printed reaction can reduce it, and the
- * reductions add: a Parry for the sword's Defend and a Block for the shield's, from two cards, take
- * both off. The control that matters is unchanged and is still not a setting: **turn a card
- * sideways and it is never offered.**
- *
  * The gate stays the handbook's: a defensive reaction answers a **serious** hit, one that would
  * Wound or drop you, and a scratch spends nothing. A **Use** is not a reduction -- it is drunk after
  * the blow -- so it keeps its own test, and one fires at most, since one belt item is drunk once.
@@ -3688,9 +3592,8 @@ export async function followAlly(mover, from, to) {
     const card = await payTacticReaction(who);
     if (!card) continue;
     await doc.update({ x: square.x, y: square.y }, { cardrpgPlaced: true });
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: who }),
-      content: `<div class="cardrpg"><p><strong>${who.name}</strong> follows ${mover.name}, spending `
-        + `<em>${cardName(card)}</em> (<em>${ruleName("neverLeave")}</em>).</p></div>` });
+    await sayAs(who, `<strong>${who.name}</strong> follows ${mover.name}, spending `
+        + `<em>${cardName(card)}</em> (<em>${ruleName("neverLeave")}</em>).`);
     followed.push(who);
   }
   return followed;
@@ -3849,11 +3752,8 @@ export async function redirectHit(attacker, target, incoming) {
 
     const step = option.slate.system.effect;
     const amount = step?.param ?? 0;
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: who }),
-      content: `<div class="cardrpg"><p><strong>${who.name}</strong> answers for ${target.name} `
-        + `with <em>${option.slate.name}</em>${paidWith(option)}.</p></div>`
-    });
+    await sayAs(who, `<strong>${who.name}</strong> answers for ${target.name} `
+        + `with <em>${option.slate.name}</em>${paidWith(option)}.`);
 
     let did = null;
     if (step?.verb === "heal") {
@@ -3923,12 +3823,9 @@ export async function sidestep(actor, enemy, option) {
   if (!paid.length) return null;
   await token.document.update({ x: to.x, y: to.y }, { cardrpgPlaced: true });
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sidesteps `
+  await sayAs(actor, `<strong>${actor.name}</strong> sidesteps `
       + `${enemy.name}${span > 1 ? ` ${span} squares` : ""}, spending `
-      + `${paid.map(c => `<em>${c.creature ? "a reaction" : cardName(c.card)}</em>`).join(" and ")}. The reach is broken.</p></div>`
-  });
+      + `${paid.map(c => `<em>${c.creature ? "a reaction" : cardName(c.card)}</em>`).join(" and ")}. The reach is broken.`);
   return { card: paid[0].creature ? "a reaction" : cardName(paid[0].card),
     cards: paid.map(c => c.creature ? "a reaction" : cardName(c.card)), to };
 }
@@ -3971,9 +3868,7 @@ export async function counter(actor, enemy, option, { halved = "" } = {}) {
   if (!result) return null;
   const { armor, block, dealt, dropped, card } = result;
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sets against `
+  await sayAs(actor, `<strong>${actor.name}</strong> sets against `
       + `${enemy.name} with ${option.item.name}, spending <em>${card}</em>: `
       + `${option.hits}`
       + (armor ? ` &minus; ${armor} armour` : "")
@@ -3981,16 +3876,12 @@ export async function counter(actor, enemy, option, { halved = "" } = {}) {
       + (halved ? `, halved (<em>${halved}</em>)` : "")
       + ` = <strong>${dealt}</strong> damage`
       + (dropped ? ` &mdash; <strong>down</strong>` : "")
-      + `.</p></div>`
-  });
+      + `.`);
   return { card, dealt };
 }
 
 /**
  * **An arrival is answered by every card that can answer it.**  **[RULED 2026-12-11]**
- *
- * It used to be one reaction, chosen in an order. Now every upright card whose reaction answers
- * an arrival fires -- but *answers* is read honestly, because three answers undo each other:
  *
  *  1. **Every Counter strikes**, because the enemy is next to you the moment it arrives, and two
  *     set spears are two blows. If they drop it, nothing else is needed and nothing else is spent.
@@ -4128,12 +4019,9 @@ export async function answerCast(caster, spellName) {
 
     const choice = await spendReaction(who, options[0]);
     if (!choice) continue;
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: who }),
-      content: `<div class="cardrpg"><p><strong>${who.name}</strong> unmakes `
+    await sayAs(who, `<strong>${who.name}</strong> unmakes `
         + `<em>${spellName}</em> with <em>${choice.slate?.name ?? "a ward"}</em>`
-        + `${paidWith(choice)}. It does not resolve.</p></div>`
-    });
+        + `${paidWith(choice)}. It does not resolve.`);
     return { actor: who, ward: choice.slate?.name ?? "a ward" };
   }
   return null;
@@ -4153,11 +4041,8 @@ export async function heckle(actor, enemy, option) {
   await enemy.update({
     "system.conditions": [...existing, { key: "heckled", duration: 1, creatorId: actor.id }]
   });
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> heckles `
-      + `<strong>${enemy.name}</strong>: it draws fate with disadvantage.</p></div>`
-  });
+  await sayAs(actor, `<strong>${actor.name}</strong> heckles `
+      + `<strong>${enemy.name}</strong>: it draws fate with disadvantage.`);
   return { key: "heckle", card: option.card };
 }
 
@@ -4312,7 +4197,6 @@ async function readOneDeck(actor, { stack, whose }, n) {
     ui.notifications?.info(`${whose}'s fate deck has nothing left to read.`);
     return null;
   }
-  const esc = foundry.utils.escapeHTML;
   const names = seen.map(card => esc(cardName(card)));
 
   let order = seen.map(c => c.id);
@@ -4361,11 +4245,8 @@ async function readOneDeck(actor, { stack, whose }, n) {
       + `<strong>${seen.length}</strong> off <strong>${esc(whose)}</strong>'s fate deck: `
       + `${inOrder.join(", ")}</p></div>`
   });
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> reads `
-      + `<strong>${seen.length}</strong> off <strong>${esc(whose)}</strong>'s fate deck.</p></div>`
-  });
+  await sayAs(actor, `<strong>${actor.name}</strong> reads `
+      + `<strong>${seen.length}</strong> off <strong>${esc(whose)}</strong>'s fate deck.`);
   return { whose, names, order };
 }
 
@@ -4563,11 +4444,8 @@ async function offerAlliedMove(actor, targets, distance) {
 
   const { ally, played } = selected;
   const escape = foundry.utils.escapeHTML;
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${escape(ally.name)}</strong> may immediately `
-      + `<strong>Move ${played}</strong> under ${escape(actor.name)}’s covering shot.</p></div>`
-  });
+  await sayAs(actor, `<strong>${escape(ally.name)}</strong> may immediately `
+      + `<strong>Move ${played}</strong> under ${escape(actor.name)}’s covering shot.`);
 }
 
 
@@ -4803,12 +4681,9 @@ export async function bookDelayed(actor, { step = {}, targets = [], source = nul
   };
   const queue = [...(actor.getFlag?.("cardrpg", DUE) ?? []), booked];
   await actor.setFlag("cardrpg", DUE, queue);
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong>: `
+  await sayAs(actor, `<strong>${actor.name}</strong>: `
       + `${booked.name ? `<em>${booked.name}</em> is ` : ""}booked for the start of `
-      + `${turns === 1 ? "their next turn" : `their turn in ${turns}`}.</p></div>`
-  });
+      + `${turns === 1 ? "their next turn" : `their turn in ${turns}`}.`);
   return true;
 }
 
@@ -4850,14 +4725,11 @@ export async function resolveDue(actor) {
     const reached = await resolveHandFreeStep(actor, { ...bookedStep(booked), delay: null },
       { targets: bookedFigures(booked.who ?? []), source: { name: booked.name } });
     const did = reached?.map(t => t.name).join(", ") ?? "";
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p>${booked.name ? `<em>${booked.name}</em>` : "A step"} comes `
+    await sayAs(actor, `${booked.name ? `<em>${booked.name}</em>` : "A step"} comes `
         + `due for <strong>${actor.name}</strong>`
         + `${booked.verb ? `: ${booked.verb}${booked.param ? ` ${booked.param}` : ""}` : ""}`
         + `${did ? ` on ${did}` : ""}`
-        + `${booked.text ? ` &mdash; ${booked.text}` : ""}.</p></div>`
-    });
+        + `${booked.text ? ` &mdash; ${booked.text}` : ""}.`);
   }
   await actor.setFlag("cardrpg", DUE, keep);
   return fired;
@@ -5616,9 +5488,8 @@ export async function resolveAttack(actor, {
     }
     const reduced = halve(spent.filter(r => r.key !== "use").reduce((sum, r) => sum + (r.reduce ?? 0), 0));
     if (halving.length && (spent.some(r => r.key !== "use") || guard?.actor)) {
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="cardrpg"><p>Every reaction that answers it reduces half as much: `
-          + `<em>${halving.join("; ")}</em>.</p></div>` });
+      await sayAs(actor, `Every reaction that answers it reduces half as much: `
+          + `<em>${halving.join("; ")}</em>.`);
     }
 
     const damage = Math.max(0, incoming - (guard?.actor ? halve(guard.reduce ?? 0) : reduced));
@@ -5649,11 +5520,8 @@ export async function resolveAttack(actor, {
      * Said rather than moved, the way a covering shot's step is: the player moves the token. */
     if (!missed && dropped && verb === "strike" && hasRule(actor, "secondThought") && opposed(taker, actor)
         && (actor.system.health?.value ?? 0) > 0) {
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="cardrpg"><p><strong>${actor.name}</strong> drops ${taker.name} and may `
-          + `<strong>Move 1</strong> at once (<em>${ruleName("secondThought")}</em>).</p></div>`
-      });
+      await sayAs(actor, `<strong>${actor.name}</strong> drops ${taker.name} and may `
+          + `<strong>Move 1</strong> at once (<em>${ruleName("secondThought")}</em>).`);
     }
 
     /*
@@ -5721,11 +5589,8 @@ export async function resolveAttack(actor, {
      */
     if (taker.system.missOpens && (missed || dealt === 0) && actor && opposed(actor, taker)
         && (actor.system.health?.value ?? 0) > 0) {
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor: taker }),
-        content: `<div class="cardrpg"><p><strong>${taker.name}</strong> was never where `
-          + `${actor.name} looked: <em>Never Where You Looked</em>.</p></div>`
-      });
+      await sayAs(taker, `<strong>${taker.name}</strong> was never where `
+          + `${actor.name} looked: <em>Never Where You Looked</em>.`);
       await resolveCondition(taker, { step: { condition: "offBalance", duration: 1 }, target: actor, creatorId: taker.id });
     }
     for (const reaction of spent) {
@@ -5771,10 +5636,6 @@ export async function resolveAttack(actor, {
    * locals of this function, `attackCard` read them as free names, and a `ReferenceError` in an
    * un-awaited chat post is the quietest failure there is -- the damage had already been applied,
    * so the fight looked right and the message simply never arrived.
-   *
-   * Found by running an attack rather than by reading one. Nothing in fifteen thousand lines of
-   * source checking could see it: the names are spelled correctly, they exist forty lines above,
-   * and the function reads perfectly.
    */
   await attackCard(actor, {
     verb, item, base, joined, mod, bonuses, fate, mode, reasons, rows, nocked, crit, landed
@@ -6092,14 +5953,11 @@ export async function resolveDefend(actor, { item, half = "primary", spent = nul
   // [RULED 2026-12-27] Blocks add, each for as long as it was played to last (addBlock).
   const { block, once, lasting } = await addBlock(actor, value, { lasting: half === "primary", action: true });
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> defends with `
+  await sayAs(actor, `<strong>${actor.name}</strong> defends with `
       + `${item.system.tableName}`
       + (joined ? ` and ${joined.item.system.tableName ?? joined.item.name} (${joined.ext.slate.name})` : "")
       + `: +${value}, Block <strong>${block}</strong>`
-      + blockLasts(block, once) + `</p></div>`
-  });
+      + blockLasts(block, once) + ``);
   return { block, persists: lasting, once };
 }
 
@@ -6214,11 +6072,8 @@ function blockLasts(block, once) {
 export async function raiseOwnBlock(actor, amount = 0) {
   if (!actor || amount <= 0) return null;
   const { block, once, lasting } = await addBlock(actor, amount, { action: true });
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> raises Block by ${amount}: `
-      + `<strong>${block}</strong>${blockLasts(block, once)}</p></div>`
-  });
+  await sayAs(actor, `<strong>${actor.name}</strong> raises Block by ${amount}: `
+      + `<strong>${block}</strong>${blockLasts(block, once)}`);
   return { block, persists: lasting, once };
 }
 
@@ -6258,12 +6113,9 @@ export async function resolveHeal(actor, { amount, target = actor, source = "", 
   await noteHelp(actor, target, "a Heal");
   await target.update({ "system.health.value": target.system.health.value + healed });
 
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> heals `
+  await sayAs(actor, `<strong>${actor.name}</strong> heals `
       + `${target === actor ? "themselves" : target.name}${source ? ` with ${source}` : ""}: `
-      + `${amount} &rarr; <strong>${healed}</strong></p></div>`
-  });
+      + `${amount} &rarr; <strong>${healed}</strong>`);
   return { healed, fate };
 }
 
@@ -6306,13 +6158,10 @@ export async function resolveUse(actor, { item, target = actor, flat = false, st
   } else if (breath) {
     result = await catchBreath(target);
   } else if (await drinkDraught(target, item.name) || !line.value) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> uses `
+    await sayAs(actor, `<strong>${actor.name}</strong> uses `
         + `${item.system.tableName}`
         + (line.text ? `: ${line.text}` : "")
-        + (BY_HAND.includes(item.name) ? ". The GM applies it." : "") + `</p></div>`
-    });
+        + (BY_HAND.includes(item.name) ? ". The GM applies it." : "") + ``);
   } else if (line.value) {
     result = await resolveHeal(actor, { amount: line.value, target, source: item.name, flat });
     if (!result) return null;
@@ -6503,13 +6352,10 @@ export async function answerCheck(actor) {
 
     const choice = await spendReaction(who, options[0]);
     if (!choice) continue;
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: who }),
-      content: `<div class="cardrpg"><p><strong>${who.name}</strong> holds `
+    await sayAs(who, `<strong>${who.name}</strong> holds `
         + `${who.id === actor.id ? "their own" : `${actor.name}'s`} failure to the bargain with `
         + `<em>${choice.slate?.name ?? "a pact"}</em>${paidWith(choice)}: it becomes a `
-        + `<strong>Partial</strong>.</p></div>`
-    });
+        + `<strong>Partial</strong>.`);
     return { actor: who, pact: choice.slate?.name ?? "a pact" };
   }
   return null;
@@ -6558,9 +6404,6 @@ export async function drawTrapEffect() {
 
 /**
  * **Walking into a trap.**  **[CHANGED 2026-12-01]**
- *
- * It used to take the zone's damage off and delete the region, with no draw and nothing to resist.
- * Two rules were missing from that, and both of them were written on the cards:
  *
  * - **A trap is resisted**, a save of Agility 3 or Shadow 4 unless it prints its own. A Partial
  *   halves the damage -- the same band and the same constants as every other save, because a
@@ -6753,9 +6596,7 @@ export async function springTraps(actor, point) {
     const stays = ground.once === false
       ? "The square is still a trap."
       : "The square is clear now.";
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> walks into `
+    await sayAs(actor, `<strong>${actor.name}</strong> walks into `
         + `${ground.by ? `<strong>${ground.by}</strong>'s trap` : "a trap"}`
         + `${toll > 0 ? "" : ", and it springs"}`
         + `${inBurst.size > 1 ? `, and it catches <strong>${inBurst.size}</strong>` : ""}.</p>`
@@ -6774,8 +6615,7 @@ export async function springTraps(actor, point) {
             + `<strong>${game.i18n.localize(CARDRPG.conditions[ground.condition]?.label
               ?? ground.condition)}</strong>, which no save avoids.</p>`
           : "")
-        + `<p class="cr-note">${stays}</p></div>`
-    });
+        + `<p class="cr-note">${stays}`);
     if (ground.once !== false) await clearZone(scene, region.id);
     /* The card itself stays in the trap discard, face up, which is where the table can find it. */
     void face;
@@ -6823,22 +6663,16 @@ export async function resolveCondition(actor, {
     const by = item?.name
       ?? (k.startsWith("condition:") ? game.i18n.localize(CARDRPG.conditions[k.slice(10)]?.label ?? k.slice(10))
         : /^(draught|tactic):/.test(k) ? k.replace(/^\w+:/, "") : "an item");
-    if (announce) await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot be `
+    if (announce) await sayAs(target, `<strong>${target.name}</strong> cannot be `
         + `${game.i18n.localize(CARDRPG.conditions[key]?.label ?? key)}: `
-        + `<em>${by}</em> keeps it off.</p></div>`
-    });
+        + `<em>${by}</em> keeps it off.`);
     return null;
   }
   /* [BUILT 2026-12-30] Alone and Unafraid, Past Caring: kept off while they hold. */
   const shrugged = keepsOff(target, key);
   if (shrugged) {
-    if (announce) await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> cannot be `
-        + `${game.i18n.localize(CARDRPG.conditions[key]?.label ?? key)}: <em>${shrugged}</em>.</p></div>`
-    });
+    if (announce) await sayAs(target, `<strong>${target.name}</strong> cannot be `
+        + `${game.i18n.localize(CARDRPG.conditions[key]?.label ?? key)}: <em>${shrugged}</em>.`);
     return null;
   }
   /*
@@ -6850,11 +6684,8 @@ export async function resolveCondition(actor, {
     ? target.items?.find?.(i => i.type === "feature" && i.name === "Steady" && !i.system.drained) : null;
   if (steady) {
     await steady.update({ "system.drained": true });
-    if (announce) await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> is not Dazed: `
-        + `<em>Steady</em> holds, once this fight.</p></div>`
-    });
+    if (announce) await sayAs(target, `<strong>${target.name}</strong> is not Dazed: `
+        + `<em>Steady</em> holds, once this fight.`);
     return null;
   }
 
@@ -6899,11 +6730,8 @@ export async function resolveCondition(actor, {
     const helped = crowded || sway.helps.length > 0, hurt = sway.hurts.length > 0;
     const leaning = helped === hurt ? 0 : helped ? 1 : -1;
     const tacticLines = [...sway.helps, ...sway.hurts, ...sway.notes];
-    if (tacticLines.length && announce) await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong>'s save against `
-        + `${label(key)}: <em>${tacticLines.join("; ")}</em>.</p></div>`
-    });
+    if (tacticLines.length && announce) await sayAs(actor, `<strong>${target.name}</strong>'s save against `
+        + `${label(key)}: <em>${tacticLines.join("; ")}</em>.`);
     const {score,dc,approach:chosen,carried,draw,used,swing,result,outcome}=await makeSave(target,
       saveTargets(step,when),label(key),{
         advantage:leaning, failure:label(key),
@@ -7048,10 +6876,7 @@ export async function resolveCondition(actor, {
     }
   }
 
-  if (announce) await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${target.name}</strong> ${line}</p></div>`
-  });
+  if (announce) await sayAs(actor, `<strong>${target.name}</strong> ${line}`);
   return landed;
 }
 
@@ -7090,11 +6915,7 @@ export async function resolveCondition(actor, {
  * drawn card resolves and no longer needs to know what this one does.
  */
 export async function applyRage(actor, card) {
-  const say = text => ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> draws <em>${card.name}</em>: `
-      + `${text}</p></div>`
-  });
+  const say = text => drawnSays(actor, card, text);
 
   const token = actor?.getActiveTokens?.()[0];
   if (!token || !canvas?.ready) {
@@ -7126,13 +6947,6 @@ export async function applyRage(actor, card) {
 
 /**
  * **What a Rage swings: the card's own number, and nothing of yours.**  [RULED 2026-12-13]
- *
- * It used to be the first item on the sheet with a Strike line, equipped or not -- so a character
- * holding a longsword could rage with the dagger in their pack, decided by the order the items were
- * created in. The ruling went further than *the weapon in your hands*: the swing is **Strike N**,
- * N a rules number (`rageStrike`, 4), and no weapon, feature, item or condition adds to it. The
- * weapon is a rule for the same reason the target is -- nobody chose to swing -- and a fixed number
- * means one Rage card costs the same whoever a Goad gives it to, which is what lets it be priced.
  *
  * A profile like `BARE_HANDS`, built when it is drawn rather than at import, because the number is
  * the world's and is only settled at init. Melee and nothing else: `plain` already keeps every

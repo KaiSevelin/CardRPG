@@ -78,13 +78,12 @@ export function twistCardData(def, back = "twist") {
   return own({
     name: def.name,
     type: "twist",
-    img: backOf(back) || undefined,
+    img: (back === "ritual" ? backOf("ritual") : backOf("twist")) || undefined,
     system: {
       cost: def.cost ?? "",
       ...(def.ward ? { ward: def.ward } : {}),
       pressure: def.pressure ?? 0,
-      gives: !!def.gives,
-      burn: def.burn ?? 0
+      gives: !!def.gives
     }
   });
 }

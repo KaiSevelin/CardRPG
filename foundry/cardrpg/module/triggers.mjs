@@ -68,6 +68,7 @@ import {
 } from "./catalogue.mjs";
 import { allStacks, deckOf } from "./decks/stacks.mjs";
 import { handFree, resolveHandFreeStep } from "./steps.mjs";
+import { esc } from "./chat-result.mjs";
 import { liftCondition, resolveCondition, resolveGearEffect, facingOf
 } from "./resolve.mjs";
 
@@ -100,8 +101,6 @@ function loanEntry(entry) {
 export function lendableDef(entry) {
   return loanEntry(entry)?.definition ?? null;
 }
-
-export const LEND_KINDS = Object.keys(KINDS);
 
 /**
  * **Everything this slate has lent, wherever it ended up.**
@@ -195,7 +194,6 @@ export function heldApproachNames(actor) {
 export const choosers = {
   async approach(actor, slate, names) {
     if (!names.length) return null;
-    const esc = foundry.utils.escapeHTML;
     const options = names.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
     const item = slate.name;
     return foundry.applications.api.DialogV2.prompt({

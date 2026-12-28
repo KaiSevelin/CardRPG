@@ -280,7 +280,7 @@ and compared in the validator.
 Every character starts with the same **13** approach cards. The occupation adds two and the first
 Way one, as levelling: both are nodes on the advancement graph, taken at creation. Both halves of
 every card are in [reference/skills.md](reference/skills.md), and the rules for playing them are in
-[approach-cards-v0.1.md](approach-cards-v0.1.md). The generic fifteen-card skill deck this section
+[approach-cards-v0.1.md](archive/approach-cards-v0.1.md). The generic fifteen-card skill deck this section
 used to list, its value-3 Way card and its passive senses are retired.
 
 ---

@@ -4,15 +4,17 @@ import { requireRule as check } from "./rules.mjs";
 import { arrival, calls, dues, reserveMaterials, splitList, wards, WHOLE_WARD_SUPPLY } from "./recipe-rules.mjs";
 import { fitsVessel } from "./bonds.mjs";
 import { manifest, depart, release as endControl } from "./control.mjs";
-import { ritualMishap } from "../checks.mjs";
+import { ritualMishap } from "./twists.mjs";
 import { pickSquare } from "../board.mjs";
 import { liftInjury, liftCondition, resolveCleansing, resolveRepair } from "../resolve.mjs";
 import { removeWound } from "../decks/play.mjs";
 import { CARDRPG } from "../config.mjs";
+import { restReady, takeUntilLongRest } from "../once.mjs";
+import { say as sayLine } from "../chat-result.mjs";
 const ns="cardrpg";
 const flag=(a,k)=>a?.getFlag(ns,k);
 const actor=id=>game.actors.get(id);
-const say=message=>ChatMessage.create({content:"<p>"+esc(message)+"</p>"});
+const say=message=>sayLine(null,esc(message));
 const stock=who=>who.flatMap(id=>actor(id)?.items.filter(i=>i.type==="item") ?? []);
 const list=docs=>docs.map(d=>option(d.uuid,d.name)).join("");
 const targetOf = id=>game.scenes.active?.tokens.get(id);
@@ -66,7 +68,7 @@ export async function planWorking(def,who,book=null) {
   context.guests=input.getAll("guest");
   const reader=actor(context.reader), patient=actor(context.subject);
   /* [RULED 2026-12-25] Each Household Physic remedy reaches a patient once between long rests. */
-  if (REMEDIES.includes(name)) check(!(flag(patient,"remedied") ?? []).includes(name),
+  if (REMEDIES.includes(name)) check(restReady(patient,"remedy:"+name),
     (patient?.name ?? "The patient")+" has had "+name+" since their last long rest.");
   const selection=copy ? context.original : context.protect;
   const carriedText=carried.find((entry,i)=>selection==="page-"+i);
@@ -242,7 +244,7 @@ export async function settleWorking(scene,run) {
     const spell=reader.items.find(i=>i.type==="spell" && i.name===w.recipe.effect);
     if (spell) await spell.update({"system.drained":true,"system.drainedFor":null,"system.nightsLeft":w.recipe.recharge});
   }
-  if (patient && REMEDIES.includes(name)) await patient.setFlag(ns,"remedied",[...(flag(patient,"remedied") ?? []),name]);
+  if (patient && REMEDIES.includes(name)) await takeUntilLongRest(patient,"remedy:"+name);
   if (protect(name)) {
     const live=flag(scene,"protections") ?? [];
     const whole=(w.spentItems ?? []).includes(WHOLE_WARD_SUPPLY);

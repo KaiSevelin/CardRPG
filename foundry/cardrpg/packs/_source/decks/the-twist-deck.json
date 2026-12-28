@@ -25,8 +25,7 @@
       "system": {
         "cost": "Attention. The opposition now knows something is wrong.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -44,8 +43,7 @@
       "system": {
         "cost": "Attention. The opposition now knows something is wrong.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -63,8 +61,7 @@
       "system": {
         "cost": "Attention. The opposition now knows something is wrong.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -82,8 +79,7 @@
       "system": {
         "cost": "Attention. The opposition now knows something is wrong.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -101,8 +97,7 @@
       "system": {
         "cost": "The clock. One fewer failure is allowed in this challenge.",
         "pressure": 1,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -120,8 +115,7 @@
       "system": {
         "cost": "The clock. One fewer failure is allowed in this challenge.",
         "pressure": 1,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -139,8 +133,7 @@
       "system": {
         "cost": "The clock. One fewer failure is allowed in this challenge.",
         "pressure": 1,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -158,8 +151,7 @@
       "system": {
         "cost": "The clock. One fewer failure is allowed in this challenge.",
         "pressure": 1,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -177,8 +169,7 @@
       "system": {
         "cost": "An item. It breaks or is lost: no bonus from it until repaired or replaced.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -196,8 +187,7 @@
       "system": {
         "cost": "An item. It breaks or is lost: no bonus from it until repaired or replaced.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -215,8 +205,7 @@
       "system": {
         "cost": "An item. It breaks or is lost: no bonus from it until repaired or replaced.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -234,103 +223,97 @@
       "system": {
         "cost": "An item. It breaks or is lost: no bonus from it until repaired or replaced.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
-      "_id": "H043umdxQGVsNSBu",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.H043umdxQGVsNSBu",
+      "_id": "bJArB9WPCsNCLVtD",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.bJArB9WPCsNCLVtD",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1300,
-      "name": "Burn",
+      "name": "Doubt",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
+        "cost": "Nerve. The lead takes a Doubt.",
         "pressure": 0,
-        "gives": false,
-        "burn": 1
+        "gives": false
       }
     },
     {
-      "_id": "FVmI1CM4N7jxo0C9",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.FVmI1CM4N7jxo0C9",
+      "_id": "R6rqm7ZsPblmDOAq",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.R6rqm7ZsPblmDOAq",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1400,
-      "name": "Burn",
+      "name": "Doubt",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
+        "cost": "Nerve. The lead takes a Doubt.",
         "pressure": 0,
-        "gives": false,
-        "burn": 1
+        "gives": false
       }
     },
     {
-      "_id": "MDtkIhLA6n2r6BGJ",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.MDtkIhLA6n2r6BGJ",
+      "_id": "gjj0PMU4HXvfk7No",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.gjj0PMU4HXvfk7No",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1500,
-      "name": "Burn",
+      "name": "Doubt",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
+        "cost": "Nerve. The lead takes a Doubt.",
         "pressure": 0,
-        "gives": false,
-        "burn": 1
+        "gives": false
       }
     },
     {
-      "_id": "XLP3GwDgaP0gevlB",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.XLP3GwDgaP0gevlB",
+      "_id": "Id5mesUz4vN0dXFr",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.Id5mesUz4vN0dXFr",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1600,
-      "name": "Burn",
+      "name": "Doubt",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
+        "cost": "Nerve. The lead takes a Doubt.",
         "pressure": 0,
-        "gives": false,
-        "burn": 1
+        "gives": false
       }
     },
     {
-      "_id": "CnQ5EcDm4xJAex4P",
-      "_key": "!cards.cards!pPY7q6wenLXBOFQK.CnQ5EcDm4xJAex4P",
+      "_id": "VrpMKx45S3ZduUPa",
+      "_key": "!cards.cards!pPY7q6wenLXBOFQK.VrpMKx45S3ZduUPa",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
       "sort": 1700,
-      "name": "Burn",
+      "name": "Doubt",
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest.",
+        "cost": "Nerve. The lead takes a Doubt.",
         "pressure": 0,
-        "gives": false,
-        "burn": 1
+        "gives": false
       }
     },
     {
@@ -348,8 +331,7 @@
       "system": {
         "cost": "Health. Lose 2 Health, or gain a condition that fits.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -367,8 +349,7 @@
       "system": {
         "cost": "Health. Lose 2 Health, or gain a condition that fits.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -386,8 +367,7 @@
       "system": {
         "cost": "Health. Lose 2 Health, or gain a condition that fits.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -405,8 +385,7 @@
       "system": {
         "cost": "Someone new. A third party walks into the scene.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -424,8 +403,7 @@
       "system": {
         "cost": "Someone new. A third party walks into the scene.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -443,8 +421,7 @@
       "system": {
         "cost": "Someone new. A third party walks into the scene.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -462,8 +439,7 @@
       "system": {
         "cost": "Someone new. A third party walks into the scene.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -481,8 +457,7 @@
       "system": {
         "cost": "Information, in either direction. You learn something unwelcome, or they learn something about you.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -500,8 +475,7 @@
       "system": {
         "cost": "Information, in either direction. You learn something unwelcome, or they learn something about you.",
         "pressure": 0,
-        "gives": false,
-        "burn": 0
+        "gives": false
       }
     },
     {
@@ -519,8 +493,7 @@
       "system": {
         "cost": "Nothing — this one gives. The complication also creates an opportunity.",
         "pressure": 0,
-        "gives": true,
-        "burn": 0
+        "gives": true
       }
     },
     {
@@ -538,8 +511,7 @@
       "system": {
         "cost": "Nothing — this one gives. The complication also creates an opportunity.",
         "pressure": 0,
-        "gives": true,
-        "burn": 0
+        "gives": true
       }
     },
     {
@@ -557,8 +529,7 @@
       "system": {
         "cost": "Nothing — this one gives. The complication also creates an opportunity.",
         "pressure": 0,
-        "gives": true,
-        "burn": 0
+        "gives": true
       }
     },
     {
@@ -576,8 +547,7 @@
       "system": {
         "cost": "Nothing — this one gives. The complication also creates an opportunity.",
         "pressure": 0,
-        "gives": true,
-        "burn": 0
+        "gives": true
       }
     }
   ]

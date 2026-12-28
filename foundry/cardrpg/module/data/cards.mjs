@@ -393,16 +393,10 @@ export function stepField() {
      * The floor is 0 because Poisoned 0 -- all nausea, no damage -- is the bottom of that scale.
      */
     intensity: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
-    resist: pick(CARDRPG.approaches),
     saves: ratingsField(),
-    dc: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
     lesser: pick(CARDRPG.conditions),
     /*
      * **How long the lesser condition lasts.**  **[BUILT 2026-12-01]**
-     *
-     * It used to inherit the greater's, which made the rule's own printed example impossible to
-     * express: core-rules 7 offers *Grappled (2), or Slowed (1) on a partial*, and inheriting
-     * gives Slowed (2) -- a partial success costing the target exactly what failing would have.
      *
      * `null` means *as long as the greater*, so every step that prints only a name keeps what it
      * had and nothing in the catalogue moves.
@@ -420,9 +414,8 @@ export function stepField() {
       needs: pick(CARDRPG.conditions),
       mod: new fields.NumberField({ integer: true, nullable: true, initial: null }),
       advantage: new fields.BooleanField({ initial: false }),
-      dc: new fields.NumberField({ integer: true, min: 0, nullable: true, initial: null }),
       /* [RULED 2026-12-25] The harder save against this condition, a number per approach like the
-       * step's own `saves`. `dc` above is read only from a world made before then. */
+       * step's own `saves`. */
       saves: ratingsField(),
       allyMove: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
       remove: new fields.BooleanField({ initial: false }),
@@ -590,22 +583,6 @@ export function stepIcon(step) {
 /* -------------------------------------------- */
 
 export class ActionCardData extends foundry.abstract.TypeDataModel {
-  static migrateData(source) {
-    const opening = source.primary?.[0];
-    // Shield Bash copies made before the field was added carry the rule in their text.
-    if (source.text === "No damage: push 2 and step into the square it left."
-        && opening?.verb === "strike" && opening.shove === 2 && opening.noDamage === undefined) {
-      opening.noDamage = true;
-    }
-    const followup = source.secondary?.[0];
-    if (source.text === "The secondary only against a Prone or Grappled target."
-        && followup?.verb === "strike" && followup.mod === -1 && followup.requiresTarget === undefined) {
-      followup.requiresTarget = ["prone", "grappled"];
-      delete source.text;
-    }
-    return super.migrateData(source);
-  }
-
   static defineSchema() {
     return {
       primary: new fields.ArrayField(stepField()),
@@ -983,9 +960,7 @@ export class TwistCardData extends foundry.abstract.TypeDataModel {
       /** Pressure beyond the normal cost. Only Time has any (skill-rules 4). */
       pressure: new fields.NumberField({ integer: true, min: 0, initial: 0 }),
       /** The fail-forward valve: this one gives rather than takes. */
-      gives: new fields.BooleanField({ initial: false }),
-      /** Approach cards out of the hand, each slot empty until the scene ends. Only Burn has any. */
-      burn: new fields.NumberField({ integer: true, min: 0, initial: 0 })
+      gives: new fields.BooleanField({ initial: false })
     };
   }
 }

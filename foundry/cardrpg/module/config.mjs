@@ -2021,7 +2021,7 @@ CARDRPG.defaults = {
   goldPerKilo: 100,
   afflictedAt: 3,
 
-  // Exactly the Exhausted threshold (core-rules 8): breathing buys one turn that is not Exhausted.
+  // Two Stamina is one full turn (core-rules 8): a breath trades this turn for a normal one next round.
   breathRecovery: 2,
   /* **What a Rage card strikes for**, whoever holds it: its own number, no weapon and no bonus.
    * **[RULED 2026-12-13]** The starter warrior's swing, Longsword 3 and Strong, so the party

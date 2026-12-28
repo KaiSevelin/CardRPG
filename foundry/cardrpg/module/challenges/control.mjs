@@ -9,6 +9,7 @@ import { DYING_FLAG, dyingState } from "../dying.mjs";
 import { requireRule as check } from "./rules.mjs";
 import { prompt, esc, option, field } from "./forms.mjs";
 import { concentrationSaves, controlSpells, commands, expired, lostControl, permitsControl, summons, unbinding } from "./bonds.mjs";
+import { say as sayLine } from "../chat-result.mjs";
 
 const ns = "cardrpg";
 const flag = (doc,key) => doc?.getFlag(ns,key);
@@ -17,7 +18,7 @@ const active = () => game.scenes.active;
 const targets = () => Array.from(game.user.targets ?? [], t => t.document);
 const conditions = a => a.system.toObject().conditions.filter(c => c.key !== "controlling");
 const owner = (a,user) => a?.testUserPermission(user,"OWNER");
-const say = message => ChatMessage.create({content: '<p class="cardrpg">' + esc(message) + '</p>'});
+const say = message => sayLine(null, esc(message));
 let pending = Promise.resolve();
 function serialize(fn) {
   const task = pending.then(fn);

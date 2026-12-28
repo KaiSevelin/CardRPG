@@ -4,6 +4,7 @@ import { actionCardData, deckOf, move, portraitOf } from "./decks.mjs";
 import { setGround } from "./ground.mjs";
 import { configureSceneUse } from "./scene-use.mjs";
 import { buildCharacterDecks, buildMonster } from "./setup.mjs";
+import { esc } from "./chat-result.mjs";
 
 export const THIRD_LANDING_ROWS = Object.freeze([
   "##############",
@@ -124,13 +125,7 @@ export async function buildThirdLanding({ characters = [], control = false,
       width: GRID_SIZE, height: GRID_SIZE });
     await scene.createEmbeddedDocuments("Drawing", drawingsFrom(origin, starts));
     await scene.createEmbeddedDocuments("Wall", wallsFrom(origin));
-    /*
-     * **Found by name, not by position.**  **[FIXED 2026-12-10]** These were destructured in
-     * request order, and in some live runs the bell's scene-use settings landed on the Loose
-     * rubble while the bell was left with none: the builder then failed reading `runner`, and a
-     * player's tray offered no bell to jam. The client returns whatever order the server
-     * reports, and nothing promises that is the order asked for.
-     */
+    /* Found by name, not by position: the server returns created documents in any order. */
     const made = await scene.createEmbeddedDocuments("Region", [
       { name: "Inspection ledge", shapes: [shape("F2"), shape("G2")] },
       { name: "Loose rubble", shapes: [shape("I3")] },
@@ -331,7 +326,6 @@ export async function openThirdLanding() {
     ui.notifications.warn("Only a GM can build The Third Landing.");
     return null;
   }
-  const esc = foundry.utils.escapeHTML;
   const option = (value, label, selected = false) =>
     `<option value="${esc(value)}"${selected ? " selected" : ""}>${esc(label)}</option>`;
   const players = game.users.filter(user => !user.isGM);

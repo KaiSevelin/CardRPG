@@ -36,9 +36,9 @@ is a rule this game already has or has already parked:
 | **Necromancy** | each formula learned means **forgetting something else** | **Taint** of the mind, bound (core-rules §8) |
 | **Poison** | each preparation costs **Focus equal to the formula’s strength** | Spend it once per copy. Used slots clear on a long rest. |
 | **Shadow** | a **Wild card** in your deck per cast, until you sleep | **Wild magic** (core-rules §6) |
-| **Blood** | learning costs **damage equal to the strength**; 4–5 is permanent | Health, and **permanent injuries** ([ideas.md](ideas.md)) |
+| **Blood** | learning costs **damage equal to the strength**; 4–5 is permanent | Health, and **permanent injuries** ([ideas.md](archive/ideas.md)) |
 | **Tattoo Magic** | each formula gives the GM a **secret** against you | **Secrets** (skill-rules §5) |
-| **Asceticism** | you give up **body parts** | **permanent injuries** ([ideas.md](ideas.md)) |
+| **Asceticism** | you give up **body parts** | **permanent injuries** ([ideas.md](archive/ideas.md)) |
 | **Elemental** | money and materials | downtime (skill-rules §6) |
 | **Glamour** | the elves do not teach for free | an **obligation** ([leveling.md](leveling.md) §4) |
 | **Spiritualism** | a **pact with a minor god** per formula | an **obligation** |
@@ -804,7 +804,7 @@ The two best of these cost nothing to write:
   it is *why* he holds nothing back.
 - **Ironclad owns armor.** Simulation already established that flat armor **cancels** small hits
   rather than reducing them — at Strike 2 against armor 1, half of every hit is gone before fate is
-  drawn ([design-direction.md](design-direction.md)). A role built on *the many cannot hurt me* is
+  drawn ([design-direction.md](archive/design-direction.md)). A role built on *the many cannot hurt me* is
   mechanically real and already measured, and the price is written on the node: you carry the armoury,
   and **Overloaded** costs 2 stamina for it.
 
@@ -954,7 +954,7 @@ The three durations are the good part, and they were settled by simulation rathe
 
 | Played as | Covers | |
 |---|---|---|
-| **Primary** | every attack until your next turn | worth **+3.3 points of win rate** in the hardest fight ([design-direction.md](design-direction.md)) |
+| **Primary** | every attack until your next turn | worth **+3.3 points of win rate** in the hardest fight ([design-direction.md](archive/design-direction.md)) |
 | **Secondary** | the next attack | a one-off |
 | **Reaction** | the attack that triggered it | a one-off, on somebody else's turn |
 

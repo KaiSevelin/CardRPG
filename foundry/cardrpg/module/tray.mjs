@@ -25,7 +25,7 @@ import { emptySkill, skillCall, tidy, stageHalf, cycleApproach, toggleHelp, togg
 import { helpsCheck } from "./challenges/selection.mjs";
 import { lineGroupOf } from "./extended-group.mjs";
 import { CARDRPG } from "./config.mjs";
-import { postResult } from "./chat-result.mjs";
+import { postResult, esc, say as sayLine } from "./chat-result.mjs";
 import { playSceneUse, sceneUseOptions, sceneUseStep } from "./scene-use.mjs";
 import { dyingAllyInReach, isAllyMove, isAllyShake, isAllySupport, isPassItem, playAllySupport } from "./ally-support.mjs";
 import { isOpeningItem, playOpeningItem } from "./opening-item.mjs";
@@ -97,7 +97,7 @@ import { takeUpThread } from "./thread.mjs";
 import { handFree, resolveHandFreeStep } from "./steps.mjs";
 import { cannotAct } from "./can-act.mjs";
 import { fleeing, skirmishStep } from "./creature-tactics.mjs";
-import { readChallenge } from "./checks.mjs";
+import { readChallenge } from "./challenges/obstacle.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -321,10 +321,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * **Who this window will open on, and for whom.**  [2026-11-14]
-   *
-   * It used to refuse an NPC flatly -- *the HUD is for characters; NPCs are run from their sheet*
-   * -- and the sheet it sent you to has no way to attack with anything. So the one actor in a
-   * fight that could not be played from the HUD was every actor the GM was playing.
    *
    * Two rules, and they are the visibility rules of hud-spec 7 rather than new ones:
    *
@@ -949,7 +945,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       upright: uprightCards(actor).length,
       reserved: (hand?.cards.contents ?? []).filter(c => isReserved(c)).length,
-      exhausted: system.exhausted,
       /*
        * **Stamina: the cards you have left to play** (core-rules 8), which is the clock now that
        * the draw pile is not one. It belongs beside `upright` for the same reason that number is
@@ -1546,13 +1541,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /*
      * **A stack is an action, so nothing joins one until a half is staged.**  [MOVED 2026-11-22]
-     *
-     * This used to put every equipped item in a stack the moment it was equipped, on the argument
-     * that gear is in your hand long before a hand is dealt and the stack should say so. What that
-     * produced for the starter Warrior was **a Longsword, a Wooden Shield and a Healing Potion
-     * standing in the primary before the fight began** -- three cards that are not an action, in
-     * the panel whose whole job is to show the action. The potion is the one that gives it away:
-     * nothing about a Strike wants it, and it sat there every turn regardless.
      *
      * The gear is already listed in the **Items** deck on the left, equipped or not, and equipping
      * is the character sheet's job. So the stack is now assembled from the staged half downwards:
@@ -2277,12 +2265,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    *
    * **Out of combat nothing is spent at all.**  **[RULED 2026-11-23]**
    *
-   * It used to answer out of combat the way it answers in one, on the argument that out of combat
-   * every turn is the same turn -- which is true and is the reason this was wrong. *The same turn*
-   * never ends, so the first card played outside a fight spent its half **for good**: a hand of
-   * five became a hand of three greyed cards and two live reaction rows, and nothing would clear
-   * it until a fight started and ended.
-   *
    * The budget is a turn's (core-rules 3): one primary and one secondary, because a turn comes
    * round again. Outside a fight there is no turn to spend and nothing to wait for, so there is
    * no budget to enforce -- opening a door and then opening another is two actions in a game that
@@ -2293,16 +2275,23 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   #halfSpent(name) {
     if (!game.combat?.started) return false;
     if (this.playedAt !== CardRPGTray.#turnKey(game.combat)) return false;
-    /* Exhausted is one CARD per turn, not one of each half, so the first played takes both. */
-    if (this.actor.system.exhausted) {
-      return this.spentHalves.primary || this.spentHalves.secondary;
-    }
     return !!this.spentHalves[name];
   }
 
+  /** How many cards this figure can still pay for: its Stamina in a fight, no limit outside one. */
+  #affordable() {
+    const stamina = this.actor.system?.stamina;
+    return game.combat?.started && stamina ? Math.max(0, stamina.value) : Infinity;
+  }
+
+  static #staminaShort(actor) {
+    const n = Math.max(0, actor.system?.stamina?.value ?? 0);
+    return `Each card costs 1 Stamina, and ${actor.name} has ${n}.`;
+  }
+
   #availableHalves() {
-    const { noSecondary, exhausted } = this.actor.system;
-    return (noSecondary || exhausted ? ["primary"] : ["primary", "secondary"])
+    const { noSecondary } = this.actor.system;
+    return (noSecondary ? ["primary"] : ["primary", "secondary"])
       .filter(half => !this.#halfSpent(half));
   }
 
@@ -2642,10 +2631,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * the face says what it does, and the tooltip says what that means.
          */
         tip: usedUp
-          ? (this.actor.system.exhausted
-              ? "Exhausted: one card a turn, and you have played it."
-              : `Your ${name} is spent this turn. The card stays in your hand, and its reaction `
-                + "is still yours to arm or hold.")
+          ? `Your ${name} is spent this turn. The card stays in your hand, and its reaction `
+            + "is still yours to arm or hold."
           : gate
             ? gate + (explains ? ` ${explains}` : "")
             : unmet
@@ -3125,12 +3112,11 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /* The face is already greyed, so this is the second route in -- a stale window, a macro, a
      * click that landed as the render swapped. Refused with the reason rather than ignored. */
     if (this.#halfSpent(half)) {
-      return ui.notifications.warn(this.actor.system.exhausted
-        ? "Exhausted: one card a turn, and you have played it."
-        : `Your ${half} is spent this turn.`);
+      return ui.notifications.warn(`Your ${half} is spent this turn.`);
     }
-    if (this.staged.length && this.actor.system.exhausted) {
-      return ui.notifications.warn("Exhausted: one card per turn.");
+    /* [RULED 2026-12-28] Each card costs 1 Stamina, and you cannot spend what you do not have. */
+    if (this.staged.length >= this.#affordable()) {
+      return ui.notifications.warn(CardRPGTray.#staminaShort(this.actor));
     }
     /*
      * **And the Followup gate**, read off the card rather than off `this.staged`: this half is not
@@ -3343,7 +3329,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return ui.notifications.info("Claim advantage or disadvantage first, then say why.");
     }
     const tags = this.#edgeTags();
-    const esc = foundry.utils.escapeHTML;
     const what = claim.mode > 0 ? "advantage" : "disadvantage";
 
     const got = await foundry.applications.api.DialogV2.prompt({
@@ -3685,11 +3670,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const burned = [...spent, ...await retireCards(this.actor, resolved)];
     if (burned.length) {
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-        content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> spends `
-          + `<em>${burned.map(c => cardName(c)).join(", ")}</em> &mdash; out until a rest.</p></div>`
-      });
+      await sayLine(this.actor, `<strong>${this.actor.name}</strong> spends `
+          + `<em>${burned.map(c => cardName(c)).join(", ")}</em> &mdash; out until a rest.`);
     }
     this.#recordPlayed(resolved);
     /* A square no step reached for is not left for the next play to find. */
@@ -3745,8 +3727,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications?.warn("The turn or action hand changed. Check the staged cards.");
       return false;
     }
-    if (plays.length > 1 && this.actor.system.exhausted) {
-      ui.notifications?.warn("Exhausted: one card per turn.");
+    if (plays.length > this.#affordable()) {
+      ui.notifications?.warn(CardRPGTray.#staminaShort(this.actor));
       return false;
     }
     return !plays.some(({ half }) => refusesAction(this.actor, { half, what: "this card" }));
@@ -3867,10 +3849,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const names = this.pendingEquips.map(plan => this.actor.items.get(plan.itemId)?.name).filter(Boolean).join(", ");
     for (const { replaceId } of this.pendingEquips) this.roles.delete(replaceId);
     this.pendingEquips = [];
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> readies <em>${names}</em>.</p></div>`
-    });
+    await sayLine(this.actor, `<strong>${this.actor.name}</strong> readies <em>${names}</em>.`);
     return true;
   }
 
@@ -3933,11 +3912,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const names = picked.map(id => cardName(hand.cards.get(id))).join(", ");
     if ((await discardCards(this.actor, picked)).length !== picked.length) return false;
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> burns ${picked.length}, `
-        + `discarding <em>${names}</em>.</p></div>`
-    });
+    await sayLine(this.actor, `<strong>${this.actor.name}</strong> burns ${picked.length}, `
+        + `discarding <em>${names}</em>.`);
     return true;
   }
 
@@ -4540,7 +4516,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         /* [FIXED 2026-12-27] A field, not a phrase in the step's text: two of the three cards
          * printed the phrase on the card, where this never looked. */
         const lookOnly = !!step.lookOnly;
-        const esc = foundry.utils.escapeHTML;
 
         /*
          * **It shows the cards.**  **[FIXED 2026-11-22]**
@@ -4614,17 +4589,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
         const ids = Array.isArray(chosen) ? chosen : [];
         const binned = await binSifted(actor, ids);
-        await ChatMessage.create({
-          speaker: ChatMessage.getSpeaker({ actor }),
-          content: `<div class="cardrpg"><p><strong>${actor.name}</strong> sifts `
+        await sayLine(actor, `<strong>${actor.name}</strong> sifts `
             + `<strong>${seen.length}</strong>`
             + (lookOnly
               ? ", and only looks."
               : binned.length
                 ? `, and bins <strong>${binned.length}</strong>.`
                 : ", and keeps them all.")
-            + `</p></div>`
-        });
+            + ``);
         return;
       }
 
@@ -4672,12 +4644,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * **And a step that is only prose FALLS THROUGH to the announcement**, rather than
          * breaking out of a switch that is the end of this method.
          *
-         * It used to break, which meant seventy-five steps did nothing when played -- no effect,
-         * no prompt, not even a line in chat. The branch below announces any verb the engine does
-         * not recognise, so the position was exactly backwards: a step with a made-up verb reached
-         * the table and a step with a blank one was discarded. `initial: ""` on the schema is what
-         * hid it, because content omits the key and the data model fills it in.
-         *
          * The table resolves these, and that is fine -- a hundred and twenty-seven of them say
          * things no engine should try to adjudicate. What is not fine is the table never hearing
          * about it.
@@ -4694,13 +4660,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           await noteMoved(actor, actor.system.moveAsPlayed?.(step.param ?? 0, { unladen: step.unladen })?.played
             ?? step.param ?? 0);
         }
-        await ChatMessage.create({
-          speaker: ChatMessage.getSpeaker({ actor }),
-          content: `<div class="cardrpg"><p><strong>${actor.name}</strong>: `
+        await sayLine(actor, `<strong>${actor.name}</strong>: `
             + `${step.verb ?? ""}${amount || through ? ` ${amount}` : ""}`
             + (through ? ` · may cross one ${through} enemy’s square and end in a free square` : "")
-            + `${step.text ? ` — ${step.text}` : ""}</p></div>`
-        });
+            + `${step.text ? ` — ${step.text}` : ""}`);
     }
   }
 
@@ -4741,11 +4704,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           + (moved < Math.abs(squares) ? `, stopped by ${why}` : "")
         : `cannot move <strong>${target.name}</strong>: ${why}`);
     }
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> `
-        + `${lines.join("; ")}.</p></div>`
-    });
+    await sayLine(this.actor, `<strong>${this.actor.name}</strong> `
+        + `${lines.join("; ")}.`);
   }
 
   /**
@@ -4777,16 +4737,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
     const lasts = g.untilNextTurn && until !== null ? `until ${this.actor.name}'s next turn`
       : until === null ? "until the fight ends" : `through round ${until}`;
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-      content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> `
+    await sayLine(this.actor, `<strong>${this.actor.name}</strong> `
         + (region
           ? `makes ground: <strong>${named}</strong>, ${lasts}.`
           : `makes ground: <strong>${named}</strong> `
             + `(${game.i18n.localize(CARDRPG.groundShapes[g.shape] ?? g.shape)}), ${lasts} `
             + `&mdash; <em>place it on the map</em>.`)
-        + `${step.text ? ` ${step.text}` : ""}</p></div>`
-    });
+        + `${step.text ? ` ${step.text}` : ""}`);
   }
 
   /* -------------------------------------------- */
@@ -4849,11 +4806,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         "system.drained": true,
         "system.drainedFor": slate.system.active.turns ?? null
       });
-      await ChatMessage.create({
-        speaker: ChatMessage.getSpeaker({ actor: this.actor }),
-        content: `<div class="cardrpg"><p><strong>${this.actor.name}</strong> uses `
-          + `<em>${slate.name}</em>: ${slate.system.active.text}</p></div>`
-      });
+      await sayLine(this.actor, `<strong>${this.actor.name}</strong> uses `
+          + `<em>${slate.name}</em>: ${slate.system.active.text}`);
       return this.render();
     }
 
@@ -5219,7 +5173,7 @@ export function registerTrayHooks() {
 
   // A card doesn't say whose it is, and neither does a combat change, so refresh everything.
   /* `updateScene` is the call for a check: it lives as a scene flag, so every tray reads the one
-   * the GM set and redraws when it changes (checks.mjs). */
+   * the GM set and redraws when it changes (challenges/obstacle.mjs). */
   for (const hook of ["createCard", "updateCard", "deleteCard", "createCards", "updateCards",
     "deleteCards", "updateCombat", "updateScene"]) {
     Hooks.on(hook, refreshAll);
@@ -5237,12 +5191,6 @@ export function registerTrayHooks() {
   });
   /*
    * **`deleteCombat` closes before it refreshes, and the order is the whole of it.**
-   *
-   * It used to sit in the list above, so ending a fight *redrew* a HUD belonging to a fight that
-   * no longer existed. Closing it as well was not enough either: `render()` is asynchronous, and a
-   * render already in flight re-attaches an application that has since closed -- the first version
-   * of this closed the tray and the pending refresh put it straight back, which measured as a
-   * close that did nothing.
    *
    * So the closes are awaited first, and only what is left over is refreshed: a HUD somebody
    * opened by hand is still theirs and still needs redrawing.

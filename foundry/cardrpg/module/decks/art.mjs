@@ -183,15 +183,3 @@ export function pileBack(id) {
   if (id === "actionDiscard" || id === "actionSpent") return backOf("action");
   return "";
 }
-
-/*
- * **The two keys written out**, which is what makes the audit on them work: the suite greps this
- * module for calls with a literal key, and a back reached only through a variable would read as
- * declared-and-never-used -- a true statement about the greps and a false one about the game.
- *
- * The sentence above deliberately does not quote the call it is about. It did, and the grep read
- * the comment: a back named `key` appeared in the audit's own output, invented by the prose
- * explaining the audit. The suite warns about this exact shape twice -- *a grep answered by the
- * prose about itself is a grep about nothing* -- and it is easier to walk into than it looks.
- */
-export const TWIST_BACKS = [backOf("twist"), backOf("ritual")];

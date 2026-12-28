@@ -1815,10 +1815,9 @@ export const ITEMS = [
   {
     name: "Vagrant's Charm", slot: "neck", weight: 0, value: 950,
     kind: "Wonder", group: "wonder",
-    // Exhausted is the one state that is nobody's fault: it comes at 1 Stamina and cannot be
-    // resisted, and until now nothing answered it but a Catch Breath.
+    // [RULED 2026-12-28] Exhausted is gone, so the Charm answers running out instead.
     blurb: "A knot of road-dust and hair. Its owner never sat down.",
-    text: "You are never Exhausted."
+    text: "Catching your breath gives you one more Stamina."
   },
   {
     name: "Discriminating Wand", slot: "hands", hands: 1, tags: ["arcane"],

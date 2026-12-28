@@ -1,5 +1,6 @@
 /** Dialog helpers shared by the Table Board, NPC references and the staged hand. */
-export const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
+import { esc } from "../chat-result.mjs";
+export { esc };
 export const warn = error => ui.notifications.warn(error.message ?? String(error));
 export const option = (id, name, selected = false) =>
   `<option value="${esc(id)}"${selected ? " selected" : ""}>${esc(name)}</option>`;

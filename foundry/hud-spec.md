@@ -966,7 +966,7 @@ Differences from the combat tray:
   since Push requires a match.
 - **Passive score is shown for each approach.** It uses the best matching skill-card value across
   the whole deck, plus 2 and Mastery in that approach. It stays steady as cards move through the
-  draw pile, hand, discard, and Spent pile. [Passive scores](../rules/skill-rules.md#passive-scores-for-every-approach)
+  draw pile, hand, discard, and Spent pile. [Passive scores](../rules/archive/skill-rules.md#passive-scores-for-every-approach)
 - **Challenge tracks appear only inside a challenge**, toggled by the GM.
 - **Secret slates** show as a count with a click-through.
 

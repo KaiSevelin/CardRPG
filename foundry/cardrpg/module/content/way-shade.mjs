@@ -375,7 +375,7 @@ export const SHADE_SIGNATURES = [
   {
     name: "Up the Sleeve", reaction: "use", kind: "card", node: "shade.cutpurse",
     needs: [],
-    /* Was *Lift*, which is the keyword for removing a condition; `renames.mjs` carries old worlds. */
+    /* Was *Lift*, which is the keyword for removing a condition. */
     /* [RULED 2026-12-27] An item, not a card: a creature's deck is intents, which no action deck
      * can hold. Anything the target carries that it is not wearing and that is not its body. */
     primary: [{ verb: "strike", steals: true }],

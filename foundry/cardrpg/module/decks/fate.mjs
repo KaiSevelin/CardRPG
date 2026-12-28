@@ -13,6 +13,7 @@ import {
 } from "./stacks.mjs";
 /* The face and the back a special fate card wears: the three built here used to wear neither. */
 import { backOf, fateArt } from "./art.mjs";
+import { say as sayLine } from "../chat-result.mjs";
 
 /* -------------------------------------------- */
 /*  Wild Magic                                  */
@@ -34,12 +35,9 @@ export async function drawWildMagic(actor) {
   const deck = game.cards?.getName?.("Wild Magic");
   const discard = game.cards?.getName?.("Wild Magic Discard");
   if (!deck) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> draws <strong>Wild</strong>: `
+    await sayLine(actor, `<strong>${actor.name}</strong> draws <strong>Wild</strong>: `
         + `the action resolves at its plain value. <em>No Wild Magic deck in this world &mdash; the `
-        + `GM reads the surge.</em></p></div>`
-    });
+        + `GM reads the surge.</em>`);
     return null;
   }
 

@@ -4,6 +4,7 @@ import { CARDRPG } from "./config.mjs";
 import { usableEquipment } from "./equipment.mjs";
 import { carries, resolveCondition, tokenLineBlocked } from "./resolve.mjs";
 import { squaresBetween } from "./board.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 const QUERY = "cardrpg.openingItem";
 const CLAIM = "CardRPGMarkLock0";
@@ -80,10 +81,7 @@ async function drainOpeningItem(request, user) {
     const escape = foundry.utils.escapeHTML;
     const name = escape(game.i18n.localize(CARDRPG.conditions[opening].label));
     const result = landed ? `is <strong>${name} (1)</strong>.` : `does not gain ${name}.`;
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p>${escape(item.name)} drains. ${escape(target.name)} ${result}</p></div>`
-    });
+    await sayLine(actor, `${escape(item.name)} drains. ${escape(target.name)} ${result}`);
     return true;
   } finally {
     await lock.delete();

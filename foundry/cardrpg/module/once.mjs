@@ -42,6 +42,22 @@ export async function clearOnce(actor) {
 }
 
 /**
+ * **Once between long rests.**  **[RULED 2026-12-28]** A treatment and each Household Physic remedy
+ * reach a patient once until that patient's next long rest. Keyed by name on the patient, so a
+ * second healer is refused the same way the first is.
+ */
+export function restReady(actor, key) {
+  return !actor?.getFlag?.("cardrpg", "untilLongRest")?.[key];
+}
+export async function takeUntilLongRest(actor, key) {
+  await actor?.setFlag?.("cardrpg", `untilLongRest.${key}`, true);
+}
+/** A long rest: every once-between-long-rests use is ready again. */
+export async function clearLongRest(actor) {
+  if (actor?.getFlag?.("cardrpg", "untilLongRest")) await actor.unsetFlag("cardrpg", "untilLongRest");
+}
+
+/**
  * **Tinker's Thimble: a Burn costs one card fewer, once a fight or scene.** Returns 1 while the
  * Thimble is in use and unspent, else 0. The caller takes it (`takeBurnRelief`) once the Burn is
  * actually paid, so a play abandoned at the card prompt does not spend it.

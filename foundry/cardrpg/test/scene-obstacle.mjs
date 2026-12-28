@@ -1,14 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import * as checks from "../module/checks.mjs";
+import * as obs from "../module/challenges/obstacle.mjs";
+import * as twists from "../module/challenges/twists.mjs";
 
 /*
- * **The scene's obstacle and the twist decks** (checks.mjs).  [CHANGED 2026-12-27]
- *
- * This file drove the first skill-check system end to end: a call, a challenge's two tracks, twist
- * debts, help and a Catch Breath. That system went with its engine, so what is tested here is what
- * the staged challenge stands on: the obstacle flag, read back from an older world's flags too, the
- * queue the active GM settles in, and the scene deck's Twist.
+ * **The scene's obstacle and the twist decks** (challenges/obstacle.mjs, challenges/twists.mjs).
+ * What the staged challenge stands on: the obstacle flag, the queue the active GM settles in, and
+ * the scene deck's Twist.
  */
 
 class Collection extends Map {
@@ -71,35 +69,29 @@ function twist(id, name, pressure = 0) {
 
 test("a written obstacle is read as written", async () => {
   const { scene } = fixture();
-  const obstacle = { version: 1, id: "run", cast: ["mira"], call: null, challenge: { mode: "staged", id: "run" } };
-  await checks.writeObstacle(scene, obstacle);
-  assert.deepEqual(checks.readObstacle(scene), obstacle);
+  const obstacle = { version: 1, id: "run", cast: ["mira"], challenge: { mode: "staged", id: "run" } };
+  await obs.writeObstacle(scene, obstacle);
+  assert.deepEqual(obs.readObstacle(scene), obstacle);
 });
 
-test("an older world's call and challenge flags are read back as one obstacle", async () => {
+test("a scene with no obstacle reads as an empty one", async () => {
   const { scene } = fixture();
-  await scene.setFlag("cardrpg", "challenge", { id: "old-challenge", who: ["mira", 7] });
-  const read = checks.readObstacle(scene);
-  assert.equal(read.version, 1);
-  assert.equal(read.id, "old-challenge");
-  assert.deepEqual(read.cast, ["mira"]);
-  assert.equal(Object.hasOwn(read, "debts"), false);
+  assert.deepEqual(obs.readObstacle(scene), { version: 1, id: null, cast: [], challenge: null });
 });
 
 test("only a staged challenge reads as one", async () => {
   const { scene } = fixture();
-  await scene.setFlag("cardrpg", "challenge", { id: "old-challenge", progress: 1, who: [] });
-  assert.equal(checks.readChallenge(), null);
-  await checks.writeObstacle(scene, { version: 1, id: "run", cast: [], call: null,
+  assert.equal(obs.readChallenge(), null);
+  await obs.writeObstacle(scene, { version: 1, id: "run", cast: [],
     challenge: { mode: "staged", id: "run", note: "Force a Lock" } });
-  assert.equal(checks.readChallenge()?.note, "Force a Lock");
+  assert.equal(obs.readChallenge()?.note, "Force a Lock");
 });
 
 test("the queue settles one at a time, and a failure does not stop it", async () => {
   const order = [];
-  const slow = checks.inTurn(async () => { await new Promise(done => setTimeout(done, 20)); order.push("first"); });
-  const broken = checks.inTurn(async () => { order.push("second"); throw new Error("refused"); });
-  const after = checks.inTurn(async () => { order.push("third"); return "done"; });
+  const slow = obs.inTurn(async () => { await new Promise(done => setTimeout(done, 20)); order.push("first"); });
+  const broken = obs.inTurn(async () => { order.push("second"); throw new Error("refused"); });
+  const after = obs.inTurn(async () => { order.push("third"); return "done"; });
   await slow;
   await assert.rejects(broken, /refused/);
   assert.equal(await after, "done");
@@ -110,7 +102,7 @@ test("a staged Twist is whispered to the GM, and an empty deck is reshuffled fir
   const { makeStack, messages } = fixture();
   const deck = makeStack("twists", "deck", [], "twist-deck");
   const discard = makeStack("twist-discard", "pile", [twist("time", "Time", 1)], "twist-discard");
-  const drawn = await checks.stageTwist("Force a Lock");
+  const drawn = await twists.stageTwist("Force a Lock");
   assert.equal(drawn.name, "Time");
   assert.equal(drawn.pressure, 1);
   assert.equal(deck.shuffled, 1);
@@ -123,17 +115,25 @@ test("a Twist with a cost offers it to the GM as a button, and only when asked w
   const { makeStack, messages } = fixture();
   makeStack("twists", "deck", [twist("hurt", "Hurt"), twist("hurt2", "Hurt")], "twist-deck");
   makeStack("twist-discard", "pile", [], "twist-discard");
-  await checks.stageTwist("Force a Lock", { lead: "a", who: ["a"] });
+  await twists.stageTwist("Force a Lock", { lead: "a", who: ["a"] });
   const offered = messages.at(-1);
   assert.deepEqual(offered.flags.cardrpg.twist.costs.map(c => c.kind + ":" + c.actor), ["hurt:a"]);
   assert.match(offered.content, /class="cr-twist-apply" data-cost="0">Apply · Somebody loses 2 Health</);
   assert.match(offered.content, /<\/div>$/);
-  await checks.stageTwist("Force a Lock");
+  await twists.stageTwist("Force a Lock");
   assert.equal(messages.at(-1).flags, undefined);
   assert.doesNotMatch(messages.at(-1).content, /cr-twist-apply/);
 });
 
+test("a Doubt Twist offers the lead a Doubt", async () => {
+  const { makeStack, messages } = fixture();
+  makeStack("twists", "deck", [twist("doubt", "Doubt")], "twist-deck");
+  makeStack("twist-discard", "pile", [], "twist-discard");
+  await twists.stageTwist("Force a Lock", { lead: "a", who: ["a", "b"] });
+  assert.deepEqual(messages.at(-1).flags.cardrpg.twist.costs.map(c => c.kind + ":" + c.actor), ["doubt:a"]);
+});
+
 test("with no twist deck in the world, nothing is drawn", async () => {
   fixture();
-  assert.equal(await checks.stageTwist("Force a Lock"), null);
+  assert.equal(await twists.stageTwist("Force a Lock"), null);
 });

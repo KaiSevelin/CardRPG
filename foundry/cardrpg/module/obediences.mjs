@@ -19,6 +19,7 @@
  * can read on their sheet.
  */
 import { ruleSlate } from "./rule-slates.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 /**
  * **Light body armour, the only class the Eternal Spirit allows.**  **[RULED 2026-12-28]**
@@ -73,11 +74,8 @@ const known = new Map();
 
 async function say(actor, breach) {
   const name = foundry.utils.escapeHTML(actor.name);
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${name}</strong> ${foundry.utils.escapeHTML(breach.text)}: `
-      + `that breaks <em>${foundry.utils.escapeHTML(breach.god)}</em>.</p></div>`
-  });
+  await sayLine(actor, `<strong>${name}</strong> ${foundry.utils.escapeHTML(breach.text)}: `
+      + `that breaks <em>${foundry.utils.escapeHTML(breach.god)}</em>.`);
 }
 
 /** Compare against what was known and announce what is new. The GM's client only. */

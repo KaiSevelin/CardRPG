@@ -740,7 +740,7 @@ export const FAITH_POOL = [
    * is not asked to do the counting.
    */
   {
-    /* [RENAMED 2026-12-27] Was *The Charge*, the Knight's Tactic's name (renames.mjs). */
+    /* [RENAMED 2026-12-27] Was *The Charge*, the Knight's Tactic's name. */
     name: "All at Once", strength: 2, pool: "faith", source: "Valtor",
     needs: [],
     description: "<p>A Burn, and the whole line moves at once, the way one body would.</p>",

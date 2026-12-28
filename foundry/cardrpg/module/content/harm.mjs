@@ -197,7 +197,7 @@ export const INJURIES = [
 /**
  * The twist deck (skill-rules 4): what a Partial costs and what a Fail does instead.
  *
- * **Thirty cards of eight kinds, and the counts are the tone rather than arithmetic.** Burn,
+ * **Thirty cards of eight kinds, and the counts are the tone rather than arithmetic.** Doubt,
  * Noise, Time, Gear, Arrival and Opening are common, so most twists push the story sideways; Hurt
  * and Secret are rare, so they land hard when they come. Changing a count changes what the game
  * feels like, which is why the numbers live in one place and are checked against the document.
@@ -212,18 +212,16 @@ export const INJURIES = [
  */
 export const TWISTS = [
   { name: "Noise", copies: 4, cost: "Attention. The opposition now knows something is wrong." },
-  /* [RULED 2026-12-25] Pressure is retired, so a staged challenge pays Time out of its failure
-   * allowance: one fewer, never below the failures already counted. A legacy Pressure scene still
-   * reads the same field as a point of Pressure. */
+  /* [RULED 2026-12-25] A staged challenge pays Time out of its failure allowance: one fewer,
+   * never below the failures already counted. */
   { name: "Time", copies: 4, pressure: 1,
     cost: "The clock. One fewer failure is allowed in this challenge." },
   { name: "Gear", copies: 4,
     cost: "An item. It breaks or is lost: no bonus from it until repaired or replaced." },
-  /* [RULED 2026-12-25] Strain was renamed Burn, the combat word for the same act, and the engine
-   * now pays it: a hand that refills for free after every attempt would shrug off a plain discard,
-   * so the slot stays empty until the scene ends, the way a Doubt holds one. */
-  { name: "Burn", copies: 5, burn: 1,
-    cost: "Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest." },
+  /* [RULED 2026-12-28] Burn was a Doubt by another name: a slot held empty until the scene ends.
+   * It is the Doubt now, applied from the whisper (twist-costs.mjs). */
+  { name: "Doubt", copies: 5,
+    cost: "Nerve. The lead takes a Doubt." },
   { name: "Hurt", copies: 3, cost: "Health. Lose 2 Health, or gain a condition that fits." },
   { name: "Arrival", copies: 4, cost: "Someone new. A third party walks into the scene." },
   { name: "Secret", copies: 2,

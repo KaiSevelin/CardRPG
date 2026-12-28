@@ -454,7 +454,7 @@ export async function createStarterContent() {
       system: { ...def.system, decks },
       items: embedded,
       // A creature is unlinked, so each token keeps its own health while sharing the type's
-      // decks; a character is linked, so its token and its sheet are one actor (renames.mjs).
+      // decks; a character is linked, so its token and its sheet are one actor (character-links.mjs).
       prototypeToken: {
         actorLink: def.type === "character", name: def.name, ...(art ? { texture: { src: art } } : {})
       },
@@ -790,14 +790,6 @@ export async function creatureDecks(name, system = {}, fallbackKey = "") {
 
 /**
  * **Wire an existing creature up to them.**  **[FIXED 2026-11-23]**
- *
- * Reported from a table as *post saves from npc to the chat*, and the reason nothing was in the
- * chat is that nothing was drawn: **a creature dragged out of the bestiary compendium has no decks
- * at all.** `system.decks` is deliberately absent from a pack actor -- those slots hold ids of
- * Cards documents and a compendium has no world to point at (test/build-packs.mjs says so) -- and
- * only two routines ever filled them in, `createStarterContent` for the goblin line and
- * `buildMonster` for a creature asked for by name. Drag the same goblin off the shelf instead and
- * it arrives with none.
  *
  * What that cost at the table is quiet and total. `drawFate` with no fate deck returns the value
  * it was handed, so a saving throw against that goblin was decided by its passive score alone with

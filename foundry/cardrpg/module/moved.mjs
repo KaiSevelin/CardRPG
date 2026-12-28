@@ -115,9 +115,3 @@ export function pathThisTurn(actor) {
   return key && record?.turn === key ? record : null;
 }
 
-/** Whether the figure has been moved at all, on its own or by a shove, in the given round. */
-export function movedInRound(actor, round) {
-  const combat = globalThis.game?.combat;
-  if (!combat) return false;
-  return actor?.getFlag?.("cardrpg", PATH)?.moved === `${combat.id}:${round}`;
-}

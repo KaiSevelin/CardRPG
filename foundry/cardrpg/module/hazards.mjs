@@ -2,6 +2,7 @@ import { renewConditions } from "./conditions.mjs";
 import { drawFate } from "./decks/fate.mjs";
 import { dyingState } from "./dying.mjs";
 import { applyHarm } from "./harm.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 export async function resolveHazard(actor, base, { name = "Environmental damage", fall = false } = {}) {
   if (!game.user.isGM || !actor || !Number.isInteger(base) || base <= 0 || dyingState(actor) === "dead") return null;
@@ -11,11 +12,8 @@ export async function resolveHazard(actor, base, { name = "Environmental damage"
   if (fall && damage > 0 && loss.after > 0) await renewConditions(actor, [{ key: "prone" }]);
 
   const escape = foundry.utils.escapeHTML;
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${escape(name)}</strong> on ${escape(actor.name)}: `
-      + `${base} base, <strong>${loss.dealt} Health lost</strong>.</p></div>`
-  });
+  await sayLine(actor, `<strong>${escape(name)}</strong> on ${escape(actor.name)}: `
+      + `${base} base, <strong>${loss.dealt} Health lost</strong>.`);
   return loss;
 }
 

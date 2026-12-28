@@ -1,6 +1,6 @@
 # Staged skill challenges in Foundry
 
-**December 2026 playtest** · [Rules v0.5](../rules/skill-challenges-v0.5.md) · [Player handbook](../rules/players-handbook.md#staged-challenges)
+**December 2026 playtest** · [Rules v0.5](../rules/archive/skill-challenges-v0.5.md) · [Player handbook](../rules/players-handbook.md#staged-challenges)
 
 ## Start a session
 

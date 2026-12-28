@@ -408,8 +408,8 @@ one thing instead of another.
 | Reward | What it does | Note |
 |---|---|---|
 | **Action card** | Add a card to your action deck | The deck is the main currency of progression |
-| **Skill card** | Add one, or upgrade one ([skill-rules.md](skill-rules.md) §8) | **[CLOSED 2026-11-13]** `grants.skill` names cards from the skill pool and deals them into the skill deck — a different deck from `card`'s, under different rules ([skill-rules.md](skill-rules.md) §1). **Rung 1**, which is what §8's measurement already said: a skill check barely scales with levelling. Its users are the twelve **backgrounds**, two cards each, and they cost nothing against the reward curve because a background is not a level |
-| **Skill tag** | A tag that earns advantage on a check where it fits | **[CHANGED 2026-12-25]** It replaced *training*, which raised a tool's bonus: a tag never adds a number ([approach-cards-v0.1.md](approach-cards-v0.1.md), *Skill tags*) |
+| **Skill card** | Add one, or upgrade one ([skill-rules.md](archive/skill-rules.md) §8) | **[CLOSED 2026-11-13]** `grants.skill` names cards from the skill pool and deals them into the skill deck — a different deck from `card`'s, under different rules ([skill-rules.md](archive/skill-rules.md) §1). **Rung 1**, which is what §8's measurement already said: a skill check barely scales with levelling. Its users are the twelve **backgrounds**, two cards each, and they cost nothing against the reward curve because a background is not a level |
+| **Skill tag** | A tag that earns advantage on a check where it fits | **[CHANGED 2026-12-25]** It replaced *training*, which raised a tool's bonus: a tag never adds a number ([approach-cards-v0.1.md](archive/approach-cards-v0.1.md), *Skill tags*) |
 | **Item** | A slate, handed over outright | A craft's node **issues the item it works with** — see below |
 | **A rule set aside** | One rule stops applying to you, for good | **[2026-11-16]** Three nodes grant one and all three are casting rules. **Vax**: *his miracles need no free hand, because the spiked club is the holy symbol* — the gift half of a bargain whose other half is that every miracle costs Health ([way-cards.md](way-cards.md) §3.5). **Tattoo Magic** and the **Half-mage**, where it is the Tactic rather than a gift: both set the free hand aside, and Tattoo Magic also sets aside **Silenced**, an exemption from a condition like the *Immune* an item can give ([way-cards.md](way-cards.md) §2.5). **[2026-12-27]** Two more Tactics: *The Firing Step* (Musketeer) sets aside the ranged-in-melee penalty, and *The Empty Cell* (Anchorite) makes you Immune to Burdened and Overloaded. **[2026-12-29]** Three more the engine plays: *The Crowd Wants Blood* (Gladiator) sets the serious hit aside for Parry and Block against an adjacent attacker, *Never Where You Looked* (Thief) leaves Off-Balance an enemy whose attack on you missed or did nothing, and *The Drum Does Not Stop* (Valtor) takes Defend and Block halves and the Block and Parry reactions away. **[2026-12-30]** And thirty-one by name: a title's `rules` list names the Tactics the engine plays (`CARDRPG.tacticRules`), each read in one place ([way-cards.md](way-cards.md) §2.5) |
 
@@ -756,7 +756,7 @@ is why the two halves of a character never need separate machinery.
 > is what gives those nodes something to be — otherwise a trunk is three levels of filler waiting for
 > a specialization, which is the failure mode §5a warns about from the other direction.
 
-[skill-rules.md](skill-rules.md) §8's *Add or Upgrade, and prune 1* therefore describes **what a
+[skill-rules.md](archive/skill-rules.md) §8's *Add or Upgrade, and prune 1* therefore describes **what a
 skill-card reward looks like** rather than a separate per-level entitlement. Training in downtime is
 unchanged and still the way to redirect between levels.
 
@@ -1327,7 +1327,7 @@ purpose.
 ## 9. How it is stored
 
 Nodes are **content, not code** — the same rule the rest of the tuning follows
-([design-direction.md](design-direction.md)).
+([design-direction.md](archive/design-direction.md)).
 
 | Field | Holds |
 |---|---|

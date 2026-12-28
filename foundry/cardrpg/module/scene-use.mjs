@@ -107,7 +107,7 @@ function authorizedPlay(request, user, region) {
   const combat = combatNow();
   if (actor?.type !== "character" || !actor.testUserPermission(user, "OWNER")
       || !within(region, token) || cannotAct(actor, { half: request.half })
-      || (request.half === "secondary" && actor.system.exhausted)
+      || (combat?.started && actor.system.outOfStamina)
       || (combat?.id ?? null) !== request.combatId || turnOf(combat) !== request.turn
       || (combat && combat.combatant?.token?.uuid !== token.uuid)) return null;
   const card = deckOf(actor, "actionHand")?.cards.get(request.cardId);

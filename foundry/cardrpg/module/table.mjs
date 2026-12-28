@@ -3,17 +3,6 @@
  * is imported when it is opened rather than when this module is. */
 const board = () => import("./launcher.mjs").then(m => m.TableBoard);
 
-export function castCandidates() {
-  const seen = new Map();
-  for (const token of canvas?.tokens?.placeables ?? []) {
-    const actor = token.actor;
-    if (!actor || actor.type !== "character") continue;
-    if (!seen.has(actor.id)) seen.set(actor.id, { actor, controlled: !!token.controlled });
-    else if (token.controlled) seen.get(actor.id).controlled = true;
-  }
-  return [...seen.values()].sort((a, b) => a.actor.name.localeCompare(b.actor.name));
-}
-
 /**
  * **[CHANGED 2026-12-21]** Opens the Table Board window (launcher.mjs) rather than the dialog,
  * with the token the HUD was opened on ticked as well as the selection. The dialog is still there

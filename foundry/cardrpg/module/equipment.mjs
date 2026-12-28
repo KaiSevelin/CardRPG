@@ -1,5 +1,6 @@
 import { CARDRPG } from "./config.mjs";
 import { itemMeets } from "./data/fields.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 function committedSlot(item) {
   const system = item?.system;
@@ -139,11 +140,8 @@ export async function loadWeapons(actor, items, { say = "" } = {}) {
   const empty = items.filter(item => reloads(item) && item.system.loaded === false);
   for (const item of empty) await item.update({ "system.loaded": true });
   if (empty.length && say) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor }),
-      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> reloads `
-        + `<em>${empty.map(item => item.name).join(", ")}</em>${say}.</p></div>`
-    });
+    await sayLine(actor, `<strong>${actor.name}</strong> reloads `
+        + `<em>${empty.map(item => item.name).join(", ")}</em>${say}.`);
   }
   return empty;
 }

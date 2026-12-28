@@ -21,10 +21,8 @@ import { hasRule, ruleName, squaresWalked } from "./tactic-rules.mjs";
 import { layGround, zonesOn } from "./ground.mjs";
 import { squaresBetween, freeStep } from "./board.mjs";
 import { askOwner } from "./tactic-asks.mjs";
+import { say } from "./chat-result.mjs";
 
-const say = async (actor, html) => ChatMessage.create({
-  speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="cardrpg"><p>${html}</p></div>`
-});
 
 /**
  * The top of a round: a Brendan priest who held one square through the last round puts down roots.

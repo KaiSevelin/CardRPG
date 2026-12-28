@@ -1,6 +1,6 @@
 # The Third Landing
 
-A playtest for two characters, about 35–45 minutes per run. The Cracked Road's sealed side tunnels are part of the [setting](../rules/Core-en.md#the-cracked-road). This landing, its people, and the signal bell are additions for this encounter.
+A playtest for two characters, about 35–45 minutes per run. The Cracked Road's sealed side tunnels are part of the [setting](../rules/archive/Core-en.md#the-cracked-road). This landing, its people, and the signal bell are additions for this encounter.
 
 ## The breach
 

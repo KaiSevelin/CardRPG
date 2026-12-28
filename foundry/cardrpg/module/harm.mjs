@@ -3,6 +3,7 @@ import { hurt } from "./health.mjs";
 import { cardName, deckOf, privateDeck } from "./decks/stacks.mjs";
 import { harmCardData } from "./decks/carddata.mjs";
 import { drawFate } from "./decks/fate.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 let downTrigger;
 
@@ -39,15 +40,6 @@ export async function resolveWound(target, { reason = "", injuryMode = 0 } = {})
   /*
    * **A Wound is a dead card in a hand, so a figure with no hand has nowhere to hold one.**
    * **[FIXED 2026-11-26]**
-   *
-   * Reported from a table as *Wound cards should only be added to individual decks, all goblins
-   * should not be wounded when one dies*, and the rule being asked for is one core-rules decided
-   * on 2026-11-07 and spells out twice. Section 3 draws NPC intent **one card per type** --
-   * *one for all the goblins* -- so a creature's deck belongs to its species while a Wound
-   * belongs to an individual, and Confusion's entry names the consequence in so many words:
-   * *a species shares the deck a Wound would have gone in, which is **fatal for a wound** and
-   * exactly right for this*. Confusion is the card that corrupts a type's **plan**, because a
-   * plan is a thing a species really does share. A Wound is not.
    *
    * **The guard was right and then quietly stopped existing.** It used to be this routine asking
    * for the target's own action discard and stopping if there was none, and the note in
@@ -126,13 +118,10 @@ export async function resolveWound(target, { reason = "", injuryMode = 0 } = {})
    * have made it findable in a minute instead of a week.
    */
   if (holdsAHand && !stack) {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> should take a Wound`
+    await sayLine(target, `<strong>${target.name}</strong> should take a Wound`
         + `${reason ? ` \u2014 ${reason}` : ""}, and has no discard pile to put one in.</p>`
         + `<p class="cr-note">Their card stacks were never wired up. Re-saving the character, or `
-        + `rebuilding world content from the system settings, gives them theirs.</p></div>`
-    });
+        + `rebuilding world content from the system settings, gives them theirs.`);
   } else if (stack) {
     await stack.createEmbeddedDocuments("Card", [harmCardData("wound", { source: reason })]);
   }

@@ -251,13 +251,13 @@ test("a successful save against Wet leaves the existing Burning untouched",async
   const {actor}=fixture(t,[0]);
   const burning={key:"burning",duration:3,value:2,creatorId:"previous",round:6};
   actor.system.conditions=[burning];
-  assert.equal(await resolveCondition(actor,{target:actor,step:{condition:"wet",duration:2,resist:"agility",dc:5}}),null);
+  assert.equal(await resolveCondition(actor,{target:actor,step:{condition:"wet",duration:2,saves:{agility:3,shadow:4}}}),null);
   assert.deepEqual(actor.system.conditions,[burning]);
 });
 test("a condition save reads Heckled and leaves the full condition on failure", async t => {
   const { actor, draws } = fixture(t, [0, -2], { conditions: ["heckled"] });
   const landed = await resolveCondition(actor, {
-    target: actor, step: { condition: "dazed", duration: 4, resist: "agility", dc: 5 }
+    target: actor, step: { condition: "dazed", duration: 4, saves: { agility: 3, shadow: 4 } }
   });
   assert.equal(draws[0].mode, -1);
   assert.equal(draws[0].used.system.value, -2);

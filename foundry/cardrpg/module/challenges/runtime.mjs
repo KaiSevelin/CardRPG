@@ -4,18 +4,19 @@ import { readSelection, modeLine, helperRequest, groupOf, groupsOf, TREATMENT, R
 import { registerSaves } from "./saves.mjs";
 import { beginStep, beginWorking, unlockWorking, payStage, settleWorking, workingData, recoverWork } from "./working.mjs";
 import { ritualBonus } from "./recipe-rules.mjs";
-import { ritualMishap, stageTwist, payTwistBurns, readObstacle, writeObstacle, inTurn } from "../checks.mjs";
+import { ritualMishap, stageTwist } from "./twists.mjs";
+import { readObstacle, writeObstacle, inTurn } from "./obstacle.mjs";
 import { allStacks, removeWound, available, isReserved, deckOf, dealSkillHand, discardSkillCards } from "../decks.mjs";
 import { resolveUse, resolveRepair, readEdge, clearEdge, edgeLine } from "../resolve.mjs";
 import { requireCheck, settleCheck } from "./settle.mjs";
 import { postResult, fateWord, TONES } from "../chat-result.mjs";
 import { usableEquipment } from "../equipment.mjs";
-import { carriesItem, onceReady, takeOnce } from "../once.mjs";
+import { carriesItem, onceReady, takeOnce, restReady, takeUntilLongRest } from "../once.mjs";
 import { APPROACHES, bestApproach, beginRun, canAct, drawOpposition, requireRule, resistance, sameTurn, settle } from "./rules.mjs";
+import { esc } from "../chat-result.mjs";
 
 const QUERY = "cardrpg.stageAction";
 export const SURVEYOR = "Surveyor's Chain";
-const esc = s => foundry.utils.escapeHTML(String(s ?? ""));
 const actorFor = id => game.actors.get(id);
 const handOf = a => deckOf(a, "skillHand");
 const active = () => game.scenes.active;
@@ -98,7 +99,7 @@ async function publish(scene, run) {
   run.revision++;
   const session=game.items.get(run.session);
   await session.setFlag("cardrpg","privateRun",JSON.stringify(run));
-  await writeObstacle(scene,{...readObstacle(scene),cast:run.who,id:run.id,call:null,challenge:playerView(run)});
+  await writeObstacle(scene,{...readObstacle(scene),cast:run.who,id:run.id,challenge:playerView(run)});
 }
 
 function announce(text) {
@@ -194,7 +195,7 @@ async function spend(actor) {
 }
 
 export function canTreat(patient) {
-  return patient?.type==="character" && !patient.getFlag("cardrpg","treated")
+  return patient?.type==="character" && restReady(patient,"treatment")
     && allStacks(patient).some(d=>available(d).some(c=>c.type==="wound"));
 }
 
@@ -210,7 +211,7 @@ async function commitCosts(scene,run,actor) {
     "The owner must lead a repair on a damaged item.");
   if (run.treatment) {
     validateTreatment(run,actor);
-    await actorFor(run.treatment.patient).setFlag("cardrpg","treated",true);
+    await takeUntilLongRest(actorFor(run.treatment.patient),"treatment");
   }
   return !run.work || payOrInterrupt(scene,run,actor);
 }
@@ -433,8 +434,6 @@ async function execute(request, user) {
      * a Partial is a win, and a Twist on a win must not end the challenge by itself. */
     if (twist.pressure && run.allowed !== null) run.allowed=lowerAllowance(run,twist.pressure);
     await publish(scene,run);
-    if (twist.burn && run.last.actor) payTwistBurns([twist],[run.last.actor])
-      .catch(error=>console.warn("CardRPG | Burn Twist",error.message));
     return;
   }
   if (action==="interrupt") {
@@ -450,7 +449,7 @@ async function execute(request, user) {
       parent.offers=[];
       parent.attemptId=foundry.utils.randomID();
       await publish(scene,parent);
-    } else await writeObstacle(scene, { ...readObstacle(scene), id: null, call: null, cast: [], challenge: null });
+    } else await writeObstacle(scene, { ...readObstacle(scene), id: null, cast: [], challenge: null });
     if (session?.getFlag("cardrpg", "runId") === run.id) await session.delete();
     return;
   }

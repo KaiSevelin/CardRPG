@@ -55,12 +55,12 @@ something measured rather than invented:
 anything.** A card a Way hands out is *added* to the deck, and it dilutes the starter sixteen.
 Two plain Strikes added to one Warrior cost −3.5 / −3.2 / −2.2 in parties of two, three and four
 ([../sim/analysis-2026-12-14c.md](../sim/analysis-2026-12-14c.md)), and a twenty-card deck costs
-12.4 alone ([design-direction.md](design-direction.md)). A reward has to beat that to be worth
+12.4 alone ([design-direction.md](archive/design-direction.md)). A reward has to beat that to be worth
 taking at all.
 
 Two of those lines are quoted from decisions already taken, not proposed here: *Strike on a
 secondary half is a levelling reward, not a starter card*, and *a Defend primary blocks every attack
-until your next turn* ([design-direction.md](design-direction.md)).
+until your next turn* ([design-direction.md](archive/design-direction.md)).
 
 > **[FOUND IN CODE 2026-11-02] The Strike-on-a-secondary band outlived the measurement it was
 > anchored on, and it is the line this table leans hardest on.**
@@ -1460,7 +1460,7 @@ does. The clause forcing the kept card to be played is what buys the rest of the
 > sideways is *"a character playing for their turns rather than their skin"*; this is the same hand
 > spent the other way, on one blow instead of held against one. The **reaction economy** was the
 > last unclaimed mechanic on Way of Strength's list
-> ([design-direction.md](design-direction.md)) and this is the card that spends it.
+> ([design-direction.md](archive/design-direction.md)) and this is the card that spends it.
 >
 > **It is also not the Berserker's.** *Red Mist* is Spent and then refills the hand, so one role
 > would own emptying it and filling it both — the kind of pair §5a's swap test exists to catch. This
@@ -1801,7 +1801,7 @@ on a hit.
 > **Every one of these costs Focus equal to its strength, paid when you prepare it.**
 > **[RULED 2026-12-25]** The Focus stays held while the prepared copy waits: a rest restores Focus
 > only up to your maximum less what unused Poison copies hold, and casting or removing the copy
-> lets it come back at your next rest ([approach-cards-v0.1.md](approach-cards-v0.1.md), *Preparing
+> lets it come back at your next rest ([approach-cards-v0.1.md](archive/approach-cards-v0.1.md), *Preparing
 > Poison spells*). That is the school's price and it is the sharpest in the twelve: a poisoner buys
 > control of a fight by giving up competence *outside* it. Prepare *The Quick Dose* and three Focus
 > are gone — the lockpicking, the lying, the reading of a room. **Poison is the school that makes
@@ -1984,7 +1984,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 
 > **The one school with no combat value at all**, and it is worth having anyway: it answers starvation,
 > pursuit, and damage to what you carry. **The Mended Seam is the repair side of
-> acid** — core-rules §8 repairs corrosion with a check at Lore 4 or Wits 5, or with a smith and
+> acid** — core-rules §8 repairs corrosion with a check at Lore 4 or Wits 4, or with a smith and
 > coin, and this is the third way, with no check to fail once the working succeeds. **[CHANGED 2026-12-25]** A party that travels with a household mage is a party that does
 > not lose its armour to the first acid monster.
 

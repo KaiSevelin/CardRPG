@@ -1,5 +1,6 @@
 import { CARDRPG } from "./config.mjs";
 import { drawFate } from "./decks/fate.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 export const DYING_FLAG = "dyingState";
 
@@ -96,8 +97,5 @@ export async function drawForDying(actor) {
 
 async function announce(actor, line) {
   const name = foundry.utils.escapeHTML(actor.name);
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${name}</strong> ${line}</p></div>`
-  });
+  await sayLine(actor, `<strong>${name}</strong> ${line}`);
 }

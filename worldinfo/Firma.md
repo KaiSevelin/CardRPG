@@ -1,4 +1,4 @@
-<!-- The source of record for this continent is rules/Core.md, with rules/Core-en.md as its
+<!-- The source of record for this continent is rules/archive/Core.md, with rules/archive/Core-en.md as its
      English translation; this file is the world written up from them, and rules/players-handbook.md
      chapter 1 is the retelling for players. Where this file and Core.md disagree, Core.md wins.
 

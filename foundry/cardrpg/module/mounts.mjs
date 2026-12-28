@@ -19,11 +19,8 @@
 import { MOUNT_FLAG, RIDER_FLAG, isMount, isMounted, mountTokenOf, riderTokenOf } from "./mount-link.mjs";
 import { squaresBetween } from "./board.mjs";
 import { resolveCondition } from "./resolve.mjs";
+import { say } from "./chat-result.mjs";
 
-const say = (actor, text) => ChatMessage.create({
-  speaker: ChatMessage.getSpeaker({ actor }),
-  content: `<div class="cardrpg"><p>${text}</p></div>`
-});
 const named = doc => `<strong>${foundry.utils.escapeHTML(doc?.name ?? "")}</strong>`;
 
 /** The rider's own token on the scene the horse is on. */

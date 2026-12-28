@@ -383,7 +383,7 @@ Drawn on a Wild, so each one is a surprise and wants to look like one.
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Arrival** | Someone new. A third party walks into the scene. | `cards/twist/arrival.webp` |
-| ✓ | **Burn** | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest. | `cards/twist/burn.webp` |
+| ✓ | **Doubt** | Nerve. The lead takes a Doubt. | `cards/twist/doubt.webp` |
 | ✓ | **Gear** | An item. It breaks or is lost: no bonus from it until repaired or replaced. | `cards/twist/gear.webp` |
 | ✓ | **Hurt** | Health. Lose 2 Health, or gain a condition that fits. | `cards/twist/hurt.webp` |
 | ✓ | **Noise** | Attention. The opposition now knows something is wrong. | `cards/twist/noise.webp` |
@@ -1274,7 +1274,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Tower Shield** | Shield · A wall for a man who has decided not to go anywhere. | `items/tower-shield.webp` |
 | ✓ | **Travelling Cloak** | Tool · Oiled wool. The difference between a wet night and an unbearable one. | `items/travelling-cloak.webp` |
 | ✓ | **Trident** | Weapon · Arena work. The crowd likes the shape of it. | `items/trident.webp` |
-| ✓ | **Vagrant's Charm** | Wonder · You are never Exhausted. · A knot of road-dust and hair. Its owner never sat down. | `items/vagrants-charm.webp` |
+| ✓ | **Vagrant's Charm** | Wonder · Catching your breath gives you one more Stamina. · A knot of road-dust and hair. Its owner never sat down. | `items/vagrants-charm.webp` |
 | ✓ | **Wand of the Open Guard** | Wonder · Use: one target at range 3 is Off-Balance (1), no save. Three charges, back on a long rest. · Hazel, and worn where a thumb has rubbed it ... | `items/wand-of-the-open-guard.webp` |
 | ✓ | **Warden's Seal** | Power · A tower in relief, worn smooth by thumbs that are not yours. | `items/wardens-seal.webp` |
 | ✓ | **Warhammer** | Weapon · A beak on one side for the plate and a hammer on the other for the man in it. | `items/warhammer.webp` |

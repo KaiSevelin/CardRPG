@@ -1,6 +1,7 @@
 import { CARDRPG } from "./config.mjs";
 import { allied, opposed } from "./sides.mjs";
 import { freeStep, squaresBetween } from "./board.mjs";
+import { say } from "./chat-result.mjs";
 
 /**
  * **The creature tactics that are a step or a decision.**  **[BUILT 2026-12-27]**
@@ -47,10 +48,6 @@ function steps(token, at, rate) {
     }
   }
   return out.sort((a, b) => b.score - a.score);
-}
-async function say(actor, html) {
-  await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p>${html}</p></div>` });
 }
 const named = who => `<strong>${foundry.utils.escapeHTML(who.name)}</strong>`;
 

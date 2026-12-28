@@ -15,6 +15,7 @@
  */
 import { pickSquare } from "./board.mjs";
 import { CARDRPG } from "./config.mjs";
+import { esc } from "./chat-result.mjs";
 
 const QUERY = "cardrpg.tacticAsk";
 const DIALOG = "cardrpg-tactic-ask";
@@ -22,7 +23,6 @@ const DIALOG = "cardrpg-tactic-ask";
 /** How long a question waits, in milliseconds. */
 export const askTimeout = () => CARDRPG.askTimeout ?? 60000;
 
-const esc = text => globalThis.foundry?.utils?.escapeHTML?.(String(text ?? "")) ?? String(text ?? "");
 
 export const asks = {
   /** A square on the board, as its top-left corner, or null. */

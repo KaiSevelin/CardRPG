@@ -20,7 +20,6 @@ export const commands = {
 export const unbinding = {presence:5,wits:6};
 export const controlSpells = new Set([...Object.keys(summons), ...Object.keys(commands),
   "Banish","Sever the Bond","The Grave's Bargain"]);
-export const grades = ["None","Lesser","Greater","Exalted"];
 export function fitsVessel(monster, vessel) {
   const shape = monster?.vesselRequirement?.trim().toLowerCase();
   return !!monster?.binding && vessel?.vessel >= monster.binding

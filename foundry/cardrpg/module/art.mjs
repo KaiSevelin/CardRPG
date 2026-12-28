@@ -867,7 +867,3 @@ export function artPathOf(def) {
   return BY_ENTRY.get(def) ?? (def.name ? BY_NAME.get(def.name) ?? "" : "");
 }
 
-/** Every path this file can produce, for a suite that wants to count them. */
-export function everyArtPath() {
-  return [...new Set([...BY_ENTRY.values()])];
-}

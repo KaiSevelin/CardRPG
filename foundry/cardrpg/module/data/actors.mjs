@@ -464,8 +464,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
        *
        * Every card played costs 1, as a primary, a secondary or a reaction, and whether it is
        * discarded or Spent. Nothing that was not played costs anything. The deck cycles for free
-       * while this lasts; at 0 the draw pile is discarded, which is how a hero becomes Exhausted
-       * through a rule that already existed rather than through a new state.
+       * while this lasts; at 0 the draw pile is discarded and only a breath is left.
        */
       stamina: poolField(d.stamina),
       focus: poolField(d.focus),
@@ -945,12 +944,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * draw pile means only that the discard is about to become one -- and a hero can hold a full
      * hand with nothing left to spend on it.
      *
-     * Exhausted is **one** point of stamina: one half a turn, and no reactions. At **zero** there
-     * is nothing but a breath, which is a stronger state and a separate flag, because the old
-     * Exhausted let you play one card and this does not.
+     * [RULED 2026-12-28] Each card costs 1 Stamina and you cannot spend what you do not have, so
+     * there is no Exhausted: at **zero** there is nothing but a breath.
      */
-    /* [RULED 2026-12-26] Vagrant's Charm: never Exhausted. Out of stamina is a different state. */
-    this.exhausted = this.stamina.value <= 1 && !inUse(this, "Vagrant's Charm");
     this.outOfStamina = this.stamina.value <= 0;
 
     this.deckCounts = {
@@ -1411,8 +1407,6 @@ export class NpcData extends foundry.abstract.TypeDataModel {
     this.health.value = Math.min(this.health.value, this.health.max);
     if (this.elite && !this.armorZeroed) this.armor += d.eliteArmor;
     this.saveBonus = this.elite ? d.eliteSave : 0;
-    // NPCs never exhaust and hold no hand (core-rules 9).
-    this.exhausted = false;
   }
 
   get activeConditions() {

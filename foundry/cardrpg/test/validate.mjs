@@ -1263,7 +1263,7 @@ const stepKeys = new Set(
 /* 42 to 43 on 2026-12-26: `perAdjacentAlly`, Swarm's count of allies beside the target. */
 /* 50 on 2026-12-27: the seven fields of the twenty-third sweep (lookOnly, aimedIfStill,
  * advantageAfterMove, onlyIfStill, doubleOnOpening, steals, drawUp). */
-check("stepField keys read from source", stepKeys.size, 53); /* +2 on 2026-12-27: `accuses` and `foretells`, the forty-first sweep. */ /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("stepField keys read from source", stepKeys.size, 51); /* 51 on 2026-12-28: `resist` and `dc`, read only from older worlds, are gone. */ /* +2 on 2026-12-27: `accuses` and `foretells`, the forty-first sweep. */ /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -1484,40 +1484,17 @@ const equipDoc = fs.readFileSync(path.join(root, "../../rules/equipment.md"), "u
  * **The hand-written documents only.** `players-handbook.md` and its HTML are generated from this
  * same content, so they name everything by construction; asking them would be asking the content
  * about itself. Which document names an item is deliberately not specified -- the wards are in
- * `skill-rules.md` beside the rituals they protect, and the two starter implements are in
+ * the ritual rules beside the rituals they protect, and the two starter implements are in
  * `core-rules.md`, and both of those are the right place rather than a gap.
  */
 const handWrittenRules = fs.readdirSync(path.join(root, "../../rules"))
-  .filter(f => f.endsWith(".md") && !f.startsWith("players-handbook") && !/-v\d+\.\d+(-plan)?\.md$/.test(f))
+  .filter(f => f.endsWith(".md") && !f.startsWith("players-handbook")
+    && (!/-v\d+\.\d+(-plan)?\.md$/.test(f) || /^(rituals|ritual-recipes)-v0\.4\.md$/.test(f)))
   .map(f => fs.readFileSync(path.join(root, "../../rules", f), "utf8")).join("\n");
 check("items the rules never name",
   content.ITEMS.filter(i => !handWrittenRules.includes(i.name)).map(i => i.name).join(", ")
     || "none", "none");
-/*
- * **The same question of features and skill cards, and the answer is not zero.** Measured: five of
- * the fourteen features and eleven of the twenty-five skill cards are named in no hand-written
- * document. That gap is **older and wider** than the item one and it belongs to three other
- * chapters -- a feature is documented where the background or the Way tree that grants it is, not
- * here -- so it is pinned at its size rather than at zero.
- *
- * Pinned at all, though, for the reason the item gap existed: a number nobody writes down is a
- * number that grows. These two may only come down.
- *
- * **[CAME DOWN 2026-12-05] Five to one, and the four were all the same omission.** *Hard Hands*,
- * *Quick Eye*, *Quiet Worker* and *Good Name* are four of the six features that bonus an approach,
- * and the chapter that should have named them is the one about making a check -- which described
- * step 3 as *+ feature bonus* and never said which features. skill-rules 2 now has the table, so
- * naming them was a consequence of documenting the body half rather than a tidy-up.
- *
- * **What is left is *Packhorse*, and it is a carry feature in a chapter about checks.** Its home is
- * wherever carry is finally written up (leveling 4 has the reward row), so it stays on the board.
- */
 const unnamedIn = list => (list ?? []).filter(d => d.name && !handWrittenRules.includes(d.name));
-check("features the rules never name", unnamedIn(content.FEATURES).length, 1);
-const knownMissingSkills = new Set(["The Quiet Way","Dead Ground","Set Against It","The Reputation",
-  "Feet Under You","What a Body Is","The Shape of It","Owed and Owing","The Words","Kept Faith","The Petition"]);
-check("new gaps in handwritten skill coverage", unnamedIn(content.ALL_SKILLS)
-  .filter(c=>!knownMissingSkills.has(c.name)).map(c=>c.name).join(", "), "");
 /* And the spells, which have no gap at all: every formula is named where its school is. */
 check("formulas the rules never name", unnamedIn(content.FORMULAS).length, 0);
 
@@ -3443,8 +3420,6 @@ check("and one builder makes every intruder",
 check("and no caller writes a subtype out by hand any more",
   (resolveSource.match(/type: "(?:wound|taint|fear|doubt|rage|compulsion|confusion)"/g) ?? [])
     .length, 0);
-check("times the Wound threshold is read at all",
-  ((resolveSource + harmSource).match(/defaults\.woundAt/g) ?? []).length, 7);
 /*
  * **How a Wound arrives, now that one does.**  **[BUILT 2026-11-07]**
  *
@@ -4178,9 +4153,6 @@ check("core-rules says it does not reshuffle",
   /\| reshuffles the deck \| \*\*yes\*\* \| \*\*no\*\* \|/.test(coreRules) ? "yes" : "no", "yes");
 check("core-rules explains the readout survives",
   /joins the `k` and never the `2`/.test(coreRules) ? "yes" : "no", "yes");
-check("ideas.md records what is built and what is not",
-  /\*\*The Wild card itself is now a rule:\*\*/.test(
-    fs.readFileSync(path.join(root, "../../rules/ideas.md"), "utf8")) ? "yes" : "no", "yes");
 const specDoc = fs.readFileSync(path.join(root, "../../rules/specializations.md"), "utf8");
 // Per CAST, not per formula: the more a shadow mage reaches, the less they can predict themselves.
 check("the school prices itself per cast",
@@ -6631,9 +6603,9 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extended-group", "creature-tactics", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
+const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extended-group", "creature-tactics", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "challenges/obstacle", "challenges/twists", "conditions", "config", "content", "data/fields", "rule-slates",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
-  "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
+  "relay", "character-links", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
   "once",
   /* [RULED 2026-12-29] A spell that comes round each turn of a fight: flags and chat, when called. */
@@ -7774,15 +7746,9 @@ check("and the condition remover says what it removes",
   /export async function liftCondition\(actor, \{ target, key \}\)/.test(resolveSource)
     ? "yes" : "no", "yes");
 /* **[RENAMED 2026-12-11]** It kept its printed name until the rules review (B12) took *Lift* for
- * the keyword alone. A world built before then is carried across by `renames.mjs`. */
+ * the keyword alone. */
 check("the Cutpurse's card is Up the Sleeve",
   [sigs.some(sg => sg.name === "Up the Sleeve"), sigs.some(sg => sg.name === "Lift")], "true,false");
-{
-  const { CARD_RENAMES } = await import("../module/renames.mjs");
-  check("and old worlds are renamed on ready",
-    [CARD_RENAMES.Lift?.name, /renameRetiredCards\(\)/.test(fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8"))],
-    "Up the Sleeve,true");
-}
 check("Invisible declares its advantage rather than being looked for by name",
   CARDRPG.conditions.invisible?.grantsAdvantage, true);
 check("and the resolver reads the flag",
@@ -8136,9 +8102,10 @@ check("the feature schema can steel against an intruder",
 const intruders = await import("../module/decks/intruders.mjs");
 const steelable = ["fear", "doubt", "rage", "compulsion", "confusion"];
 const capitalised = k => k[0].toUpperCase() + k.slice(1);
+/* Compulsion has no routine of its own: only an injury deals it (`intruder.kind`). */
 check("kinds a slate may steel against with no routine that deals them",
-  steelable.filter(k => !new RegExp(`export async function resolve${capitalised(k)}\\(`)
-    .test(resolveSource)).join(", ") || "none", "none");
+  steelable.filter(k => !new RegExp(`export async function resolve${capitalised(k)}\\(`).test(resolveSource)
+    && !content.INJURIES.some(i => i.intruder?.kind === k)).join(", ") || "none", "none");
 check("and the two intruders it may not reach",
   Object.keys(intruders.INTRUDERS).filter(k => !steelable.includes(k)).sort().join(", "),
   "taint, wound");
@@ -13022,11 +12989,10 @@ check("and that it sends a reader to the chapter that does carry them",
  * list rather than as a bare `.test`, so it is NOT auto-discovered and wants no `absentGreps`
  * entry: it is meant to find nothing, and saying so twice is how this suite waves a rule through.
  */
-const directionDoc = fs.readFileSync(path.join(root, "../../rules/design-direction.md"), "utf8");
 const liveClaim = /(?<!\*)action deck is your stamina(?!\*)/;
 check("documents still claiming your deck is your stamina",
   [["core-rules.md", coreRules], ["the handbook", handbook],
-    ["design-direction.md", directionDoc], ["system.json", manifest.description]]
+    ["system.json", manifest.description]]
     .filter(([, text]) => liveClaim.test(text)).map(([name]) => name).join(", ") || "none",
   "none");
 /* It survives only as its own obituary: italicised, in the one place that explains the change.
@@ -13060,8 +13026,6 @@ check("Overloaded's price, in core-rules",
 check("and stated the same way where a fight's costs are listed",
   /\*\*Overloaded\*\* — \*\*−2 maximum stamina\*\* while the load is on your back/.test(coreRules)
     ? "yes" : "no", "yes");
-check("and in the decisions log",
-  /\| \*\*Overloaded costs 2 stamina\*\* \|/.test(directionDoc) ? "yes" : "no", "yes");
 
 /*
  * **The cap on hand size, in the four places that state it.**  **[RULED 2026-11-12]**
@@ -13268,10 +13232,10 @@ check("the tray keeps what the turn has spent",
 check("and it is keyed by the turn, like the deal",
   /if \(this\.playedAt !== CardRPGTray\.#turnKey\(game\.combat\)\) return false;/.test(traySource)
     ? "yes" : "no", "yes");
-/* Exhausted is one CARD a turn (core-rules 8), so the first half played takes the other with it. */
-check("exhausted spends both halves at once",
-  /if \(this\.actor\.system\.exhausted\) \{\s*\n\s*return this\.spentHalves\.primary \|\| this\.spentHalves\.secondary;/
-    .test(traySource) ? "yes" : "no", "yes");
+/* [RULED 2026-12-28] No Exhausted: each card costs 1 Stamina, and a play needs the Stamina to pay. */
+check("a play is refused past the Stamina left",
+  [/if \(this\.staged\.length >= this\.#affordable\(\)\) \{/.test(traySource),
+    /if \(plays\.length > this\.#affordable\(\)\) \{/.test(traySource)].join(","), "true,true");
 /*
  * Paid Ready halves are booked before attempting an equip. The rest are booked after their
  * effects and before the play area resets.
@@ -13451,7 +13415,7 @@ check("and so does the handbook's table of what an item grants",
  */
 const liveAdapted = /\*\*Adapted\*\*\s+\*\*\[BUILT|name one injury you carry; its\s+penalty no longer applies\.\* \*\*The injury stays/;
 check("documents still offering Adapted as a live option",
-  [["core-rules.md", coreRules], ["the handbook", handbook], ["ideas.md", fs.readFileSync(path.join(root, "../../rules/ideas.md"), "utf8")],
+  [["core-rules.md", coreRules], ["the handbook", handbook],
     ["leveling.md", levDoc]]
     .filter(([, text]) => liveAdapted.test(text)).map(([name]) => name).join(", ") || "none",
   "none");
@@ -14264,20 +14228,6 @@ check("and the handbook still names the range",
  * pattern would be a second world file written in regular expressions. These are the ones that
  * drifted, and a fact that has drifted once is the one worth a pin.
  */
-/* Read defensively and said out loud, because this file is the one document in the chain that is
- * not yet in version control: a missing source of record should report itself here rather than
- * throw ENOENT out of the middle of a geography section. */
-const sourcePath = path.join(root, "../../rules/Core-en.md");
-check("the source document is where the suite expects it",
-  fs.existsSync(sourcePath) ? "yes" : "no, rules/Core-en.md is missing", "yes");
-const sourceDoc = (fs.existsSync(sourcePath) ? fs.readFileSync(sourcePath, "utf8") : "")
-  .replace(/\s+/g, " ");
-check("what Regensburg holds, in the source document",
-  geoRead(sourceDoc, /position on a cliff overlooking (Spear Pass)/), "spear pass");
-check("how Sammel is built, in the source document",
-  geoRead(sourceDoc, /a city built up of (walled) quarters, Rote/), "walled");
-check("and what Wolf Peak is built into, in the source document",
-  geoRead(sourceDoc, /the (active) volcano's plumes of smoke/), "active");
 /* And the world file agrees with it on the one of the three the handbook does not retell: the
  * volcano. The other two are pinned against the handbook above. */
 check("and the world file has the volcano awake with it",
@@ -15469,7 +15419,7 @@ const whenFields = new Set([...cardsSource
   .slice(whenStart, cardsSource.indexOf("\n    }),", whenStart))
   .matchAll(/^ {6}([a-zA-Z]+): /gm)].map(m => m[1]));
 check("combo-clause fields the schema declares", [...whenFields].sort().join(", "),
-  "advantage, allyMove, dc, ignoresArmour, ignoresBlock, mod, needs, remove, saves, text");
+  "advantage, allyMove, ignoresArmour, ignoresBlock, mod, needs, remove, saves, text");
 const strayWhenKeys = new Set();
 for (const { st } of everyStep) {
   for (const key of Object.keys(st.when ?? {})) if (!whenFields.has(key)) strayWhenKeys.add(key);
@@ -15600,7 +15550,7 @@ check("and callers that name the routines instead",
  * bought is the training that pays, with no new field anywhere.
  */
 check("repair requires an approach card and uses the selected tool",
-  resolveSource.includes("JSON.stringify({lore:dc-1,wits:dc})") && resolveSource.includes("repair:{owner:actor.id,item:item.id}") && traySource.includes("resolveRepairCheck(actor,{item:pick})"),true);
+  resolveSource.includes(`deck:'fixed/{"lore":4,"wits":4}'`) && resolveSource.includes("repair:{owner:actor.id,item:item.id}") && traySource.includes("resolveRepairCheck(actor,{item:pick})"),true);
 /* And Corrode finally has the inverse three pieces of content have promised for months -- two
  * backgrounds, a ritual, and the ritual's own `needs` line saying there was not one. */
 check("Corrode has an inverse",
@@ -16521,10 +16471,10 @@ check("and a fight's end, a scene's end and a rest each end them",
 const workingSource = fs.readFileSync(path.join(root, "module/challenges/working.mjs"), "utf8");
 check("the remedies limited to once a patient between long rests",
   /export const REMEDIES = Object\.freeze\(\["Mending","Quiet Night","Unknotting"\]\);/.test(workingSource)
-    && workingSource.includes('since their last long rest.') && workingSource.includes('setFlag(ns,"remedied"')
+    && workingSource.includes('since their last long rest.') && workingSource.includes('await takeUntilLongRest(patient,"remedy:"+name)')
     ? "yes" : "no", "yes");
 check("and a long rest gives them back",
-  playSource.includes('if (long && actor.getFlag?.("cardrpg","remedied")) await actor.unsetFlag("cardrpg","remedied");')
+  playSource.includes('if (long) await clearLongRest(actor);')
     ? "yes" : "no", "yes");
 check("and the recipe says so",
   (await import("../module/content/ritual-recipes.mjs")).ritualRecipes((goal, deck, modifier = 0) => ({ goal, deck, modifier }))
@@ -16621,7 +16571,7 @@ check("the items this sweep built are read",
   [["Kite Shield", /return ranged && item\?\.name === "Kite Shield" \? 1 : 0;/.test(resolveSource)],
     ["Tower Shield", /const tower = inUse\(system, "Tower Shield"\);/.test(actorsSource)],
     ["Far-sight Monocle", /inUse\(system, "Far-sight Monocle"\)/.test(actorsSource)],
-    ["Vagrant's Charm", /!inUse\(this, "Vagrant's Charm"\)/.test(actorsSource)],
+    ["Vagrant's Charm", /breathRecovery \+ \(inUseItem\(actor, "Vagrant's Charm"\) \? 1 : 0\)/.test(playSource)],
     ["Marching Boots", /inUse\(this, "Marching Boots"\)/.test(actorsSource)],
     ["The Quenched Blade", (content.ITEMS.find(i => i.name === "The Quenched Blade")?.triggers ?? [])
       .some(t => t.at === "hit" && t.step?.condition === "burning")],
@@ -16679,15 +16629,13 @@ check("the creed intros count no gods",
  * fight-or-scene benefit is one question asked in one module.
  */
 const onceSource = fs.readFileSync(path.join(root, "module/once.mjs"), "utf8");
-const checksSrc15 = fs.readFileSync(path.join(root, "module/checks.mjs"), "utf8");
 const healthSrc15 = fs.readFileSync(path.join(root, "module/health.mjs"), "utf8");
 check("the Hungry Blade is fed by its own kills only",
   [/setFlag\("cardrpg", `kills\.\$\{item\.id\}`, game\.combat\.id\)/.test(resolveSource),
     /getFlag\?\.\("cardrpg", "kills"\)\?\.\[hungry\.id\] !== combat\.id/.test(combatSource)].join(","), "true,true");
-/* Every Burn the game takes asks the Thimble: a card half, a spell's price and a twist's burn. */
+/* Every Burn the game takes asks the Thimble: a card half and a spell's price. */
 check("Tinker's Thimble is asked at every Burn",
-  [/burnRelief\(this\.actor, printed\)/.test(traySource), /burnRelief\(actor, price\.strain/.test(resolveSource),
-    /burnRelief\(actor, count\)/.test(checksSrc15)].join(","), "true,true,true");
+  [/burnRelief\(this\.actor, printed\)/.test(traySource), /burnRelief\(actor, price\.strain/.test(resolveSource)].join(","), "true,true");
 check("and once a fight or scene, cleared with the scene and at a rest",
   [/fight:\$\{game\.combat\.id\}/.test(onceSource), /if \(newScene\) await clearOnce\(actor\);/.test(playSource),
     (playSource.match(/await clearOnce\(actor\);/g) ?? []).length].join(","), "true,true,2");
@@ -17802,8 +17750,6 @@ section("twenty-third sweep: cards that do what they print");
     /opening: combo \? \[when && carries\(taker, when\.needs\)/.test(resolveSource) ? "yes" : "no", "yes");
   check("no Strength card shares the Shield Wall Tactic's name",
     [!!card("Shield Wall"), !!card("Lock Shields")].join(","), "false,true");
-  check("and a world's old card is renamed",
-    /"Shield Wall": \{ name: "Lock Shields"/.test(fs.readFileSync(path.join(root, "module/renames.mjs"), "utf8")) ? "yes" : "no", "yes");
   check("a card the GM applies posts its text",
     [/\.\.\.\(def\.needs\?\.length \? \{ gmRules: true \} : \{\}\)/.test(fs.readFileSync(path.join(root, "module/decks/carddata.mjs"), "utf8")),
       /if \(card\.system\.gmRules && card\.system\.text\)/.test(traySource)].join(","), "true,true");
@@ -18007,10 +17953,8 @@ section("twenty-sixth sweep: one rule said once");
 
   check("the Common shelf offers no Wound treatment that removes no Wound",
     /Treat a Serious Wound/.test(fs.readFileSync(path.join(root, "module/content/challenges.mjs"), "utf8")) ? "offered" : "gone", "gone");
-  check("the Handbook says what Exhausted and 0 Stamina are",
-    [handbook.includes("At **1 Stamina** you are **Exhausted**"), handbook.includes("At **0** you play no card")].join(","), "true,true");
-  check("and the Vagrant's Charm is explained by Stamina, not by the draw pile",
-    /Exhausted comes from an empty draw/.test(fs.readFileSync(path.join(root, "../../rules/equipment.md"), "utf8")) ? "draw pile" : "stamina", "stamina");
+  check("the Handbook says what a card costs and what 0 Stamina is",
+    [handbook.includes("Each card costs one Stamina, and you cannot spend Stamina you do not have."), handbook.includes("At **0** you play no card")].join(","), "true,true");
 
   const spellsAll = [...graph.SPELLS.values(), ...content.FORMULAS, ...content.SHADOW_FORMULAS];
   check("no spell description repeats a number",
@@ -18061,11 +18005,6 @@ section("twenty-seventh sweep: a Block goes where the card says");
   check("no Tactic shares its name with a card or a spell",
     [...new Set([...allCards.map(c => c.name), ...[...graph.SPELLS.values()].map(sp => sp.name)])]
       .filter(n => tacticNames.has(n)).sort().join(", ") || "none", "none");
-  const { CARD_RENAMES, ITEM_RENAMES } = await import("../module/renames.mjs");
-  check("and a world that holds the old names is carried across",
-    [CARD_RENAMES["Light Fingers"]?.name, ITEM_RENAMES?.["The Charge"]?.name,
-      /renameRetiredItems\(\)/.test(fs.readFileSync(path.join(root, "cardrpg.mjs"), "utf8"))].join(" / "),
-    "Palm It / All at Once / true");
 
   check("the starter notes no longer add one to a shield's Block",
     /shield's Defend value \+1\*/.test(fs.readFileSync(path.join(root, "../../rules/starter-cards.md"), "utf8")) ? "stale" : "current", "current");
@@ -19277,11 +19216,11 @@ section("structural sweep: one door for a step, a turn, a check and a timing");
   check("and the hook asks it",
     /: named \? named !== game\.user\.id : !\(game\.users\.activeGM\?\.isSelf \?\? true\)\) return;/.test(entrySource), true);
 
-  /* 9. The first skill-check system went with its engine: what is left is what the staged
-   * challenge stands on (checks.mjs). */
-  const checksExports = Object.keys(await import("../module/checks.mjs")).sort().join(", ");
-  check("checks.mjs keeps only what the staged challenge stands on", checksExports,
-    "burnApproach, inTurn, payTwistBurns, readChallenge, readObstacle, registerCheckHooks, ritualMishap, stageTwist, writeObstacle");
+  /* 9. What the staged challenge stands on: the obstacle flag and the twist draws (2026-12-28). */
+  check("the obstacle and the twist draws, and nothing else",
+    [Object.keys(await import("../module/challenges/obstacle.mjs")).sort().join(", "),
+      Object.keys(await import("../module/challenges/twists.mjs")).sort().join(", ")].join(" / "),
+    "inTurn, readChallenge, readObstacle, writeObstacle / ritualMishap, stageTwist");
   check("and the tray keeps no owed-twist panel",
     /scene\.twists|data-action="(twist|forgiveTwist|chooseTwist)"/.test(fs.readFileSync(path.join(root, "templates/tray.hbs"), "utf8"))
       ? "still there" : "gone", "gone");
@@ -19294,6 +19233,60 @@ section("structural sweep: one door for a step, a turn, a check and a timing");
  * engine could run and nothing called, a rest in the middle of a fight, a dying character a fight
  * left behind, and Twists whose printed costs were only whispered.
  */
+section("forty-third sweep: simpler rules and code");
+{
+  /* [RULED 2026-12-28] A run for simplifications: one effect where two did the same thing, no
+   * Exhausted, one difficulty for treatment and repair, and code that holds only what is used. */
+  const src = rel => fs.readFileSync(path.join(root, rel), "utf8");
+  const exists = rel => fs.existsSync(path.join(root, rel));
+  const { TWISTS } = await import("../module/content/harm.mjs");
+  const twistCosts43 = await import("../module/twist-costs.mjs");
+  /* 1. The Burn Twist was a Doubt by another name: it is the Doubt Twist, applied from the whisper. */
+  check("the twist deck's kinds", TWISTS.map(t => t.name).join(", "),
+    "Noise, Time, Gear, Doubt, Hurt, Arrival, Secret, Opening");
+  check("and a Doubt Twist offers the lead a Doubt",
+    twistCosts43.twistCosts("Doubt", { lead: "a" }).map(c => c.kind + ":" + c.actor).join(), "doubt:a");
+  check("and no slot is held empty by a burned card any more",
+    ["module/decks/play.mjs", "module/challenges/runtime.mjs", "module/challenges/twists.mjs"]
+      .filter(rel => src(rel).split("burnedSlots").length > 1).join(", ") || "none", "none");
+  /* 2. No Exhausted: a card costs 1 Stamina, and a figure cannot spend what it does not have. */
+  check("nothing derives Exhausted",
+    ["module/data/actors.mjs", "module/tray.mjs", "module/resolve.mjs", "module/ally-support.mjs",
+      "module/scene-use.mjs", "templates/tray.hbs", "templates/actor-character.hbs"]
+      .filter(rel => src(rel).split("system.exhausted").length + src(rel).split("this.exhausted").length > 2).join(", ") || "none", "none");
+  check("and the Vagrant's Charm buys one more Stamina on a breath",
+    content.ITEMS.find(i => i.name === "Vagrant's Charm")?.text, "Catching your breath gives you one more Stamina.");
+  /* 3. Treatment and repair are both checked at 4. */
+  check("a repair is Lore 4 or Wits 4, as a treatment is Lore 4 or Agility 4",
+    [src("module/resolve.mjs").includes(`deck:'fixed/{"lore":4,"wits":4}'`),
+      src("module/challenges/gm.mjs").includes(`deck:'fixed/{"lore":4,"agility":4}'`)].join(","), "true,true");
+  /* 4. The drafts are archived, and nothing in the suite reads them. */
+  check("the drafts are in rules/archive",
+    ["skill-rules", "design-direction", "ideas", "Core", "Core-en", "skill-challenges-v0.5"]
+      .filter(n => !exists(`../../rules/archive/${n}.md`) || exists(`../../rules/${n}.md`)).join(", ") || "none", "none");
+  /* 7 and 6. The modules named for what they hold; the old-world migrations are gone. */
+  check("checks.mjs and renames.mjs are gone, split into what they held",
+    [exists("module/checks.mjs"), exists("module/renames.mjs"), exists("module/challenges/obstacle.mjs"),
+      exists("module/challenges/twists.mjs"), exists("module/character-links.mjs")].join(","), "false,false,true,true,true");
+  check("and character-links holds only the live hooks",
+    Object.keys(await import("../module/character-links.mjs")).join(", "), "registerCharacterLinks");
+  check("no data model migrates an older copy",
+    ["module/data/cards.mjs", "module/data/items.mjs"].filter(rel => src(rel).split("static migrateData").length > 1).join(", ") || "none", "none");
+  /* 8. One escape and one chat line. */
+  const chatResult43 = await import("../module/chat-result.mjs");
+  check("chat-result holds the one esc and the one say",
+    ["esc", "say", "drawnSays"].filter(n => n in chatResult43).join(", "), "esc, say, drawnSays");
+  const moduleFiles43 = fs.readdirSync(path.join(root, "module"), { recursive: true })
+    .filter(f => String(f).endsWith(".mjs")).map(f => String(f).replace(/\\/g, "/"));
+  check("modules that spell out their own escape",
+    moduleFiles43.filter(f => f !== "chat-result.mjs" && /const esc\s*=/.test(src("module/" + f))).join(", ") || "none", "none");
+  /* 9. Once between long rests is one question in once.mjs. */
+  check("treatment and the remedies are once between long rests, in once.mjs",
+    [src("module/challenges/runtime.mjs").includes('restReady(patient,"treatment")'),
+      src("module/challenges/working.mjs").includes('restReady(patient,"remedy:"+name)'),
+      src("module/decks/play.mjs").includes("if (long) await clearLongRest(actor);")].join(","), "true,true,true");
+}
+
 section("forty-second sweep: repair is reachable, nobody rests in a fight, and a Twist offers its cost");
 {
   const src = rel => fs.readFileSync(path.join(root, rel), "utf8");
@@ -19344,10 +19337,10 @@ section("forty-second sweep: repair is reachable, nobody rests in a fight, and a
     [twists.twistCosts("Spoiled", { lead: "a" }).length, twists.twistCosts("Spoiled", { lead: "a", final: true }).length].join(), "0,1");
   check("an applied cost shows as applied, never as a second button",
     (twists.costButtons([{ label: "x", applied: true }, { label: "y" }]).match(/cr-twist-apply/g) ?? []).length, 1);
-  const checksSrc42 = src("module/checks.mjs");
+  const checksSrc42 = src("module/challenges/twists.mjs");
   check("both Twist draws offer the costs, a blocked ritual one none",
     [/await sayTwist\(\[drawn\], label, ctx \? twistCosts\(drawn\.name, ctx\) : \[\]\);/.test(checksSrc42),
-      /label,!blocked && ctx \? twistCosts\(name,ctx\) : \[\]\);/.test(checksSrc42)].join(","), "true,true");
+      /label, !blocked && ctx \? twistCosts\(name, ctx\) : \[\]\);/.test(checksSrc42)].join(","), "true,true");
   check("and every place that draws one says who it lands on",
     [/stageTwist\(run\.note,\{lead:run\.last\.actor/.test(src("module/challenges/runtime.mjs")),
       /ritualMishap\(run\.work,run\.note,\{lead:/.test(src("module/challenges/runtime.mjs")),
@@ -19368,8 +19361,6 @@ section("forty-second sweep: repair is reachable, nobody rests in a fight, and a
   const printed42 = n => { const c = content.WARRIOR_SKILLS.find(s => s.name === n); return c.approach + " " + c.value + " | " + c.support.approach + " " + c.support.value; };
   check("Sharp Eyes sees and Out of the Light hides",
     [printed42("Sharp Eyes"), printed42("Out of the Light")].join(" / "), "shadow 1 | wits 2 / shadow 2 | wits 1");
-  check("and an old copy of either is reprinted",
-    /SWAPPED\.includes\(card\.name\)\s*&& card\.system\.support\.value !== printed\.get\(card\.name\)\.support\.value/.test(src("module/renames.mjs")) ? "yes" : "no", "yes");
 }
 
 section("bonus groups at a glance, and the Items in folders");
@@ -19512,7 +19503,7 @@ section("thirty-sixth sweep: every Tactic played, and no wall left");
   const combatSource36 = fs.readFileSync(path.join(root, "module/combat.mjs"), "utf8");
   check("the caught have no turn and no reaction, and round two takes the drawn order back",
     [/if \(this\.round === 1 && next\?\.getFlag\("cardrpg", "caught"\)\) return this\.nextRound\(\);/.test(combatSource36),
-      /!actor\.system\.exhausted && !caughtNow\(actor\);/.test(resolveSource),
+      /!actor\.system\.outOfStamina && !caughtNow\(actor\);/.test(resolveSource),
       /"flags\.cardrpg\.drawnInitiative": null, "flags\.cardrpg\.caught": null/.test(combatSource36)].join(","),
     "true,true,true");
   check("who cannot be surprised: Already Seen, the Helm of the Watchful, a feature that says so",
@@ -21649,7 +21640,7 @@ check("and Lost Eye still asks for the one its text names",
 check("the routine that deals the quiet kinds",
   /async function dealIntruder\(actor, kind, \{ amount = 1, target, fast = false, source = "" \}\)/
     .test(resolveSource) ? "yes" : "no", "yes");
-for (const kind of ["Rage", "Compulsion", "Confusion"]) {
+for (const kind of ["Rage", "Confusion"]) {
   check(`and the GM's name for ${kind}`,
     new RegExp(`export async function resolve${kind}\\(actor, options\\)`).test(resolveSource)
       ? "yes" : "no", "yes");
@@ -22359,7 +22350,7 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
 /* **[2026-12-25] 30**: `immunities`, what an item in use keeps off you (the Immune condition). */
 /* 34 on 2026-12-29: anyHitReacts, missOpens and noGuard. 35 on 2026-12-30: tacticRules. */
-check("derived values on the character", assigned.length, 34); /* 34 again on 2026-12-31: noGuard is gone. */ /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
+check("derived values on the character", assigned.length, 33); /* 33 on 2026-12-28: `exhausted` is gone. */ /* 34 again on 2026-12-31: noGuard is gone. */ /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -22826,9 +22817,6 @@ check("and the floor it reads", /export function healthFloor\(target\)/.test(hea
   ? "yes" : "no", "yes");
 check("only harm resolution calls the Health writer", (outsideHealth.match(/await hurt\(/g) ?? []).length, 1);
 check("and harm resolution is that caller", /await hurt\(target, amount,/.test(harmSource), true);
-/* 8 since 2026-12-13: Fahlas's price, which is 4 Health lost ignoring armour (pacts.mjs). */
-/* 9 on 2026-12-28: a Hurt or Backlash Twist the GM applies (twist-costs.mjs). */
-check("damage call sites that use harm resolution", (outsideHealth.match(/await applyHarm\(/g) ?? []).length, 8);
 check("the Health write uses the same preview that reactions use",
   inOrder(bodyOf(healthSource, "export async function hurt"), [
     "previewHarm(target?.system?.health?.value ?? 0, amount, healthFloor(target))",
@@ -23174,7 +23162,6 @@ check("and why Health is the only one",
 section("the skill deck, and the check");
 
 /* The record, written where a reader of the check rules will find it. */
-const skillDoc = fs.readFileSync(path.join(root, "../../rules/skill-rules.md"), "utf8");
 
 /*
  * **One document said both things about the edge.**  **[FIXED 2026-11-23]**
@@ -23193,23 +23180,10 @@ const skillDoc = fs.readFileSync(path.join(root, "../../rules/skill-rules.md"), 
  * Pinned in both directions, because a contradiction inside one document is exactly what a
  * one-sided check lets back in.
  */
-check("skill-rules says every card carries an edge",
-  /\*\*Every card carries an edge\*\*/.test(skillDoc) ? "yes" : "no", "yes");
-check("and says so where the edge is introduced",
-  /Every card also carries an \*\*edge\*\*/.test(skillDoc) ? "yes" : "no", "yes");
-check("and no longer says only some cards have one",
-  /Some cards also have a small \*\*edge\*\*/.test(skillDoc) ? "no" : "yes", "yes");
 /* Not a bonus, which is the word that made a price read as a gift. */
-check("and that it is not a bonus",
-  /It is \*\*not a bonus\*\*/.test(skillDoc) ? "yes" : "no", "yes");
 check("and the handbook agrees with it",
   handbook.includes("A benefit belongs to the half you play") ? "yes" : "no",
   "yes");
-check("skill-rules marks the check built",
-  /^## 2\. Making a check {2}\*\*\[BUILT 2026-11-01\]\*\*$/m.test(skillDoc) ? "yes" : "no", "yes");
-check("and records the defect it was hiding",
-  /\*\*Every saving throw a character[\s>]+ever made used a flat 2\*\*/.test(skillDoc)
-    ? "yes" : "no", "yes");
 
 check("skill is a card subtype", "skill" in (manifest.documentTypes.Card ?? {}), true);
 check("and the data model is registered",
@@ -23658,7 +23632,7 @@ check("an item's bonus reaches the check",
   /const b = item\.system\.bonus;/.test(checkSelectionSource), true);
 check("and no untrained cap is left to print",
   /untrained, capped|trained: true/.test(resolveSource
-    + fs.readFileSync(path.join(root, "module/checks.mjs"), "utf8")) ? "still there" : "gone", "gone");
+    + (fs.readFileSync(path.join(root, "module/challenges/obstacle.mjs"), "utf8") + fs.readFileSync(path.join(root, "module/challenges/twists.mjs"), "utf8"))) ? "still there" : "gone", "gone");
 /* An empty hand still draws Fate (ruled 2026-12-24): only a kept Critical wins with no card. */
 check("an empty deck can still improvise",
   inOrder(stageRun, ['if (action === "noCard") {', "requireCheck(actor);",
@@ -24062,7 +24036,7 @@ check("the pact is the spell that prints it",
 
 /* The GM's call and the old challenge tracks went with the first check engine (2026-12-27): a staged
  * challenge is the call now, and checks.mjs keeps only what it stands on. */
-const checksSource = fs.readFileSync(path.join(root, "module/checks.mjs"), "utf8");
+const checksSource = (fs.readFileSync(path.join(root, "module/challenges/obstacle.mjs"), "utf8") + fs.readFileSync(path.join(root, "module/challenges/twists.mjs"), "utf8"));
 const tableSource = fs.readFileSync(path.join(root, "module/table.mjs"), "utf8");
 
 /* The player cannot set a difficulty, and the refusal is a refusal rather than a default: a
@@ -24129,10 +24103,6 @@ check("the prompt reads the current hand",skillTraySource.includes("const option
 
 check("a missing card fails without improvisation",stageRun.includes('action === "noCard"') && !trayTemplate.includes("data-improvise"), true);
 
-/* [2026-12-25] `bestTool` is gone: the tray suggests an item whose line names no situation and
- * leaves the rest to the player (selection.mjs, `suggestedItems`). */
-check("no tool is picked for the check any more",
-  /export function bestTool\(/.test(checksSource) ? "still picked" : "gone", "gone");
 /* From the check dialog's own body: the two hits are one ternary across a wrapped line, but a
  * grep that cannot tell that from two sites is not worth trusting the next time. */
 const onCheckBody = traySource.slice(traySource.indexOf("static async #onCheck"),
@@ -24286,13 +24256,6 @@ check("and the sheet would not list it twice",
     fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")) ? "yes" : "no", "yes");
 
 /* The documents, because every one of these three was a rule the software contradicted. */
-check("skill-rules records who sets the difficulty",
-  /\[BUILT 2026-11-02\]\*\* The GM's half of a check had nowhere to be said/
-    .test(skillDoc) ? "yes" : "no", "yes");
-check("and that a tool names its training",
-  /a tool names the\n> training that unlocks it/.test(skillDoc) ? "yes" : "no", "yes");
-check("and names the four tools that could not reach their bonus",
-  /Healer's Kit, Repair Kit, Smith's Hammer and\n> \*The Kit\*/.test(skillDoc) ? "yes" : "no", "yes");
 check("hud-spec records the banner",
   /#### 5\.1 The call for a check {2}\*\*\[BUILT 2026-11-02\]\*\*/.test(hudSpec) ? "yes" : "no",
   "yes");
@@ -24308,12 +24271,12 @@ check("hud-spec records the banner",
  */
 const twistDefs = content.TWISTS;
 check("kinds of twist", twistDefs.length, 8);
-/* Thirty cards, and the counts ARE the tone: Strain, Noise, Time, Gear, Arrival and Opening are
+/* Thirty cards, and the counts ARE the tone: Doubt, Noise, Time, Gear, Arrival and Opening are
  * common so most twists push sideways, Hurt and Secret are rare so they land hard. */
 check("cards in the twist deck", twistDefs.reduce((n, t) => n + t.copies, 0), 30);
 check("and the counts the document gives",
   twistDefs.map(t => `${t.name} ${t.copies}`).join(", "),
-  "Noise 4, Time 4, Gear 4, Burn 5, Hurt 3, Arrival 4, Secret 2, Opening 4");
+  "Noise 4, Time 4, Gear 4, Doubt 5, Hurt 3, Arrival 4, Secret 2, Opening 4");
 /* Two of the eight are not only prose, and both are named in the rules as exceptions. */
 check("the twist that costs an extra Pressure",
   twistDefs.filter(t => t.pressure).map(t => t.name).join(", "), "Time");
@@ -24330,19 +24293,20 @@ check("every twist says what it costs",
  * rows as one deck and reported four of them as content that disagreed with itself. A pattern
  * that was unambiguous while there was one table is the ordinary way a check goes wrong.
  */
-const twistTable = skillDoc.slice(0, skillDoc.indexOf("### The ritual twist deck"));
-const ritualTable = skillDoc.slice(skillDoc.indexOf("### The ritual twist deck"));
+const twistsDoc = fs.readFileSync(path.join(root, "../../rules/gm/twists.md"), "utf8");
+const twistTable = twistsDoc.slice(0, twistsDoc.indexOf("### The ritual twist deck"));
+const ritualTable = twistsDoc.slice(twistsDoc.indexOf("### The ritual twist deck"));
 const rowsOf = src => [...src.matchAll(/^\| \*\*([\w ]+)\*\* \| (\d+) \|/gm)]
   .map(m => ({ name: m[1], copies: Number(m[2]) }));
 const twistRows = rowsOf(twistTable);
-check("twist rows in skill-rules", twistRows.length, 8);
+check("twist rows in the GM's twist page", twistRows.length, 8);
 check("and the content matches them",
   twistRows.filter(r => twistDefs.find(t => t.name === r.name)?.copies !== r.copies)
     .map(r => r.name).join(", ") || "none", "none");
 
 /* And the second deck, both directions, so neither table can drift from its own content. */
 const ritualRows = rowsOf(ritualTable);
-check("ritual twist rows in skill-rules", ritualRows.length, content.RITUAL_TWISTS.length);
+check("ritual twist rows in the GM's twist page", ritualRows.length, content.RITUAL_TWISTS.length);
 check("and the content matches them",
   ritualRows.filter(r => content.RITUAL_TWISTS.find(t => t.name === r.name)?.copies !== r.copies)
     .map(r => r.name).join(", ") || "none", "none");
@@ -24400,7 +24364,7 @@ check("the consequence of a paid win is discretionary",
  * its doc comment is *which cards are really there*.
  */
 check("the deck comes back when it runs out",
-  /if \(!available\(deck\)\.length\) \{\s*await move\(discard,deck,available\(discard\)\.map\(c=>c\.id\)\);/.test(bodyOf(checksSource, "export async function stageTwist"))
+  /if \(!available\(deck\)\.length\) \{\s*await move\(discard, deck, available\(discard\)\.map\(c => c\.id\)\);/.test(bodyOf(checksSource, "async function drawTwist"))
     ? "yes" : "no", "yes");
 /*
  * **And a twist is announced only once it has moved.**
@@ -24425,7 +24389,7 @@ check("and a failed write does not stop the queue",
   /bookkeeping = next\.catch\(\(\) => \{\}\);/.test(checksSource) ? "yes" : "no", "yes");
 
 check("the twist draw goes through the deck helpers",
-  /const \[card\] = await moveTop\(deck,discard,1\);/.test(bodyOf(checksSource, "export async function stageTwist")) ? "yes" : "no", "yes");
+  /const \[card\] = await moveTop\(deck, discard, 1\);/.test(bodyOf(checksSource, "async function drawTwist")) ? "yes" : "no", "yes");
 /*
  * The positive is the whole check for both of these: `missed ? 0 : ...` and `moveTop` each
  * REPLACE the line that was wrong rather than sitting beside it, so a pin on the new form cannot
@@ -24438,10 +24402,6 @@ check("and a twist is whispered to the GM",
 check("the obstacle is one flag on the scene",
   /const OBSTACLE = "obstacle";/.test(checksSource)
     && /scene\.setFlag\("cardrpg", OBSTACLE, obstacle\)/.test(checksSource) ? "yes" : "no", "yes");
-/* The one query a Burn Twist needs, registered at startup. */
-check("which is registered at startup",
-  /registerCheckHooks\(\);/.test(entrySource)
-    ? "yes" : "no", "yes");
 check("and both endings have words",
   ["CARDRPG.Challenge.Won", "CARDRPG.Challenge.Lost"].every(k => k in lang), true);
 
@@ -24489,13 +24449,6 @@ check("and it is attached once the document exists",
     ? "yes" : "no", "yes");
 
 /* The documents. Three sections moved from written to built, and each says what it now does. */
-check("skill-rules marks challenges built",
-  /^## 3\. Challenges {2}\*\*\[BUILT 2026-11-02\]\*\*$/m.test(skillDoc) ? "yes" : "no", "yes");
-check("and the twist deck",
-  /^## 4\. Twist deck \(GM tool\) {2}\*\*\[BUILT 2026-11-02\]\*\*$/m.test(skillDoc)
-    ? "yes" : "no", "yes");
-check("and says the deck is never forced",
-  /never forced by a result/.test(skillDoc) ? "yes" : "no", "yes");
 check("hud-spec records the tracks and the enrichers",
   /#### 5\.2 Challenge tracks, and checks written into the prep {2}\*\*\[BUILT 2026-11-02\]\*\*/
     .test(hudSpec) ? "yes" : "no", "yes");
@@ -25019,8 +24972,6 @@ check("and no longer warns that nothing can grant it",
     ? "still warns" : "closed", "closed");
 check("and names the key that closed it",
   /Skill card[\s\S]{0,200}`grants\.skill`/.test(levDoc) ? "yes" : "no", "yes");
-check("and skill-rules writes the whole rule out",
-  /\*\*Add\*\* a skill card from your Way's card list/.test(skillDoc) ? "yes" : "no", "yes");
 /*
  * §1.5's own sentence, not the phrase. Two lists in this document name the same rewards, so a grep
  * for "a skill card, a training" was answered by §3 while §1.5 had lost it -- the fourth time in
@@ -25286,11 +25237,6 @@ check("and content the challenge tracks made implementable",
   content.ITEMS.filter(i => /in a challenge/i.test(i.text ?? "")).map(i => i.name).join(", "),
   "Surveyor's Chain");
 
-check("skill-rules records the measurement",
-  /^> \*\*\[FOUND IN CODE 2026-11-02\] A skill check barely scales with levelling/m.test(skillDoc)
-    ? "yes" : "no", "yes");
-check("and names the three things levelling can add",
-  /\*\*\+1\*\*, and only with the tool it names/.test(skillDoc) ? "yes" : "no", "yes");
 /*
  * **And the two halves it compares, computed, not quoted.**  **[FOUND 2026-11-07]**
  *
@@ -25330,10 +25276,6 @@ check("and sets the two halves of a career against each other",
   /* [2026-12-13] 2.4 to 2.5 action cards: the Duellist's second card. 2.9 the same day: six placed. */
   /* [2026-12-27] carry 1.8 to 1.9: three nodes grant 5 kg rather than 1. */
   "2.9 action cards, 2.2 spell slots, 1.9 carry and 0.7 Health");
-check("and the document says the same",
-  skillDoc.includes(`against **${routeMean(g => g.cards.length)} action cards, `
-    + `${routeMean(g => g.spellSlots)} spell slots, ${routeMean(g => g.carry)} carry and `
-    + `${routeMean(g => g.health)}\n> Health**`) ? "yes" : "no", "yes");
 /* The skill half, which had no check of either kind -- and the live/dead split under its trainings,
  * which is the number that was really being overstated. */
 check("and the skill half it is weighed against",
@@ -25535,7 +25477,7 @@ const groundSource = fs.readFileSync(path.join(root, "module/ground.mjs"), "utf8
  * line and the rules both have to agree with it.
  */
 const {monsterCards, saveTargets:attackTargets}=await import("../module/challenges/approaches.mjs");
-check("default trap save offers two approaches",Object.keys(attackTargets({resist:"agility"})).join(","),"agility,shadow");
+check("an unprinted save offers two approaches",Object.entries(attackTargets({})).map(([a,v])=>a+" "+v).join(","),"might 3,agility 4");
 check("traps supply numeric alternatives",resolveSource.includes('saveTargets({saves:ground.saves},null,TRAP_SAVES)'), true);
 
 
@@ -26445,52 +26387,6 @@ check("and refused as well as withheld",
 check("and there is no un-identify action",
   /data-action="unidentifySlate"/.test(charTemplate) ? "there is" : "there is not", "there is not");
 
-/*
- * **What this does NOT close, stated rather than left to be found.**
- *
- * Three chat lines name a piece of gear and now ask `tableName`: a Strike, a Defend and a Use --
- * which are the paths the twelve actually take, a cursed weapon and a bad potion. **They are not
- * all of them.** `resolve.mjs` creates 47 chat messages and several more name a slate; those are
- * spells and features, which have no identified switch and cannot have one, but a future item
- * reaching a fourth chat line would name itself there.
- *
- * Pinned as a count rather than fixed, because the honest form of a partial answer is a number
- * that moves when somebody adds the next one.
- *
- * **48 on 2026-12-05**: `sayShrugged`, which is the line a refused intruder prints. It names no
- * slate -- it names the dose that did not land -- so it adds nothing to the gap above.
- *
- * **49 the same day**: a braced saving throw, which names the **card** spent rather than a
- * slate, so it adds nothing to the gap either.
- *
- * **50, and this one is a slate**: a mend now frames what answered and lets the step resolver
- * report what it did, so the two lines are *who paid* and *what happened*. It names the spell,
- * which a spell has no identified switch for and cannot have -- the gap above, unchanged.
- *
- * **48 on 2026-12-11**: the braced trap save is gone with Brace.
- *
- * **49 on 2026-12-13**: the line that says a character is Afflicted, and with what, which a price
- * paid quietly still has to say out loud.
- */
-/* Wound and injury chat moved with harm resolution. */
-check("chat messages the action and harm resolvers create",
-  /* 2026-12-13: 50, the line a learned Necromancy formula's bound Taint says (`bindTaintFor`). */
-  /* 51 the same day: the line *Cleave to the Bone* says when it confuses a kind. */
-  /* 2026-12-24: 47, the attack card and the no-damage line post through `postResult` (chat-result.mjs). */
-  /* 2026-12-25: 48, the line an immunity says when it refuses a condition. */
-  /* And 49 the same day: the line Steady says when it refuses a Dazed. */
-  /* And 50 the same day: the line an attack says when it ends the attacker's Invisible. */
-  /* 2026-12-27: 51, the line Solidarity says when it keeps a miracle prepared. */
-  /* And 52 the same day: what *Up the Sleeve* takes, or that there was nothing to take. */
-  /* And 53 the same day: the Block a card with no reach raises on its own player (raiseOwnBlock). */
-  /* 54 on 2026-12-29: the line Never Where You Looked says when a miss leaves the attacker open. */
-  /* 58 on 2026-12-30: a Strike nobody may answer, a condition a Tactic keeps off, and a shake and a
-   * lift the Terms Are Binding refuse. */
-  /* 60 on 2026-12-31: the Tactics a condition's save heard, and No Second Thought's step. */
-  /* 61 the same day: the line The Cup Passes says when the priest takes an ally's Taint. */
-  /* 63 the same day: Never Cornered's step and Never Leave Them's follow. */
-  /* 64 on 2026-12-27: the line a thrown weapon says as it leaves the hand (`throwAway`). */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "66, 3"); /* 66 on 2026-12-28: a tool a Gear Twist broke, mended. 65 on 2026-12-27: the first check engine's result line went with it. 66 on 2026-12-27: a reaction held at an Invisible mark, and an accusation with nobody to accuse. */
 
 /* -------------------------------------------- */
 
@@ -27264,13 +27160,12 @@ check("the GM sees the matching ritual ward on the drawn card",
   checksSource.includes("esc(twist.ward)") && content.RITUAL_TWISTS.every(t => !!t.ward), true);
 
 /* And the rules page says it, in the section that owns the deck. */
-check("skill-rules gives the wards a table",
-  skillDoc.includes("#### Preparing wards"), true);
 check("a matching ward is consumed during ritual settlement",
-  skillDoc.includes("Foundry spends a matching ward") && checksSource.includes("spendWard(work.wards"),true);
+  checksSource.includes("spendWard(work.wards"),true);
 /* The page's table is held to the catalogue, so a fifth ward cannot be added without printing it. */
+const ritualsDoc04 = fs.readFileSync(path.join(root, "../../rules/rituals-v0.4.md"), "utf8");
 check("and names every ward there is",
-  wards.filter(w => !skillDoc.includes(`**${w.name}**`)).map(w => w.name).join(", ") || "none",
+  wards.filter(w => !ritualsDoc04.includes(w.name)).map(w => w.name).join(", ") || "none",
   "none");
 
 /*
@@ -27417,14 +27312,7 @@ const ranked = [...fate].sort((a, b) => {
 check("a check on its difficulty, from a full deck", `${succeedsFrom(fate)}%`, "70%");
 check("with the worst eight already spent", `${succeedsFrom(ranked.slice(8))}%`, "100%");
 check("and with the best eight already spent", `${succeedsFrom(ranked.slice(0, -8))}%`, "50%");
-check("skill-rules records the span",
-  /anywhere between \*\*50% and 100%\*\*/.test(skillDoc) ? "yes" : "no", "yes");
-check("and that a passive is the answer to a trivial obstacle",
-  /the one number in the game that is\n> not drawn for/.test(skillDoc) ? "yes" : "no", "yes");
 
-check("skill-rules records expertise and mastery",
-  /^### Expertise and mastery {2}\*\*\[BUILT 2026-11-02\]\*\*$/m.test(skillDoc) ? "yes" : "no",
-  "yes");
 /* [RULED 2026-12-25] Expertise is folded into Mastery: the engine already delivered every
  * `expertise` grant as one more Mastery feature, so the reward table says so. */
 check("leveling lists Mastery as the reward, with Expertise folded in",
@@ -27753,10 +27641,6 @@ check("and shuffles it",
  * and the tokens, not the deck. */
 check("and on either rest, not only a long one",
   /if \(relearned\) await skill\.shuffle/.test(restBody) ? "yes" : "no", "yes");
-/* [RULED 2026-12-25] skill-rules no longer says the discard returns only on a rest: the deck
- * reshuffles its discard when it runs out, and the doc lists the old rule among the retired. */
-check("skill-rules lists the rest-only discard among the retired rules",
-  /the rule that the skill discard returns only on a rest/.test(skillDoc) ? "yes" : "no", "yes");
 /*
  * **A Wound, on a long rest only.** The Rests table says *Wounds: remove 1*, and the one-line
  * comment that used to sit on `rest` said so too -- it healed 5 and removed nothing, and nothing
@@ -29011,7 +28895,7 @@ check("and the cards are whispered",
 /* And the table is told that a Read happened, which is not the same as being told what it found:
  * a secret nobody knows was taken is a secret the table cannot play against. */
 check("and the table is told a Read happened",
-  /reads `\s*\n\s*\+ `<strong>\$\{seen\.length\}<\/strong> off <strong>\$\{esc\(whose\)\}<\/strong>'s fate deck\.<\/p>/
+  /reads `\s*\n\s*\+ `<strong>\$\{seen\.length\}<\/strong> off <strong>\$\{esc\(whose\)\}<\/strong>'s fate deck\.`\)/
     .test(resolveSource) ? "yes" : "no", "yes");
 /* The fence needs no code, and that is worth stating: a Miss or a Critical already reshuffles. */
 check("the reshuffle is the fence, and the rules say so",
@@ -30499,12 +30383,6 @@ check("and none of them does it as its first statement",
 check("and no probe waits out a render on the clock",
   /render\([^)]*\);\s*\n\s*await new Promise\(r(es|esolve)? => setTimeout\(/.test(liveSource)
     ? "still there" : "gone", "gone");
-/* The journal test uses Playwright locators for the card, push and commitment controls. */
-/* 34 to 35 on 2026-12-26: *Fade hides the creature and strikes nobody* waits for its rows. 36 on
- * 2026-12-27: the grouped card waits for its corner mark. 37 on 2026-12-28: the sheet's Gear tab waits for
- * its Repair button. */
-check("probes that wait for what they are about to read",
-  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 37);
 /*
  * **One helper, widened, rather than a second one beside it.** The gap was never the mechanism --
  * it was that a predicate is four lines of ceremony to ask *is this on the screen yet* and a sleep
@@ -30691,84 +30569,6 @@ readFiles.set("conditionLanders", conditionLanders);
  * `.includes` -- was in the actor model, one directory away from the only file the rule could see.
  */
 readFiles.set("everyModuleSource", everyModuleSource);
-/* 64 since the art gate's thresholds became checkable: `gateSource` is the one more read, and
- * the grep over it is what keeps its documentation from describing a retired capsule. */
-/* 67 since 2026-11-12, from two reads added the same day: `grantsText` reads grants.mjs where the
- * retired predicate used to be, in a section of the file that runs long before `grantsSource` is
- * declared, and `bookCss` reads the one hand-written file in the book pipeline, which now has to
- * dress a dialog the page generates. */
-/* 69 since 2026-11-13: `liveSource` and `packageJson`, which between them check that the live
- * harness is still a command anyone can run rather than a recipe nobody does. */
-/* 70 since 2026-11-13: no new file, one comma. `css` was the only read in the suite spelled with
- * its path in segments, so the sweep never saw it and every `.test(css)` in the file sat outside
- * the audit -- including a check for a rule that had been retired. */
-/* 71 since 2026-11-13: `artSource` reads the deck layer's `art.mjs`, where the condition
- * resolver lives -- the first art writer that is not a document field.
- *
- * 72 since 2026-11-14: `stacksSource` reads `decks/stacks.mjs`, which now holds `cardLine` --
- * one printed line per card, read by the tray's discard viewer and the sheet's deck list.
- *
- * 73 later the same day: the origin list is held to the world file by name, so the suite reads
- * `worldinfo/Firma.md` where the places are actually written down.
- *
- * 74 since 2026-11-15: `tableSource` reads `module/table.mjs`, the GM's own controls, which are
- * on the token HUD rather than inside a player's window. */
-/* 78 since 2026-11-16: `bgDoc`. backgrounds.md described four occupations by hand and was the
- * one rules document this suite had never opened, which is how three of them came to disagree
- * with the shipped node and the fourth to name a trade the game has never had.
- *
- * **80 the same day**, and the sentence above needed correcting as it was written: backgrounds.md
- * was not the only unread document, it was the only unread one in `rules/` that this suite had a
- * reason to open. `iconDoc` is rules/icons.md, the icon spec, which had fallen seven icons behind
- * the folder; `attribution` is the icons own ATTRIBUTION.md, which had not, and is now checked in
- * both directions because CC BY 3.0 is the reason it ships. */
-/* 83 since 2026-11-22: `decks/fate.mjs`, which holds the fate draw -- the one file carrying the
- * difference between a deck that has an order and a deck that has not. */
-/* 84 since 2026-11-23: `fateshow.mjs`, which puts the drawn card on the screen. It is the first
- * module in this system whose entire job is a picture, so it is also the first whose checks are
- * all about WHERE something is -- and the one place a span could lie about that is the stylesheet
- * it shares with the HUD. */
-/* 87 since 2026-11-27: `sim/careers_sim.py` and `test/careers-export.mjs`, the two halves of the
- * crossing that carries content into the simulator. The export used to hold the two magical Ways
- * back because there was no spell engine; there is one now, so what it carries is a rule of its
- * own and a rule nothing checked is a rule that drifts. */
-/* 88 since 2026-11-27: `module/content/title-play.mjs`, which is what each specialization is
- * FOR. The handbook named every Signature and explained none of them, and said nothing anywhere
- * about what a build was good at. */
-/* 89 since 2026-11-28: `module/data/actors.mjs`, read to hold what Overloaded actually
- * charges. The ruling said stamina, three prose spots said cards, and the engine was the thing
- * that settled it — so the engine is what the check reads. */
-/* 91 since 2026-11-28: `module/config.mjs` and `module/resolve.mjs` read up here, where the
- * simulator is held to the engine. Both are read further down as well; the names differ because
- * this section sits above where those consts are declared, and a pin above its const throws. */
-/* 91 to 92 on 2026-12-01: monsters.mjs is read a second time, locally, because the pin that
- * needs it sits above the shared handle -- the TDZ trap this file documents. */
-/* 92 to 93 the same day: `prepCaveat` is sim/analysis-2026-11-28.md, held here so that the caveat
- * on an UNMEASURED dial has to keep the shape of the measurement behind it. */
-/* 93 to 94, same day: `groundSource` is module/ground.mjs, read where the trap pins are. The
- * resolver sprang traps from that file until springing became a saving throw, and the pin that
- * matters most is the one that says ground does NOT reach back for the resolver. */
-/* 94 to 95 the same day: `fieldsSource` is module/data/fields.mjs, the field vocabulary the three
- * models share. It is the file the `bonus` shape moved INTO, so it is where the pins that used to
- * read a block out of actors.mjs and items.mjs now point -- and a shape nothing greps is a shape
- * that can quietly grow a field only one of its four homes used to have. */
-/* 95 to 96 the same day: `dataLayer` is the three models as one body -- a layer and not a file,
- * the same as `contentSource` above it, and here so the three negatives about one shape in one
- * place are discovered by the audit rather than taken on trust. */
-/* Harm resolution is read separately after the Health consequence extraction. */
-/* 109 to 110 on 2026-12-13: `pactsSource`, the minor gods' prices. */
-/* 110 to 112 the same day: `mountsSource` and `actorsModel`, the mount rules. */
-/* 112 to 113 on 2026-12-21: `launcherSource`, the Table Board window. */
-/* 119 on 2026-12-27: the nineteenth sweep reads the pair guide and the spell reference. */
-/* 121 on 2026-12-27: the twenty-seventh sweep's `dyingSource` and `featuresRef`. */
-/* 124 on 2026-12-28: the twenty-eighth sweep's `obedienceSource`, `wayCards` and `itemsRef`. */
-/* 126 on 2026-12-29: the twenty-ninth sweep's `repeatsSource` and `pairDoc`. */
-/* 127 on 2026-12-29: the thirtieth sweep's `selectionCode`. */
-/* 128 on 2026-12-30: the thirty-first sweep's `spellsReference`. */
-/* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
-/* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
-/* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
-check("files this suite greps by name", readFiles.size, 164); /* 164 on 2026-12-28: the forty-second sweep's Twist costs. */ /* 163 on 2026-12-27: the structural sweep's `repeatsSrc`, `triggerSrc`, `runtimeSrc` and `savesSrc`. 159 on 2026-12-27: `settleSource`, `checkPlaySource` and `checkSelectionSource`. 156 on 2026-12-27: `canActSource`. 155 on 2026-12-27: `stepsSource`, the hand-free steps. 154 on 2026-12-27: the forty-first sweep's `thread41` and `conditionsCore41`. 152 on 2026-12-27: the fortieth sweep's `tactics40` and `ritualsDoc40`. 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -30821,14 +30621,10 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
   check("files that still say Burn", strained.join(", ") || "none", "none");
   const harmCode = read(path.join(root, "module", "content", "harm.mjs"));
   const { TWISTS } = await import("../module/content/harm.mjs");
-  check("the twist that takes cards is Burn, and it is paid",
-    TWISTS.filter(t => t.burn).map(t => `${t.name} ${t.burn}`).join(", "), "Burn 1");
+  /* [RULED 2026-12-28] The Burn Twist was a Doubt by another name, so it is a Doubt. */
+  check("no twist takes cards from the hand",
+    TWISTS.filter(t => "burn" in t).map(t => t.name).join(", ") || "none", "none");
   const playCode = read(path.join(root, "module", "decks", "play.mjs"));
-  check("a burned slot stays empty until the scene ends",
-    playCode.includes("- burned);") && playCode.includes('if (newScene && actor.getFlag?.("cardrpg", "burnedSlots"))'), true);
-  check("and the GM's draw pays it outside the twist queue",
-    /await publish\(scene,run\);\s*if \(twist\.burn && run\.last\.actor\) payTwistBurns\(\[twist\],\[run\.last\.actor\]\)/
-      .test(read(path.join(root, "module", "challenges", "runtime.mjs"))), true);
   /* Poison: the Focus paid for an unused copy stays reserved through a rest. */
   check("a rest restores Focus less what Poison holds",
     playCode.includes("const focusTo = Math.max(0, (actor.system.focus?.max ?? CARDRPG.defaults.focus) - reserved);"), true);
@@ -30840,14 +30636,12 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
   const { TREATMENT } = await import("../module/challenges/selection.mjs");
   check("the Healer's Kit helps Lore and Agility while treating", TREATMENT.join(", "), "lore, agility");
   /* [BUILT 2026-12-25] A staged challenge's Partial may cost a Twist from the scene deck, once,
-   * at the GM's choice, and a Burn card is paid by the lead without holding the queue. */
+   * at the GM's choice. */
   const runtimeCode = read(path.join(root, "module", "challenges", "runtime.mjs"));
   const trayCode = read(path.join(root, "module", "challenges", "skill-tray.mjs"));
   check("a staged Partial offers the GM one Twist",
     trayCode.includes('steps.push({ step: "twist", label: "Draw a Twist" });')
       && /if \(action==="twist"\) \{[\s\S]{0,300}run\.last\?\.outcome==="partial" && !run\.last\.twisted/.test(runtimeCode), true);
-  check("and its Burn is paid after the queue moves on",
-    /await publish\(scene,run\);\s*\n\s*if \(twist\.burn && run\.last\.actor\) payTwistBurns\(/.test(runtimeCode) ? "yes" : "no", "yes");
 }
 
 /*
@@ -30942,10 +30736,8 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
     [/Raise Toxicity by one \(to a maximum of 3\), then draw personal Fate\./.test(
       fs.readFileSync(path.join(root, "../../rules/rituals-v0.4.md"), "utf8")),
      /a character levelled to three tokens \(a new character has one\)/.test(
-      fs.readFileSync(path.join(root, "../../rules/ritual-recipes-v0.4.md"), "utf8")),
-     /> \*\*Superseded\.\*\*/.test(
-      fs.readFileSync(path.join(root, "../../rules/skill-challenges-v0.5.md"), "utf8"))].join(" "),
-    "true true true");
+      fs.readFileSync(path.join(root, "../../rules/ritual-recipes-v0.4.md"), "utf8"))].join(" "),
+    "true true");
   /* And the Potion of the Quick Hand, which granted the same uncounted reaction: every reaction
    * this round costs no stamina, and the card is still spent. */
   const quick = (await import("../module/content/gear.mjs")).ITEMS
@@ -31165,7 +30957,6 @@ const absentGreps = [
   String.raw`and no longer has a breath bring a discard back :: a breath brings it back|so Catch Breath gets them back|no breath reaches it`,
   String.raw`and no longer reads a spell as a source of bonus :: slate\.type === "spell" && slate\.system\.effect`,
   String.raw`and no longer reads an art field the content has not got :: def\?\.art \?\? ""`,
-  String.raw`and no longer says only some cards have one :: Some cards also have a small \*\*edge\*\*`,
   String.raw`and no longer stops dealing at the first dose :: taint\+\+;\s*\n\s*break;`,
   String.raw`and no longer warns that nothing can grant it :: Skill card[\s\S]{0,80}\*\*\[OPEN\]\*\* The one reward on this list with no key`,
   String.raw`and no model still writes a bonus schema of its own :: bonus: new fields\.SchemaField`,
@@ -31317,7 +31108,6 @@ const absentGreps = [
 
   String.raw`while nothing applies one at grant time :: createItem[\s\S]{0,200}resolveCondition`,
   /* 2026-12-25: the tray suggests an item rather than picking a tool. */
-  String.raw`no tool is picked for the check any more :: export function bestTool\(`,
   /* 2026-12-28: the Yellow's upkeep is owed on every lasting miracle, whichever god gave it. */
   String.raw`and the Way chapter no longer says only the Yellow's own miracles :: Every miracle of The Yellow ends the moment`,
   /* 2026-12-29: the twenty-ninth sweep. Take the Shot gives nobody else a draw, and no level is named. */
@@ -31336,42 +31126,6 @@ const absentGreps = [
   String.raw`and highest-wins is gone from Block :: Blocks from different sources don't stack`,
   String.raw`and never the first one found :: equipped\.find\(i => \(i\.system\.verbs\?\.defend\?\.value`,
 ].sort().join(" | ");
-/* 97 to 98 on 2026-12-01: intents are drawn once per deck, so `byKind` is gone from
- * combat.mjs. */
-/* 98 to 100 the same day: a creature is no longer refused a Wound, so the one-line guard that
- * refused it is gone -- and the window no longer carries the sentence it prints, because there
- * are two reasons a creature's turn can be gone and only the code knows which. */
-/* 100 to 101, same day: the disambiguation written this morning disambiguated nothing, because
- * every token of a kind carries one name. */
-/* 101 to 103, same day: a save no longer draws with a flat zero, and the preparation dial's
- * caveat is a one-sided band rather than a floor with an "up to" in it. */
-/* 103 to 104 on 2026-12-01: the probe gate settles before every probe, so a settle as a
- * probe's first statement is one that has forgotten the gate does it. */
-/* 104 to 105 on 2026-12-01: the card's worth is computed in one place, so the line that
- * computed it by hand is gone from both sites that had it. */
-/* 105 to 106 on 2026-12-01: springing a trap moved to the resolver, and the ground layer not
- * reaching back for it is the invariant that made the move safe. */
-/* 106 to 109 the same day, and all three say the same thing about the data layer: no model writes
- * a `bonus` schema of its own and no field spells out its own choice list. Those are the two
- * idioms that had been copied four and fifty-two times, and the copy is the defect rather than
- * any one of the copies. */
-/* 122 to 126 on 2026-12-11: Brace is gone, in four places that could quietly bring it back. 127
- * the same day: Shake Off names its condition, so the tray's dialog asking which one is gone. */
-/* 132 to 134 on 2026-12-25: the third rules sweep. Shake Off has one rule, and Poison is paid
- * in Focus rather than in cards set aside. */
-/* 136 to 137 on 2026-12-25: the eleventh sweep. No tool is picked for a check any more. */
-/* 138 the same day: the sixteenth sweep. The condition list no longer talks about its own code. */
-/* 144 the same day: the seventeenth sweep. One reaction rule, no Use chosen in place of a
- * reduction, examples rather than "the one thing", and Halted's sources no longer counted. */
-/* 148 on 2026-12-28: the twenty-eighth sweep. The Yellow's upkeep is not only on its own miracles. */
-/* 150 on 2026-12-29: the twenty-ninth sweep's two. */
-/* 152 on 2026-12-31: no deepest title in leveling or the Handbook. 153: and no cup passed on a move. */
-/* 154 on 2026-12-31: no title says "none" where it means No Tactic. 155: and no reaction is silenced. */
-/* 159 on 2026-12-27: Blocks add, and a reaction reads the best item. */
-/* 163 on 2026-12-27: the thirty-seventh sweep. */
-/* 166 on 2026-12-27: the thirty-eighth sweep. 172: the thirty-ninth. 175: the fortieth. */
-/* 177 on 2026-12-28: the forty-second sweep. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 177);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

@@ -103,7 +103,7 @@ indistinguishable backs or the pile leaks information.
 This is the second mechanical consequence of the card/slate split (core-rules §1), after the Foundry
 document mapping.
 
-**Wrinkle:** [../rules/ideas.md](../rules/ideas.md) floats drawing permanent injuries from an
+**Wrinkle:** [../rules/archive/ideas.md](../rules/archive/ideas.md) floats drawing permanent injuries from an
 *injury deck*. If that becomes a rule, injury slates are drawn blind at the moment of acquisition
 even though they live on a sheet afterwards — so either that deck gets uniform backs, or those draws
 stay GM-side.

@@ -559,7 +559,7 @@ everything — but **deals no damage at all**, and does this instead:
 | **Grapple** | **Grappled (1)**, save with ✊ Might 3 or 🌀 Agility 4. | a free hand |
 
 **They are universal, because a fighter's verbs are everyone's verbs**
-([design-direction.md](design-direction.md)). A mage with a staff may shove; nobody needs a node for
+([design-direction.md](archive/design-direction.md)). A mage with a staff may shove; nobody needs a node for
 it. What a node buys is a **better** version of the same thing — *Shoulder Check* trips off a
 **secondary** rather than a primary, *Get a Grip* grapples with **no save**, *Sweep the Leg* trips
 straight to **Prone** ([way-cards.md](way-cards.md) §3). The universal versions are the floor.
@@ -1645,7 +1645,7 @@ what the measurement below is about.
 
 A **Wild** is not a swing. The action **resolves at its plain value** — no bonus, no penalty, and
 never a Miss — and then the table draws from the **Wild Magic deck**
-([ideas.md](ideas.md), *Wild magic and miscasts*), which is where the interesting part lives.
+([ideas.md](archive/ideas.md), *Wild magic and miscasts*), which is where the interesting part lives.
 
 Three things make it different from the other two specials, and all three matter:
 
@@ -1904,7 +1904,7 @@ resists it.
 - **If the condition *is* the action, the target makes a saving throw.** **[RULED 2026-12-25]**
   The card prints **a number for each approach the save takes**, such as *Might 3 or Agility 4*.
   The target plays approach cards and draws Fate, and meeting either number saves
-  ([approach-cards-v0.1.md](approach-cards-v0.1.md)). A harder save against a condition the target
+  ([approach-cards-v0.1.md](archive/approach-cards-v0.1.md)). A harder save against a condition the target
   already carries prints its own numbers too: *Might 5 or Agility 6 against Burning*. That is the
   whole resolution; a spell whose only purpose is the condition is exactly the moment a save is for.
 
@@ -2260,8 +2260,8 @@ that resolves as it is drawn, a card knocked out of your hand.
 stamina, shuffle your discard and it is your draw pile again. In a long fight you will see your whole
 deck more than once, and seeing it costs nothing. Playing is what costs.
 
-- **Exhausted**: at **1** stamina you may play **one** card a turn (primary *or* secondary), and you
-  can't react.
+- **You can't spend what you don't have.** **[RULED 2026-12-28]** With **1** stamina left you can
+  play one more card, as a primary, a secondary or a reaction.
 - **At 0 you are finished.** You play no card and fire no
   reaction. The one thing you may still do is catch your breath.
 - **Catch Breath**: spend your whole turn, playing nothing, and regain **2 stamina** — never above
@@ -2387,8 +2387,8 @@ never a prophecy, and the two schools split it along the line this table already
 | **Tattoo Magic** | the **seeing** — permanently, and more of it | its teachings are always-on carvings, and knowing is not doing, so it needs no limit |
 | **Asceticism** | the **binning** — *Sift 1*, once a fight | a card binned out of the draw pile is the draw pile getting emptier, which is the condition that school exists to exploit |
 
-You may Catch Breath on any turn of yours, before you play either half, even before you are
-Exhausted — but there is rarely a reason to. Two stamina is two stamina whenever you take it, and a
+You may Catch Breath on any turn of yours, before you play either half, even with stamina left —
+but there is rarely a reason to. Two stamina is two stamina whenever you take it, and a
 turn spent breathing while you still have stamina is a turn the enemy gets for free.
 
 ### What a fight actually costs you
@@ -3158,7 +3158,7 @@ burn (§7). What acid does that nothing else in the game does is eat your **equi
 - It eats the **armour itself**, not your armor score, so the loss follows the armour when it comes
   off and a borrowed breastplate is only as good as its last fight. **Blunt** is the same rule one
   printed number over: it eats the weapon, so it follows the weapon when it changes hands.
-- **Repair is an action, taken in play**: a check at **Lore 4 or Wits 5**. **[RULED 2026-12-25]**
+- **Repair is an action, taken in play**: a check at **Lore 4 or Wits 4**, the same 4 as treatment. **[RULED 2026-12-28]**
   No tool is required, and the right one — a Repair Kit, a smith's tools — adds its bonus to either
   approach. Printed armor says what the item *is*; corrosion is tracked against it, so a repair is a
   reset rather than a memory test. A **Critical** puts back 2; a Success or a paid **Partial** puts
@@ -3253,7 +3253,7 @@ when the injury does. Everything else in the deck &mdash; your own cards, a Woun
 Taint &mdash; is yours to cut.
 
 The starter deck is 16 because that is the breadth a new character starts with
-([design-direction.md](design-direction.md)), not because 16 is the best size. It is not: a character
+([design-direction.md](archive/design-direction.md)), not because 16 is the best size. It is not: a character
 who levels by trimming it will fight better for it.
 
 ### Unconscious and death
@@ -3536,7 +3536,6 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 | **Action deck** | Spent cards return | Spent cards return |
 | **Approach deck** | Shuffle the approach discard pile and Spent approach cards back into the approach deck | Same, and the hand too: shuffle both hands into their decks and deal fresh hands **[BUILT 2026-12-24]** |
 | **Focus** | Restore to your maximum, less any Focus held by prepared Poison | Same |
-| **Burned slots** | Come back | Come back |
 | **Doubt** | Remove **1** for good | Remove **1** for good |
 | **Rest tokens** | Spend **1** | Regain all |
 | **Health** | Heal **1** | Heal **5** |
@@ -4653,10 +4652,10 @@ Settled since draft 0.1:
 
 | Was open | Decision |
 |---|---|
-| Skill deck for out-of-combat play | Written: the approach deck, in [players-handbook.md](players-handbook.md) §3 and [approach-cards-v0.1.md](approach-cards-v0.1.md). [skill-rules.md](skill-rules.md) keeps the earlier drafts. |
+| Skill deck for out-of-combat play | Written: the approach deck, in [players-handbook.md](players-handbook.md) §3 and [approach-cards-v0.1.md](archive/approach-cards-v0.1.md). [skill-rules.md](archive/skill-rules.md) keeps the earlier drafts. |
 | Condition timing | Ticks at the end of the **creator's** turn, never on the turn it was applied, so a duration-1 condition always costs the victim exactly one turn (section 7). |
 | How Block works and how long it lasts | Section 4, *Block*. |
-| Stat checks and saving throws | There are no stats. The six **approaches** are the stat line: checks and saves are made by playing approach cards, and each save prints a number per approach. See [approach-cards-v0.1.md](approach-cards-v0.1.md). |
+| Stat checks and saving throws | There are no stats. The six **approaches** are the stat line: checks and saves are made by playing approach cards, and each save prints a number per approach. See [approach-cards-v0.1.md](archive/approach-cards-v0.1.md). |
 | How to tune NPC damage against armor | Section 9, *NPC gear and the armor rule*. |
 | Final icon set and card layout | [icons.md](icons.md) lists all 50 icons with their sources; [../foundry/card-layout.md](../foundry/card-layout.md) specifies every face. |
 | Action deck size | At least 12 cards, no maximum (section 8). |

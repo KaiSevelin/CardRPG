@@ -3582,14 +3582,14 @@ Draw a second shadow entering the frame along the floor, cast by somebody still 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Northwest European appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
-### Burn
+### Doubt
 
-File: `cards/twist/burn.webp`
+File: `cards/twist/doubt.webp`
 
 ```text
-SUBJECT. "Burn"
+SUBJECT. "Doubt"
 
-Draw a hand that has let go: one card falling away face down, the others still fanned and held. The subject is the gap it left rather than the card.
+Draw a hand that has let go: one card falling away face down, the others still fanned and held. The subject is the nerve it cost rather than the card.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
@@ -13308,7 +13308,7 @@ MADE OF. 18gp -- wrought iron and seasoned wood.
 File: `items/vagrants-charm.webp`
 
 ```text
-SUBJECT. "Vagrant's Charm" — Wonder · You are never Exhausted. · A knot of road-dust and hair. Its owner never sat down.
+SUBJECT. "Vagrant's Charm" — Wonder · Catching your breath gives you one more Stamina. · A knot of road-dust and hair. Its owner never sat down.
 
 Draw hung on a cord and drawn hanging, turned off square.
 ```

@@ -1072,7 +1072,7 @@ Trapmaker, which is the access rule (§9.4) working exactly as written — a mec
 | **Surveyor's Chain** | Pack | 600 g | In a challenge, your first **Progress** each scene is free |
 | **Far-sight Monocle** | Head | 700 g | Your **Ranged** items' range is **doubled** |
 | **Mnemonic Stone** | Fingers | 800 g | One extra **approach card** in your approach deck, of any approach you already have |
-| **Vagrant's Charm** | Neck | 950 g | You are never **Exhausted** |
+| **Vagrant's Charm** | Neck | 950 g | Catching your breath gives you one more Stamina |
 | **Discriminating Wand** | 1 hand | 1100 g | Your ✸ **Blasts** count as ✵ **Aimed** |
 | **The Scrivener's Knife** | Pack | 1200 g | **Drain:** **prune** one card from your action deck for the rest of the day. *Recharge: long rest.* |
 
@@ -1081,10 +1081,9 @@ belongs on precise or discriminating magic, and should cost more — a higher-ti
 specialization, or a formula with a price attached."* This is that item, and it is 1100 gold because
 the alternative is standing somewhere else.
 
-**Vagrant's Charm reaches the one state that is nobody's fault.** Exhausted comes at **1 Stamina**
-(core-rules §8) — it is not inflicted and it cannot be resisted, and until now nothing in the game
-answered it but a Catch Breath. An empty draw pile is not it: that reshuffles for free. 950 gold for
-never being caught on your last Stamina is the kind of thing a veteran should be able to buy.
+**Vagrant's Charm answers running out.** **[RULED 2026-12-28]** Running low on Stamina is not
+inflicted and cannot be resisted, and nothing else in the game answers it but a Catch Breath -- so the
+Charm makes each breath buy one more.
 
 **The Scrivener's Knife touches deck-building mid-campaign.** Simulation is
 blunt about pruning: a 12-card deck pruned *well* matches a full 16 and pruned *badly* collapses to
@@ -1330,7 +1329,7 @@ being decided here: everything a village needs brewing is brewed in the village,
 village has the custom to keep a jeweller fed. It also means **the Power group is the one a party has
 to travel for**, where Make is the one they can commission at home.
 
-**Commissioning is a crafting challenge, not a purchase.** [Crafting an item](approach-cards-v0.1.md#crafting-an-item)
+**Commissioning is a crafting challenge, not a purchase.** [Crafting an item](archive/approach-cards-v0.1.md#crafting-an-item)
 already prices it — a check or a staged challenge the GM calls, each stage a day or a week, and
 materials at half the price — so a party wanting a smith-work item they cannot find **has** a rule
 for getting one, and it costs them days rather than only coin.
@@ -1570,7 +1569,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   to carry open — *what a party finds* and *who sells what* — and it needed **no new subsystem**,
   because three mechanisms already existed and none had been pointed at loot. The rate is
   the GM's **discovery** on the road; commissioning is a
-  [crafting challenge](approach-cards-v0.1.md#crafting-an-item); and the **Fence** ([specializations.md](specializations.md))
+  [crafting challenge](archive/approach-cards-v0.1.md#crafting-an-item); and the **Fence** ([specializations.md](specializations.md))
   was already the contact who buys what no shop can price. The one real design decision was that
   **consumables ride the fight and permanents ride the place**, which is what makes a rate possible
   at all: 46 of the 163 items are spent, and that is the third of the catalogue a GM may hand out
@@ -1636,7 +1635,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   > sent it.
   >
   > **[RULED 2026-12-13] There is no *Overcast*.** It was the other producer, at *"e.g. +2
-  > value"* in [ideas.md](ideas.md). It is declined: a Wild is a mild price, so +2 for one is close
+  > value"* in [ideas.md](archive/ideas.md). It is declined: a Wild is a mild price, so +2 for one is close
   > to free power, and a Wild any caster can buy is no longer the one price Shadow Magic is written
   > in. Shadow Magic is the only producer.
 

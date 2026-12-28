@@ -57,25 +57,19 @@ export function fillMonster(cards, last, focus, limit, random=Math.random) {
  * Pass the opening when it applies and its numbers replace the step's. `fallback` is the save a
  * caller asks for when the step names none (a trap with no printed save).
  *
- * **Only a world made before 2026-12-24** can still hold a step with `resist` and `dc`: an item
- * copied out of an old compendium, or a challenge saved then. Those are read the way they always
- * were (two approaches, the second one harder) so an old world does not lose its saves.
+ * A step that names no save and is given no fallback is saved at Might 3 or Agility 4.
  */
 export function hasSave(step) {
-  return Object.values(step?.saves ?? {}).some(Number.isSafeInteger) || !!step?.resist;
+  return Object.values(step?.saves ?? {}).some(Number.isSafeInteger);
 }
+const UNPRINTED = Object.freeze({ might: 3, agility: 4 });
 const numbers = saves => Object.fromEntries(APPROACHES.filter(a=>Number.isSafeInteger(saves?.[a])).map(a=>[a,saves[a]]));
 export function saveTargets(step, opening=null, fallback=null) {
   const harder=numbers(opening?.saves);
   if (Object.keys(harder).length) return harder;
   const own=numbers(step?.saves);
-  const shift=opening?.dc!=null && step?.dc!=null ? opening.dc-step.dc : 0;
-  if (Object.keys(own).length) return Object.fromEntries(Object.entries(own).map(([a,v])=>[a,v+shift]));
-  if (!step?.resist && fallback) return {...fallback};
-  const dc=opening?.dc ?? step?.dc ?? 5;
-  const primary=step?.resist || "might";
-  const second=({might:"agility",agility:"shadow",shadow:"wits",wits:"lore",lore:"presence",presence:"wits"})[primary];
-  return {[primary]:Math.max(1,dc-2),[second]:Math.max(1,dc-1)};
+  if (Object.keys(own).length) return own;
+  return {...(fallback ?? UNPRINTED)};
 }
 /** `Might 3 or Agility 4`, the way every card and chat line writes a save. */
 export function describeSaves(targets) {

@@ -22,6 +22,7 @@ import { spellPrice, priceWords, targetRequirementText, requireText } from "./re
 import { lendableDef } from "./triggers.mjs";
 import { CardRPGTray } from "./tray.mjs";
 import { describeExtendedGroup, readExtension } from "./extended-group.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2, ItemSheetV2 } = foundry.applications.sheets;
@@ -175,13 +176,6 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const secrets = slates.filter(i=>i.type==="secret").sort((a,b)=>a.name.localeCompare(b.name));
     /*
      * **The spells, which this sheet had never shown.**  **[FIXED 2026-11-24]**
-     *
-     * Reported from a table as *spells are not visible on player sheet, spells cannot be viewed or
-     * edited*, and both halves were one omission: a spell is an embedded Item like a feature or an
-     * injury and there was no list of them anywhere on this surface. `SlateSheet` has handled the
-     * type since it was written -- strength, source, the four prices, `prepared`, the effect steps
-     * -- so a spell was fully editable and completely unreachable. The only way in was the Items
-     * sidebar, which holds the world's spells and not a character's.
      *
      * What that cost is more than browsing. **Preparing is done by writing `prepared`** and
      * nothing else does it (`payToPrepare`), so a caster could not choose what was in their head:
@@ -665,12 +659,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const slate = this.document.items.get(target.dataset.slateId);
     if (!slate || slate.system.identified) return;
     await slate.update({ "system.identified": true });
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this.document }),
-      content: `<div class="cardrpg"><p><strong>${this.document.name}</strong> identifies `
+    await sayLine(this.document, `<strong>${this.document.name}</strong> identifies `
         + `${foundry.utils.escapeHTML(slate.system.unidentifiedName || "it")}: `
-        + `<strong>${foundry.utils.escapeHTML(slate.name)}</strong>.</p></div>`
-    });
+        + `<strong>${foundry.utils.escapeHTML(slate.name)}</strong>.`);
   }
 
   static async #onToggleEquipped(event, target) {
@@ -738,7 +729,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * A spell dropped on from a compendium or another sheet is created as core does it, marked as a
-   * drop so it is checked against the free slots (`registerCharacterLinks`, renames.mjs).
+   * drop so it is checked against the free slots (`registerCharacterLinks`, character-links.mjs).
    */
   async _onDropItem(event, item) {
     if (item?.type !== "spell" || !this.actor.isOwner || this.actor.uuid === item.parent?.uuid) {
@@ -1002,10 +993,6 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * **This sheet is no longer the answer to *where do I play it from*.**  [2026-11-14]
-   *
-   * It used to be, by elimination: the HUD refused NPCs outright and told you to run them from
-   * here, and nothing here can attack with anything. Selecting the token is the usual way in --
-   * the HUD follows the selection now -- and this is the way in when the token is not placed.
    */
   static #onOpenTray() {
     game.cardrpg.openTray(this.document);
@@ -1223,9 +1210,6 @@ export class SlateSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   /**
    * **Drag a feature, an item, a spell or a card onto a slate and it lends that thing.**
    * **[BUILT 2026-12-02]**
-   *
-   * Until now a `lends` entry could only be written in `gear.mjs`, which makes lending a thing the
-   * author has and the GM at the table does not. This is the other half.
    *
    * **Plain `dragover` and `drop` listeners**, which is this file's existing idiom (`_onRender`
    * already binds two by hand) and deliberately not a `DragDrop` helper: the payload is JSON on

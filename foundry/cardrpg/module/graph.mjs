@@ -18,7 +18,7 @@
  *      *never again*, and only the second is worth a confirmation.
  */
 
-import { masteryNames, slatePath } from "./art.mjs";
+import { slatePath } from "./art.mjs";
 import { treasure } from "./challenges/recipe-rules.mjs";
 import {
   NODES, LANGUAGES, SHADE_POOL, STRENGTH_POOL, MIND_CARDS, FAITH_CARDS, WARRIOR_SKILLS,
@@ -51,6 +51,7 @@ import {
 } from "./advancement.mjs";
 import { withAdvancementLock } from "./advancement-lock.mjs";
 import { hasRule, obedienceSlateName, giftSlateName } from "./rule-slates.mjs";
+import { esc } from "./chat-result.mjs";
 
 export const ROOT = "root";
 
@@ -535,11 +536,6 @@ export function stateOf(id, owned, closed = closedIds(owned), live = null, actor
 /**
  * **Level is the number of nodes you own that cost one.**  (§7, and `free` since 2026-11-13.)
  *
- * It used to be every node but the root. Origin and Background are nodes a character has from the
- * start -- backgrounds.md: *who you were **before** you walked one of the Ways* -- so counting them
- * would make a freshly made character level 2 before they had chosen anything, and *the node is the
- * level* (§3) would stop being true of the two that are not.
- *
  * `free` is the exception and it is deliberately narrow: it marks a node taken AT CREATION rather
  * than one that is cheap. Nothing in the graph may be both free and reachable by spending a level,
  * which is what keeps §3 honest -- and the suite checks that every free node hangs off Birth.
@@ -620,7 +616,6 @@ export const SLATES = byName(SIGNATURES);
 export const GEAR = byName(definitionsFrom(CATALOGUE.filter(entry =>
   entry.source === "gear" || entry.source === "ritual")));
 export const TEACHINGS_BY_NAME = byName(TEACHINGS);
-export const PLAIN_FEATURES = byName(definitionsFrom(CATALOGUE.filter(entry => entry.source === "plainFeature")));
 
 /** The nine, by name, so a node teaching a tongue nobody speaks is a fault and not a typo. */
 export const LANGUAGE_NAMES = new Set(LANGUAGES.map(l => l.name));
@@ -1072,10 +1067,7 @@ function advancementRecords(doc) {
 
 async function confirmRewardDelivery(actor, nodeId, { key, kind }, context) {
   const record = advancementRecords(actor).find(entry => entry.nodeId === nodeId);
-  const [type,name,index] = JSON.parse(key);
-  const oldKey = type === "feature" && masteryNames.has(name)
-    ? JSON.stringify([type,masteryNames.get(name),index]) : key;
-  if (record?.rewards?.some(reward => reward.key === key || reward.key === oldKey)) return true;
+  if (record?.rewards?.some(reward => reward.key === key)) return true;
 
   // Documents commit their receipt with the effect, so retry can recover a failed journal write.
   const cards = allStacks(actor).flatMap(stack => stack.cards.contents);
@@ -1084,7 +1076,7 @@ async function confirmRewardDelivery(actor, nodeId, { key, kind }, context) {
     receipts.push(...(entry.receipts ?? []));
   }
   const receipt = receipts.find(receipt => receipt.actorId === (actor.uuid ?? actor.id)
-    && receipt.nodeId === nodeId && (receipt.key === key || receipt.key === oldKey));
+    && receipt.nodeId === nodeId && receipt.key === key);
   if (!receipt) return false;
   if (kind !== "prune") await recordReward(actor, nodeId, key, receipt.name, context);
   return true;
@@ -1378,9 +1370,6 @@ export async function raiseSkillCard(actor, approach, receipt = null, context = 
  * > below with a `mode`, because the receipts, the pending log and the repair are the same
  * > machinery either way.
  *
- * It used to offer `card.type === "action"` and nothing else, which left two kinds of thing a
- * player would call a card out of the list:
- *
  *  - **the intruders** -- a Wound, a Taint, a Doubt, a Rage, a Compulsion. Nobody chose to put one
  *    in the deck, they cannot be played, and they come round again on the pile's own clock. *For
  *    the user everything is cards*, and the one card they would most like to drop was the one card
@@ -1513,15 +1502,9 @@ async function pruneReward(actor, receipt, context, mode = "card", vowSize = nul
     return false;
   }
 
-  const esc = s => foundry.utils.escapeHTML(s);
 
   /*
    * **The value is an index into `offers`, never a name.**  **[FOUND 2026-11-12]**
-   *
-   * It used to be the name, escaped on the way out and compared raw on the way back, so
-   * `The Order's Shield` returned as `The Order&#x27;s Shield`, matched nothing, and the prune
-   * returned false -- after `takeNode` had already counted it as spent. One action card in
-   * ninety-three carries an apostrophe, which is exactly the frequency a bug like this survives at.
    *
    * An index also lets the label say more than the thing is called: `Strike (3)` is a count and
    * not a name, and nothing has to parse it back off again.
@@ -1743,18 +1726,6 @@ export async function repairCharacter(actor) {
 async function repairAdvancement(actor, context) {
   const stacks = await buildCharacterDecks(actor);
   const report = { name: actor.name, stacks, items: [], cards: [], skills: [], owed: [] };
-  // Only rename an original feature with the corresponding printed bonus.
-  for (const [name,oldName] of masteryNames) {
-    const feature=contentEntry("feature",name)?.definition;
-    if (!feature) continue;
-    for (const item of actor.items) {
-      if (item.type!=="feature" || item.name!==oldName || item.system.bonus?.approach!==feature.bonus.approach
-          || item.system.bonus?.value!==1) continue;
-      context.check();
-      await item.update({name,"system.group":"","system.text":feature.text});
-      report.items.push(name);
-    }
-  }
   const nodes = [...ownedIds(actor)].map(id => GRAPH.get(id)).filter(Boolean);
   const tracked = new Set(advancementRecords(actor).filter(entry => entry.tracked).map(entry => entry.nodeId));
   const historical = nodes.filter(node => !tracked.has(node.id));

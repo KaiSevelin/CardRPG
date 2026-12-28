@@ -49,11 +49,6 @@ export function slateCounts(slate) {
   if (STANDING.has(slate.type)) return true;
   /*
    * **A spell grants nothing standing**, and that is the whole of it now.
-   *
-   * This used to let a PERMANENT formula count the way a feature counts, which was the right answer
-   * to the wrong question: a thing with nothing to equip and nothing to prepare is not a formula at
-   * all. The nine that needed it are features, so what is left is the rule in its original form --
-   * a feature is simply true, an item has to be equipped, and a spell does its work when cast.
    */
   return !!slate.system?.equipped && usableEquipment(slate,
     slate.system.equippedSlot ?? (slate.system.equippedTo || slate.system.slot || "pack"));

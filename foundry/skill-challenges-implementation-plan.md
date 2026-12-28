@@ -1,7 +1,7 @@
 # Foundry implementation plan for Skill Challenges v0.5
 
 **Planning document · 14 December 2026**
-Target the existing CardRPG system on Foundry v14. The [playtest rules](../rules/skill-challenges-v0.5.md) define the new mode. Keep ordinary checks, saves, combat, existing Progress/Pressure challenges and recipe rituals working while it is tested.
+Target the existing CardRPG system on Foundry v14. The [playtest rules](../rules/archive/skill-challenges-v0.5.md) define the new mode. Keep ordinary checks, saves, combat, existing Progress/Pressure challenges and recipe rituals working while it is tested.
 
 ## First playable result
 
@@ -101,5 +101,5 @@ Use ordinary UUID links to open documents in journals. Extend [the existing jour
 | 30-card Twist deck and 8 illustrations | GM draw, discard and private display | Optional use without debt or Pressure. Keep the 24-card ritual deck separate |
 | Six approach icons, card templates, backs and tray styling | Build readable card faces using the existing icon set and typography | One distinct Challenge back and a resistance layout. No new illustration needed to test |
 | [Existing art](cardrpg/art/cards) and [icons](cardrpg/icons) | Use lock-spy for Delicacy, falling for Hazard, spy for Vigilance and scales for Distrust as temporary markers | Review individual artwork after the mechanics settle |
-| [Playtest rules](../rules/skill-challenges-v0.5.md) | 24 deck entries, two additional example cards, worked prison and captain encounters | Structured content, tags, saved documents and compendium links |
+| [Playtest rules](../rules/archive/skill-challenges-v0.5.md) | 24 deck entries, two additional example cards, worked prison and captain encounters | Structured content, tags, saved documents and compendium links |
 | [Current card and deck tooling](cardrpg/module/decks) | Factory, movement, setup and permission patterns | Challenge-specific fields, saved compositions and isolated live piles |

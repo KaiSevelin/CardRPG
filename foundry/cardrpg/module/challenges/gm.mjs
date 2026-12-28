@@ -218,29 +218,6 @@ export async function launch(uuid, selected = []) {
   return chooseCast(doc.toObject().system, selected);
 }
 
-/*
- * **[RULED 2026-12-24] Tokens start at one.** The bases a world may still hold are 1, 3 and 4, and
- * the review moves whichever a character has to the current base, in either direction. A token
- * already spent stays spent: the count moves by the same amount as the maximum, never below 0.
- */
-const OLD_BASES = [1,3,4];
-async function previewTokens() {
-  const target = CARDRPG.defaults.restTokens;
-  const old = a => OLD_BASES.includes(a._source.system.rest.max) && a._source.system.rest.max !== target;
-  const actors = game.actors.filter(a => a.type === "character" && old(a));
-  requireRule(actors.length, "No characters on an earlier starting maximum.");
-  const form = await prompt("Review token maxima", "<p>Set the old base maximum to " + target
-    + ". Keep spent tokens spent. Select characters to update.</p>"
-    + actors.map(a => `<label><input type="checkbox" name="actor" value="${a.id}"> ${esc(a.name)} · ${a.system.rest.tokens} left</label>`).join(""),
-  "Apply selected");
-  if (!form) return;
-  for (const actor of actors) {
-    if (form.getAll("actor").includes(actor.id) && old(actor)) {
-      await actor.update({ "system.rest.max": target, "system.rest.tokens": Math.max(0, actor.system.rest.tokens + target - actor._source.system.rest.max) });
-    }
-  }
-}
-
 import { APPROACHES as saveApproaches } from "./rules.mjs";
 async function singleCheck(selected,pause=null) {
   const data = await prompt("One-step check", '<label>Objective<input required name="goal"></label>'
@@ -386,8 +363,7 @@ export async function openStagedBoard(selected = []) {
       ["quick","Improvise a challenge"],["new","Create a saved challenge"],
       ["build","Build a new deck"],["copy","Copy and modify selected deck"],
       ["grimoire","Give a found grimoire"],
-      ["workshop","Vessels, visitors and ritual site"],
-      ["tokens","Review existing characters’ tokens"]
+      ["workshop","Vessels, visitors and ritual site"]
     ].map(([id,label]) => option(id,label)).join("")), "Continue");
   if (!data) return;
   const uuid = data.get("challenge");
@@ -406,7 +382,6 @@ export async function openStagedBoard(selected = []) {
     case "copy": return buildDeck(deck);
     case "grimoire": return awardGrimoire(challenges,selected);
     case "workshop": return workshop();
-    case "tokens": return previewTokens();
   }
 }
 

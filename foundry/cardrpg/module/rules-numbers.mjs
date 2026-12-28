@@ -21,6 +21,7 @@
  * system release that re-tunes a number reaches it.
  */
 import { CARDRPG } from "./config.mjs";
+import { esc } from "./chat-result.mjs";
 
 const d = CARDRPG.defaults;
 
@@ -59,7 +60,6 @@ export const RULES_NUMBERS = [
 
 /* What the system shipped with, taken before any world's overrides touch the objects. */
 const SHIPPED = Object.fromEntries(RULES_NUMBERS.map(n => [n.key, n.get()]));
-export const shippedNumber = key => SHIPPED[key];
 
 /** A saved value worth applying: a finite number at or above the field's floor. */
 function usable(n, raw) {
@@ -115,7 +115,6 @@ async function moveCharacters(changes) {
 }
 
 const label = key => game.i18n.localize(`CARDRPG.RulesNumbers.${key}`);
-const esc = s => foundry.utils.escapeHTML(String(s));
 
 function formHtml(saved) {
   const row = n => {

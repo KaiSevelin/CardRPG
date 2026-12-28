@@ -1681,10 +1681,6 @@ export const GOBLIN = {
 /**
  * **The archer is a variant now, and that is a repair rather than a tidy-up.**
  *
- * It used to be a second statblock identical to the spearman -- same Health, same armour, same
- * tactics, the same `kind`, and therefore **the same intent deck**: both drew *Throw Rock*, so the
- * melee goblin shot as often as the archer did and the archer differed only by holding a bow.
- *
  * As a delta it differs where it should: `+ranged` earns it *Loose* from the pool, `sniper` changes
  * how it picks, `caster` priority sends it after whoever is concentrating, and its own `kind` gives
  * it its own intent. Derived from the base so the two cannot drift apart again.

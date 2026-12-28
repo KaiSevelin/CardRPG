@@ -1,12 +1,6 @@
 /**
  * **A result, said first.**  [BUILT 2026-12-24]
  *
- * Reported from the table with a save's line as the example: *Starter Warrior · Falling rocks ·
- * agility 2 vs 3 · crit · Clear*. Every piece is there and the one that matters is last, in the
- * same type as the arithmetic. A chat card for a save, a check or an attack now leads with the
- * outcome in large type and a colour, then the one figure a player acts on (the damage, the
- * effect), and keeps the working underneath in small type for anyone auditing it.
- *
  * **And the Fate card on the board says it too.** The message carries the id of the Fate card that
  * settled it, and fateshow.mjs writes the outcome onto that card if it is still on the screen. A
  * card in the middle of the screen with a `−2` on it is a number; with *Saved* on it, it is news.
@@ -14,7 +8,20 @@
 
 import { CARDRPG } from "./config.mjs";
 
-const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
+/** Text made safe for chat: Foundry's own escape where it is loaded, the same five characters where it is not. */
+export const esc = value => globalThis.foundry?.utils?.escapeHTML?.(String(value ?? ""))
+  ?? String(value ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** What a drawn intruder makes its holder do: *X draws Fear: ...* */
+export function drawnSays(actor, card, html) {
+  return say(actor, `<strong>${esc(actor.name)}</strong> draws <em>${esc(card.name)}</em>: ${html}`);
+}
+
+/** One chat line, spoken by `actor` when there is one. `html` is markup the caller has escaped. */
+export function say(actor, html, data = {}) {
+  return ChatMessage.create({ ...(actor ? { speaker: ChatMessage.getSpeaker({ actor }) } : {}),
+    content: `<div class="cardrpg"><p>${html}</p></div>`, ...data });
+}
 
 /** How each outcome reads, as a tone the stylesheet colours. */
 export const TONES = Object.freeze({

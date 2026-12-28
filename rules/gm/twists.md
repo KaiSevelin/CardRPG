@@ -11,7 +11,7 @@ Thirty cards. The GM may draw one to decide the consequence of a paid Partial.
 | **Noise** | 4 | Attention. The opposition now knows something is wrong. |
 | **Time** | 4 | The clock. One fewer failure is allowed in this challenge. |
 | **Gear** | 4 | An item. It breaks or is lost: no bonus from it until repaired or replaced. |
-| **Burn** | 5 | Cards. Burn 1: discard one approach card of your choice. Its slot stays empty until the scene ends or you rest. |
+| **Doubt** | 5 | Nerve. The lead takes a Doubt. |
 | **Hurt** | 3 | Health. Lose 2 Health, or gain a condition that fits. |
 | **Arrival** | 4 | Someone new. A third party walks into the scene. |
 | **Secret** | 2 | Information, in either direction. You learn something unwelcome, or they learn something about you. |

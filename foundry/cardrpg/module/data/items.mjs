@@ -14,20 +14,9 @@
  */
 
 import { CARDRPG } from "../config.mjs";
-import { ITEMS } from "../content/gear.mjs";
-import { FORMULAS } from "../content/magic.mjs";
 import { stepField } from "./cards.mjs";
 import { chargesLeft } from "../charges.mjs";
 import { fields, pick, oneOf, bonusField, auraField, extendedGroupField } from "./fields.mjs";
-
-const frostSpell = FORMULAS.find(formula => formula.name === "Frost");
-const scorchSpell = FORMULAS.find(formula => formula.name === "Scorch");
-const frostDippedBolt = ITEMS.find(item => item.name === "Frost-dipped Bolt");
-const markedArrowhead = ITEMS.find(item => item.name === "Marked Arrowhead");
-const accusersRing = ITEMS.find(item => item.name === "Accuser's Ring");
-const lantern = ITEMS.find(item => item.name === "Lantern");
-/* The copies of a reload weapon an existing world made before `reload` was a field. */
-const reloadBlurbs = new Set(ITEMS.filter(item => item.reload).map(item => item.blurb));
 
 /* -------------------------------------------- */
 /*  Shared                                      */
@@ -231,30 +220,6 @@ class SlateData extends foundry.abstract.TypeDataModel {
  * has a ladder of nights instead, which is pinned as its own check rather than as an exemption.
  */
 export class SpellSlateData extends SlateData {
-  static migrateData(source) {
-    const effect = source.effect;
-    // Older copies of Frost carry Slowed with a Wet save modifier and a Wet Partial.
-    if (source.source === "Elemental Magic" && source.element === "frost"
-        && effect?.condition === "slowed" && effect.lesser === "wet" && effect.when?.needs === "wet") {
-      const { condition, intensity, doubleWhen } = frostSpell.effect;
-      Object.assign(effect, { condition, intensity, doubleWhen });
-      if (source.description?.startsWith("<p>One target, one round, no damage. Against a Wet target")) {
-        source.description = frostSpell.description;
-      }
-    }
-    if (source.source === "Elemental Magic" && source.element === "fire"
-        && effect?.condition === "burning" && !effect.doubleWhen
-        && source.description?.startsWith("<p>Carries no combo clause at all")) {
-      effect.doubleWhen = scorchSpell.effect.doubleWhen;
-      source.description = scorchSpell.description;
-    }
-    /* **[RULED 2026-12-13] The world's five elements**: frost is Water's now and storm is Air's,
-     * and a slate saved under the old names would fail the element field without this. */
-    if (source.element === "frost") source.element = "water";
-    if (source.element === "storm") source.element = "air";
-    return super.migrateData(source);
-  }
-
   static defineSchema() {
     return {
       ...lentFields(),
@@ -495,10 +460,6 @@ export class SpellSlateData extends SlateData {
    * than a field -- a second place to say "this is a ritual" is a second place for it to disagree
    * with the first.
    *
-   * It used to name **permanent** too, for the Graven line. A permanent is not a spell any more: a
-   * thing that needs no preparing is a feature, and the exemption went with the content. Leaving
-   * the word here would have been an arm nothing could reach.
-   *
    * **It asks the timing table rather than spelling the word.**  **[CHANGED 2026-11-27]** This
    * read `timing === "ritual"` and so was a third statement of what a ritual is, beside
    * `notInFight` in config and the prose in the content. `neverPrepared` is the fact this getter
@@ -560,29 +521,6 @@ export class SpellSlateData extends SlateData {
 /* -------------------------------------------- */
 
 export class ItemSlateData extends SlateData {
-  static migrateData(source) {
-    const oldText = "Crossbow. Frozen 1 (1).";
-    if (source.blurb === lantern.blurb && source.lightRadius == null) source.lightRadius = lantern.lightRadius;
-    if (source.reload == null && reloadBlurbs.has(source.blurb)) source.reload = true;
-    if (source.blurb === markedArrowhead.blurb && source.active?.text === markedArrowhead.active.text
-        && source.active.boundary === markedArrowhead.active.boundary && source.active.opening == null) {
-      source.active.opening = markedArrowhead.active.opening;
-    }
-    /* The ring's copies in existing worlds were made before it applied anything. */
-    if (source.blurb === accusersRing.blurb && source.active?.text === accusersRing.active.text
-        && source.active.opening == null) {
-      source.active.opening = accusersRing.active.opening;
-      source.active.range = accusersRing.active.range;
-    }
-    if (source.ammoFor?.includes("crossbow") && (source.text === oldText || source.blurb === frostDippedBolt.blurb)) {
-      const hit = source.triggers?.find(row => row.at === "hit" && row.step?.condition === "frozen");
-      if (hit && hit.step.doubleWhen == null && hit.step.intensity === 1 && hit.step.duration === 1) {
-        hit.step.doubleWhen = frostDippedBolt.triggers[0].step.doubleWhen;
-        if (source.text === oldText) source.text = frostDippedBolt.text;
-      }
-    }
-    return super.migrateData(source);
-  }
 
   static defineSchema() {
     const verbLine = () => new fields.SchemaField({

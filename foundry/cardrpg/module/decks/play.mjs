@@ -12,8 +12,9 @@ import { rechargeTriggers } from "../charges.mjs";
 import { afterDrawing, costsTheSlot, drawEffect } from "./intruders.mjs";
 import { shedNightlyFate } from "./fate.mjs";
 import { endDraughts } from "../draughts.mjs";
-import { clearOnce } from "../once.mjs";
+import { clearOnce, clearLongRest, inUseItem } from "../once.mjs";
 import { hasRule } from "../rule-slates.mjs";
+import { drawnSays } from "../chat-result.mjs";
 import {
   allStacks, available, deckOf, move, moveRandom, moveTop, normalizeDeck, reserveHand
 } from "./stacks.mjs";
@@ -36,13 +37,6 @@ export async function removeCard(actor, card) {
   const parent = card.parent;
   /*
    * **The home deck is searched for, not assumed to be the action deck.**
-   *
-   * It used to be `deckOf(actor, "action")`, which was true of every caller until an injury owned
-   * a **Doubt**: that card lives in the **skill** deck, and the old test
-   * `deck.cards.get(card.id)` would simply have come back empty, fallen through to
-   * `card.delete()` and deleted the dealt copy -- leaving the home card flagged `drawn` and
-   * invisible. That is precisely the silent deck-shrink this function exists to prevent, one deck
-   * over, and it would have shown up as a skill deck quietly two cards smaller after a Cleansing.
    *
    * `Cards#pass` deals a COPY and marks the home card drawn, and `normalizeDeck` *restores* that
    * flag rather than clearing it -- so the copy has to go home before it can be destroyed, and
@@ -236,11 +230,7 @@ export async function applyTaint(actor, card) {
  * do and not what it achieves.
  */
 export async function applyFear(actor, card) {
-  const say = text => ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${actor.name}</strong> draws <em>${card.name}</em>: `
-      + `${text}</p></div>`
-  });
+  const say = text => drawnSays(actor, card, text);
 
   const token = actor?.getActiveTokens?.()[0];
   const cell = canvas?.grid?.size;
@@ -382,15 +372,12 @@ async function fillApproachHand(actor, { newScene = false, count = null } = {}) 
   // Doubt blocks a slot until the GM starts a new scene. A normal refill leaves it in place.
   const stale = newScene ? [...hand.cards].filter(c => c.type === "doubt") : [];
   if (stale.length) await discardSkillCards(actor, stale.map(c => c.id));
-  /* So does a Burn Twist's empty slot (checks.mjs `burnApproach`), and a new scene clears it. */
-  if (newScene && actor.getFlag?.("cardrpg", "burnedSlots")) await actor.unsetFlag("cardrpg", "burnedSlots");
   /* And what an item gives once a scene (once.mjs) is ready again. */
   if (newScene) await clearOnce(actor);
-  const burned = Number(actor.getFlag?.("cardrpg", "burnedSlots")) || 0;
 
   /* The character's own skill hand (a base and its grants, to the cap); a figure without one
-   * draws to the world's number, less any slot a Burn Twist has emptied. */
-  const size = Math.max(0, (actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize) - burned);
+   * draws to the world's number. */
+  const size = Math.max(0, actor.system?.skillHandSize?.max ?? CARDRPG.defaults.skillHandSize);
   const wanted = Math.min(size,hand.cards.size+(count ?? size));
   const discard = deckOf(actor,"skillDiscard");
   const resolved = new Set();
@@ -440,13 +427,6 @@ export async function payActionCards(actor, plays) {
   if (!hand) return { paid: [], spent: [] };
   /*
    * **Outside a fight a played card is not put away at all.**  **[FIXED 2026-11-23]**
-   *
-   * Reported from a table as *the action deck gets empty even outside a fight*, and that is
-   * exactly what happened: each card played in the corridor went to the discard, the hand drew a
-   * replacement off the draw pile, and nothing ever brought either back -- `afterCombat` is the
-   * one routine that sweeps the piles into the deck and it runs when a FIGHT ends. So an evening
-   * of talking and searching ran the deck down to nothing, permanently, and the player had done
-   * nothing wrong.
    *
    * core-rules 3 already rules the half of this that is about the budget: *outside a fight there
    * is no budget at all*, because a turn's pair of halves holds only while a turn comes round
@@ -530,7 +510,8 @@ export async function catchBreath(actor) {
   const stamina = actor.system?.stamina;
   if (!stamina || stamina.value >= stamina.max) return null;
 
-  const take = CARDRPG.defaults.breathRecovery;
+  /* [RULED 2026-12-28] The Vagrant's Charm buys one more. */
+  const take = CARDRPG.defaults.breathRecovery + (inUseItem(actor, "Vagrant's Charm") ? 1 : 0);
   const left = Math.min(stamina.max, stamina.value + take);
   await actor.update({ "system.stamina.value": left });
 
@@ -678,11 +659,6 @@ export async function removeWound(actor, { how = "rest" } = {}) {
  */
 /*
  * **[RULED 2026-12-25] Focus paid for a Poison copy stays reserved for that copy.**
- *
- * It used to come back on the next rest like any other Focus, so a copy prepared just before
- * sleeping cost nothing at all. Now each unused copy holds its Focus out of the pool: a rest
- * restores Focus to the maximum less what is reserved, and the reservation ends when the copy is
- * cast or removed (still with no refund: that Focus returns at the next rest, not at once).
  */
 export function reservedFocus(actor) {
   let reserved = 0;
@@ -779,14 +755,11 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
   const bound = c => c.system?.bound || [...(actor.items ?? [])].some(i => i.type === "injury" && i.name === c.system?.source);
   const doubt = ["skillHand","skillDiscard","skill"].flatMap(key=>available(deckOf(actor,key)))
     .find(c=>c.type==="doubt" && !bound(c));
-  /* A rest is a new scene for the hand: a Burn Twist's empty slot fills again. */
-  if (actor.getFlag?.("cardrpg", "burnedSlots")) await actor.unsetFlag("cardrpg", "burnedSlots");
   await clearOnce(actor);
   if (doubt) { await removeCard(actor,doubt); await dealSkillHand(actor); }
   /* And a night takes back the Wilds a Shadow formula left until you slept (core-rules 6). */
-  if (long && actor.getFlag?.("cardrpg","treated")) await actor.unsetFlag("cardrpg","treated");
-  /* [RULED 2026-12-25] And each Household Physic remedy is once per patient between long rests. */
-  if (long && actor.getFlag?.("cardrpg","remedied")) await actor.unsetFlag("cardrpg","remedied");
+  /* A treatment and each Household Physic remedy are once per patient between long rests. */
+  if (long) await clearLongRest(actor);
   /* A rest ends any potion still working. */
   await endDraughts(actor, ["fight", "scene"]);
   const shed = long ? await shedNightlyFate(actor) : 0;
@@ -916,11 +889,6 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
   }
   /*
    * **It says what it did, every time.**  **[FIXED 2026-11-24]**
-   *
-   * Reported as *the button should work*, and the button did work: a short rest moved health,
-   * stamina and a token, and if the character was unhurt with nothing Spent it moved none of
-   * them visibly and posted nothing. A control that cannot be told from a broken one is a broken
-   * control.
    *
    * So the line is unconditional and lists only what actually happened -- and when nothing did,
    * it says that too, because *there was nothing to put right* is the answer the player wanted

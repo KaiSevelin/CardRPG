@@ -12,7 +12,7 @@ import { registerControl, controlAPI } from "./module/challenges/control.mjs";
 import { registerStaged, startStaged, stageAction, staged } from "./module/challenges/runtime.mjs";
 import { openStagedBoard, buildDeck, editChallenge, registerRitualConcentration, concentrationSettled } from "./module/challenges/gm.mjs";
 import { ChallengeData, ChallengeCardData } from "./module/challenges/models.mjs";
-import { renameRetiredCards, renameRetiredItems, reprintSkillCards, registerCharacterLinks, linkCharacters } from "./module/renames.mjs";
+import { registerCharacterLinks } from "./module/character-links.mjs";
 import { CARDRPG } from "./module/config.mjs";
 import { registerSheets } from "./module/sheets.mjs";
 import {
@@ -45,7 +45,6 @@ import { closeTouchArrival } from "./module/tactic-rules.mjs";
 import { answerCall, registerTacticBoardHooks } from "./module/tactic-board.mjs";
 import { registerTacticAsks } from "./module/tactic-asks.mjs";
 import { buildThirdLanding, buildThirdLandingTrial, openThirdLanding } from "./module/third-landing.mjs";
-import { registerCheckHooks } from "./module/checks.mjs";
 import { arrivalGM } from "./module/arrival-gm.mjs";
 import { registerObedienceHooks } from "./module/obediences.mjs";
 import { registerMountHooks } from "./module/mounts.mjs";
@@ -153,9 +152,6 @@ Hooks.once("init", () => {
   registerBoardHooks();
   /* The fate card, dealt where the table is looking and parked under the pile it went into. */
   registerFateShow();
-  /* A check's result moves a challenge track, and only the GM's client may write a scene
-   * flag -- so the recording hangs off the message rather than off the roll (checks.mjs). */
-  registerCheckHooks();
   registerStaged();
   /* A ritual participant who is hurt saves to keep concentrating (gm.mjs). */
   registerRitualConcentration();
@@ -440,14 +436,6 @@ Hooks.once("ready", async () => {
   registerTwistClicks();
   /* So the insert-link macros know which editor the GM was writing in. */
   trackEditors();
-  /* Cards the game has renamed since this world was built (renames.mjs). The active GM only. */
-  renameRetiredCards().catch(err => console.error("cardrpg | renaming retired cards failed", err));
-  /* And items, which today is one spell (renames.mjs). */
-  renameRetiredItems().catch(err => console.error("cardrpg | renaming retired items failed", err));
-  /* And approach cards printed before they had two halves (renames.mjs). */
-  reprintSkillCards().catch(err => console.error("cardrpg | reprinting approach cards failed", err));
-  /* And characters whose tokens were placed unlinked (renames.mjs). */
-  linkCharacters().catch(err => console.error("cardrpg | linking character tokens failed", err));
 
   // Exposed so the setup routine can be run from a macro or the console.
   game.cardrpg = {
@@ -828,7 +816,7 @@ Hooks.once("ready", async () => {
  * killed the second arrival before its trap went off. The live suite caught it about one run in
  * three, as *both landing traps spring* answering with one.
  *
- * `inTurn` in checks.mjs uses the same pattern. A failed arrival does not stop the next one. Foundry
+ * `inTurn` in challenges/obstacle.mjs uses the same pattern. A failed arrival does not stop the next one. Foundry
  * does not await an async hook, so a move an arrival makes itself (a Sidestep) queues behind the
  * arrival that caused it instead of deadlocking on it.
  */

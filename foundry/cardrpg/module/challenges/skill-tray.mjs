@@ -21,7 +21,6 @@
  * (`{ picks, items, removed, help }`) and calls back in with it.
  */
 import { CARDRPG } from "../config.mjs";
-const esc = value => foundry.utils.escapeHTML(String(value ?? ""));
 import { collectSkillBonuses, readEdge, edgeLine } from "../resolve.mjs";
 import { deckOf, isReserved, artOf, conditionArt } from "../decks.mjs";
 import { usableEquipment } from "../equipment.mjs";
@@ -31,6 +30,7 @@ import { stageContext } from "./player.mjs";
 import { staged, ALLOW_MAX } from "./runtime.mjs";
 import { answersFor } from "./saves.mjs";
 import { APPROACHES } from "./rules.mjs";
+import { esc } from "../chat-result.mjs";
 
 const HALVES = ["primary", "secondary"];
 const label = approach => game.i18n.localize(CARDRPG.approaches[approach]?.label ?? approach);

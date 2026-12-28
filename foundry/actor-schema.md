@@ -204,7 +204,7 @@ NPCs never exhaust, hold no hand, and need no rest tokens.
 | `faceUpReactions` | elite and boss NPCs keep 1–2 cards visible as reactions |
 | `conditions[]` | as `character` |
 | `carry` | optional; most NPCs don't need it |
-| `phases` | **[IDEA]** boss phases, see [../rules/ideas.md](../rules/ideas.md) |
+| `phases` | **[IDEA]** boss phases, see [../rules/archive/ideas.md](../rules/archive/ideas.md) |
 
 ### A monster's features and gear grant what it has a field for  **[BUILT 2026-11-02]**
 

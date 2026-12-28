@@ -173,7 +173,8 @@ const CAST_GROUP = /^(?:cards\/(?!npc\b|fate\b)|signatures\/|features$|features\
  * already on disk shows. The old key stays the seed.
  */
 const CAST_SEED = Object.freeze({
-  "cards/skill/nimble-fingers": "cards/skill/quick-hands"
+  "cards/skill/nimble-fingers": "cards/skill/quick-hands",
+  "cards/twist/doubt": "cards/twist/burn"
 });
 
 const NO_PERSON = new Set(["cards/crit/the-weak-spot",
@@ -1300,9 +1301,9 @@ export const DIRECTION = {
   "cards/twist/gear":
     "a steel file snapped clean in two, both halves lying where they fell on a workbench, the "
     + "bright break at each end still unworn. No lock, no keyhole and no hand in the frame",
-  "cards/twist/burn":
+  "cards/twist/doubt":
     "a hand that has let go: one card falling away face down, the others still fanned and held. "
-    + "The subject is the gap it left rather than the card",
+    + "The subject is the nerve it cost rather than the card",
   /*
    * **Written as a wrapped forearm, and refused as self-harm.** The cost of this card is Health,
    * and the obvious picture of Health is a body -- which an output classifier cannot tell from the

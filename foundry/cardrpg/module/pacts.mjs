@@ -10,6 +10,7 @@
 import { applyHarm, resolveWound } from "./harm.mjs";
 import { godsByName, resolveCondition, resolveTaint } from "./resolve.mjs";
 import { MINOR_GODS } from "./content.mjs";
+import { say as sayLine } from "./chat-result.mjs";
 
 /**
  * **A pact's step: the god's bonus in place of the card's, and the god's name on the loan.**
@@ -62,10 +63,7 @@ export async function collectPact(actor, name, { fightOver = false } = {}) {
   } else if (takes.health) {
     await applyHarm(actor, takes.health);
   }
-  await ChatMessage.create({
-    speaker: ChatMessage.getSpeaker({ actor }),
-    content: `<div class="cardrpg"><p><strong>${foundry.utils.escapeHTML(god.name)}</strong> `
-      + `leaves ${foundry.utils.escapeHTML(actor.name)}, and takes ${text}.</p></div>`
-  });
+  await sayLine(actor, `<strong>${foundry.utils.escapeHTML(god.name)}</strong> `
+      + `leaves ${foundry.utils.escapeHTML(actor.name)}, and takes ${text}.`);
   return god;
 }
