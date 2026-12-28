@@ -7669,7 +7669,10 @@ check("and is not timed, so a fight ending cannot clear it",
  * A chain checked link by link with the last link missing is the shape of almost every defect this
  * suite has found. So the chain now runs one step further: somebody outside the model has to ask.
  */
-const engineSource = resolveSource + traySource;
+/* Code only, and `can-act.mjs` with it: that is where a turn and a half are asked about now, and a
+ * comment naming a getter is not a reader of it. */
+const engineSource = noComments(resolveSource + traySource
+  + fs.readFileSync(path.join(root, "module", "can-act.mjs"), "utf8"));
 for (const [, , getter] of BLOCKS) {
   check(`and something outside the model reads ${getter}`,
     (engineSource.match(new RegExp(`\\b${getter}\\b`, "g")) ?? []).length >= 1 ? "yes" : "no",
@@ -14596,7 +14599,7 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
  * saying there is no skin is the contradiction the refusal was made of. */
 /* 297 since 2026-12-27: The Turned Blade. */
 /* 351 since 2026-12-27: the fifty-four Tactics, each a person standing a way. */
-check("cards, signatures and features given an assigned person", castLines.length, 354); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */
+check("cards, signatures and features given an assigned person", castLines.length, 353); /* -1 on 2026-12-28: the Doubt Twist has nobody in it. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -27234,9 +27237,9 @@ check("and core-rules says the lesser keeps it",
 check("the tray says when a Partial lands nothing",
   /A Partial lands nothing: half of one round is none/
     .test(traySource) ? "yes" : "no", "yes");
-/* Twice, because the four results are written twice -- which is why they are constants. */
-check("the swing is applied in both places",
-  (resolveSource.match(/\* CHECK_SWING/g) ?? []).length, 2);
+/* Once, in the function that values a drawn card for a check or a save; both read it there. */
+check("the swing is applied in one place",
+  (noComments(resolveSource).match(/\* CHECK_SWING/g) ?? []).length, 1);
 /*
  * And the band is read from the constant in the function that owns it, not spelled again. A literal
  * there would be identical today and would be the thing that drifts from the save's copy tomorrow,

@@ -3589,9 +3589,7 @@ File: `cards/twist/doubt.webp`
 ```text
 SUBJECT. "Doubt"
 
-Draw a hand that has let go: one card falling away face down, the others still fanned and held. The subject is the nerve it cost rather than the card.
-
-WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+Draw a lit lantern set down on the top step of a stone stair that turns out of sight below, left there rather than carried on; its light reaches the first step and no further. Nobody is in the frame: no hand, no foot, no figure and no face.
 ```
 
 ### Gear

@@ -52,11 +52,6 @@ import { slateCounts, steeledAgainst } from "./grants.mjs";
  * otherwise: the two halves of a trigger genuinely live on both sides -- a document is lending's
  * business and a condition is the resolver's -- and every binding is read **inside a function
  * body**, long after both modules have finished evaluating, which is the case ES modules handle.
- *
- * The suite is what holds that claim down rather than this comment: both files are on
- * `LOADS_ANYWHERE`, so a cycle that did not resolve would fail the import loop rather than wait to
- * be found in a world. The dependency rule this project writes down is about the **decks** layer
- * not reaching back into the resolver, and that one is untouched.
  */
 import { runMoment, runTriggers } from "./triggers.mjs";
 import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing, freeStep } from "./board.mjs";
@@ -101,17 +96,11 @@ import { BY_HAND, SHAKES, drinkDraught, draughtsOn } from "./draughts.mjs";
  * `ItemSlateData.tags` -- because the actor model needs it too and **the resolver imports the actor
  * model**, so the actor model cannot import the resolver. The long note is over the function in
  * data/fields.mjs, with the TypeError that made the case.
- *
- * It is re-exported here because this is where every caller has always got it, and where it is
- * declared is nobody else's business.
  */
 export { itemMeets };
 
 /**
  * What a requirement reads as, on a face and in the warning when nothing qualifies.
- *
- * The field is the printed text now, so this is the only place the words live -- which is the point
- * of moving "Ranged." off the card: one sentence, generated from the thing the engine checks.
  */
 export function requireText(requires) {
   const bits = [];
@@ -137,11 +126,6 @@ export function heldHeavy(actor) {
 
 /**
  * **What a Strike uses when nothing is left to use.**  [BUILT 2026-11-22]
- *
- * equipment.md has had the row since the catalogue was written -- *Bare hands, Light, Melee, 1* --
- * and nothing in the engine had ever read it. `resolveAttack` refused a Strike with no item at all,
- * which made two true sentences contradict each other: the rules say an unarmed specialist strikes
- * for 1, and the game said *nothing equipped can strike*.
  *
  * **It is not a document, because you do not own your hands.** An Item would appear in the Items
  * deck, take a slot, carry a weight, be unequippable, and need writing into every world that
@@ -252,13 +236,6 @@ export function lineExtra(actor, use, item, { needsTag = "", ranged = false, spe
  *
  * **`using` is the staged stack, and it is what makes the stack mean something.**  [WIRED 2026-11-22]
  *
- * This function used to read the whole character: every feature it owned, every turn, whatever the
- * tray was showing. The tray meanwhile drew a stack of the features bearing on the half you had
- * staged and gave each one a cross to take it out -- and the cross did nothing at all, because the
- * set it wrote to never left the tray. **A control that cannot fail is worse than no control**: it
- * tells the player a decision is theirs and then makes it for them, and the chat card afterwards
- * reports a bonus they thought they had declined.
- *
  * So the caller may now name which features are in play. `null` means *every feature this actor
  * owns*, which is what an NPC, a macro and a replayed flag all want: they have no stack, and a
  * creature's bonuses are simply true. A **Set** -- including an empty one -- means *these and no
@@ -281,10 +258,6 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
 
   /*
    * **A condition can carry a bonus**, and that is where a spell's goes.
-   *
-   * The Graven line used to be a `bonus` on the spell slate: standing, invisible and unremovable,
-   * with nothing on the token to say it was there. Applied as a condition it shows, it has a
-   * duration, and it ends however that condition ends.
    *
    * The group is the condition's own key, so two tattoos granting the same verb cap each other the
    * way two rings do -- a bonus group caps bonuses to one action (core-rules 5), and a creature
@@ -343,13 +316,6 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
 /**
  * Feature bonuses to a skill check: step 3 of skill-rules 2.
  *
- * **The step existed and could never contribute anything.** The first check engine called
- * `collectBonuses(actor, approach, item)`, and that function matches on `bonus.verb` -- whose
- * schema `choices` are the six core verbs. The six verbs and the six approaches are **disjoint
- * vocabularies**, so `bonus.verb === "wits"` is not merely false today, it is unreachable: no
- * document can ever hold it. Step 3 returned 0 for every check ever made, and the chat line that
- * prints `features +N` could never print one.
- *
  * An item's skill line lives in `bonus.approach` (data/items.mjs), which is the field this reads.
  * **Features only**: the items an attempt uses come in through their own term, one per group
  * (selection.mjs, `contribute`), and counting equipped items here would pay a lockpick twice.
@@ -383,16 +349,10 @@ export function collectSkillBonuses(actor, approach) {
  * **A step that applies the acting creature's OWN condition, resolved into an ordinary step.**
  * **[BUILT 2026-12-01]**
  *
- * `signature: { condition, intensity, duration }` has been in the NPC schema and authored on eight
- * creatures since the bestiary was built, and **nothing anywhere read it**: `applyVariant` copied
- * it from a base to a variant and that was the end of the chain. So *Envenom* -- *Strike; on a hit
- * it carries whatever you carry* -- resolved to a plain Strike, and the one field in the game named
- * `signature` was this project's signature defect.
- *
  * **The card says what, the creature says how hard**, which is core-rules 9's own split: a card is
  * a shape and the creature supplies the numbers. So the condition, its intensity and its duration
- * all come off the creature, and what the card keeps is the part that is the card's -- `resist`,
- * `dc`, and whether the condition rides on a verb or IS the action.
+ * all come off the creature, and what the card keeps is the part that is the card's -- the
+ * save, and whether the condition rides on a verb or IS the action.
  *
  * Returns the step unchanged when there is nothing to substitute, so every caller can run it
  * blind.
@@ -538,11 +498,6 @@ export function targetRequirementText(step) {
 /**
  * Cast a prepared spell.
  *
- * Nothing cast a spell before this. `prepared`, `slotCost` and `effect` have all existed since the
- * data model was written, and the only thing that ever read `effect` was the validator -- so the
- * audit's largest gap, *a spell that costs Health to cast*, was a price on an action that did not
- * happen. The price is the smaller half of this.
- *
  * The effect goes through `resolveAttack` when it has a value to deal, because the slate answers
  * `verbs.cast` like an item would (data/items.mjs). Everything else -- a condition, a heal, a
  * shake -- is the same step shape a card half uses, so the caller resolves it with the same code
@@ -609,10 +564,6 @@ export function scaledCost(base, { scale = "", actor = null, step = {} } = {}) {
  * deck, **mind** taint is dark magic and horrors and rides in the skill deck. A spell's own price
  * lands on exactly that line, and the slate already knows which side it is on -- `kind` is
  * `miracle` or `formula`, derived from the Way that taught it (graph.mjs).
- *
- * So a god's price is paid in the body and a formula's in the head: The Purple's priests taste the
- * rot, and Demonology's borrowed hand costs the caster's mind. No new field, no list of schools in
- * the engine, and the spells that charge it come out right.
  */
 export function taintFlavour(slate) {
   return slate?.system?.kind === "miracle" ? "body" : "mind";
@@ -677,10 +628,6 @@ export function priceTotal(price) {
 /**
  * **The price in words, once**, for the chat line and for the card that is about to be clicked.
  *
- * Two renderings of one price is how a card comes to promise something the payment does not take.
- * This is the same list in both places, and the only difference is that chat wraps each phrase in
- * bold.
- *
  * A scaled price names its rule as well as its number -- *2 Health (per ally affected)* -- because
  * the number alone is unaccountable: a player charged 2 for a spell whose card says 1 wants to be
  * told why, and a GM reading the log wants to be able to check it. **And a scale that comes to
@@ -705,15 +652,6 @@ export function priceWords(price) {
 
 /**
  * **Burn: a price paid in cards, asked for in one place.**  [BUILT 2026-11-21]
- *
- * Burn is *discard that many OTHER cards from your hand* (core-rules 1208), and the hand is the
- * action hand whether a card half printed the cost or a miracle did. The tray has asked for those
- * cards since card halves were built; `cost.strain` on a spell was read by nothing, so Valtor's
- * three miracles -- *Burn 2, and the whole line moves at once* -- cost a priest nothing at all.
- *
- * Moved out of the tray rather than copied, which is the only reason this is a shared function: a
- * second dialog asking the same question would be a second set of rules about what may be spent,
- * and the pair would drift the way this project's hand-spelled vocabularies always have.
  *
  * **The hand is counted before anything is asked**, and a hand too thin refuses rather than
  * part-paying. **Nothing is charged until the picking is done**, because the dialog can be backed
@@ -789,14 +727,7 @@ export function spellRecoveryText(slate) {
 }
 
 /**
- * **Pay for casting a prepared spell: four currencies, and three of them were collected by
- * nothing.**  [FIXED 2026-11-21]
- *
- * `cost.health` was charged and `wilds` was charged. `cost.taint`, `cost.strain` and `cost.scale`
- * were read by no code path at all -- so the spells that say they taint their caster did not, the
- * three that strain a deck did not, and the five whose price scales were charged the rate instead
- * of the bill. Found by asking each entry of the audit's gap map to name the thing in the ENGINE
- * that makes its claim true, which is a question the map had never been asked from that side.
+ * **Pay for casting a prepared spell, in four currencies.**
  *
  * **Everything affordable is checked before anything is taken.** The order was already this way for
  * Health against Wilds, with the reason written beside it; it matters more now that there are four
@@ -809,13 +740,6 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
   /*
    * **A ritual is read out of the book, so the book is not a refusal for one.**
    * **[FIXED 2026-11-27]**
-   *
-   * `prepared` is *in your head and ready to say*, and the whole of what a ritual is not: it is
-   * overnight work off a page, and `neverPrepared` is the timing table saying so. Three documents
-   * already said *a ritual is never prepared and never cast* -- the content, the levelling audit
-   * and this file's own neighbour -- while this line refused every one of them, and the only
-   * reason nothing noticed is that `outsideBudget` made preparing a ritual **free**, so the
-   * sentence was false in a way that still let a player through.
    *
    * It is the exemption and not the whole gate: `drained` below still holds, because a night's
    * work done is done.
@@ -862,12 +786,6 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
    */
   /**
    * **A cast consumes the preparation.**  **[RULED 2026-11-24]**
-   *
-   * Casting a prepared spell cost **nothing but its own price**: no card half, no stamina, no
-   * count. `strength` is a slot cost, so slots bound how many spells you HOLD and nothing bound
-   * how often you cast one -- and **117 of the 147 spells in the content print no price at all**,
-   * so for most of the list a cast was free and unlimited, on your turn, inside a two-halves
-   * budget everybody else obeys.
    *
    * So the preparation is the cost. The spell stays in your head and in its slot, spent, and a
    * **long rest** is what puts it back. That is the engine's own vocabulary rather than a new
@@ -1021,11 +939,6 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
  * the situation*. That is deliberately a conversation and not a table of modifiers -- the game's
  * whole know-how system is a loose bag of tags you argue from, not a skill list you look up.
  *
- * The software had no lever for any of it. `advantageFor` knew six rules it could prove from the
- * canvas and the conditions, the GM's call carried a mode for skill checks, and there was no third
- * way to make a draw advantaged at all: a player with *Trained: the knife* and a good reason could
- * say so out loud and then watch a normal draw happen anyway.
- *
  * So the claim is **state on the actor**, not an argument to a function:
  *
  * - **A player sets it on their own character**, which is the usual case and the one that needs no
@@ -1094,24 +1007,11 @@ export function edgeLine(claim) {
  * **What an actor's own conditions do to their draw**, whatever they are drawing for.
  * [SPLIT 2026-11-15]
  *
- * This was six lines inside `advantageFor`, and `advantageFor` is called from exactly one place:
- * `resolveAttack`. So **Heckled -- whose entire text is *you draw fate with disadvantage* --
- * did nothing whatsoever to a skill check.** A character could be heckled mid-negotiation and
- * their Presence check would not notice, which is the one check the condition exists to spoil.
- * conditions.md says of it *the fate draw reads it, the same way Invisible is read*, and the fate
- * draw read it on one of the two occasions a fate card is drawn.
- *
- * Pulled out rather than copied, because a copy is how this gets out of step again: a condition
- * added to the config with one of these flags has to reach both halves of the game or neither.
- *
  * **It reads the flags and not the keys**, which is the rule the combat side already followed and
  * the reason this is a two-line change rather than a special case for Heckled.
  *
- * **And `approach`, which is the third flag that paragraph said would be needed.**
- * [2026-11-15] Reading `grantsAdvantage` on the check side made **Invisible good at all six
- * approaches**, which is not a consistent reading of the condition so much as the strongest
- * condition in the game arriving by accident: being unseen does nothing for recalling a
- * genealogy or forcing a door. It helps the one approach that is about not being seen, so the
+ * **And `approach`.** Read unnarrowed on the check side, Invisible would be good at all six
+ * approaches, and being unseen does nothing for recalling a genealogy or forcing a door. It helps the one approach that is about not being seen, so the
  * config narrows it (`advantageOn`) and the caller says which approach is being asked about.
  *
  * An attack asks about **no** approach and is not narrowed, which is both how combat worked
@@ -1192,12 +1092,7 @@ export function advantageFor(actor, target, {
     advantage = true;
     reasons.push("target is Prone");
   }
-  /*
-   * What the attacker's own conditions do to their draw, from the config flags rather than by key.
-   * Invisible granted advantage through a hardcoded `includes("invisible")` until Heckled needed
-   * the other half of the same idea and found nowhere to declare it. `conditionSway` is now that
-   * declaration, and a check reads the same one.
-   */
+  /* What the attacker's own conditions do to their draw: `conditionSway`, which a check reads too. */
   const sway = conditionSway(actor);
   if (sway.advantage) advantage = true;
   if (sway.disadvantage) disadvantage = true;
@@ -1243,24 +1138,11 @@ export function advantageFor(actor, target, {
   }
 
   /*
-   * Cover (core-rules 11). The advantage table has cited it since the first draft and nothing read
-   * it, which is why Moth-wing Fletching could promise to ignore something that did not exist.
+   * Cover (core-rules 11), which Moth-wing Fletching ignores.
    *
    * It is a DECLARED state, not a line traced across the canvas: cover from figures would change
    * the disadvantage on every ranged attack in the game. So the GM marks it, the way they mark
    * Prone, and `false` by default moves no measured number.
-   *
-   * **[CORRECTED 2026-11-28] This used to add *and every win rate this project has published was
-   * measured without it*, which was false when it was written.** `has_cover` has been in
-   * `sim/combat_sim.py` since its first commit, asked on one side: a goblin archer whose line
-   * crosses another goblin shoots at disadvantage. Cover from figures is therefore in **every
-   * published figure** for the monsters' shots, and switching it off costs the hero 5.2 points
-   * against 2 spears and 2 bows. What was genuinely absent is the HERO's half, and that is what
-   * the simulator's `cover_both_ways` now holds -- off by default, and worth nothing to any
-   * published scenario, because the hero swings a sword in all of them.
-   *
-   * None of that changes what this engine does. The sentence was wrong about the measurements,
-   * not about the rule.
    *
    * **[2026-11-16] And a square can declare it now, which is the same kind of statement.** Ground
    * phase 1: a zone whose properties include `cover` covers whoever is standing in it, and *Wall
@@ -1346,20 +1228,10 @@ export function facingOf(actor) {
 /**
  * **Is the line to that square stopped by something solid?**
  *
- * **[BUILT 2026-11-09]** The one place in this game where the grid is asked about a wall, and the
- * reason it is asked here and nowhere else is worth writing down.
- *
- * Cover is **declared**, deliberately: `advantageOn` says why -- tracing a line past every figure
- * would move the disadvantage on every ranged attack in the game, and every win rate this project
- * has published was measured without it. None of that applies to a wall. A full obstacle is not
- * cover at all and carries no disadvantage: *it blocks the line, and you cannot target through it*
+ * Cover is **declared**, deliberately, and none of the reasons for that apply to a wall. A full
+ * obstacle is not cover at all and carries no disadvantage: *it blocks the line, and you cannot target through it*
  * (core-rules 11), which is a gate rather than a modifier, so it moves no measured number -- a
  * shot that cannot happen was never in the simulation.
- *
- * And that rule has been in the book since cover was written, enforced by nothing, because until
- * now **every** ranged attack in this game was aimed by a player who could see the wall. A held
- * shot is the first and only thing that picks its own target, so it is the first place the engine
- * has ever needed to know.
  *
  * `sight` is the right restriction and not an approximation of one: a window blocks movement and
  * not sight, and you can shoot through a window; a curtain blocks sight and not movement, and you
@@ -1388,10 +1260,6 @@ export function tokenLineBlocked(source, target) {
 
 /**
  * **Forced movement: a push, a pull or a throw.**  [BUILT 2026-11-16] core-rules 11.
- *
- * The rule has been written out for a long time and nothing could do it: `forcedMove` and
- * `forceMove` appeared nowhere in this module, which left eight Tactics and a card waiting on a
- * primitive that did not exist. What section 11 says, and what this does:
  *
  * - **A stated number of squares in a straight line.** The direction is taken from where the two
  *   figures are standing, so nobody chooses a path: positive shoves away from the mover, negative
@@ -1570,13 +1438,6 @@ export function watches(actor, point, item) {
   /*
    * **The reach the character actually has, not the one printed on the weapon.**
    * **[FIXED 2026-12-06]**
-   *
-   * This read `verbs.strike.range` straight off the item while every other reader in the game
-   * asks `rangeOnLine`, which adds what the character is carrying. So *Good Aim* took a
-   * Shortbow's Strike from 6 to 8 and left its **Overwatch** at 6: the same bow, two reaches,
-   * depending on whose turn it was. A derived number read raw in one place is the whole of that
-   * bug, and the gate below -- *is this weapon long enough to hold ground at all* -- was being
-   * asked of the wrong figure too.
    */
   const reach = actor.system.rangeOnLine?.(item?.system?.verbs?.strike, item, "strike") ?? 0;
   if (reach < (CARDRPG.reactions.overwatch.needsRange ?? 2)) return false;
@@ -1701,14 +1562,8 @@ export async function liftCondition(actor, { target, key }) {
  * disease) goes in the action deck, **mind** taint (dark magic, horrors) in the skill deck.
  */
 /**
- * **A Wound, which is the one card the rules named and nothing ever made.**  **[BUILT 2026-11-07]**
- *
- * Everything else about a Wound has existed for a long time: the card type and its one-field data
- * model, the sheet count, the upright filter that refuses to let one react, the deck limits that
- * exclude it, the tray's own sentence for it, the prune that cannot take it, and a back in the art
- * brief. Two rules in core-rules 8 say when one arrives -- **5 or more damage from a single hit,
- * after armor**, and **dropping to 0 Health** -- and no code path made one, so a mechanic that was
- * finished in seven places did nothing at all.
+ * **A Wound** (core-rules 8): 5 or more damage from a single hit after armour, or dropping to 0
+ * Health, puts a Wound card in the action discard.
  *
  * **An NPC cannot be wounded, and the guard for that is the data rather than a type check.**
  * A Wound is a dead card in *your action discard pile*, and core-rules 3 draws NPC intent **one
@@ -1724,11 +1579,6 @@ export async function liftCondition(actor, { target, key }) {
 /**
  * **What a critical hit did, drawn rather than assumed.**
  *
- * A Critical doubled and that was the whole of it. Doubling is the right common answer and a poor
- * only answer, because it scales backwards against the defence a critical ought to beat: against
- * four points of armour a doubled Strike of 3 gets **2** through, so the card whose entire purpose
- * is *this one gets through* was flattest exactly where it should have been sharpest.
- *
  * Four of the ten faces still double. The rest apply Exposed, Off Balance or Halted, or draw two
  * others -- all mechanisms the game already had, which is the test a new deck has to pass.
  *
@@ -1743,15 +1593,7 @@ export async function liftCondition(actor, { target, key }) {
  * Returns `{ doubles, faces, lines, riders }` -- what the caller needs to total the damage, what
  * to print, and the condition steps to apply **once the damage is done**.
  *
- * **The riders are returned rather than applied, which is the one ordering rule here.** They used
- * to land inside this function, before `resolveAttack` read the target's armour, so *The Weak Spot*
- * stripped the armour off the very hit that found the gap: the card both gave up its doubling and
- * collected the whole benefit immediately, on one target, once. That made the crit deck the only
- * thing in the game that applied a condition before its own damage -- the tray applies a step's
- * `condition` after `resolveAttack` returns, and an arrow's row at `hit` lands at the bottom of it
- * -- so this was an exception nobody had argued for.
- *
- * Landing it afterwards makes the condition faces a **trade** instead of a discount: give up the
+ * **The riders land after the damage.** That makes the condition faces a **trade** instead of a discount: give up the
  * double now, and the next attack on that target meets no armour. That only became worth drawing
  * when `duration: 1` started meaning *through my next turn* (combat.mjs, `turnJustEnded`); under
  * the old clock the condition expired before the attacker could use it, and the face would have
@@ -1969,12 +1811,6 @@ export async function bindTaintFor(actor, spell) {
  * Slow puts them in the discard, where they come round at a moment nobody chose; fast puts them
  * straight into the hand, where they resolve at once and move you now. A shriek is fast and a
  * haunting is slow, and those are the same card in a different pile.
- *
- * **Dealt by a keyword and not by a card**, which is also Tainting's model: core-rules 8 says you
- * gain Fear from sources with `terrify`, the source says how much, and this is the GM's tool for
- * saying it. That is why nothing new went into the card pools to carry it -- `terrify` already
- * exists as a capability, the Goblin Shaman already has it, and a second vocabulary entry for the
- * same idea would be the dropdown-only value this project keeps digging out of its own history.
  *
  * **Action deck only.** A Fear card moves you, and the skill deck is not drawn in a fight. Mind
  * Taint can live in the skill deck because damage does not care where you are standing; this does.
@@ -2195,11 +2031,6 @@ export async function confuseTheKind(actor, taker) {
  * no hand and no slots, so nothing in it can be *dead* -- an intruder there has to be a fate card
  * with a bad face, and the game already has one: a Miss, which makes the action do nothing and then
  * reshuffles, so it stays. `addFateCards` has dealt them since the fate deck was built.
- *
- * The fate deck has also had a priced intruder in it the whole time. Shadow Magic's entire cost is
- * *a Wild card per cast, until you sleep* (core-rules 6), which is this mechanism bought
- * willingly. A Hex is that transaction with the consent removed, and it needed no new vocabulary,
- * no new subtype and no new resolution path -- only a name for the GM to call it by.
  */
 export async function resolveHex(actor, { amount = 1, target, source = "a hex" } = {}) {
   if (!target) return null;
@@ -2218,12 +2049,6 @@ export async function resolveHex(actor, { amount = 1, target, source = "a hex" }
 
 /**
  * **A Cleansing: the one thing that takes Taint back out.**  **[BUILT 2026-11-24]**
- *
- * core-rules 8 names two ways Taint leaves -- *a cure: priest magic, a rare potion or a special
- * item* and *a **Cleansing**: a downtime challenge (Lore, Progress 4) with a healer or a temple* --
- * and **neither had an engine path**. So Taint only ever accumulated: it survives rests by rule,
- * and nothing in the game could remove one card of it. A character three Taint deep was Afflicted
- * for the rest of the campaign, which is not the rule, it is the absence of one.
  *
  * `liftInjury` is the shape this follows and the reason it is shaped that way: **the challenge is
  * played at the table and this is what happens when it is won.** Challenges are not in the engine
@@ -2366,11 +2191,6 @@ export async function liftInjury(actor, injury) {
   /*
    * **A lasting injury heals on its own, and the category has nothing to say about it.**
    *
-   * Only a **permanent** injury needs a ritual, and this guard used to ask the category alone --
-   * which meant a *lasting* obligation could never be removed by anything at all. It would have
-   * sat on the sheet past its fourteen days of rest, refusing, because the one path that takes
-   * cards back out was gated on a question about permanence it never asked.
-   *
    * This is also the only removal path there is, deliberately: whatever the reason an injury
    * leaves, the cards it dealt have to leave with it, and one exit is how that stays true.
    */
@@ -2470,11 +2290,6 @@ export async function resolveCorrode(actor, { amount = 1, target }) {
  *
  * It considers what is EQUIPPED and strikes for something: a weapon in a pack is not in the blow's
  * way, and one already battered to 0 has nothing left to take.
- *
- * **It was a prompt for about an hour.** The attacker choosing had an argument -- this is damage
- * being done, and the client resolving the attack is the attacker's -- but a dialog in the middle
- * of resolving a hit is a dialog on every critical, and the answer it was asking for is one a rule
- * can give. A deterministic rule is also a testable one, which a prompt is not.
  */
 export function bestWeapon(weapons) {
   return weapons.reduce(
@@ -2525,14 +2340,6 @@ export async function resolveBlunt(actor, { amount = 1, target, item = null }) {
  * chain in the resolver -- the same decision written twice, drifting the moment a third effect
  * arrives, which is this project's commonest defect in its original form.
  *
- * **Tainting joined it on 2026-12-02 and that is why the name no longer says gear.** It was the
- * tray's own `case`, which made the tray the only thing in the game that could put Taint in a
- * deck: `resolveAttack`'s rider block read `shot.condition` and nothing else, so **an arrow with a
- * tainting step did nothing at all** -- the field was declared, the content could express it, and
- * the one path that fires on a hit did not look. Moving it here gives the tray one fewer branch
- * and gives a hit three effects instead of two. (That block is gone now: an arrow's step is a
- * trigger row, and the runner has always dispatched both doors.)
- *
  * `fast` is read off the step's prose, which is where the two doses are written: *fast* means the
  * card goes into the hand rather than the discard, so it costs the turn you are in rather than the
  * next time round. That reading was the tray's and it travels with the rule.
@@ -2553,12 +2360,6 @@ export async function resolveGearEffect(actor, { step, target, source = "", scho
 
 /**
  * Repair N: put N back on one item, which is what Corrode and Blunt had no inverse for.
- *
- * **It was promised in prose for a long time before anything could do it.** A Repair Kit and a
- * Smith's Hammer both grant *armour and its repair*; The Mended Seam is a ritual to *repair one
- * item overnight, including corroded armour*; and that ritual's own `needs` line read *repairing an
- * item, which Corrode has no inverse for*. Three pieces of content describing a mechanism, and the
- * mechanism was the missing half.
  *
  * **[2026-11-09] And a repair is an ACTION rather than downtime** (core-rules 8), so this is
  * reached in play. The two tools stopped promising a flat point overnight when that changed: what
@@ -2832,14 +2633,6 @@ async function quarantineCards(actor, filter) {
      * marks it drawn -- `if (card.isHome && to.type !== "deck") fromUpdate.push({ drawn: true })`.
      * So the action deck always lists the originals of everything the player is holding, and this
      * loop visits the hand first and the deck second.
-     *
-     * Reading `stack.cards` therefore found each held card **twice**, and the second was not a
-     * second copy to quarantine. Three things went wrong with it and only the first was visible:
-     * `pass` refuses a drawn card out of a deck **for the whole call**, so a transformation whose
-     * list named a card in hand threw and took the whole transformation with it; the shadow was
-     * flagged `transformation` before that, and `endTransformation` sweeps the **shelf**, so the
-     * flag would have been left on a card that never moved; and it was counted, so the chat card
-     * reported a quarantine of two where one card went.
      *
      * `available` is the predicate that answers *is it really there* -- the same one `move`,
      * `topOf` and `moveRandom` use -- so the shadow is not flagged, not counted and not moved.
@@ -3120,18 +2913,6 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
    *
    * **[RULED 2026-12-05] And it costs a card, because a cast costs a card.**
    *
-   * core-rules 4 is one sentence: *in a fight, a prepared spell is cast off a card half printed
-   * ✦ Cast*, at a price of **the card, the half, and the preparation** -- and then it excuses a
-   * reaction spell from all three, on an argument that reaches only one of them: *it costs no half
-   * because it was never in your hand to play. It fires on a trigger, and a trigger is not a turn.*
-   *
-   * That is sound about the **half** and says nothing about the card or the stamina, which have
-   * nothing to do with whose turn it is. A card reaction already pays exactly that way -- the card
-   * but not the half, because `costs` holds `primary` and `secondary` only -- so the consistent
-   * price for a reaction cast is **the card and the preparation**. `spendReaction` used to return
-   * before the discard and before the stamina, so three prices were waived where the text argued
-   * for one.
-   *
    * **Any upright card pays**, which is the Brace ruling one verb over: the game already holds that
    * any card in your hand can answer a hit, and *the card is the act, the spell is the quality of
    * the answer.* It also restores the control the automatic policy relies on -- *turn the card
@@ -3153,11 +2934,6 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
    * **Highest priority first, which is what decides when two wards could both answer.**
    * **[BUILT 2026-12-05]**
    *
-   * Every spell path takes the first option, so without this the answer was document order -- the
-   * order the slates happened to be created in. `reactionPriority` is unique across the book
-   * (data/items.mjs says why), so this is a total order and the same two wards always resolve the
-   * same way.
-   *
    * **A card apiece, and the surplus is not offered.** One reaction fires per trigger today, so
    * binding every option to the same card would be harmless *now* and wrong the moment anything
    * grants a second reaction -- which Ward Magic's own *The Standing Guard* is written to do. Two
@@ -3167,12 +2943,6 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
    */
   /*
    * **A ward that cannot answer this does not take a card first.**  **[FIXED 2026-12-06]**
-   *
-   * The pairing below hands the i-th ward the i-th upright card, and `against` names what the
-   * question is: the condition that just landed. Filtering afterwards -- which is where this
-   * started -- meant a caster holding **one** card and two wards had the narrow one take the only
-   * card and then be dropped for naming the wrong condition, while the general ward that *could*
-   * have answered was never offered at all. Eligible, affordable, and silently absent.
    *
    * A ward naming no condition answers anything, which is what makes it the dear one.
    */
@@ -3299,18 +3069,6 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
 /**
  * **Is answering this worth a card? One question, asked in four places.**  **[BUILT 2026-12-05]**
  *
- * The doctrine is `chooseReaction`'s and it does not change: *a reaction fires when it stops a
- * **Wound** (core-rules 8) or stops you being **dropped**. Nothing else is worth a card.* Two
- * events the rules already name rather than a tuned number, which is the whole difference between
- * automation and a hand emptied by round two.
- *
- * **What changed is that it was written four times in three shapes.** `chooseReaction` held the
- * pair; `deflectHit` re-derived it as a one-line `serious`; `redirectHit` kept the lethal half
- * alone; and the three reaction-spell paths had no gate whatever and spent `options[0]` on the
- * first thing that qualified -- which began costing a **card** the day a reaction cast started
- * paying like every other cast. This project's own suite is emphatic about this shape: *the four
- * results are written twice, which is why they are constants.*
- *
  * **It returns the reason, not a boolean**, for two reasons. The reason is already what the chat
  * line prints (`because`), and it lets a caller take **part** of the doctrine without re-deriving
  * it: a Bodyguard steps in front of a lethal blow and not a scratch, so it asks for
@@ -3318,13 +3076,6 @@ export function reactionsFor(actor, trigger, { melee = false, against = "", elig
  *
  * `reduce` is what the answer would take off. A redirect takes the whole blow, so it passes
  * `incoming`; a Parry passes its item's Defend.
- *
- * **[OPEN] The condition half is not here yet, and that is deliberate.** A condition that takes
- * your **turn** (`blocksTurn`) or your **reactions** (`blocksReactions`) is the same kind of
- * rules-named event and would extend this to a saving throw against a condition -- but nothing
- * calls it yet, and an arm nothing can enter reads exactly like one that passes. It lands with the
- * condition Brace, which wants a price for a halved Stunned first (sim/, and `combat_sim.py` does
- * not model one).
  */
 /**
  * **What a condition costs the figure carrying it, in the two currencies the doctrine knows.**
@@ -3350,12 +3101,7 @@ export function conditionCost(c) {
   const perTurn = def.blocksTurn ? 1 : (def.blocksSecondary || def.blocksReactions) ? 0.5 : 0;
   return {
     turns: perTurn * rounds,
-    /* **`damagePerTurn`, which is what the condition table calls it.**  **[FIXED 2026-12-06]**
-     * This read `def.damage`, a key no condition declares, so the whole damage arm answered 0 and
-     * neither a Brace nor a ward could ever fire against **Burning** or **Poisoned** -- the two
-     * conditions this half of the doctrine exists for. The pin beside it checked the turns line
-     * and not this one, which is how a table-reader with the wrong key passes a table-reading
-     * check. */
+    /* `damagePerTurn`, which is what the condition table calls it. */
     damage: def.damagePerTurn ? Math.max(0, c.value ?? 1) * rounds : 0
   };
 }
@@ -3363,13 +3109,7 @@ export function conditionCost(c) {
 export function worthAnswering({ incoming = 0, health = 0, reduce = 0, floor = 0, hit = true,
   condition = null, leaves = null } = {}) {
   /*
-   * **The condition half, which was left out on purpose until something could enter it.**
-   * **[BUILT 2026-12-06]**
-   *
-   * The doctrine does not change and must not: *a reaction fires when it stops a Wound or stops
-   * you being dropped*, two events the rules name rather than a number somebody tuned. What was
-   * missing was a way to say what a **condition** costs in those terms, and `conditionCost` is
-   * that -- so this arm asks the same question of a different currency.
+   * **The condition half.**  **[BUILT 2026-12-06]**
    *
    * **A turn is the third event and it is the rules' own unit**, not a new threshold: Halted is
    * *the whole turn does not happen*, and a reaction that gives a turn back is worth a card by
@@ -3692,13 +3432,6 @@ export async function redirectHit(attacker, target, incoming) {
   /*
    * **A bodyguard is adjacent; a mend reaches as far as it is printed.**  **[FIXED 2026-12-06]**
    *
-   * This searched `neighbours(target)` for both, because it was written for the bodyguard -- and
-   * folding `mend` in on 2026-12-05 silently gave every mend spell a range of **1**. *Breath of
-   * the Spirit*'s whole text is *heal an ally 3, **at any range, ignoring cover** -- the spirit
-   * drifts through all the air, so distance is not a question for it*, and distance was the only
-   * question being asked of it. The one formula in the game written to answer from across the
-   * room could only answer from beside the bed.
-   *
    * So the reach is asked **per option** rather than per searcher, and each kind answers for
    * itself: a `redirect` steps in front of the blow, which is adjacency by construction, and
    * anything else reaches as far as its own step says.
@@ -3993,11 +3726,6 @@ export async function answerWatch(mover, point, from = null, { halved = "", skip
 /**
  * A Cast is being made. Anyone on the other side who has a ward prepared may stop it.
  *
- * **The event site is the whole of this gap.** `reactionsFor` has taken a trigger since it was
- * written, so `cast` cost one line of config; what did not exist was a moment to raise it from,
- * and that moment only came into being when a spell became castable. Five documents asked for "a
- * trigger" over this project's life and every one of them was asking for a place, not a mechanism.
- *
  * No range test, and that is Ward Magic's coin rather than an oversight: specializations.md prices
  * this school in **Spent**, a card gone for the fight whether or not anything comes. A warder who
  * also had to stand next to the caster would be paying twice.
@@ -4111,11 +3839,6 @@ function fateStacksInFight() {
 /**
  * **Read N: look at the top N cards of one fate deck and put them back in any order** (core-rules
  * 6).  [BUILT 2026-11-22]
- *
- * The field `readDeck` sat in the schema naming whose deck, read by nothing, while the two cards
- * whose Read is the whole action wrote `verb: "foresee"` -- a different keyword, which looks at an
- * NPC type's intent card. So *The Reading* said *three cards down somebody else's luck* and
- * revealed one enemy's intent instead, its `param: 3` ignored, declaring `needs: []`.
  *
  * Every rule in this function is core-rules 6's own:
  *
@@ -4319,12 +4042,6 @@ export function defencesAgainst({
 /**
  * **A turn that does not happen refuses the actions in it** (core-rules 7, Halted).
  *
- * `noTurn` and `noSecondary` have existed on both actor models since conditions did, and **nothing
- * read either of them**. The tray greyed the halves out by testing `blocksTurn` on the config entry
- * directly, which is the UI being helpful rather than the rule being true: a macro, a chat command
- * or any second caller resolved a Halted actor's whole turn without a word. That is this project's
- * commonest finding wearing a new hat -- a getter nothing asks -- and the fix is a reader, here.
- *
  * **The warning names the condition that did it** rather than saying "you cannot do that". A player
  * whose turn silently refuses assumes a bug; one told *Halted: the whole turn does not happen* knows
  * the rule and can argue with it.
@@ -4364,13 +4081,6 @@ export function refusesAction(actor, { half = null, what = "that" } = {}) {
    * A character's Wound costs a card out of a hand of five and the turn goes on around it. A
    * creature has no hand: it has one intent card, which is the whole of its turn, so a Wound that
    * comes round as that card costs the turn. There is nothing else for it to play.
-   *
-   * **Here, and not only in the tray.** A Wound card has no `sequence`, so the tray renders no
-   * step rows for it and there is nothing to grey out -- but the off-card Strike button is built
-   * from the creature's GEAR and would have offered a goblin its spear with a Wound face up in
-   * front of it. The rule has to live where every path passes, which is this function, for exactly
-   * the reason it was written: *the tray greyed the halves out by testing the config entry
-   * directly, which is the UI being helpful rather than the rule being true*.
    *
    * It discards on its own, with no clause anywhere: `drawIntents` sweeps last round's intent into
    * the discard before this round's is drawn, so the Wound leaves after the round it cost and
@@ -4452,11 +4162,6 @@ async function offerAlliedMove(actor, targets, distance) {
 /**
  * **The vocabulary's three ally-naming values, each with the reach it means.** [BUILT 2026-11-21]
  *
- * Two readers want this set for unrelated reasons -- a heal wants to know whose Health to mend, and
- * `perAlly` wants to know how many men the caster is being billed for -- and they are the same
- * question. Asking it twice is how *The Shield Line* would come to cover a different line than it
- * charges for.
- *
  * `adjacentAllies` is `alliesInRange` with the reach written into the name, which is why it is a
  * value and not a second field. `alliesInRange` takes its number from `range`, or from `area` for
  * the two miracles that say *every ally within 2* as an area -- the step puts the number in
@@ -4474,11 +4179,6 @@ const ALLY_REACH = {
 
 /**
  * **Which side an aura faces, and how far it carries.**  **[BUILT 2026-12-03]**
- *
- * This is the `{ side, reach }` pair `aurasReaching`'s own note asked for by name, and it arrives
- * for the reason that note set: **content asked.** *The Wolf Peak Censer* is an aura pointed at
- * the people standing next to you rather than at the people standing with you, and until it was
- * written there was nothing on the far side of the branch.
  *
  * **The reach halves are the step table's own functions**, not copies of them: an aura within 2
  * and a step within 2 measure the same thing, and the day that arithmetic changes it should change
@@ -4533,33 +4233,10 @@ export function alliesCovered(actor, step = {}) {
  * **Whose aura is over this square**, which is `groundFor` asked of figures instead of regions.
  * **[BUILT 2026-12-02]**
  *
- * Fifty-four character tactics are prose in a string map and nineteen of them describe a standing
- * radius effect; this is the field they were waiting for, and `auraField` carries the argument for
- * its shape. **An aura is `imposeGround` with the anchor moved** -- a condition on whoever is in
+ * **An aura is `imposeGround` with the anchor moved** -- a condition on whoever is in
  * reach, one round at a time, renewed at the start of their own turn and gone by their next one if
  * they walked out -- so the only genuinely new thing here is the question, which is the inverse of
  * the ground's: not *what am I standing in* but *whose aura am I standing in*.
- *
- * **There is no second reach table.** `ALLY_REACH` above already maps a target value to the reach
- * it means, and reading an aura through it rather than through a table of its own settles three
- * things at once:
- *
- *  - `adjacentAllies` is `alliesInRange` at 1 **here as well as there**, decided in one place;
- *  - `everyAlly` excludes itself, because its reach is `null` for its own stated reason (*a party
- *    split across a building is still a party*) and **an aura with no radius is not an aura** --
- *    it is a grant, and `grants` is the field for those;
- *  - every other value is absent from that table and so cannot be an aura either, which is right:
- *    `self`, `oneAlly` and `oneEnemy` **pick somebody** and an aura picks nobody, and
- *    `selfAndAllies` would put the condition on the man holding the standard -- a bonus to
- *    yourself is the `bonus` field one line up, and the whole point of the second field is that it
- *    is for other people.
- *
- * So every aura in the game reaches **allies**, and the side test is the kind test. The
- * enemy-facing half is not here for the reason `FeatureSlateData` has no `aura` field: no content
- * asks for one, and a branch nothing reaches is the thing this project digs out rather than ships.
- * When content does ask, this becomes the {side, reach} pair that `ALLY_REACH` is half of already
- * -- and until then the validator refuses a content value this cannot read, rather than ignoring
- * it in silence.
  *
  * Exported because it answers a question and changes nothing, and two readers want that: the pass
  * below, and anything that wants to *show* a player why they are Rallied. The same split
@@ -4622,15 +4299,6 @@ export async function imposeAuras(actor) {
 /**
  * **Who a heal lands on.**  [FIXED 2026-11-21]
  *
- * The heal case healed **the caster**, always, and ignored the step's `targets` -- which is right
- * for eight of the ten heals in the game and wrong for the two that name somebody: *Out of Barren
- * Ground* is `alliesInRange` within 2 and *The Orchard* is `everyAlly`. Brendan's own Signature
- * healed the priest and nobody else.
- *
- * Found while wiring `delay`, which the same two cards carry, and fixed here rather than in the
- * delayed path alone: one of the two routes honouring the field and the other not would be worse
- * than neither doing so.
- *
  * Everything else still means the caster, which is what saying nothing has always meant -- and
  * *everything else* is now read off the one table rather than by naming two of the three values
  * here, which is what left `adjacentAllies` healing the caster instead of the line.
@@ -4648,13 +4316,6 @@ const DUE = "due";
 
 /**
  * **A step that happens on a later turn, booked instead of resolved.**  [BUILT 2026-11-21]
- *
- * `delay` has been a field since the slate schema was written, documented as *`2` is at the start
- * of your second turn after this*, and **nothing read it.** Five steps carry one. Two of them have
- * a verb the engine performs, so they resolved **immediately** -- *Out of Barren Ground* is a
- * strength-5 Signature that heals two turns later and it healed now -- and the other three
- * announced themselves in chat two, three and four turns early. The delay was not merely unbuilt;
- * it was silently dropped, and the card looked like it had worked.
  *
  * **The clock is the caster's own turns**, which is what the field says and also the only clock
  * that cannot drift: counting rounds would have had a figure's delay expire early or late depending
@@ -4691,8 +4352,7 @@ export async function bookDelayed(actor, { step = {}, targets = [], source = nul
  * **What a booked step performs when it comes due: whatever it would have performed now.**
  * **[BUILT 2026-12-27]**
  *
- * This was a list of one verb, heal, because the step dispatcher lived in the tray. The verbs that
- * need no hand live in steps.mjs now, so the clock asks the same door the tray does: a booked
+ * The clock asks the same door the tray does (steps.mjs): a booked
  * condition lands, a booked Block is raised, a booked heal mends. A step that needs the hand -- a
  * Strike two turns from now -- or is only prose is announced in its own words, for a person.
  * A booking from before the step was kept is read back from its own fields.
@@ -4746,12 +4406,6 @@ export async function clearDue(actor) {
 
 /**
  * **`whileState`: the gate on a step, and what the engine can see of it.**  [BUILT 2026-11-22]
- *
- * Nine values over eleven steps, a dropdown on the step sheet, a column in the schema document,
- * and **no reader anywhere** -- so *The Empty Deck* said *you cannot be harmed at all* and the
- * engine neither knew when that was true nor ever stopped it being claimed when it was false.
- * Four cards declared the gap in words (*a rule that reads your own hand being empty*, *empty
- * hands as a state the engine can read*) while the field above those words read as the answer.
  *
  * **Six of the nine values are a question about the actor and nothing else**, which is the whole
  * reason the field is worth having: hand size, draw pile, both hands, deck size, who is standing
@@ -4809,9 +4463,7 @@ const WHILE_STATES = {
  * **Through `available`, not `cards.size`.**  A card dealt out of a deck stays in the deck flagged
  * `drawn`, and the copy in your hand is the real one, so a draw pile's `cards.size` is the deck's
  * whole printed contents and not the number of cards left to draw -- it would have made *hand and
- * draw pile both empty* a state that can never hold, on the one card in the game built on it. The
- * helper that knows this has existed since the first deal and says so in its own comment; the live
- * probe is what found that this was not using it.
+ * draw pile both empty* a state that can never hold, on the one card in the game built on it.
  */
 function withSize(actor, which, ask) {
   const id = actor?.system?.decks?.[which];
@@ -4915,12 +4567,6 @@ export function castWith(effect, step) {
  * **What bars this spell's timing right now**, as the key of the rule that bars it.
  * **[BUILT 2026-11-26]**
  *
- * Pulled out of `refusesTiming`, which warned and returned a boolean and was therefore unusable by
- * anybody who needed the answer without the sentence. A ✦ Cast half offers a **menu** of what you
- * may cast, and a menu is a face: one listing a ritual in the middle of a fight promises what the
- * resolver will refuse, which is the defect this file keeps a standing rule about. `stateHolds` is
- * `refusesState`'s half of the same split and has always been separate; this is the other one.
- *
  * @returns {string} "" when the moment allows it, otherwise the barring rule's own flag.
  */
 export function timingBars(actor, slate) {
@@ -4957,14 +4603,6 @@ export function refusesTiming(actor, slate, { what = "that" } = {}) {
  * core-rules 11: *Area X — hits the target square and all squares within X of it*, and the icon
  * table says what "hits" covers: a **Blast** catches *everyone in the area — enemies, allies and
  * you, if you're in it*, where an **Aimed** area catches *only your enemies*.
- *
- * None of that happened. An area was targeted by hand, `area` was read for exactly one thing — the
- * disadvantage a ranged or area attack takes with an enemy adjacent — and nothing computed a
- * footprint. So a player simply did not target themselves or their party, the sentence cost
- * nothing, and the difference between the cheap icon and the dear one was decoration. It was found
- * from the other side: `sim/combat_sim.py` had the same hole, and charging a caster for their own
- * Blast cost the Caster starter deck 1.3 points of win rate
- * (../../../sim/analysis-2026-11-27.md).
  *
  * **The aim point is the first target**, which is the smallest change that makes the rule real: the
  * player still picks a creature, and the area is measured from the square that creature is in.
@@ -5206,14 +4844,6 @@ export async function resolveAttack(actor, {
   /*
    * **Invisible stops a single target being picked.**  **[RULED 2026-11-28]**
    *
-   * conditions.md has printed *Enemies can't target you* since there were conditions, and for all
-   * that time the engine did something else instead: `grantsAdvantage` handed the invisible figure
-   * advantage on its own attacks and nothing anywhere stopped one being targeted. It was the one
-   * condition whose written effect and implemented effect were different things, and the clause
-   * beside it is what settles which of the two is right -- *ends early if you Strike or Cast*
-   * only makes sense for a condition you are hiding behind. A purely offensive Invisible that
-   * expires the moment you attack spends itself on the attack it was buying.
-   *
    * **The area is the exception and it is the rule's own** (core-rules 7): *Invisible needs an
    * area, not a target, because there is no other way to reach it.* So this guard asks `area`
    * rather than refusing outright, and a Blast still finds whoever is standing in it.
@@ -5222,12 +4852,8 @@ export async function resolveAttack(actor, {
    * sits where it does: a refused attack must cost nothing.
    */
   /*
-   * **And `seesInvisible` is the permission that buys past it.** The *Silvered Head* is 90 gold
-   * for *you may target an Invisible enemy you have seen this fight*, and until this guard existed
-   * there was nothing for it to permit -- the note on the shot-effect switch below said so in as
-   * many words, and said the field was data rather than prose *the day that question is answered*.
-   * Refusing the target without reading it would have made the item worse than useless: a piece
-   * the engine actively blocked.
+   * **And `seesInvisible` is the permission that buys past it**: the *Silvered Head*'s *you may
+   * target an Invisible enemy you have seen this fight*.
    */
   const seesInvisible = effect === "seesInvisible";
   if (!area && !seesInvisible) {
@@ -5264,8 +4890,6 @@ export async function resolveAttack(actor, {
    * **unlinked** token that is the token's own synthetic actor and not the base one. So a caster
    * whose token is unlinked would never have matched the actor this function was called with, and
    * *your own Blast ignores your armour* would have been a rule that fired only for linked tokens.
-   * Found by a live probe: the footprint came back *Starter Warrior, Goblin, Goblin* and the
-   * identity test on the hero was still false.
    */
   const myself = actor?.getActiveTokens?.()[0]?.actor ?? actor;
 
@@ -5312,12 +4936,6 @@ export async function resolveAttack(actor, {
   }
   /*
    * **A Critical always gets at least one point through.**
-   *
-   * The rule exists because of a count: **15 of the roster's 112 creatures could not hurt a
-   * character in Plate at all** -- not on a Critical, not ever. A Scrip's Nip is 1, doubled to 2,
-   * against four points of armour; a Townsfolk's Dagger is 2, doubled to 4, against four. An
-   * encounter built from any of them was unlosable, which is not a difficulty setting, it is the
-   * absence of a fight.
    *
    * It is a **floor on the Critical and nothing else**, which is what makes it cheap: a goblin's
    * spear is 3, doubled to 6, and already gets 2 through four points of armour -- so the floor
@@ -5399,10 +5017,6 @@ export async function resolveAttack(actor, {
         + (step.perAdjacentAlly ? step.perAdjacentAlly * alliesBeside(actor, who) : 0);
       /*
        * **A Miss deals nothing, and the combo bonus was getting past it.**  **[FIXED 2026-12-06]**
-       *
-       * `apply` returns 0 for a Miss, so `landed` is 0 -- and this line then added the opening's
-       * bonus to it. *Hammerblow* against an Off-Balance target dealt **2 on a drawn Miss**, which
-       * is the one face in the deck whose whole meaning is that the blow did not land.
        *
        * The reaction block below already says the rule in writing -- *a Miss costs the defender
        * nothing; `incoming` is 0 on a Miss, which is the whole of that rule* -- and it was true of
@@ -5631,11 +5245,6 @@ export async function resolveAttack(actor, {
 
   /*
    * **`crit` and `landed` travel with the rest of it.**  **[FIXED 2026-11-14]**
-   *
-   * They did not, and the card has been throwing since the critical deck was wired up: both are
-   * locals of this function, `attackCard` read them as free names, and a `ReferenceError` in an
-   * un-awaited chat post is the quietest failure there is -- the damage had already been applied,
-   * so the fight looked right and the message simply never arrived.
    */
   await attackCard(actor, {
     verb, item, base, joined, mod, bonuses, fate, mode, reasons, rows, nocked, crit, landed
@@ -5652,24 +5261,6 @@ export async function resolveAttack(actor, {
     if (gift && drained > 0) await resolveHeal(actor, { amount: drained, source: gift.name, flat: true });
   }
 
-  /*
-   * **What the hit carries besides its number.**  **[BUILT 2026-12-02]**
-   *
-   * Two documents and they are the two halves of an attack: the **weapon** and the **ammunition**.
-   * A sword that taints and an arrow that taints are the same rule read off two slates, and since
-   * 2026-12-02 they are written the same way too -- **one trigger row at `hit`** apiece -- so
-   * both go through the one runner.
-   *
-   * **This block used to hold a copy of that runner**, three lines reading `shot.condition` and
-   * `shot.verb` and dispatching to the same two doors `runTriggers` dispatches to. The copy was
-   * what made `shot` a whole `stepField` while four of its fields were the only ones the attack
-   * itself read; splitting those out left the copy with nothing to do. `shotField` carries the
-   * numbers, and they are read far above, before any of this.
-   *
-   * After the damage, which is the ordering rule the crit deck's riders are held to for its
-   * reason: a condition that landed first would be resolved against armour the target no longer
-   * had.
-   */
   /*
    * **What the hit carries besides its number**, which is two sources and one runner.
    *
@@ -5730,11 +5321,6 @@ export async function resolveAttack(actor, {
   /*
    * **And the weapon's own rows at `crit`, beside the deck's.**  **[BUILT 2026-12-03]**
    *
-   * *Reaver's Edge* has printed *on a Critical, Corrode 1* since it was written and nothing
-   * anywhere did it: `corrode` and `blunt` existed on two faces of the critical deck -- *The Armour Gives*
-   * and *The Weapon Gives* -- and on nothing else in the game. The moment that was missing is this
-   * one, and the content for it was already in the catalogue at 1300 gold.
-   *
    * **The first target, which is the deck's rule rather than the trigger list's.** A `hit` row
    * reaches everything the swing hit; this one reaches the figure the critical was against,
    * because a critical is one blow that found one gap. The deck's riders have been held to that
@@ -5757,12 +5343,6 @@ export async function resolveAttack(actor, {
       /*
        * `ignoresCover` was settled before the draw, in advantageFor -- and so is `seesInvisible`,
        * which is settled before the target list is even read.  **[CLOSED 2026-11-28]**
-       *
-       * This note used to say `seesInvisible` does nothing on purpose, because Invisible handed
-       * the attacker advantage rather than stopping a target and there was nothing for a
-       * permission to permit. That open question is answered: Invisible refuses a single target
-       * now, and the one piece that says otherwise is read where the refusal is made. **No shot
-       * effect is inert any more.**
        */
       default:
         break;
@@ -5963,8 +5543,7 @@ export async function resolveDefend(actor, { item, half = "primary", spent = nul
 
 /**
  * **Blocks add.**  **[RULED 2026-12-27]** Only a bonus group caps stacking (core-rules 5), and Block
- * is in none, so every Block you are given adds to the one you hold. It used to be *the highest
- * wins*, with *The Wall* the Guardian's one exception; the exception is now the rule.
+ * is in none, so every Block you are given adds to the one you hold.
  *
  * **Each part keeps its own duration**, which is why one stored number became two: `block` is the
  * whole of it and `blockOnce` the part that goes after the next attack. A Defend primary of 3 and a
@@ -5978,8 +5557,7 @@ export async function resolveDefend(actor, { item, half = "primary", spent = nul
  * is the ally's to time.
  *
  * **Block given by somebody else lasts until the start of the giver's next turn**  **[RULED
- * 2026-12-27]**, because that is what every card printing it says. It used to go when the
- * holder's own turn started, so an ally who acted straight after the giver lost it at once.
+ * 2026-12-27]**, because that is what every card printing it says.
  * `from` is the giver's uuid; the part is kept in `blockGiven` so the giver's turn can take back
  * exactly what it gave (`blockGivenEnds`), and the holder's own turn leaves it (`blockAtOwnTurn`).
  */
@@ -6058,13 +5636,6 @@ function blockLasts(block, once) {
  */
 /**
  * **A printed Block with no reach is your own.**  **[FIXED 2026-12-27]**
- *
- * *Shed the Blow* and *Turn the Blow* print **Block 2** and nothing else, and the case that read
- * them sent every Block step to `grantBlock`, which covers allies and never the holder: a Shade
- * with nobody beside them played their defensive primary and was told nobody was close enough to
- * cover. The design note on the card says what it is for -- *the soak a shield gives without the
- * shield* -- so a Block step with no `area` goes on whoever plays it, and one with an `area` goes
- * on the allies within it, as before.
  *
  * **One attack, as the card's note says**: *one-shot where Shield Up is persistent.* It adds to a
  * Block already held, which keeps its own duration (`addBlock`, **[RULED 2026-12-27]**).
@@ -6268,23 +5839,11 @@ export const CHECK_SWING = 2;
 /**
  * **What the drawn card is worth to a check or a save.**  **[BUILT 2026-12-01]**
  *
- * `(value ?? 0) * CHECK_SWING`, and nought for a Critical or a Miss because those are decided by
- * the band rather than by arithmetic. Written out in two places and about to be written in a
- * third, which is the moment the suite refused it: *the four results are written twice, which is
- * why they are constants* -- and a constant read in three places by hand is the shape this file
- * has notes about under four different names.
- *
  * It takes the card rather than the two fields, so a caller cannot read the special for one purpose
  * and the value for another.
  */
 /*
- * **[FIXED 2026-12-05] A softened card was worth its printed value here.**
- *
- * *No Worse Than That* says *your -2 fate card reads as ±0*, with no qualifier, and `drawFate`
- * applied that to the number **it** returns -- which is the one number a check and a save do not
- * use. Both recompute from the card through this function, so the feature worked on damage and
- * healing and did nothing whatever on a check or a saving throw. The same shape as *Good Aim*
- * promising a reach it could not reach: printed text ahead of the engine.
+ * **A softened card counts here too**: *No Worse Than That*'s -2 reads as ±0 on a check or a save.
  *
  * The flag is a parameter rather than a lookup because this function is deliberately ignorant of
  * actors -- it takes a card and returns a number -- and `drawFate` has already done the asking.
@@ -6363,11 +5922,6 @@ export async function answerCheck(actor) {
 
 /**
  * **What a sprung trap turned out to be, drawn rather than assumed.**  **[BUILT 2026-12-03]**
- *
- * A trap took its damage straight out of Health. It was the last path in the game by which
- * something reached a player with no card anywhere -- the region outline was drawn before the
- * session and nothing was played, turned over or read out -- and the principle it failed is the
- * table's: *nothing affects a player that is not a card.*
  *
  * **One face, and no recursion.** The critical deck's *Both* draws two others; nothing here does,
  * because a trap is one event and a face that compounded would be a second trap in the same
@@ -6500,8 +6054,7 @@ export async function springTraps(actor, point) {
       /*
        * **A failed trap save is not answered from the hand.**  **[RULED 2026-12-11]**
        *
-       * A Brace used to turn the Fail into a Partial here. There is no Brace now: a failed save is
-       * answered by a prepared **Endure** ward and by nothing else, which makes answering a save the
+       * A failed save is answered by a prepared **Endure** ward and by nothing else, which makes answering a save the
        * casters' part of the party -- and a trap's failure is damage, which no ward names.
        */
       const damage = clear ? 0 : (partial ? Math.floor(toll / 2) : toll);
@@ -6629,7 +6182,7 @@ export async function springTraps(actor, point) {
  *
  * How it lands depends on whether the condition IS the action or rides on one:
  *
- * - A step with save difficulties or a legacy resistance asks for a card and Fate.
+ * - A step with save difficulties asks for a card and Fate.
  *   On an ordinary failure a token buys the lesser condition or halves the duration.
  * - Without one, it simply lands. The attack it rode in on already drew fate, and drawing again to
  *   say the same thing twice is how a turn gets slow.
@@ -6704,13 +6257,6 @@ export async function resolveCondition(actor, {
    * And the bonus the step grants, carried on the instance rather than read off the config: two
    * tattoos are both Graven and grant different things. `creatorId` is the precedent -- a condition
    * has been able to hold data since Compelled needed to remember who compelled.
-   *
-   * **Through `carriedBonus`, which is the copy itself.**  **[CENTRALISED 2026-12-01]** The three
-   * fields were written out here as well as in both of the schemas they travel between, so this
-   * was the third place a fourth field would have had to be added and the one place nothing would
-   * have complained about: a key the destination schema does not declare is dropped in silence,
-   * and a key this line does not copy never gets as far as being dropped. It lives beside
-   * `bonusField` because what it has to agree with is the shape, not the resolution.
    */
   const bonus = carriedBonus(step.bonus);
   const carried = bonus ? { bonus } : {};
@@ -6758,12 +6304,6 @@ export async function resolveCondition(actor, {
        * Partial: half the duration, or the lesser condition if one is printed.
        *
        * **And the lesser carries its own duration.**  **[BUILT 2026-12-01]**
-       *
-       * It inherited the greater's, which makes the rule's own printed example impossible to
-       * express: core-rules 7 offers *Grappled (2), or Slowed (1) on a partial*, and this would
-       * have given Slowed (2) -- a partial success handing out a condition that lasts exactly as
-       * long as the failure would have. `lesserDuration` is the number beside the name, and it
-       * falls back to the greater's, so every step that prints only a name keeps what it had.
        *
        * Clamped at 1 for the same reason `full` is: a lesser condition exists to make a Partial
        * bite on a short condition, so one that landed for 0 rounds would be the dead branch this
@@ -6903,13 +6443,6 @@ export async function resolveCondition(actor, {
  * It goes through `resolveAttack`, so it is a real Strike: fate is drawn, armour applies, and the
  * target may react to it exactly as to any other hit. An ally can Block their friend's swing, which
  * is both correct and the reason this is survivable.
- *
- * **It lives here rather than in decks.mjs, which is what broke the import cycle.** It used to sit
- * beside `applyTaint` and `applyFear` and reach back for `resolveAttack` through a deferred
- * `import()` -- deliberate, documented, and still a cycle: decks could not be read without reading
- * the resolver. The other two belong where they were, because what they do is damage and a square;
- * this one draws fate, meets armour and offers the target a reaction, which is resolution. It was
- * the only reason the two modules pointed at each other.
  *
  * `refill` takes it as a handler from its one caller, so the deck module still decides WHEN a
  * drawn card resolves and no longer needs to know what this one does.

@@ -322,6 +322,24 @@ async function arm(page) {
       const ids = [...(actor.items.invalidDocumentIds ?? [])];
       if (ids.length) await actor.deleteEmbeddedDocuments("Item", ids);
     }
+    /* And four cards it still holds under the names they had before they were renamed, whose
+     * faces ask the server for pictures that moved. Renamed in the copy, the way the world was. */
+    const renamed = {
+      "Lift": ["action", "Up the Sleeve", "/lift.webp", "/up-the-sleeve.webp"],
+      "Shield Wall": ["action", "Lock Shields", "/shield-wall.webp", "/lock-shields.webp"],
+      "Quick Hands": ["skill", "Nimble Fingers", "/skill/quick-hands.webp", "/skill/nimble-fingers.webp"],
+      "Light Fingers": ["action", "Palm It", "/shade-starter/light-fingers.webp", "/shade-starter/palm-it.webp"]
+    };
+    for (const stack of game.cards) {
+      const updates = stack.cards.filter(card => renamed[card.name]?.[0] === card.type).map(card => {
+        const [, name, from, to] = renamed[card.name];
+        const faces = (card.toObject().faces ?? []).map(face => ({ ...face,
+          name: face.name === card.name ? name : face.name,
+          img: typeof face.img === "string" ? face.img.replace(from, to) : face.img }));
+        return { _id: card.id, name, faces };
+      });
+      if (updates.length) await stack.updateEmbeddedDocuments("Card", updates);
+    }
     const hero = game.actors.find(a => a.type === "character");
     if (!hero) throw new Error("The world holds no character to probe.");
     globalThis.LIVE = { ...decks, ...resolve, graph, content, CARDRPG: config.CARDRPG, hero };
@@ -13681,10 +13699,20 @@ async function probes(page) {
       const col = tok => Math.round(tok.x / size);
       const lines = said => [...game.messages].filter(m => !said.includes(m.id))
         .map(m => String(m.content).replace(/<[^>]*>/g, " ")).join(" ");
+      let trapPiles = null;
       try {
         const light = await staged("Probe Light Step", LIVE.hero.system.health.max);
         const lethal = await staged("Probe Lethal Step", 6);
         const set = await staged("Probe Set Down", 6);
+
+        /* The save fails by arithmetic, so a face with teeth lands -- and *Caught by the Ankle*
+         * holds the light step where the trap was, which is the rule and not this row's question.
+         * The faces with a rider wait in the discard while it walks, and come back after. */
+        const { trapStacks } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+        trapPiles = trapStacks();
+        const teeth = trapPiles.deck.cards.filter(c => !c.drawn
+          && (c.system.effect?.condition || c.system.effect?.verb)).map(c => c.id);
+        if (teeth.length) await trapPiles.deck.pass(trapPiles.discard, teeth, { chatNotification: false });
 
         const a = await walk(light, 3, 1);
         await LIVE.until(() => !scene.regions.has(a.trap.id), { tries: 200 });
@@ -13716,6 +13744,11 @@ async function probes(page) {
           ["and lands where it was put", col(c.tok), 8]
         ];
       } finally {
+        if (trapPiles?.discard?.cards.size) {
+          await trapPiles.discard.pass(trapPiles.deck, trapPiles.discard.cards.map(c => c.id),
+            { chatNotification: false });
+          await trapPiles.deck.shuffle({ chatNotification: false });
+        }
         await scene.deleteEmbeddedDocuments("Token", made.filter(id => scene.tokens.has(id)));
         await scene.deleteEmbeddedDocuments("Region", traps.filter(id => scene.regions.has(id)));
         for (const who of actors) {

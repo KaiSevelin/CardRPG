@@ -173,11 +173,10 @@ const CAST_GROUP = /^(?:cards\/(?!npc\b|fate\b)|signatures\/|features$|features\
  * already on disk shows. The old key stays the seed.
  */
 const CAST_SEED = Object.freeze({
-  "cards/skill/nimble-fingers": "cards/skill/quick-hands",
-  "cards/twist/doubt": "cards/twist/burn"
+  "cards/skill/nimble-fingers": "cards/skill/quick-hands"
 });
 
-const NO_PERSON = new Set(["cards/crit/the-weak-spot",
+const NO_PERSON = new Set(["cards/crit/the-weak-spot", "cards/twist/doubt",
   /* Refused with a cast line that opens *if any bare skin shows*, under a direction that
    * now says there is nobody in the frame at all. Vulpet is NOT here: it keeps its figure,
    * and keeping the casting is the whole reason that shelf has one. */
@@ -1301,9 +1300,15 @@ export const DIRECTION = {
   "cards/twist/gear":
     "a steel file snapped clean in two, both halves lying where they fell on a workbench, the "
     + "bright break at each end still unworn. No lock, no keyhole and no hand in the frame",
+  /*
+   * **The ritual Twist that gives the lead a Doubt.** [2026-12-28] It was Burn, a hand letting a
+   * card fall, until Burn became Doubt. The Doubt harm card is already a hand stopped short, so
+   * this one has nobody in it: the nerve shows in what was left behind at the edge.
+   */
   "cards/twist/doubt":
-    "a hand that has let go: one card falling away face down, the others still fanned and held. "
-    + "The subject is the nerve it cost rather than the card",
+    "a lit lantern set down on the top step of a stone stair that turns out of sight below, left "
+    + "there rather than carried on; its light reaches the first step and no further. Nobody is in "
+    + "the frame: no hand, no foot, no figure and no face",
   /*
    * **Written as a wrapped forearm, and refused as self-harm.** The cost of this card is Health,
    * and the obvious picture of Health is a body -- which an output classifier cannot tell from the

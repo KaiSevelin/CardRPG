@@ -119,12 +119,6 @@ const UNLIMITED = 99;
  * **Every deck the left column can hold, which is what a card's size is computed for.**
  * **[RULED 2026-11-23]**
  *
- * The size was the window height divided by the rows **this actor draws**, and that is the wrong
- * divisor: it makes the cards a fact about who is selected. A caster hero has four decks and a
- * goblin has three, so clicking from one to the other changed the size of the whole left edge --
- * which is the fault reported twice, once as *a monster's decks are bigger* and then again after
- * the monster was fixed and the CASTER was the one out of step.
- *
  * So the divisor is the **tallest column the HUD can draw**: these four and the deck corner under
  * them. Every actor's cards are that size, nobody's column ever has to resize, and a deck arriving
  * or leaving moves nothing. It costs the three-deck case a little height, which is the price of
@@ -194,38 +188,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /**
      * **Which decks are open.**  **[CHANGED 2026-11-23]**
      *
-     * It was one id, which makes the column a set of radio buttons nobody asked for: opening
-     * Features shut Items, so a player weighing a feature against the gear it modifies could
-     * never see both at once. Nothing about a spread wanted the others gone -- that was a
-     * consequence of there being one place to put a spread, and now each one sits beside the
-     * deck it came from (`#fitSpreads`), two open decks are two rows rather than two things
-     * fighting over one.
-     *
      * @type {Set<string>}
      */
     this.openPiles = new Set();
     /** Slates currently turned over, showing value, weight and type. @type {Set<string>} */
     this.flipped = new Set();
     /*
-     * **No `dealtAt` here.**  [MOVED 2026-11-22]
-     *
-     * It was the round:turn a hand was last dealt, held on the tray so the deck corner could go
-     * inert until the next turn -- fine while the only thing that dealt was a click in this
-     * window. The turn deals the hand now (`dealTurnHand`), on the GM's machine, for somebody
-     * else's character: a marker in one client's memory cannot be read by the client that needs
-     * it, so the corner would have invited a second deal that drew nothing.
-     *
-     * It is a flag on the actor instead, which every client reads and which survives this window
-     * being closed and opened. `playedAt` below is still a field, and deliberately so: a staged
-     * turn is this window's own business and nobody else renders it.
-     */
-    /*
      * **What this turn has already played.**  **[BUILT 2026-11-22]**
-     *
-     * A turn is one primary and one secondary (core-rules 3), and the only thing enforcing it was
-     * `staged` holding at most one of each -- which `#onPlay` then emptied. So the turn's budget
-     * lasted exactly as long as the staging did: play two cards, and the tray offered the rest of
-     * the hand as though nothing had happened. A five-card hand was five actions.
      *
      * Keyed by turn and compared rather than cleared, exactly as `dealtAt` is: there is no hook to
      * forget, and a turn that never comes round again simply never matches.
@@ -234,11 +203,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     this.spentHalves = { primary: false, secondary: false };
     /**
      * **Which deck this window is playing from**, or null to follow the mode.  [BUILT 2026-11-14]
-     *
-     * A character has two decks and the window used to show both at once out of combat: the
-     * action hand laid across the scene, the skill hand under it, and a deck in the corner that
-     * was always the action one. Two hands on the screen is two hands to read, and only one of
-     * them could be played.
      *
      * So the mode picks a side -- a fight is the action deck, a scene is the skill deck -- and
      * this overrules it when somebody says otherwise. **Null is not "action"**: it means *follow
@@ -337,16 +301,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /*
      * **One HUD at a time, and the old one leaves the screen at once.**  **[FIXED 2026-11-23]**
      *
-     * The rule was right and the implementation was a race. `close` is asynchronous -- a fade and
-     * a teardown -- and the new window was rendered in the same tick, so for the length of the
-     * animation both layers were up, each `position: fixed; inset: 0`, one over the other. What a
-     * GM saw when they selected a goblin was the goblin's decks with **somebody else's decks
-     * showing through the gaps between them**: a skill deck and a flip button in a corner that a
-     * monster's HUD does not have and cannot have.
-     *
-     * Worse than cosmetic, because several hooks re-render every open tray, and one of those
-     * catching the closing window mid-fade would have brought it back for good.
-     *
      * **The outgoing layer is hidden now and torn down on its own time**, which is the fix with
      * nothing attached to it. The first version waited for the close and rendered afterwards,
      * and that put a paint at a moment no caller chose: forty callers hold this window by hand
@@ -354,8 +308,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * microtask later races every one of them. Nothing here is asynchronous any more -- the swap
      * is a style on the way out and a render on the way in, both in the tick that asked for
      * them, and no caller's timing changes at all.
-     *
-     * The fade was always a nicety. A second HUD over the first is not.
      */
     for (const other of CardRPGTray.openTrays) {
       if (other.actor?.id === actor.id) continue;
@@ -416,12 +368,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * one turn late every single time: the goblin's turn came round and the screen showed the
      * hero, which is *there is no way to attack as a goblin* for the second time, with the rule
      * built and a stale read in front of it.
-     *
-     * Driven rather than argued: a live probe reads `combat.combatant` inside the hook and gets
-     * the previous actor, and reads `combat.turns[updateData.turn]` and gets the right one.
-     * `combatStart` and `combatRound` carry the same field, and the two callers that have no
-     * update to offer -- `ready` and `canvasReady`, where nothing just changed -- fall through
-     * to the combatant, which is correct precisely because no turn is mid-change.
      */
     const acting = turnOf(combat, updateData).actor;
     if ((game.user.isGM || canDirect(acting)) && acting?.isOwner) {
@@ -447,11 +393,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * **Close the HUDs the fight opened, because the fight is over.**  **[FIXED 2026-11-13]**
-   *
-   * Three hooks opened one and nothing ever shut it: `deleteCombat` was wired to *refresh* every
-   * tray, which redrew the decks of a fight that no longer existed. So a scene kept a hand, four
-   * deck backs and a Play button laid over it after the encounter ended, for a character nobody
-   * had selected -- the playtest build's furniture with nothing left to furnish.
    *
    * Only the ones the fight opened. A HUD somebody opened by hand is theirs to close.
    */
@@ -483,11 +424,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * **The HUD's own root, which is sometimes the application element and sometimes inside it.**
-   *
-   * Three methods measure something against the screen and write the answer onto this element as
-   * a custom property. All three opened with the same five lines, and the third copy is what says
-   * to stop: a lookup written out per caller is a lookup that gets fixed in two places out of
-   * three the next time Foundry moves a frame around.
    */
   #layer() {
     return (this.element?.classList?.contains("cr-hud-layer")
@@ -532,12 +468,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * And the same for the controls down the left, which were a number typed into the stylesheet.
-   *
-   * **`--cr-controls: 82px` was a guess, and it was wrong.**  [FIXED 2026-11-15] The right
-   * sidebar has been measured since the HUD was built, for the reason written above it: a fixed
-   * width is wrong half the time. The left column was never given the same treatment, so on any
-   * build whose controls are wider than 82px every panel anchored to that edge was drawn on top
-   * of Foundry's own tools. Same bug, same fix, other side of the screen.
    */
   #fitControls() {
     const layer = this.#layer();
@@ -566,24 +496,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **And how many cards tall the left column is, which is no more a constant than its edge is.**
    * **[BUILT 2026-11-22]**
-   *
-   * The stylesheet divides the window height by the number of cards stacked down the left edge to
-   * decide how big a card is, and that number was typed in as `4` -- Items, Features, Conditions,
-   * and the deck corner under them. **A caster has a fourth pile**, because the spell book is a
-   * deck and not a rail (hud-spec 3.8). Five cards in a space measured for four pushed the bottom
-   * one off the screen, so a character who learned a spell lost the **Conditions** deck: read at
-   * the table as the spell deck replacing it, which is exactly what it looks like.
-   *
-   * **Counted off the DOM rather than from the context**, for one reason: the context knows about
-   * the piles it builds, and what broke here was a column growing a row the arithmetic had never
-   * been told about. A count of the elements actually drawn cannot go stale that way, so anything
-   * added to either column from now on pays for itself.
-   *
-   * `.cr-hud__decks` is both of those columns and nothing else. The piles under the play area are
-   * deliberately not in it: they are on the other side of the screen and take none of this height.
-   *
-   * It leaves the variable alone when it counts nothing -- an unrendered HUD has no piles at all,
-   * and writing a 0 there would divide the window by zero.
    */
   #fitRows() {
     const layer = this.#layer();
@@ -591,13 +503,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /*
      * **Counted off what the column CAN hold, not off what this actor drew.**
      * **[RULED 2026-11-23]**
-     *
-     * Two versions of this were wrong in the same way and the second looked like a fix. Counting
-     * the piles drawn made a monster's cards half again as large, because a monster presses no
-     * deck corner (core-rules 3 deals its intent for it) and so drew one row fewer. Adding the
-     * corner settled that and left the other half standing: **a caster draws a fourth deck**, so
-     * a hero with a spell and a goblin without one were still two sizes, and clicking between
-     * them still resized the whole left edge.
      *
      * The divisor is `LEFT_DECK_KINDS` plus the corner -- the tallest column the HUD can draw --
      * for the reasons written over that list. It is deliberately not a measurement: measuring the
@@ -608,11 +513,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * **And a spread sits beside the deck it came out of.**  **[BUILT 2026-11-23]**
-   *
-   * Every opened deck used to spread into one band pinned to the top of the screen, which is
-   * right for the first deck in the column and wrong for all the others: a feature turned over
-   * from the third row appeared level with the first, so the card you had just asked for arrived
-   * two rows above the thing you asked. At the table that reads as the wrong deck having opened.
    *
    * **Measured rather than calculated.** The left column's rows could be worked out -- a start
    * offset, a card height, a gap -- but the piles under the Play button could not: that column is
@@ -689,11 +589,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * **Every target, how far off it is, and whether what is staged reaches it.**  [BUILT 2026-11-21]
-   *
-   * This line used to be the targets' names and nothing else, which is the shape of the gap: a
-   * card that reads *within 4* printed the 4, the engine never measured anything, and so the one
-   * question an attack turns on was asked of a person squinting at a map. Nobody decided that
-   * either -- `squaresBetween` did not exist, so it could not be answered.
    *
    * **It measures and says so; it does not refuse.** Same ruling as Move (core-rules 12): the
    * number has to be in front of the player, and what they do with it is the table's. Play is not
@@ -1013,8 +908,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       /*
        * **The skill side, shown whenever the window is turned to it** -- which out of combat is
-       * by default and in combat is by asking. It used to be *whenever no Combat is active*, so a
-       * check called mid-fight had nowhere to be answered from.
+       * by default and in combat is by asking.
        *
        * A monster has no skill deck and makes no checks of its own (core-rules 9), so it is never
        * drawn for one: it would be four empty panels and a New scene button.
@@ -1048,11 +942,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **The monster's half of the HUD.**  [BUILT 2026-11-14]
    *
-   * Until today `openFor` refused an NPC outright -- *the HUD is for characters; NPCs are run from
-   * their sheet* -- and the sheet has no way to attack with anything. So a GM could draw a goblin
-   * an intent card, read it, and then have nowhere to play it: the whole monster side of a fight
-   * happened by hand, in chat, with the numbers typed in.
-   *
    * It is the same window, for the same reason the scene tray is (hud-spec 5): the fate deck, the
    * conditions, the gear and the vitals are the same four panels drawn from different fields, and
    * a second application would draw all four twice.
@@ -1074,18 +963,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * an analogy: **no intent in the pool is longer than two steps** -- 26 of the 45 are one step and
    * 14 are two, and the other five do their work in prose -- so a creature's turn already has the
    * shape a character's card has, and this names it rather than inventing a parallel rule.
-   *
-   * **Dazed did nothing to a creature until this existed, and the engine said in so many words
-   * that it did.** `NpcData#noSecondary` is commented *a monster loses its secondary to Dazed too*,
-   * `refusesAction` reads it -- and it only refuses when it is handed `half === "secondary"`, which
-   * all three NPC call sites hard-coded to `"primary"`. So the getter was asked, every round, with
-   * the one argument that could never make it true.
-   *
-   * This project's commonest defect is a getter nothing asks, and the suite added a pin for exactly
-   * that: *somebody outside the model has to ask*. This is the link past it -- somebody asks, and
-   * cannot be answered yes. **Halted worked all along**, because `noTurn` is refused whatever the
-   * half is, which is what made the gap invisible: the condition beside it in the same table, read
-   * by the same routine, enforced.
    *
    * **What it costs the creature is what the intent happens to be**, and that is the rule rather
    * than a shortcoming of it: measured across the 112 creatures the roster builds, **48.8% of all
@@ -1586,7 +1463,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * one can be waved away: what each adds to the number first, the biggest at the top, then by
      * name. Ranking -- the best few shown and the rest folded -- would be the tray deciding which
      * of your features count, which is the one thing the assist was built not to do (hud-spec
-     * 3.5). Before this the order was whatever order the features were added to the character.
+     * 3.5).
      */
     const byWorth = (a, b) => (b.system.bonus?.value ?? 0) - (a.system.bonus?.value ?? 0)
       || a.name.localeCompare(b.name);
@@ -1611,12 +1488,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * its own -- is about whether a slate has to be told which half to serve: a longsword strikes
    * and defends, so it must be placed. **Competing** is about whether the player has a choice to
    * make at all, and a dagger with one verb can still be the wrong dagger.
-   *
-   * The gap that found this: two **strike-only** weapons were both unchoosy, so neither got an
-   * arrow, both sat in the primary, and the engine simply took the better-valued one. The only
-   * way to pick the other was the default star -- a standing choice, which is the wrong shape for
-   * *this turn I want the axe*. A hand axe and a dagger are a real decision and the tray gave no
-   * way to make it.
    */
   #competes(item) {
     const mine = new Set(item.system.availableVerbs ?? []);
@@ -1628,10 +1499,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * Which stack a played item is shown in. Resolution uses #itemFor, which is subtler than this.
-   *
-   * The role if it has one, and the primary otherwise -- which is what the old special case for
-   * single-verb items already did, since an item nobody has moved has no role. Dropping the case
-   * is what lets a competing one-verb weapon stay where it is put.
    */
   #stackOf(item) {
     return this.roles.get(item.id) ?? "primary";
@@ -1645,15 +1512,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     return {
       id: card.id,
       name: cardName(card),
-      /*
-       * **The picture, which this one card has never worn.**  [FIXED 2026-11-22]
-       *
-       * Every other card in the stack sets it -- an item, a spell, a feature, even a condition --
-       * and the card the stack is BUILT ON did not, so the play panel drew a bare slab under a
-       * column of pictures. It went unseen because no test had ever staged a half while looking at
-       * the panel: the probe opened the tray, found the gear that used to stand there unasked, and
-       * every card it could see wore its art. Staging one was what asked the question.
-       */
+      /* The picture, as every other card in the stack wears one. */
       art: artOf(card),
       action: true,
       icon: face?.icon,
@@ -1700,11 +1559,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /*
      * **The whole price, through the one call that charges it.**  [FIXED 2026-11-21]
      *
-     * This read `cost.health` and nothing else, which was accurate while Health was the only price
-     * collected and became a lie the moment three more were: a card that says *1 slot* for *The
-     * Charge* is a card that does not mention the two cards it is about to take out of your hand.
-     * The Wild was invisible here too, and had been since Shadow Magic's price was built.
-     *
      * `spellPrice` is what `payToCast` charges, so the card cannot promise a different bill from
      * the one the click presents -- including a scaled price, which moves as the line forms.
      */
@@ -1727,10 +1581,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /*
      * **The timing, printed and enforced in the same breath.**  [BUILT 2026-11-21]
      *
-     * The label existed in the lang file and nothing had ever shown it, which is half of why the
-     * field could stay inert for so long: a player could not see that *The Long Masquerade* was an
-     * out-of-combat spell, so nobody noticed it could be cast in a fight.
-     *
      * A spell the moment refuses is `passive` -- the one state this card already has for *not
      * clickable, and the tip says why* -- rather than a second greyed state meaning something
      * subtly different. What changes is the reason, and the reason is the whole of the information.
@@ -1746,11 +1596,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
           : "";
     /*
      * **The state the step waits on, printed and gated the same way.**  [BUILT 2026-11-22]
-     *
-     * This is the `timing` shape one field along, and for the same reason: *The Empty Deck* reads
-     * *you cannot be harmed at all* and is worth a slot for about one turn in a fight, and a
-     * player could not see from the card whether this was that turn. Nine values sat in a dropdown
-     * and on eleven cards with nothing reading one.
      *
      * `stateHolds` answers `true`, `false` or **`null` for cannot say** -- a creature has no hand
      * -- and only `false` greys the card. A gate that fires on *I do not know* would hide a spell
@@ -1863,17 +1708,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
                     ? "Click to stage Ready."
                     : "Click to equip it.",
       blurb: i.system.blurb,
-      /*
-       * **[FIXED 2026-11-13] A bare `actor` here, and the whole HUD threw.**
-       *
-       * `#itemCard` is a method and has no `actor` of its own -- the one at the top of
-       * `_prepareContext` is a local in a different function. So every render of the tray
-       * died with `ReferenceError: actor is not defined` the moment a character held a single
-       * item, which is every character. Nothing in the suite could see it: the name is spelled
-       * correctly, it is in scope four hundred lines above, and no check has ever rendered an
-       * application. The live harness found it on its first run, trying to click a button it
-       * could not find.
-       */
       lines: verbs
         // Same question, same asker: the printed range is a derived number now.
         .map(([v, l]) => `${v} ${l.value ?? ""}`
@@ -1998,14 +1832,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * The skill deck in the bottom-left corner, where the action deck sits on the other side.
    *
-   * **It deals, which it used to refuse to do.**  **[CHANGED 2026-11-23]**
-   *
-   * It was deliberately inert: skill-rules 1 says the GM says when a new scene starts, so dealing
-   * lived on the scene panel's *New scene* button and the corner was a count and a back. The
-   * argument confused **who decides** with **where you press**. The action deck in the same
-   * corner on the other side of the window deals when you click it, and a player who had learned
-   * that reached for the skill deck and got nothing -- in a corner whose entire job is to be the
-   * deck you are playing from.
+   * **It deals when clicked, as the action deck does.**  **[CHANGED 2026-11-23]**
    *
    * Drawing is free. Only the GM may clear Doubt for a new scene.
    */
@@ -2040,12 +1867,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       label: "Action deck",
       count: this.actor.system.deckCounts?.draw ?? 0,
       spent: dealt,
-      /*
-       * **The back, which this deck never had.** The three piles beside it have worn theirs since
-       * `pileBack` was written; this one was built from a different object in a different method
-       * and the field was simply never added, so the one deck a player looks at every turn was the
-       * one showing the bare hatch. `backs/action.webp` has existed the whole time.
-       */
+      /* The back, as the three piles beside it wear theirs. */
       art: backOf("action"),
       // The deck says what it will do next, under its name.
       state: dealt ? "cards dealt" : "draw",
@@ -2059,14 +1881,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    * **The three piles the turn draws on and fills, under the button that resolves it.**
    * **[MOVED 2026-11-22]**
    *
-   * They were icon counters at the end of the vitals row, and 3.8 argued for that: a deck back
-   * promises a pile you can draw on, none of these is drawn from by hand, and the column had no
-   * height to spare. The argument was sound and the result was that **nobody could find their
-   * discard.** A number beside a heart and a shield reads as a statistic; what a player is
-   * actually asking is *where did that card go*, which is a question about a place, and the
-   * answer has to be a place.
-   *
-   * So they are backs again, in a row of three under the Play button -- a third of the column's
+   * So they are backs, in a row of three under the Play button -- a third of the column's
    * width each, which is the one thing 3.8 was right about: at full card size this cost two
    * card-heights the column could not spare and sat under Foundry's own toasts.
    *
@@ -2113,12 +1928,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * **Every open deck, each spread beside the deck it came from.**  **[CHANGED 2026-11-23]**
-   *
-   * Two things were wrong and both of them were this method returning one object. A spread was
-   * drawn in a single band at the top of the screen, so a card turned over from the **Conditions**
-   * deck appeared three rows above it, level with **Items** -- an answer with no question beside
-   * it, which at the table reads as the wrong deck having opened. And opening a second deck shut
-   * the first, because one object is one place.
    *
    * So: a list, in the order the decks are drawn in -- the left column top to bottom, then the
    * piles under the Play button -- and `#fitSpreads` puts each row against its own back. The
@@ -2302,12 +2111,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **One step, in both registers.**  [2026-11-14]
    *
-   * Pulled out of `#renderCard` because a monster's intent card is a **sequence of steps** and a
-   * player's card half is a **list of steps**, and they were about to be two renderers for one
-   * vocabulary. The HUD now draws both, so the moment there were two copies a goblin's *Close In*
-   * would have printed its Move differently from an *Advance* in a hand -- the same number, cut by
-   * the same condition, saying so in one place and not the other.
-   *
    * @returns {{text, notes, icons, unmet: string, gate: string, cut: boolean}}
    */
   #stepFace(step, half = "primary") {
@@ -2436,12 +2239,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * four wide -- short 1 to 4 -- and what it pays out depends on the card: the lesser
          * condition if one is printed, half the duration if not, and **nothing at all** when half
          * of the printed duration rounds to none.
-         *
-         * That last case is fifteen of the twenty-five conditions behind a save in this
-         * catalogue, so the note says it out loud rather than leaving a GM to work out that a
-         * quarter of the result table has been resolving like a clean success all along. A window
-         * that tells you a band is inert is how the content gets fixed; one that prints the rule
-         * and stops is how it stays that way for a month.
          */
         const held = Math.max(1, step.duration ?? 1);
         const half = Math.floor(held / 2);
@@ -2534,15 +2331,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **A half reads in two registers, and only the short one is printed.**  [2026-11-14]
    *
-   * A card is 150px wide and the face used to take every clause a step could carry: the verb, the
-   * number, the condition, the combo clause, the resist, the kit requirement and whatever prose
-   * the content author wrote in `text`. *Shield Up* came out as "Defend (Block applies to every
-   * attack until your next turn)" wrapped over five lines across its own picture, and *Strike*
-   * printed "Move 0 (was 1)" -- a number with its cause cut off.
-   *
    * So each step produces two strings. The face says the verb, the number, the condition and its
    * duration -- the things you choose between at a glance. The tooltip says the rest: the prose,
-   * the resist, the combo clause's wording, and *why* a number on the face is not the number
+   * the save, the combo clause's wording, and *why* a number on the face is not the number
    * printed on the card.
    *
    * **Prose moves, mechanics stay.** The dividing line is not length: it is whether the clause is
@@ -2701,8 +2492,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * pictures, and neither of those is the same question. Keyed by name in content/card-blurbs,
        * so a card the table has never seen still has a sentence.
        *
-       * **The second half is the card's printed rule**, which was dropped by the schema until
-       * today and is the clause no reading of a step can give you: *Every adjacent enemy*, *No
+       * **The second half is the card's printed rule**, which is the clause no reading of a step can give you: *Every adjacent enemy*, *No
        * damage: push 2 and step into the square it left*, *Silenced stops both*. It goes in the
        * tooltip rather than on the face for the reason hud-spec 3.1 gives below: the long register
        * is reachable from the card, not printed on it, and a hand is five cards wide.
@@ -2779,13 +2569,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    *
    * **While a card is down, the whole card is the way back up.**  **[BUILT 2026-11-22]**
    *
-   * Turning one back took hitting the reaction row, which on a rotated card is a strip of
-   * vertical text about a tenth of what is on the table -- and on two kinds of card it did not
-   * exist at all. A Wound has no reaction row, and a reaction a drawback has switched off is
-   * printed as dead text rather than a button, so both could be turned sideways by *Hold all* and
-   * neither could be turned back. The card itself carries the action while it is down, so the
-   * gesture that is hardest to undo gets the biggest target.
-   *
    * **Only while it is down**, and the halves keep their own. An upright card is one you are
    * reading and clicking to play, and making all of it a switch would arm and disarm it by
    * accident; a sideways card still plays both halves (core-rules 3), so those stay buttons and
@@ -2812,12 +2595,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
    *
    * It is a toggle rather than two buttons: if anything in the hand can still react, the hand goes
    * down; if nothing can, it all comes up. One button, and its label says which way it will go.
-   *
-   * **[FIXED 2026-11-12] It did the opposite of what it said.** The loop read
-   * `if (isReserved(card) !== down) continue`, which skips the cards that need changing and
-   * changes the ones that do not -- so *Hold all* turned the held cards upright and left the
-   * upright ones alone. `reserveHand` takes the state to end in, and a target state cannot be
-   * inverted by a comparison written backwards.
    */
   static async #onReserveAll(event, target) {
     const hand = deckOf(this.actor, "actionHand");
@@ -3000,7 +2777,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /*
      * **And the fist, when there is nothing left.** Unconditional for a Strike that asks for no
      * particular kit, because bare hands are the one weapon that cannot be taken away -- and it is
-     * also the answer for a character holding nothing at all, which used to be refused outright.
+     * also the answer for a character holding nothing at all.
      * A requirement bare hands do not meet still refuses, and says which requirement.
      */
     if (!candidates.length) {
@@ -3161,10 +2938,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     const { short } = await refill(this.actor, { handlers: { rage: applyRage } });
     await this.actor.setFlag("cardrpg", "dealtAt", key);
     /*
-     * **Asked of the hand, not of what was drawn.**  [FIXED 2026-11-22] `drawn` is 0 for a player
-     * whose hand was already full, and that player was told their draw pile was empty -- a
-     * warning about a problem they do not have, sending them to Catch Breath for stamina they
-     * need not spend. `handShort` is the question, and the turn-start deal asks the same one.
+     * **Asked of the hand, not of what was drawn**: `drawn` is 0 for a player whose hand was
+     * already full. `handShort` is the question, and the turn-start deal asks the same one.
      */
     if (handShort(this.actor, short)) {
       ui.notifications.warn("Draw pile is empty. Catch Breath to recover some.");
@@ -3172,13 +2947,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render();
   }
 
-  /*
-   * **No `#onCallCheck` and no `#onStartChallenge`.**  [RETIRED 2026-11-15]
-   *
-   * Both built a dialog of their own and both lost their button when the board took the gesture
-   * onto the token. A private method with no caller is a second implementation waiting to drift
-   * from the first, which is exactly what the call dialog had already started doing.
-   */
 
   /** A player can top up between checks without starting a scene or clearing Doubt. */
   static async #onDealSkills() {
@@ -3190,11 +2958,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * **The claim, as a control: three states and a reason.**  [BUILT 2026-11-14]
-   *
-   * The rules have always said a good plan or a fitting background grants advantage (skill-rules
-   * 2), and the know-how system is deliberately a loose bag of tags you argue from rather than a
-   * list you look up (skill-rules 7). Neither had anywhere to happen: `advantageFor` proved six
-   * things from the canvas and the conditions, and there was no third way in.
    *
    * Three buttons rather than a checkbox, because **disadvantage is as claimable as advantage**
    * and a tick box can only say one of them. Normal is the middle state and clears the claim --
@@ -3221,10 +2984,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        * **Named, not drawn.**  [2026-11-14] The three states were a minus, a dot and a plus,
        * which is compact and says nothing: a glyph has to be learned before it can be read, and
        * the one thing this control must not need is a player who already knows what it does.
-       *
-       * The word IS the label and the tooltip carries everything else, so the panel never
-       * explains itself in place -- which is also why the "normal draw" caption beside it is
-       * gone. It was a description of the state the buttons were already showing.
        */
       states: [
         {
@@ -3242,12 +3001,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             + "you are on, or a training that fits — then say which."
         }
       ],
-      /*
-       * The bag itself is NOT handed to the template. [2026-11-16] It was, and nothing rendered
-       * it: the place a player picks a tag is the "say why" dialog, where the list is a prompt
-       * beside a free field, and a panel that also listed them would be repeating the dialog in a
-       * corner it has no room for. `#edgeTags` has one caller and this was not it.
-       */
     };
   }
 
@@ -3684,11 +3437,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **Nothing is paid for a Strike that has nowhere to go.**  **[FIXED 2026-12-12]**
    *
-   * The resolver refused a single-target Strike with nobody targeted, *Target a token first*, but it
-   * did so inside `#resolveStep`, after the card had been put among the plays to spend: the warning
-   * arrived and the card went to the discard anyway. And an area Strike asked for its square at the
-   * same late moment, so pressing Escape on the square cost the card too.
-   *
    * So the question is asked here, before the strain and the cards are paid: one with an area asks
    * for its square now and holds it in `aimAt` for the step to use, and Escape costs nothing.
    *
@@ -3928,13 +3676,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **Why the spell book is shut as a road right now.**  **[RULED 2026-11-26]**
    *
-   * *Spells can only be used in combat through Cast actions.* Clicking a spell in the book cost
-   * **nothing**: no card, no half, no stamina -- so a caster took two card halves and a cast where
-   * everybody else took two halves, and the costs the game charges for a turn did not reach them.
-   * **Dazed** is the plainest case: it takes a fighter's secondary and took nothing at all from a
-   * caster, because `refusesAction` is only half-aware when it is told which half, and the book
-   * told it nothing.
-   *
    * So in a fight a prepared spell is cast off a \u2726 Cast half, and the book is how you read your
    * spells rather than how you throw them. **Out of a fight the book is still the road**, and that
    * is the same ruling `#halfSpent` already makes about the budget it belongs to: there is no turn
@@ -4062,16 +3803,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   /**
    * **Cast one prepared spell**, whichever road reached it.  **[MOVED 2026-11-26]**
    *
-   * Lifted whole out of `#onPlaySlate`, where it was the spell branch, the moment a second road
-   * appeared. Not copied: every guard below is a rule about casting rather than about clicking, and
-   * a \u2726 Cast half with its own copy would have been a cast that paid no Health, spent no
-   * preparation and answered no ward -- which is the same shape of defect as the two vocabularies
-   * this project keeps finding, except that here the second copy would have been the free one.
-   *
-   * **`half` is new and it is the point of the exercise.** `refusesAction` only knows about a half
-   * when it is told which half, and the book told it nothing, so Dazed -- which takes your
-   * secondary -- took nothing from a cast. Now a cast is played on a half, and it is told.
-   *
    * **The card half's gifts land on the spell's own**, which is the relationship a weapon has to a
    * Strike read the other way round: there the card modifies the item, here it modifies the slate.
    * `#castWith` is the rule, and it means a *Cast +1* put behind a condition spell adds nothing --
@@ -4166,12 +3897,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /*
      * **A ritual says how much of the calendar it just ate.**  **[BUILT 2026-11-27]**
-     *
-     * The one price in the game paid in time, and the only reader that can act on it is the
-     * table: nothing in this system tracks a date, so a night passes because the GM says it does
-     * -- and they cannot say it if the engine never mentions it. `nights` existed as a field
-     * nobody printed for about an hour, which is the shape of defect this project keeps finding
-     * from the other side.
      *
      * **Two lines on purpose.** This one is *how long*, and the step's own line below is *what
      * happened*: a five-night working and a day's rations are two different pieces of news, and
@@ -4275,11 +4000,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     /*
      * **A step that happens later is booked and not resolved, and that is the whole step.**
      * [FIXED 2026-11-21]
-     *
-     * `delay` was read by nothing. Two of the five steps that carry one have a verb the engine
-     * performs, so they resolved immediately -- a strength-5 Signature that heals two turns later
-     * healed now -- and the other three announced themselves two, three and four turns early. It
-     * was not an unbuilt field, it was a dropped one, and the card looked like it had worked.
      *
      * Before the ground clause, because the ground a delayed step leaves is delayed with it: a
      * grove that grows in two turns does not put difficult ground down today.
@@ -4394,7 +4114,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * A condition printed on the same step rides in with the attack -- **and only if it hit.**
          * **[RULED 2026-12-11]** A condition carried by a Strike or a Cast needs both: the hit (any
          * draw but a Miss, even one armour takes to nothing) and then the failed save, which
-         * `resolveCondition` asks for when the step prints one. It used to land on a Miss too.
+         * `resolveCondition` asks for when the step prints one.
          */
         if (step.condition && contact) {
           await Promise.all(targets.map(target=>resolveCondition(actor,{step,target})));
@@ -4443,8 +4163,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        *    a character bought is the training that pays.
        *
        * One verb for both, because they are one action with and without a guarantee. A second verb
-       * would be a second place to remember that repairing exists at all -- and this mechanism
-       * spent a long time existing only in the prose of three pieces of content.
+       * would be a second place to remember that repairing exists at all.
        */
       case "repair": {
         const hurt = actor.items.filter(i => i.type === "item" && i.system.needsRepair);
@@ -4484,11 +4203,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       /*
        * **Sift: see and reject, never see and arrange.**  [BUILT 2026-11-16]
        *
-       * core-rules 8 built this keyword on 2026-11-07, gave it an icon, wrote it into the rules
-       * and put it on four cards -- and nothing ever dispatched it, so playing *Scout Ahead*
-       * printed `sift 3` in chat and did nothing. It is the oldest built-and-unwired effect in
-       * the game.
-       *
        * **There is no top of the draw pile, and that is the one thing worth knowing here.**
        * decks.mjs draws by picking random ids: *drawing n random cards without replacement is
        * distributionally identical to drawing from a shuffled deck, and it keeps the randomness
@@ -4519,12 +4233,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
         /*
          * **It shows the cards.**  **[FIXED 2026-11-22]**
-         *
-         * The dialog was a bulleted list of NAMES with a checkbox beside each, and a player met
-         * it as *a tick box labelled Taunt* -- which is not enough to judge a card by, and
-         * judging cards is the entire effect. Sift's bargain is *you see them and may reject
-         * them*; a list of names delivers the rejecting and not the seeing, so what the rule
-         * bought was nothing.
          *
          * Drawn through `#renderCard`, which is what the hand is drawn through. Not a second
          * renderer: a Sift that printed a card differently from the hand would be showing you
@@ -4783,7 +4491,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       /*
        * **In a fight the book is not a road: a cast is a card half.**  **[RULED 2026-11-26]**
        *
-       * Every guard and every price this used to carry is in `#castSlate` now, because there are
+       * Every guard and every price is in `#castSlate`, because there are
        * two roads to a cast and they must not be two sets of rules. What stayed here is the one
        * question that belongs to the road rather than to the spell: whether this road is open.
        */
@@ -4968,10 +4676,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /**
    * **Empty the play area's own state.**
-   *
-   * Three copies of two lines, in Clear, in Play and in Catch Breath -- and the assist added a
-   * third thing to forget, which is exactly when a copied pair becomes a method. A refusal that
-   * outlived the action it was about would quietly leave a feature out of the next turn.
    */
   #resetPlay() {
     this.staged = [];
@@ -5078,16 +4782,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return ui.notifications.warn("You have already played this turn. Catch Breath takes the whole turn.");
     const result = await catchBreath(this.actor);
     /*
-     * **[FIXED 2026-11-12] The refusal described the retired rule.** It told the player the pile
-     * they draw from was too thin to breathe, which was true while a breath moved cards and has
-     * not been true since the ruling. A breath buys stamina and moves nothing, so there are two
-     * ways it can be refused and neither is about that pile: you are already at your maximum, or a
-     * Compulsion has taken the option (`canCatchBreath`).
-     *
-     * The sentence above deliberately **paraphrases** the retired string rather than quoting it.
-     * A check asserts no breath string still promises cards back, and quoting the old one here
-     * answered that check with prose -- the same defect, found twice in one day, once in a pin
-     * about a retired predicate and once here.
+     * **A breath buys stamina and moves nothing**, so it is refused two ways: you are already at
+     * your maximum, or a Compulsion has taken the option (`canCatchBreath`).
      */
     if (!result) {
       const stamina = this.actor.system?.stamina;
@@ -5202,13 +4898,6 @@ export function registerTrayHooks() {
 
   /**
    * **The HUD follows the selection.**  [BUILT 2026-11-14]
-   *
-   * Two things were wrong and they were the same thing. A GM selecting a goblin got nothing --
-   * the window refused NPCs outright -- so there was no way to take a monster's turn anywhere in
-   * the interface. And selecting a *second* character did not switch the HUD either: it kept
-   * drawing whoever it had opened on, which for a GM running four heroes meant three of them were
-   * unreachable. Out of combat it never opened at all, so the skill hand, the passives and the
-   * call banner were only ever visible if a fight happened to be running.
    *
    * `openFor` holds both visibility rules (hud-spec 7) and is the only thing that decides: a
    * player sees their own character, a GM sees whoever they have selected. So this hook asks and
