@@ -18,6 +18,7 @@
 
 import { burnRelief, takeBurnRelief } from "./once.mjs";
 import { cardName, deckOf, move, moveTop, available, discardSkillCards } from "./decks.mjs";
+import { twistCosts, costButtons } from "./twist-costs.mjs";
 
 const OBSTACLE = "obstacle";
 
@@ -82,7 +83,7 @@ function twistStacks(which = "scene") {
  * card is paid by the lead (`payTwistBurns`), which the caller starts once the queue is free.
  */
 // Called from inside the staged challenge queue. Do not enqueue a second GM action.
-export async function stageTwist(label) {
+export async function stageTwist(label, ctx = null) {
   const {deck,discard} = twistStacks("scene");
   if (!deck || !discard) return null;
   if (!available(deck).length) {
@@ -93,7 +94,8 @@ export async function stageTwist(label) {
   if (!card) return null;
   const drawn = { name: cardName(card), cost: card.system?.cost ?? "", ward: "",
     pressure: card.system?.pressure ?? 0, gives: !!card.system?.gives, burn: card.system?.burn ?? 0 };
-  await sayTwist([drawn], label);
+  /* [RULED 2026-12-28] What it costs is offered to the GM as a button (twist-costs.mjs). */
+  await sayTwist([drawn], label, ctx ? twistCosts(drawn.name, ctx) : []);
   return drawn;
 }
 /** Pay a drawn Twist's Burn for these actors: each picks their own card. */
@@ -102,7 +104,7 @@ export function payTwistBurns(cards, actorIds) {
 }
 
 // Called from inside the staged challenge queue. Do not enqueue a second GM action.
-export async function ritualMishap(work, label) {
+export async function ritualMishap(work, label, ctx = null) {
   const {deck,discard} = twistStacks("ritual");
   if (!deck || !discard) return null;
   if (!available(deck).length) {
@@ -118,7 +120,7 @@ export async function ritualMishap(work, label) {
   const {blocked,whole,remaining}=spendWard(work.wards,{ward});
   work.wards=remaining;
   await sayTwist([{name,ward,cost:blocked ? (whole ? "Ward holds. Consequence prevented."
-    : "Ward spent. Consequence prevented.") : card.system.cost}],label);
+    : "Ward spent. Consequence prevented.") : card.system.cost}],label,!blocked && ctx ? twistCosts(name,ctx) : []);
   return {name,blocked};
 }
 
@@ -174,16 +176,18 @@ async function payBurns(cards, actorIds) {
   for (const id of new Set(actorIds)) await burnApproach(id, owed);
 }
 
-function sayTwist(cards, label) {
+function sayTwist(cards, label, costs = []) {
   const esc = foundry.utils.escapeHTML;
   const heading = label ? `<p class="cr-note">${esc(label)}</p>` : "";
   const body = cards.map(twist => `<p><strong>${esc(twist.name)}</strong>`
     + (twist.ward ? ` · Ward: ${esc(twist.ward)}` : "")
     + `${twist.pressure ? ` (−${twist.pressure} failure allowed)` : ""}`
     + `${twist.gives ? " &mdash; this one gives" : ""}<br>${esc(twist.cost)}</p>`).join("");
+  const html = `<div class="cardrpg">${heading}${body}`;
   return ChatMessage.create({
     whisper: ChatMessage.getWhisperRecipients("GM"),
-    content: `<div class="cardrpg">${heading}${body}</div>`
+    content: html + costButtons(costs) + "</div>",
+    ...(costs.length ? { flags: { cardrpg: { twist: { name: cards[0].name, html, costs } } } } : {})
   });
 }
 

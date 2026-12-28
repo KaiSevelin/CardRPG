@@ -22,6 +22,8 @@ export class ChallengeData extends foundry.abstract.TypeDataModel {
       recipe: new fields.ObjectField({initial:{}}),
       ritual: new fields.BooleanField({ initial: false }),
       unlimited: new fields.BooleanField({ initial: false }),
+      /* [RULED 2026-12-28] Mends one damaged item, which the GM names when it starts. */
+      repair: new fields.BooleanField({ initial: false }),
       stages: new fields.ArrayField(new fields.SchemaField({
         goal: text(), deck: text(), modifier: integer(0)
       }))

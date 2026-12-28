@@ -10,7 +10,8 @@
  *     @Challenge[5|3|shadow 4|wits 5]{Into the baron's manor}
  *     @Save[agility 5|might 3|failure: Take 2 damage|partial: Drop what you carry]{Falling masonry}
  *
- * The first two Challenge arguments give the number of stages and which failure ends the run.
+ * The first two Challenge arguments give the number of stages and the failure allowance: how many
+ * failures the party can absorb, the number the challenge card shows.  [RULED 2026-12-28]
  *
  * **[BUILT 2026-12-21]** Clicking `@Staged` or `@Save` opens the Table Board with it filled in and
  * the selected tokens ticked. Shift-click skips the board and runs it for the selected tokens.
@@ -110,8 +111,8 @@ function button({ kind, label, tip, data }) {
 function journalButton(match, challenge=false) {
   const parts=match[1].split("|");
   const count=challenge ? Number(parts.shift()) : 1;
-  const limit=challenge ? Number(parts.shift()) : 1;
-  if (![count,limit].every(n=>Number.isSafeInteger(n) && n>0)) return null;
+  const limit=challenge ? Number(parts.shift()) : 0;
+  if (!Number.isSafeInteger(count) || count<1 || !Number.isSafeInteger(limit) || limit<0) return null;
   const {ratings,approaches,dc,mode}=parseCheck(parts);
   for (const key of approaches) ratings[key] ??= dc;
   if (!Object.keys(ratings).length) for (const key of APPROACHES) ratings[key]=dc;
@@ -190,7 +191,7 @@ export function registerEnricherClicks() {
       const objective=d.crNote;
       const count=Number(d.crCount);
       if (!Number.isSafeInteger(count) || count<1 || count>1000) throw new Error("Check the stage count in this journal link.");
-      await chooseCast({objective,consequence:"",allowed:Number(d.crLimit)-1,
+      await chooseCast({objective,consequence:"",allowed:Number(d.crLimit),
         stages:Array.from({length:count},(_,i)=>({goal:count===1?objective:objective+" · "+(i+1),
           deck:"fixed/"+d.crTargets,modifier:0,mode:Number(d.crMode)}))},board.selectedCharacterIds());
     } catch (error) { ui.notifications.warn(error.message); }

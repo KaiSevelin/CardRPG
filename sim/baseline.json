@@ -668,11 +668,11 @@
   {
    "name": "Out of the Light",
    "approach": "shadow",
-   "value": 1,
+   "value": 2,
    "benefit": "",
    "support": {
     "approach": "wits",
-    "value": 2,
+    "value": 1,
     "wild": false,
     "benefit": ""
    }
@@ -680,11 +680,11 @@
   {
    "name": "Sharp Eyes",
    "approach": "shadow",
-   "value": 2,
+   "value": 1,
    "benefit": "",
    "support": {
     "approach": "wits",
-    "value": 1,
+    "value": 2,
     "wild": false,
     "benefit": ""
    }

@@ -732,6 +732,11 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
     return null;
   }
   if (dyingState(actor) === "dead") return null;
+  /* [RULED 2026-12-28] Nobody rests in a fight: a rest is an hour or a night somewhere safe. */
+  if (globalThis.game?.combats?.find?.(c => c.started && c.combatants.some(cb => cb.actor?.id === actor.id))) {
+    ui.notifications?.warn(`${actor.name} is in a fight. Rest when it is over.`);
+    return null;
+  }
   const deck = deckOf(actor, "action");
   const spent = deckOf(actor, "actionSpent");
 

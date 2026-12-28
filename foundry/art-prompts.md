@@ -3191,7 +3191,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `cards/skill/out-of-the-light.webp`
 
 ```text
-SUBJECT. "Out of the Light" — shadow 1
+SUBJECT. "Out of the Light" — shadow 2
 
 Draw somebody stepping backwards out of a lit place into one that is not, more than half of them already gone.
 
@@ -3227,7 +3227,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 File: `cards/skill/sharp-eyes.webp`
 
 ```text
-SUBJECT. "Sharp Eyes" — shadow 2
+SUBJECT. "Sharp Eyes" — shadow 1
 
 Draw a look held one second longer than anybody else's, on the single thing in the room that is wrong.
 

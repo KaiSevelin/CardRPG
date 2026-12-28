@@ -269,6 +269,9 @@ const COMMON = [
     ["Set the pace", "Endurance"], ["Keep going", "Endurance"], ["Arrive in time", "Endurance"]]
 ];
 
+/** [RULED 2026-12-28] The common challenge that mends an item: the GM names which as it starts. */
+export const REPAIR_GEAR = "Repair Damaged Gear";
+
 export function samples(reference) {
   const stage = (goal, deck, modifier = 0) => ({ goal, deck: reference(deck), modifier });
   return [
@@ -288,7 +291,7 @@ export function samples(reference) {
       stages: [stage("Reproduce one complete recipe and verify every line", "Manuscript")] },
     ...ritualRecipes(stage),
     ...COMMON.map(([folder, name, allowed, consequence, ...stages]) => ({ name, allowed, consequence,
-      shelf: "Common/" + folder, stages: stages.map(([goal, deck]) => stage(goal, deck)) }))
+      ...(name === REPAIR_GEAR ? { repair: true } : {}), shelf: "Common/" + folder, stages: stages.map(([goal, deck]) => stage(goal, deck)) }))
   ].map(({ name, shelf, ...def }) => ({ name, type: "challenge", img: "systems/cardrpg/icons/challenge.svg",
     flags: { cardrpg: { shelf: shelf ?? (def.recipe ? "Rituals" : "Prepared") } },
     system: { objective: name, unlimited: false, notes: "", ...def } }));

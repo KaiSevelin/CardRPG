@@ -170,14 +170,21 @@ export async function renameRetiredCards() {
  * Old extra copies stay in the deck, each now with both halves. It is idempotent.
  */
 const EXPERTISE_CAP = 3;
+/*
+ * **[RULED 2026-12-28] And two cards whose numbers swapped.** *Sharp Eyes* printed Shadow 2 and
+ * *Out of the Light* Wits 2, each the other's name. A copy still carrying the old secondary is
+ * reprinted the same way; once it carries the new one there is nothing left to do.
+ */
+const SWAPPED = ["Sharp Eyes", "Out of the Light"];
 export async function reprintSkillCards() {
   if (!game.users?.activeGM?.isSelf) return 0;
   const printed = new Map(ALL_SKILLS.map(def => [def.name, def]));
   let reprinted = 0;
   for (const stack of game.cards ?? []) {
     const updates = stack.cards
-      .filter(card => card.type === "skill" && !card.system.support?.value
-        && printed.get(card.name)?.support?.value)
+      .filter(card => card.type === "skill" && printed.get(card.name)?.support?.value
+        && (!card.system.support?.value || SWAPPED.includes(card.name)
+          && card.system.support.value !== printed.get(card.name).support.value))
       .map(card => {
         const def = printed.get(card.name);
         const raises = (card.getFlag("cardrpg", "advancement") ?? [])

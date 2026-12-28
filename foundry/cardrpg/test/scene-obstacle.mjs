@@ -119,6 +119,20 @@ test("a staged Twist is whispered to the GM, and an empty deck is reshuffled fir
   assert.match(messages.at(-1).content, /Force a Lock/);
 });
 
+test("a Twist with a cost offers it to the GM as a button, and only when asked who it lands on", async () => {
+  const { makeStack, messages } = fixture();
+  makeStack("twists", "deck", [twist("hurt", "Hurt"), twist("hurt2", "Hurt")], "twist-deck");
+  makeStack("twist-discard", "pile", [], "twist-discard");
+  await checks.stageTwist("Force a Lock", { lead: "a", who: ["a"] });
+  const offered = messages.at(-1);
+  assert.deepEqual(offered.flags.cardrpg.twist.costs.map(c => c.kind + ":" + c.actor), ["hurt:a"]);
+  assert.match(offered.content, /class="cr-twist-apply" data-cost="0">Apply · Somebody loses 2 Health</);
+  assert.match(offered.content, /<\/div>$/);
+  await checks.stageTwist("Force a Lock");
+  assert.equal(messages.at(-1).flags, undefined);
+  assert.doesNotMatch(messages.at(-1).content, /cr-twist-apply/);
+});
+
 test("with no twist deck in the world, nothing is drawn", async () => {
   fixture();
   assert.equal(await checks.stageTwist("Force a Lock"), null);

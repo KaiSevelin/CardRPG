@@ -170,8 +170,29 @@ export async function chooseCast(def, selected = [],book=null,context={}) {
 export async function begin(def, who, book=null, context={}) {
   requireRule(game.user.isGM, "GM only.");
   requireRule(who.length, "Choose at least one participant.");
+  if (def.repair && !context.repair) {
+    const repair = await chooseRepair(who);
+    if (!repair) return;
+    context = { ...context, repair };
+  }
   const ctx=def.recipe?.effect ? await planWorking(def,who,book) : context;
   if (ctx) return startStaged(def,who,ctx);
+}
+
+/*
+ * **[RULED 2026-12-28] Which item a repair challenge mends.** A participant's damaged item, its
+ * owner leading, as a repair started from the sheet; one point back on a win, two on a Critical.
+ */
+async function chooseRepair(who) {
+  const hurt = who.map(id => game.actors.get(id)).filter(Boolean)
+    .flatMap(actor => actor.items.filter(i => i.type === "item" && i.system.needsRepair).map(item => ({ actor, item })));
+  requireRule(hurt.length, "Nobody taking part has damaged gear.");
+  const pick = hurt.length === 1 ? hurt[0] : await (async () => {
+    const data = await prompt("Repair", field("repairItem", "Item to repair",
+      hurt.map(({ actor, item }, i) => option(String(i), actor.name + " · " + item.name)).join("")), "Choose");
+    return data ? hurt[Number(data.get("repairItem"))] : null;
+  })();
+  return pick ? { owner: pick.actor.id, item: pick.item.id } : null;
 }
 
 export async function launchRecipe(name,actor,source=null) {
@@ -238,6 +259,7 @@ import { callSaves, makeSave, monsterHand } from "./saves.mjs";
 import { canTreat } from "./runtime.mjs";
 import { concentrationSaves } from "./bonds.mjs";
 import { available, deckOf, dealSkillHand, removeCard } from "../decks.mjs";
+import { recoverStabilized } from "../dying.mjs";
 
 async function treatment(selected) {
   const people=game.actors.filter(a=>a.type==="character" && deckOf(a,"skillHand"));
@@ -246,7 +268,7 @@ async function treatment(selected) {
   requireRule(patients.length && healers.length,"You need an untreated wounded patient and a healer carrying a Healer's Kit.");
   const data=await prompt("Treat a Wound",field("patient","Patient",patients.map(a=>option(a.id,a.name,selected[0]===a.id)).join(""))
     +field("healer","Healer",healers.map(a=>option(a.id,a.name)).join(""))
-    +"<p>Lore 4 or Agility 4. The kit adds one to Lore. One attempt per patient between long rests.</p>"
+    +"<p>Lore 4 or Agility 4. The kit adds one to either. One attempt per patient between long rests.</p>"
     +people.map(a=>'<label><input type="checkbox" name="helper" value="'+a.id+'"> May help · '+esc(a.name)+'</label>').join(""),"Begin treatment");
   if (!data) return;
   const patient=game.actors.get(data.get("patient")), healer=game.actors.get(data.get("healer"));
@@ -317,7 +339,7 @@ async function sceneHands(selected,remove=false) {
     label:actor.name+" · "+((card.system??card).source || "Unknown source")})) : [{actor,label:actor.name}]);
   requireRule(choices.length,remove?"No Doubt to remove.":"No participants with approach hands.");
   const data=await prompt(remove?"Resolve a source of Doubt":"End Scene",
-    (remove?"<p>Remove the chosen copies permanently.</p>":"<p>Discard held Doubt and refill. Focus is unchanged.</p>")
+    (remove?"<p>Remove the chosen copies permanently.</p>":"<p>Discard held Doubt and refill. Focus is unchanged. Anyone stabilized wakes with 1 Health.</p>")
     +choices.map(({actor,label},i)=>'<label><input type="checkbox" name="choice" value="'+i+'" '
       +(!remove && (!selected.length || selected.includes(actor.id))?"checked":"")+'> '+esc(label)+'</label>').join(""),remove?"Remove Doubt":"End Scene");
   if (!data) return;
@@ -333,9 +355,14 @@ async function sceneHands(selected,remove=false) {
     } else {
       if (remove) for (const card of cards) await removeCard(actor,card);
       await dealSkillHand(actor,{newScene:!remove});
+      /* [RULED 2026-12-28] The scene is over, so the danger has passed: a stabilized character wakes. */
+      if (!remove) await recoverStabilized(actor);
     }
   }
 }
+
+/** End the scene for these characters (the Table Board's button, and More GM actions). */
+export const endScene = selected => sceneHands(selected);
 
 /*
  * **More GM actions.**  [CHANGED 2026-12-23]

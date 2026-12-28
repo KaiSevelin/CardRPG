@@ -91,7 +91,7 @@ function fixture(t) {
         for (const [path, value] of Object.entries(changes)) {
           const keys = path.split(".");
           const key = keys.pop();
-          const parent = keys.reduce((entry, field) => entry[field], this);
+          const parent = keys.reduce((entry, field) => (entry[field] ??= {}), this);
           parent[key] = value;
         }
       }

@@ -59,10 +59,10 @@ export async function announceRefusal(actor) {
     + "That is the one refusal this character has.");
 }
 
-export async function stabilize(actor) {
+export async function stabilize(actor, { line = "is stabilized and remains unconscious at 0 Health." } = {}) {
   if (dyingState(actor) !== "dying") return false;
   await actor.setFlag("cardrpg", DYING_FLAG, "stable");
-  await announce(actor, "is stabilized and remains unconscious at 0 Health.");
+  await announce(actor, line);
   return true;
 }
 

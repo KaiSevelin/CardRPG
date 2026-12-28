@@ -6631,7 +6631,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["arrival-gm", "can-act", "steps", "extended-group", "creature-tactics", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
+const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extended-group", "creature-tactics", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "checks", "conditions", "config", "content", "data/fields", "rule-slates",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "renames", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
@@ -17027,7 +17027,7 @@ const declaresText = name => declaresField(name, "text");
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo reload loaded quiver verbs "
-  + "armor corroded blunted grants consumed vessel vesselForm borrowedDawn immune quickHand lightRadius lit ammoFor shot shotEffect identified "
+  + "armor corroded blunted broken grants consumed vessel vesselForm borrowedDawn immune quickHand lightRadius lit ammoFor shot shotEffect identified "
   + "unidentifiedName "
   + "ritual curse group extendedGroup bonus approachDrawback noUnequip noDiscard triggers aura text npcGear kind blurb "
   + "description "
@@ -17682,7 +17682,7 @@ section("twenty-first sweep: intents that do what they print, and harm in today'
   check("Lost Fingers takes the Tool group",
     `${fingers?.text} ${fingers?.takes?.tools}`, "Tools add nothing to your checks. true");
   check("and a check offers no tool to a character who carries it",
-    /&& !\(i\.system\.group==="tool" && toolless\(i\.parent\)\);/
+    /&& !\(i\.system\.group==="tool" && toolless\(i\.parent\)\)\s*\n/
       .test(fs.readFileSync(path.join(root, "module/challenges/selection.mjs"), "utf8")) ? "yes" : "no", "yes");
   check("Hollow Eyes names the approach deck and the rest it survives",
     content.INJURIES.find(i => i.name === "Hollow Eyes")?.text,
@@ -19285,6 +19285,91 @@ section("structural sweep: one door for a step, a turn, a check and a timing");
   check("and the tray keeps no owed-twist panel",
     /scene\.twists|data-action="(twist|forgiveTwist|chooseTwist)"/.test(fs.readFileSync(path.join(root, "templates/tray.hbs"), "utf8"))
       ? "still there" : "gone", "gone");
+}
+
+/*
+ * **The forty-second sweep: the scene side.**  [RULED 2026-12-28]
+ *
+ * Checks, saves, rests, repair and Twists, which the combat sweeps had passed over. A repair the
+ * engine could run and nothing called, a rest in the middle of a fight, a dying character a fight
+ * left behind, and Twists whose printed costs were only whispered.
+ */
+section("forty-second sweep: repair is reachable, nobody rests in a fight, and a Twist offers its cost");
+{
+  const src = rel => fs.readFileSync(path.join(root, rel), "utf8");
+  const sheetTpl = src("templates/actor-character.hbs");
+  const gmSrc = src("module/challenges/gm.mjs");
+  /* 1. Repair: a button beside a damaged item, and the common challenge mends what it names. */
+  check("a damaged item shows Repair, equipped or in the pack",
+    (sheetTpl.match(/data-action="repairItem" data-slate-id="\{\{slate\.id\}\}"/g) ?? []).length, 2);
+  check("and the sheet's Repair starts the owner's repair check",
+    /static async #onRepairItem[\s\S]{0,300}resolveRepairCheck\(this\.document, \{ item \}\)/.test(src("module/sheets.mjs")) ? "yes" : "no", "yes");
+  const repairGear = library.samples(n => n).find(c => c.name === "Repair Damaged Gear");
+  check("Repair Damaged Gear is the challenge that mends an item", repairGear?.system.repair, true);
+  check("and no other sample claims to",
+    library.samples(n => n).filter(c => c.system.repair).length, 1);
+  check("and starting it names the item, its owner leading",
+    /if \(def\.repair && !context\.repair\) \{\s*const repair = await chooseRepair\(who\);/.test(gmSrc) ? "yes" : "no", "yes");
+  check("a broken item needs repair, and a repair mends it first",
+    [/\|\| !!this\.broken;/.test(src("module/data/items.mjs")),
+      /if \(item\.system\.broken && !which\) \{\s*await item\.update\(\{ "system\.broken": false \}\);/.test(src("module/resolve.mjs"))].join(","), "true,true");
+  check("and adds nothing to a check meanwhile",
+    /&& !i\.system\.broken;/.test(src("module/challenges/selection.mjs")) ? "yes" : "no", "yes");
+  /* 2. Nobody rests in a fight. */
+  check("a rest is refused to a figure in a running fight",
+    /c\.started && c\.combatants\.some\(cb => cb\.actor\?\.id === actor\.id\)\)\) \{\s*ui\.notifications\?\.warn\(`\$\{actor\.name\} is in a fight\. Rest when it is over\.`\);\s*return null;/
+      .test(src("module/decks/play.mjs")) ? "yes" : "no", "yes");
+  /* 3. Dying with no fight to draw in. */
+  check("a fight that ends stabilizes whoever is still dying, and then they wake",
+    /await stabilize\(actor, \{ line: "is stabilized as the fight ends\." \}\);\s*await recoverStabilized\(actor\);/
+      .test(src("module/combat.mjs")) ? "yes" : "no", "yes");
+  check("a fall outside a fight is stabilized in the same write",
+    /if \(loss\.dropped && !fight && target\?\.type === "character"\) changes\[`flags\.cardrpg\.\$\{DYING_FLAG\}`\] = "stable";/
+      .test(src("module/health.mjs")) ? "yes" : "no", "yes");
+  check("and the end of a scene wakes the stabilized",
+    /if \(!remove\) await recoverStabilized\(actor\);/.test(gmSrc) ? "yes" : "no", "yes");
+  /* 6. A Twist offers what it costs, and the GM decides. */
+  const twists = await import("../module/twist-costs.mjs");
+  check("a story Twist offers nothing to apply",
+    ["Noise", "Time", "Burn", "Arrival", "Secret", "Opening", "It Answers", "The Long Way", "It Sets"]
+      .filter(n => twists.twistCosts(n, { lead: "a", who: ["a", "b"], final: true }).length).join(", ") || "none", "none");
+  check("Hurt takes two Health from the lead",
+    twists.twistCosts("Hurt", { lead: "a" }).map(c => c.kind + ":" + c.actor + ":" + c.label).join(), "hurt:a:Somebody loses 2 Health");
+  check("Backlash, Residue and Deeper land where they print",
+    ["Backlash", "Residue", "Deeper"].map(n => twists.twistCosts(n, { lead: "a" })[0]?.kind).join(), "hurt,taint,deeper");
+  check("Not Alone gives its Doubt to somebody else, and to the lead alone",
+    [twists.twistCosts("Not Alone", { lead: "a", who: ["a", "b"] })[0]?.actor,
+      twists.twistCosts("Not Alone", { lead: "a", who: ["a"] })[0]?.actor].join(), "b,a");
+  check("Spoiled offers its Doubt only once the working is over",
+    [twists.twistCosts("Spoiled", { lead: "a" }).length, twists.twistCosts("Spoiled", { lead: "a", final: true }).length].join(), "0,1");
+  check("an applied cost shows as applied, never as a second button",
+    (twists.costButtons([{ label: "x", applied: true }, { label: "y" }]).match(/cr-twist-apply/g) ?? []).length, 1);
+  const checksSrc42 = src("module/checks.mjs");
+  check("both Twist draws offer the costs, a blocked ritual one none",
+    [/await sayTwist\(\[drawn\], label, ctx \? twistCosts\(drawn\.name, ctx\) : \[\]\);/.test(checksSrc42),
+      /label,!blocked && ctx \? twistCosts\(name,ctx\) : \[\]\);/.test(checksSrc42)].join(","), "true,true");
+  check("and every place that draws one says who it lands on",
+    [/stageTwist\(run\.note,\{lead:run\.last\.actor/.test(src("module/challenges/runtime.mjs")),
+      /ritualMishap\(run\.work,run\.note,\{lead:/.test(src("module/challenges/runtime.mjs")),
+      /ritualMishap\(w,"Failed invocation",\{lead:/.test(src("module/challenges/working.mjs"))].join(","), "true,true,true");
+  check("the Apply buttons are listened for",
+    /registerTwistClicks\(\);/.test(src("cardrpg.mjs")) ? "yes" : "no", "yes");
+  /* 7 to 10. Words that matched nothing the engine did. */
+  const boardGuide = fs.readFileSync(path.join(root, "../../rules/gm/table-board.md"), "utf8");
+  check("the deck guide asks for two or three difficulties, not a base and a list",
+    [/a difficulty for two or three approaches; only those approaches can meet it/.test(boardGuide), /base resistance|allows all six/.test(boardGuide)].join(","), "true,false");
+  check("a @Challenge link's second number is the allowance",
+    [/allowed:Number\(d\.crLimit\),/.test(src("module/enrichers.mjs")), /one less than the number written/.test(boardGuide)].join(","), "true,false");
+  check("the treatment prompt says the kit adds to either",
+    /The kit adds one to either\./.test(gmSrc) ? "yes" : "no", "yes");
+  check("End scene is on the Table Board's top row",
+    [/data-action="endScene"/.test(src("templates/board-who.hbs")), /endScene: TableBoard\.#onEndScene/.test(src("module/launcher.mjs"))].join(","), "true,true");
+  /* 11. Each card's stronger half is the one its name is. */
+  const printed42 = n => { const c = content.WARRIOR_SKILLS.find(s => s.name === n); return c.approach + " " + c.value + " | " + c.support.approach + " " + c.support.value; };
+  check("Sharp Eyes sees and Out of the Light hides",
+    [printed42("Sharp Eyes"), printed42("Out of the Light")].join(" / "), "shadow 1 | wits 2 / shadow 2 | wits 1");
+  check("and an old copy of either is reprinted",
+    /SWAPPED\.includes\(card\.name\)\s*&& card\.system\.support\.value !== printed\.get\(card\.name\)\.support\.value/.test(src("module/renames.mjs")) ? "yes" : "no", "yes");
 }
 
 section("bonus groups at a glance, and the Items in folders");
@@ -22742,7 +22827,8 @@ check("and the floor it reads", /export function healthFloor\(target\)/.test(hea
 check("only harm resolution calls the Health writer", (outsideHealth.match(/await hurt\(/g) ?? []).length, 1);
 check("and harm resolution is that caller", /await hurt\(target, amount,/.test(harmSource), true);
 /* 8 since 2026-12-13: Fahlas's price, which is 4 Health lost ignoring armour (pacts.mjs). */
-check("damage call sites that use harm resolution", (outsideHealth.match(/await applyHarm\(/g) ?? []).length, 7);
+/* 9 on 2026-12-28: a Hurt or Backlash Twist the GM applies (twist-costs.mjs). */
+check("damage call sites that use harm resolution", (outsideHealth.match(/await applyHarm\(/g) ?? []).length, 8);
 check("the Health write uses the same preview that reactions use",
   inOrder(bodyOf(healthSource, "export async function hurt"), [
     "previewHarm(target?.system?.health?.value ?? 0, amount, healthFloor(target))",
@@ -26404,7 +26490,7 @@ check("chat messages the action and harm resolvers create",
   /* 61 the same day: the line The Cup Passes says when the priest takes an ally's Taint. */
   /* 63 the same day: Never Cornered's step and Never Leave Them's follow. */
   /* 64 on 2026-12-27: the line a thrown weapon says as it leaves the hand (`throwAway`). */
-  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "65, 3"); /* 65 on 2026-12-27: the first check engine's result line went with it. 66 on 2026-12-27: a reaction held at an Invisible mark, and an accusation with nobody to accuse. */
+  [resolveSource, harmSource].map(src => (src.match(/ChatMessage\.create\(/g) ?? []).length).join(", "), "66, 3"); /* 66 on 2026-12-28: a tool a Gear Twist broke, mended. 65 on 2026-12-27: the first check engine's result line went with it. 66 on 2026-12-27: a reaction held at an Invisible mark, and an accusation with nobody to accuse. */
 
 /* -------------------------------------------- */
 
@@ -30415,9 +30501,10 @@ check("and no probe waits out a render on the clock",
     ? "still there" : "gone", "gone");
 /* The journal test uses Playwright locators for the card, push and commitment controls. */
 /* 34 to 35 on 2026-12-26: *Fade hides the creature and strikes nobody* waits for its rows. 36 on
- * 2026-12-27: the grouped card waits for its corner mark. */
+ * 2026-12-27: the grouped card waits for its corner mark. 37 on 2026-12-28: the sheet's Gear tab waits for
+ * its Repair button. */
 check("probes that wait for what they are about to read",
-  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 36);
+  (liveSource.match(/LIVE\.drawn\(/g) ?? []).length, 37);
 /*
  * **One helper, widened, rather than a second one beside it.** The gap was never the mechanism --
  * it was that a predicate is four lines of ceremony to ask *is this on the screen yet* and a sleep
@@ -30681,7 +30768,7 @@ readFiles.set("everyModuleSource", everyModuleSource);
 /* 130 the same day: the thirty-second sweep's `tacticRulesSource` and `tacticBoardSource`. */
 /* 132 on 2026-12-31: the thirty-third sweep's control and entry sources. */
 /* 133 on 2026-12-31: the reads that check every held Tactic. 134: and the containment table's. */
-check("files this suite greps by name", readFiles.size, 163); /* 163 on 2026-12-27: the structural sweep's `repeatsSrc`, `triggerSrc`, `runtimeSrc` and `savesSrc`. 159 on 2026-12-27: `settleSource`, `checkPlaySource` and `checkSelectionSource`. 156 on 2026-12-27: `canActSource`. 155 on 2026-12-27: `stepsSource`, the hand-free steps. 154 on 2026-12-27: the forty-first sweep's `thread41` and `conditionsCore41`. 152 on 2026-12-27: the fortieth sweep's `tactics40` and `ritualsDoc40`. 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
+check("files this suite greps by name", readFiles.size, 164); /* 164 on 2026-12-28: the forty-second sweep's Twist costs. */ /* 163 on 2026-12-27: the structural sweep's `repeatsSrc`, `triggerSrc`, `runtimeSrc` and `savesSrc`. 159 on 2026-12-27: `settleSource`, `checkPlaySource` and `checkSelectionSource`. 156 on 2026-12-27: `canActSource`. 155 on 2026-12-27: `stepsSource`, the hand-free steps. 154 on 2026-12-27: the forty-first sweep's `thread41` and `conditionsCore41`. 152 on 2026-12-27: the fortieth sweep's `tactics40` and `ritualsDoc40`. 150 on 2026-12-27: the thirty-ninth sweep's `dying39`, `health39` and `conditionsDoc39`. 147 on 2026-12-27: the thirty-seventh sweep's `ext38`, `slate38` and `sheet38`. 144 on 2026-12-27: the extended group's `extSource37`, `slate37`, `sheet37` and `selection37`. 140 on 2026-12-27: `main36` and `folders36`, the group marks and the Item folders. 135 on 2026-12-31: the thirty-fifth sweep's `titlesDoc`. 138: the thirty-sixth's `asks36`, `board36` and `combatSource36`. */ /* +1 on 2026-12-25: working.mjs, for the remedy limit. +3 on 2026-12-27: once.mjs and the fifteenth sweep's reads. */
 
 /* Every `/pattern/.test(VAR)` and `VAR.includes("...")`, with the check it belongs to. */
 const nameOfCheck = index => {
@@ -30997,6 +31084,10 @@ check("greps a second printer could answer",
  * the sentence does not carry one.
  */
 const absentGreps = [
+  /* 176 to 177 on 2026-12-28: the forty-second sweep. No base resistance in the deck guide, and a
+   * @Challenge link's number is the allowance it shows. */
+  String.raw`the deck guide asks for two or three difficulties, not a base and a list :: base resistance|allows all six`,
+  String.raw`a @Challenge link's second number is the allowance :: one less than the number written`,
   /* 173 to 175 on 2026-12-27: the fortieth sweep. No Berserker in the icon table, no rule left
    * waiting for a Disarm, and no creature tactic left to the GM. */
   String.raw`Thrown Off takes their own Block, and no Berserker blocks an icon :: \| \*\*Berserker\*\* \(feature\)`,
@@ -31279,7 +31370,8 @@ const absentGreps = [
 /* 159 on 2026-12-27: Blocks add, and a reaction reads the best item. */
 /* 163 on 2026-12-27: the thirty-seventh sweep. */
 /* 166 on 2026-12-27: the thirty-eighth sweep. 172: the thirty-ninth. 175: the fortieth. */
-check("negatives in the ledger", absentGreps.split(" | ").length, 175);
+/* 177 on 2026-12-28: the forty-second sweep. */
+check("negatives in the ledger", absentGreps.split(" | ").length, 177);
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),
   absentGreps);

@@ -2638,6 +2638,16 @@ export async function resolveGearEffect(actor, { step, target, source = "", scho
  */
 export async function resolveRepair(actor, { item, amount = 1, which = "" } = {}) {
   if (!item) return null;
+  /* [RULED 2026-12-28] A tool a Gear Twist broke is mended first: the whole of it is out of use. */
+  if (item.system.broken && !which) {
+    await item.update({ "system.broken": false });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor }),
+      content: `<div class="cardrpg"><p><strong>${actor.name}</strong> mends <strong>${item.name}`
+        + `</strong>: it works again.</p></div>`
+    });
+    return { item: item.name, field: "broken", back: 1 };
+  }
   const take = (field, printed, now) => {
     const spent = item.system[field] ?? 0;
     if (!spent) return null;

@@ -429,6 +429,10 @@
                     {{/each}}
                   {{/unless}}
                   <span class="cr-note">{{slate.system.weight}} kg</span>
+                  {{#if slate.system.needsRepair}}
+                    <button type="button" data-action="repairItem" data-slate-id="{{slate.id}}"
+                            data-tooltip="Damaged. A Lore or Wits check you lead mends it; a Repair Kit adds one.">Repair</button>
+                  {{/if}}
                   {{#if slot.draw}}
                     <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}"
                             data-draw="true">Draw</button>
@@ -470,6 +474,10 @@
               {{!-- The price goes with the rule: a dark bottle worth 3000 g has identified itself.
                     Weight stays, because you can tell that by picking the thing up. --}}
               <span class="cr-note">{{slate.system.weight}} kg{{#unless slate.system.secret}} &middot; {{slate.system.value}} g{{/unless}}</span>
+              {{#if slate.system.needsRepair}}
+                    <button type="button" data-action="repairItem" data-slate-id="{{slate.id}}"
+                            data-tooltip="Damaged. A Lore or Wits check you lead mends it; a Repair Kit adds one.">Repair</button>
+                  {{/if}}
               <button type="button" data-action="toggleEquipped" data-slate-id="{{slate.id}}"
                       {{#if gear.locked}}disabled data-tooltip="Worn gear changes between fights."{{/if}}>
                 {{#if gear.stage}}Stage Ready{{else}}Equip{{/if}}

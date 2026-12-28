@@ -4088,9 +4088,10 @@ async function probes(page) {
         const a = ours.find(c => !flagged(c)).system, b = ours.find(flagged).system;
         /* And the plain card is the one the free check below plays, found the same way. */
         const plainId = ours.find(c => !flagged(c)).id;
-        results.push(["a single-half card gets its secondary back", a.support?.approach + " " + a.support?.value, "wits 2"],
-          ["and keeps its printed primary", a.approach + " " + a.value, "shadow 1"],
-          ["a recorded Expertise raise is kept", b.approach + " " + b.value, "shadow 2"],
+        /* [RULED 2026-12-28] Out of the Light prints Shadow 2 and Wits 1 now. */
+        results.push(["a single-half card gets its secondary back", a.support?.approach + " " + a.support?.value, "wits 1"],
+          ["and takes its printed primary", a.approach + " " + a.value, "shadow 2"],
+          ["a recorded Expertise raise is kept", b.approach + " " + b.value, "shadow 3"],
           ["a second pass changes nothing", await reprintSkillCards(), 0]);
 
         const call = skillCall(hero);
@@ -13788,7 +13789,8 @@ async function probes(page) {
         const lightSprung = !scene.regions.has(a.trap.id);
         /* The trap can go before the walk has settled on its last square: wait for the square. */
         await LIVE.until(() => col(a.tok) === 8, { tries: 100 });
-        const lightEnds = col(a.tok);
+        /* What the walk said, printed only when it stopped short, so a failure names its cause. */
+        const lightEnds = col(a.tok) === 8 ? 8 : col(a.tok) + " :: " + lines(a.said);
 
         const b = await walk(lethal, 5, 30);
         /* The token is put back before the line is said, so the wait is for both. */
@@ -21418,6 +21420,139 @@ async function probes(page) {
           ["one GM is named to resolve an arrival on this scene", arrivalGM(canvas.scene.id), game.user.id]
         ];
       } finally {
+        for (const c of [...game.combats]) await c.delete();
+        for (const d of made) await d.delete();
+        for (const stack of LIVE.allStacks(who)) await stack.delete();
+        await who.delete();
+      }
+    });
+  });
+
+  /*
+   * **[RULED 2026-12-28] The forty-second sweep, on the scene side.** A rest refused in a fight, a
+   * fall with no fight to draw in stabilized and woken by the end of the scene, a fight that ends
+   * stabilizing whoever is still dying, a Twist's cost applied only from its button and only once,
+   * a broken tool that adds nothing until it is mended, and the repair challenge naming its item.
+   */
+  await probe("no rest in a fight, no dying draw without one, and a Twist offers its cost", async () => {
+    return page.evaluate(async () => {
+      const { rest } = await import("/systems/cardrpg/module/decks.mjs");
+      const { applyHarm } = await import("/systems/cardrpg/module/harm.mjs");
+      const { dyingState } = await import("/systems/cardrpg/module/dying.mjs");
+      const { endScene, begin } = await import("/systems/cardrpg/module/challenges/gm.mjs");
+      const { twistCosts, costButtons, applyTwistCost } = await import("/systems/cardrpg/module/twist-costs.mjs");
+      const { helpsCheck } = await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const { resolveRepair, readEdge, clearEdge } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { staged, stageAction } = await import("/systems/cardrpg/module/challenges/runtime.mjs");
+      const button = label => Array.from(document.querySelectorAll("dialog button")).find(b => b.textContent.trim() === label);
+      for (const c of [...game.combats]) await c.delete();
+      if (staged()) await stageAction(staged(), "close");
+      const who = await LIVE.copyActor(LIVE.hero, "Probe Scene Side");
+      const made = [];
+      try {
+        await LIVE.until(() => !!LIVE.deckOf(who, "skillDiscard"));
+        await who.update({ "system.conditions": [], "system.health.value": 6 });
+
+        /* 2. A rest in a fight is refused, and nothing moves. */
+        const [doc] = await canvas.scene.createEmbeddedDocuments("Token",
+          [(await who.getTokenDocument({ x: 700, y: 1300 })).toObject()]);
+        made.push(doc);
+        const combat = await Combat.create({ scene: canvas.scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant",
+          [{ tokenId: doc.id, sceneId: canvas.scene.id, actorId: who.id, initiative: 20 }]);
+        await combat.startCombat();
+        await LIVE.until(() => game.combat?.id === combat.id && game.combat.started);
+        await new Promise(done => setTimeout(done, 700));
+        const refused = await rest(who, { long: true });
+        const healthInFight = who.system.health.value;
+
+        /* 3. Dropped in the fight, still dying when it ends: stabilized, and awake at 1. */
+        await applyHarm(who, 20);
+        const inFight = dyingState(who);
+        await combat.delete();
+        /* And the flag the waking clears (standUp, on the health hook), before the next fall writes one. */
+        await LIVE.until(() => who.system.health.value === 1 && !who.getFlag("cardrpg", "dyingState"));
+        const afterFight = [who.system.health.value, dyingState(who)];
+
+        /* 3. A fall with no fight running is stabilized at once, and the end of the scene wakes them. */
+        await applyHarm(who, 20);
+        const calm = dyingState(who);
+        const task = endScene([who.id]);
+        if (!await LIVE.until(() => !!button("End Scene"))) throw new Error("Missing End Scene");
+        button("End Scene").click();
+        await task;
+        await LIVE.until(() => who.system.health.value === 1 && !who.getFlag("cardrpg", "dyingState"));
+        const woke = [who.system.health.value, dyingState(who)];
+        await who.update({ "system.health.value": 8 });
+
+        /* 6. Costs a Twist offers, applied from its button, once. */
+        const gear = (await game.packs.get("cardrpg.items").getDocuments()).find(i => i.name === "Lockpicks").toObject();
+        delete gear._id;
+        Object.assign(gear.system, { equipped: true, equippedTo: "belt" });
+        const [picks] = await who.createEmbeddedDocuments("Item", [gear]);
+        const offer = async (name, ctx) => {
+          const costs = twistCosts(name, ctx);
+          const html = '<div class="cardrpg"><p><strong>' + name + "</strong></p>";
+          return ChatMessage.create({ whisper: ChatMessage.getWhisperRecipients("GM"),
+            content: html + costButtons(costs) + "</div>", flags: { cardrpg: { twist: { name, html, costs } } } });
+        };
+        const hurtMsg = await offer("Hurt", { lead: who.id, who: [who.id] });
+        await applyTwistCost(hurtMsg, 0);
+        const hurt = who.system.health.value;
+        const again = await applyTwistCost(game.messages.get(hurtMsg.id), 0);
+        const shown = game.messages.get(hurtMsg.id).content;
+        const helpedBefore = helpsCheck(picks);
+        const gearMsg = await offer("Gear", { lead: who.id, items: [picks.id] });
+        await applyTwistCost(gearMsg, 0);
+        const broken = [picks.system.broken, picks.system.needsRepair, helpsCheck(picks)];
+        const deeperMsg = await offer("Deeper", { lead: who.id });
+        await applyTwistCost(deeperMsg, 0);
+        const edge = readEdge(who)?.mode;
+        await clearEdge(who);
+        const taints = () => LIVE.allStacks(who).flatMap(s => s.cards.contents).filter(c => c.type === "taint").length;
+        const taintBefore = taints();
+        const residueMsg = await offer("Residue", { lead: who.id, subject: who.id });
+        await applyTwistCost(residueMsg, 0);
+        const taintAfter = taints();
+
+        /* 1. The sheet offers Repair on the broken tool, and Repair Damaged Gear names it. */
+        await who.sheet.render(true);
+        await LIVE.drawn('[data-action="switchTab"][data-tab="gear"]', who.sheet);
+        await LIVE.clicked(who.sheet.element?.querySelector('[data-action="switchTab"][data-tab="gear"]'),
+          () => !!who.sheet.element?.querySelector('[data-action="repairItem"]'));
+        const sheetButton = who.sheet.element.querySelector('[data-action="repairItem"]')?.dataset.slateId;
+        await who.sheet.close();
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments()).find(d => d.name === "Repair Damaged Gear");
+        await begin(def.toObject().system, [who.id]);
+        await LIVE.until(() => !!staged()?.repair);
+        const repairing = staged()?.repair;
+        await stageAction(staged(), "close");
+        await resolveRepair(who, { item: picks });
+        const mended = [picks.system.broken, helpsCheck(picks)];
+
+        /* 8. A @Challenge link's second number is the allowance, and zero is one. */
+        const link = await foundry.applications.ux.TextEditor.implementation.enrichHTML("@Challenge[2|0|wits 3]{Probe crossing}");
+
+        return [
+          ["a rest in a fight is refused", refused, null],
+          ["and heals nothing", healthInFight, 6],
+          ["a fall in a fight is dying", inFight, "dying"],
+          ["a fight that ends stabilizes them, and they wake at 1", afterFight.join(","), "1,"],
+          ["a fall with no fight is stabilized at once", calm, "stable"],
+          ["and the end of the scene wakes them at 1", woke.join(","), "1,"],
+          ["Hurt takes two Health when the GM applies it", hurt, 6],
+          ["and a second click applies nothing", again, null],
+          ["and the whisper says it was applied", /Applied · .*loses 2 Health/.test(shown) && !/cr-twist-apply/.test(shown), true],
+          ["Gear breaks a tool that helped", [helpedBefore, ...broken].join(","), "true,true,true,false"],
+          ["Deeper leaves disadvantage on the next check", edge, -1],
+          ["Residue deals one Mind Taint", taintAfter - taintBefore, 1],
+          ["a broken tool shows Repair on the sheet", sheetButton, picks.id],
+          ["Repair Damaged Gear mends the item it names", repairing ? repairing.owner + ":" + repairing.item : "none", who.id + ":" + picks.id],
+          ["and a repair makes the tool whole", mended.join(","), "false,true"],
+          ["a @Challenge link may allow no failures", /data-cr-limit="0"/.test(link), true]
+        ];
+      } finally {
+        if (staged()) await stageAction(staged(), "close").catch(() => {});
         for (const c of [...game.combats]) await c.delete();
         for (const d of made) await d.delete();
         for (const stack of LIVE.allStacks(who)) await stack.delete();

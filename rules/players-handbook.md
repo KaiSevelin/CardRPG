@@ -80,7 +80,7 @@ With nothing called, you can still play your cards. Put one or two halves in the
 There are six approaches: **Might**, **Agility**, **Shadow**, **Wits**, **Lore** and **Presence**. Each card has a **primary** and a **secondary**, and each half shows one approach and a number. Play either half alone. To play two cards, choose a primary from one and a secondary from the other. You can use two different copies of the same title.
 
 - **Match** to make one approach stronger. *Heave* gives you Might 1 on its primary. Add the Might 2 secondary from *Keep Your Footing* for Might 3.
-- **Mix** to try two ways through. *Heave* and the Wits 1 secondary from *Sharp Eyes* give you Might 1 and Wits 1. Perhaps you spot a lull in the current. Either approach can win, but each must meet its own difficulty.
+- **Mix** to try two ways through. *Heave* and the Wits 2 secondary from *Sharp Eyes* give you Might 1 and Wits 2. Perhaps you spot a lull in the current. Either approach can win, but each must meet its own difficulty.
 
 Each copy of **Mastery** adds one to the matching approach you play. With Might Mastery, your Might 3 becomes Might 4. You add the bonus once even when both cards show Might. Only what is on the table counts: a feature or an item adds to an approach only when a card played in this attempt shows it, and only a played approach can meet a difficulty. If neither matches, you still draw Fate and a Critical can save the attempt.
 
@@ -179,7 +179,7 @@ A **condition** is a marker on you that describes something currently true about
 
 ### Health, wounds and Taint
 
-You normally start with 12 Health. Dropping to zero takes a Wound and an injury draw, which can leave a lasting injury, and you fall unconscious and start **dying**. At the start of each of your turns, draw one Fate card: a **Miss** means death, a **Critical** wakes you with 1 Health, and anything else leaves you down. An adjacent companion stabilises you by playing the primary half of any action card on you; then you stop drawing and wake with 1 Health when the danger has passed. Healing wakes you sooner. Damage while dying kills you, and damage while stabilised starts the dying again.
+You normally start with 12 Health. Dropping to zero takes a Wound and an injury draw, which can leave a lasting injury, and you fall unconscious and start **dying**. At the start of each of your turns, draw one Fate card: a **Miss** means death, a **Critical** wakes you with 1 Health, and anything else leaves you down. An adjacent companion stabilises you by playing the primary half of any action card on you; then you stop drawing. Outside a fight there are no dying draws: dropping to zero leaves you stabilised at once, and a fight that ends while you are still dying stabilises you too. A stabilised character wakes with 1 Health when the fight ends or the GM ends the scene. Healing wakes you sooner. Damage while dying kills you, and damage while stabilised starts the dying again.
 
 Wounds and Taint put unwanted cards into your decks. Each goes into the discard pile. A **Wound** goes into the action deck. When you draw it, it fills a slot in your hand and can't be played; discard it at the end of your turn. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. When you draw a Taint, take one damage ignoring armour, discard it and draw a free replacement.
 
@@ -189,7 +189,7 @@ At three Taint cards across your decks, add **Signs of Corruption** once. This c
 
 ### When to rest
 
-Choose a safe place outside a fight or challenge. Check the rest controls on your sheet. Both rests restore Focus, return Spent cards, shuffle your approach discard pile back into the deck and remove one Doubt for good.
+Choose a safe place outside a fight or challenge. Foundry refuses a rest while either is running. Check the rest controls on your sheet. Both rests restore Focus, return Spent cards, shuffle your approach discard pile back into the deck and remove one Doubt for good.
 
 | Rest | Cost | Recovery |
 |---|---|---|
@@ -197,6 +197,10 @@ Choose a safe place outside a fight or challenge. Check the rest controls on you
 | **Long** | A night, once a day | Heal five Health, restore Focus, remove one Doubt and one Wound, restore tokens and spent preparations, get burned slots back and clear Toxicity. Shuffle both decks with your hands and deal fresh hands. |
 
 After a fight you recover Stamina. Your approach hand and remaining Focus carry on. If the road ahead looks dangerous, that last token can mean either a short rest now or a second chance later.
+
+### Mend your gear
+
+Acid can leave armour **Corroded** and a hard blow can leave a weapon **Blunted**. A mishap in a challenge can break a tool, and a broken tool adds nothing until it is mended. Click **Repair** beside the damaged item on your sheet. You lead a Lore or Wits check, and a Repair Kit adds one. A success mends one point of damage or a broken tool, and a Critical mends two.
 
 ## 8. Magic and rituals
 

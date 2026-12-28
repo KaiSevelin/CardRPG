@@ -27,7 +27,9 @@ export const toolless = actor => !!actor?.items?.some?.(s => s.type==="injury" &
 /* In use (worn, held, on the belt), or carried in the pack it lives in: a rope is used out of a pack. */
 const usable = i => i?.type==="item" && !!i.system.bonus?.approach
   && (usableEquipment(i) || i.system.slot==="pack" && !!i.parent)
-  && !(i.system.group==="tool" && toolless(i.parent));
+  && !(i.system.group==="tool" && toolless(i.parent))
+  /* [RULED 2026-12-28] Broken by a Gear Twist: nothing until it is repaired or replaced. */
+  && !i.system.broken;
 /** An item that can help a check or a save. */
 export const helpsCheck = usable;
 /** No situation on its line, so it applies wherever its approach does. */

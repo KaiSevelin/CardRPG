@@ -27,7 +27,7 @@ import {
 } from "./resolve.mjs";
 import { collectPact } from "./pacts.mjs";
 import { applyHarm } from "./harm.mjs";
-import { DYING_FLAG, STANDING_FLAG, drawForDying, dyingState, recoverStabilized, standingAtZero } from "./dying.mjs";
+import { DYING_FLAG, STANDING_FLAG, drawForDying, dyingState, recoverStabilized, stabilize, standingAtZero } from "./dying.mjs";
 import { runMoment } from "./triggers.mjs";
 import { endDraughts } from "./draughts.mjs";
 import { endRepeats, runRepeats } from "./repeats.mjs";
@@ -868,7 +868,8 @@ export async function markDown(actor) {
     if (marked) {
       await actor.toggleStatusEffect(status, { active: true, overlay: true });
       const name = foundry.utils.escapeHTML(actor.name);
-      const line = dead ? "has died." : "is unconscious and keeps their initiative place.";
+      const line = dead ? "has died." : dyingState(actor) === "stable" ? "is unconscious and stabilized."
+        : "is unconscious and keeps their initiative place.";
       await ChatMessage.create({ content: `<div class="cardrpg"><p><strong>${name}</strong> ${line}</p></div>` });
     }
     // Older combats removed unconscious characters from the tracker.
@@ -1067,6 +1068,8 @@ export async function onCombatEnd(combat) {
     await clearDue(actor);
 
     if (actor.type === "character") await afterCombat(actor);
+    /* [RULED 2026-12-28] A fight that ends stabilizes whoever is still dying, and the stabilized wake. */
+    await stabilize(actor, { line: "is stabilized as the fight ends." });
     await recoverStabilized(actor);
   }
 }

@@ -767,8 +767,9 @@ export const WARRIOR_SKILLS = [
   /* [RENAMED 2026-12-25] It was *Quick Hands*, the name of a Warrior action card as well. */
   approachCard("Nimble Fingers", "agility 2", "shadow 1"),
   approachCard("Keep Your Footing", "agility 1 steadfast", "might 2"),
-  approachCard("Out of the Light", "shadow 1", "wits 2"),
-  approachCard("Sharp Eyes", "shadow 2", "wits 1"),
+  /* [RULED 2026-12-28] Their numbers swapped: each card's stronger half is the one its name is. */
+  approachCard("Out of the Light", "shadow 2", "wits 1"),
+  approachCard("Sharp Eyes", "shadow 1", "wits 2"),
   approachCard("Soldier's Learning", "lore 1", "presence 2"),
   approachCard("The Loud Voice", "presence 2", "lore 1"),
   approachCard("A Borrowed Name", "presence 1", "shadow 2"),

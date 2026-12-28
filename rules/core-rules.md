@@ -3265,12 +3265,13 @@ who levels by trimming it will fight better for it.
   **[RULED 2026-12-25]**
 - A **dying character** keeps their place in initiative. At the start of their turn, draw **one
   Fate card**. **Miss** means death. **Critical** restores **1 Health** and the character can
-  take the turn. All other faces leave them Unconscious and they pass. Outside combat, the GM
-  gives the party one round to act before each draw while the character remains dying.
+  take the turn. All other faces leave them Unconscious and they pass. **[RULED 2026-12-28]**
+  Outside combat there are no dying draws: a character who drops to 0 there is **stabilized** at
+  once, and a fight that ends while a character is still dying stabilizes them.
 - **Stabilize** an adjacent dying ally by playing the **primary** half of any action card on them.
   It costs **1 stamina**, as any play does, and the card goes to your discard. **[RULED 2026-12-25]** They remain Unconscious at 0 Health and stop making dying draws. A
-  stabilized character wakes with **1 Health** when combat ends, or once the immediate danger
-  has passed outside combat. Healing can wake them sooner.
+  stabilized character wakes with **1 Health** when combat ends, or outside combat when the GM
+  ends the scene. Healing can wake them sooner.
 - Further damage kills a dying character. Damage to a stabilized character makes them dying
   again. One instance of damage can only do one of those things.
 - **NPCs** die at 0 Health unless the GM decides otherwise, such as when they are taken prisoner.

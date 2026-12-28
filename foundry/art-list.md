@@ -347,10 +347,10 @@ The scene tray's hand: four of these are face up whenever nobody is fighting.
 | ✓ | **Inspiration** | — | `cards/skill/inspiration.webp` |
 | ✓ | **Keep Your Footing** | agility 1 | `cards/skill/keep-your-footing.webp` |
 | ✓ | **Nimble Fingers** | agility 2 | `cards/skill/nimble-fingers.webp` |
-| ✓ | **Out of the Light** | shadow 1 | `cards/skill/out-of-the-light.webp` |
+| ✓ | **Out of the Light** | shadow 2 | `cards/skill/out-of-the-light.webp` |
 | ✓ | **Read the Signs** | wits 1 | `cards/skill/read-the-signs.webp` |
 | ✓ | **Set Your Feet** | might 2 | `cards/skill/set-your-feet.webp` |
-| ✓ | **Sharp Eyes** | shadow 2 | `cards/skill/sharp-eyes.webp` |
+| ✓ | **Sharp Eyes** | shadow 1 | `cards/skill/sharp-eyes.webp` |
 | ✓ | **Soldier's Learning** | lore 1 | `cards/skill/soldiers-learning.webp` |
 | ✓ | **The Loud Voice** | presence 2 | `cards/skill/the-loud-voice.webp` |
 | ✓ | **The Mender's Hand** | lore 2 | `cards/skill/the-menders-hand.webp` |

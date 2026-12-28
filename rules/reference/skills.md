@@ -13,8 +13,8 @@ Thirteen cards, plus a second copy of two of them from your occupation and one f
 | **Break It** | Wits 2 | Might 1 · Decisive |
 | **Nimble Fingers** | Agility 2 | Shadow 1 |
 | **Keep Your Footing** | Agility 1 · Steadfast | Might 2 |
-| **Out of the Light** | Shadow 1 | Wits 2 |
-| **Sharp Eyes** | Shadow 2 | Wits 1 |
+| **Out of the Light** | Shadow 2 | Wits 1 |
+| **Sharp Eyes** | Shadow 1 | Wits 2 |
 | **Soldier's Learning** | Lore 1 | Presence 2 |
 | **The Loud Voice** | Presence 2 | Lore 1 |
 | **A Borrowed Name** | Presence 1 | Shadow 2 |

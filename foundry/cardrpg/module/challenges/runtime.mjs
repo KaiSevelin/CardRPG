@@ -299,7 +299,9 @@ async function attempt(scene, run, request, actor) {
   const test={id:run.id+"-"+run.revision,actor:actor.id,name:actor.name,helper:ally?.id??"",
     method,help:offer?.method??"",face:run.face.name,total:best?roll.result:"No match",dc:best?.dc??"—",
     special:roll.special,trouble:run.face.trouble,decisive:play.decisive,boost:CARDRPG.defaults.tokenBoost,
-    steadied:steadfastNote(play)};
+    steadied:steadfastNote(play),
+    /* What a Gear Twist can break: the lead's own items in this attempt. */
+    items:[...new Set(request.items ?? [])].filter(id=>actor.items.get(id))};
   run.offers=[];
   test.lines=[[method,ally ? "helped by "+ally.name+(offer?.method ? " ("+offer.method+")" : "") : "",run.face.name].filter(Boolean).join(" · "),
     scoreLine(play,run.targets,roll.swing),
@@ -409,7 +411,8 @@ async function execute(request, user) {
   if (action==="mishap") {
     requireRule(user.isGM && run.work && run.ritual && !run.pending && !run.lost,"Resolve the stage first.");
     requireRule(run.last?.outcome==="partial" && !run.last.twisted,"A Ritual Twist follows a Partial, once.");
-    const twist=await ritualMishap(run.work,run.note);
+    const twist=await ritualMishap(run.work,run.note,{lead:run.last.actor ?? run.work.reader,
+      subject:run.work.subject,who:run.who,final:run.won || run.lost});
     requireRule(twist,"Set up the Ritual Twist deck.");
     if (!twist.blocked && twist.name==="It Sets") await scene.setFlag("cardrpg","ritualBlock",true);
     run.last.twisted=true;
@@ -423,7 +426,7 @@ async function execute(request, user) {
   if (action==="twist") {
     requireRule(user.isGM && !run.ritual && !run.pending && !run.lost,"Resolve the stage first.");
     requireRule(run.last?.outcome==="partial" && !run.last.twisted,"A Twist follows a Partial, once.");
-    const twist=await stageTwist(run.note);
+    const twist=await stageTwist(run.note,{lead:run.last.actor ?? "",who:run.who,items:run.last.items ?? []});
     requireRule(twist,"Set up the Twist deck.");
     run.last.twisted=true;
     /* [RULED 2026-12-25] Time costs the allowance, never below the failures already counted:

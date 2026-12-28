@@ -20,6 +20,7 @@
     "notes": "",
     "allowed": 1,
     "consequence": "It is beyond repair here.",
+    "repair": true,
     "stages": [
       {
         "goal": "Repair it",

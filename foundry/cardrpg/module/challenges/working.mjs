@@ -226,7 +226,7 @@ export async function settleWorking(scene,run) {
   const c=w.context, name=w.recipe.effect, reader=actor(w.reader), patient=actor(w.subject);
   if (!run.won) {
     if (w.started && calls.includes(w.recipe.effect)) {
-      const twist=await ritualMishap(w,"Failed invocation");
+      const twist=await ritualMishap(w,"Failed invocation",{lead:run.last?.actor ?? w.reader,subject:w.subject,who:run.who,final:true});
       check(twist,"Set up the Ritual Twist deck.");
       if (!twist.blocked && twist.name==="It Sets") await scene.setFlag(ns,"ritualBlock",true);
       if (!twist.blocked && arrival(twist.name)) await summonVisitor(w,arrival(twist.name)==="uninvited");

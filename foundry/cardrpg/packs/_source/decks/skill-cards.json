@@ -203,12 +203,12 @@
       },
       "system": {
         "approach": "shadow",
-        "value": 1,
+        "value": 2,
         "wild": false,
         "benefit": "",
         "support": {
           "approach": "wits",
-          "value": 2,
+          "value": 1,
           "wild": false,
           "benefit": ""
         }
@@ -237,12 +237,12 @@
       },
       "system": {
         "approach": "shadow",
-        "value": 2,
+        "value": 1,
         "wild": false,
         "benefit": "",
         "support": {
           "approach": "wits",
-          "value": 1,
+          "value": 2,
           "wild": false,
           "benefit": ""
         }

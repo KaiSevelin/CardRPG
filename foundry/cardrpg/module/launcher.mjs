@@ -27,7 +27,7 @@ import { CARDRPG } from "./config.mjs";
 import { APPROACHES, requireRule, validateChallenge } from "./challenges/rules.mjs";
 import { esc, field, option, prompt, library } from "./challenges/forms.mjs";
 import { shelve, failuresLabel, approachProfile, priced } from "./challenges/shelves.mjs";
-import { begin, openStagedBoard } from "./challenges/gm.mjs";
+import { begin, openStagedBoard, endScene } from "./challenges/gm.mjs";
 import { runSaves } from "./challenges/saves.mjs";
 import { staged, stageAction } from "./challenges/runtime.mjs";
 import { COMMON_CHECKS, CHECK_FOLDERS, COMMON_SAVES, SAVE_FOLDERS } from "./content/challenges.mjs";
@@ -201,6 +201,7 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
       fill: TableBoard.#onFill,
       recent: TableBoard.#onRecent,
       more: TableBoard.#onMore,
+      endScene: TableBoard.#onEndScene,
       showRun: TableBoard.#onShowRun,
       reload: TableBoard.#onReload
     }
@@ -578,6 +579,11 @@ export class TableBoard extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onMore() {
     return this.#try(() => openStagedBoard(this.#characters()));
+  }
+
+  /** [RULED 2026-12-28] On the top row, because Doubt, Burned slots and scene potions wait on it. */
+  static #onEndScene() {
+    return this.#try(() => endScene(this.#characters()));
   }
 
   /*

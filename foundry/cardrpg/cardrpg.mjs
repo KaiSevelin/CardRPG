@@ -55,6 +55,7 @@ import { trackEditors } from "./module/journal-insert.mjs";
 import { registerStackFolders, fileStacks } from "./module/decks/folders.mjs";
 import { registerItemFolders, fileItems } from "./module/item-folders.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
+import { registerTwistClicks } from "./module/twist-costs.mjs";
 import { LevelUpPane } from "./module/levelup.mjs";
 import { applyRulesNumbers, rulesNumbersMenu, editRulesNumbers } from "./module/rules-numbers.mjs";
 import * as decks from "./module/decks.mjs";
@@ -435,6 +436,8 @@ function registerSettings() {
 Hooks.once("ready", async () => {
   /* One listener for every enriched button we will ever render, in journals, chat or a tooltip. */
   registerEnricherClicks();
+  /* And the Apply buttons under a Twist the GM drew (twist-costs.mjs). */
+  registerTwistClicks();
   /* So the insert-link macros know which editor the GM was writing in. */
   trackEditors();
   /* Cards the game has renamed since this world was built (renames.mjs). The active GM only. */

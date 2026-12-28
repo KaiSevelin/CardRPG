@@ -719,6 +719,8 @@ export class ItemSlateData extends SlateData {
        * game is spent, not deleted (core-rules 8).
        */
       blunted: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+      /* [RULED 2026-12-28] Broken by a Gear Twist: it adds no bonus until a repair (twist-costs.mjs). */
+      broken: new fields.BooleanField({ initial: false }),
 
       /*
        * What wearing this raises, the same shape a feature uses -- a ring that grants a spell slot,
@@ -1141,7 +1143,7 @@ export class ItemSlateData extends SlateData {
 
   /** Is anything on this item waiting for a repair? */
   get needsRepair() {
-    return (this.corroded ?? 0) > 0 || (this.blunted ?? 0) > 0;
+    return (this.corroded ?? 0) > 0 || (this.blunted ?? 0) > 0 || !!this.broken;
   }
 
   /** Which verbs this item can actually serve. */

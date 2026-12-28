@@ -2956,6 +2956,8 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-board__tabs button { flex: 1; }
 .cr-board__tabs button.is-active { border-color: #d5ad68; box-shadow: inset 0 -2px 0 #d5ad68; }
 .cr-board__whohead { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+/* [RULED 2026-12-28] End scene sits on the who row, at its far end. */
+.cr-board__endscene { margin-left: auto; flex: 0 0 auto; width: auto; }
 .cr-board__hint { opacity: .75; font-size: .9em; }
 .cr-board__warn { margin: 0; color: #e7b36b; font-size: .9em; }
 .cr-board__chips { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }

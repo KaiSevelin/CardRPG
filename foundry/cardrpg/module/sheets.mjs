@@ -132,6 +132,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       removeEntry: CharacterSheet.#onRemoveEntry,
       rowMenu: CharacterSheet.#onRowMenu,
       shortRest: CharacterSheet.#onShortRest,
+      repairItem: CharacterSheet.#onRepairItem,
       longRest: CharacterSheet.#onLongRest
     }
   };
@@ -746,6 +747,15 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const keepId = !this.actor.items.has(item.id);
     const data = item.inCompendium ? game.items.fromCompendium(item, { clearFolder: true, keepId }) : item.toObject();
     return (await Item.implementation.create(data, { parent: this.actor, keepId, cardrpgDrop: true })) ?? null;
+  }
+
+  /** [RULED 2026-12-28] Mend a damaged item: a check its owner leads (resolveRepairCheck). */
+  static async #onRepairItem(event, target) {
+    const item = this.document.items.get(target.dataset.slateId);
+    if (!item?.system.needsRepair) return;
+    const { resolveRepairCheck } = await import("./resolve.mjs");
+    try { await resolveRepairCheck(this.document, { item }); }
+    catch (error) { ui.notifications.warn(error.message); }
   }
 
   static async #onShortRest() {

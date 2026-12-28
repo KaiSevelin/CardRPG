@@ -59,6 +59,8 @@ export async function hurt(target, amount, { update = {} } = {}) {
   const fight = globalThis.game?.combats?.find?.(c => c.started
     && c.combatants.some(cb => cb.actor?.id === target?.id));
   const standing = loss.dropped && fight && keepsActingAtZero(target);
+  /* [RULED 2026-12-28] Out of a fight there is no turn to draw on: a fall stabilizes at once. */
+  if (loss.dropped && !fight && target?.type === "character") changes[`flags.cardrpg.${DYING_FLAG}`] = "stable";
   if (standing) changes[`flags.cardrpg.${STANDING_FLAG}`] = { combat: fight.id, round: fight.round };
   await target.update(changes);
   if (refused) await announceRefusal(target);
