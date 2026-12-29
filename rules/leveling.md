@@ -1117,7 +1117,7 @@ Two things are scored apart from their grants, because their reward is not a gra
 
 The rule that came out of it: **a god's 5 goes on its branch's last node, and its 4 on the
 second-last where the branch is long enough to have one.** Eleven 5s and four 4s were placed.
-Nothing already on those nodes moved — *Driven Out* still teaches Burrowing, *Fury* still grants its
+Nothing already on those nodes moved — *Driven Out* still teaches Burrowing, *Battle Joy* still grants its
 Health — because the point was never to replace the flavour, only to stop it being the whole reward.
 
 Two miracles per god stay off the graph on purpose, so the god's §4a menu node still has something
@@ -1259,7 +1259,8 @@ prerequisite, so its cheapest route is not its shallowest predecessor but the **
 them — which is why **Assassin measured as a tier-2 title one level early** until this was built.
 That was the measurement being wrong, not the content.
 
-The graph as it stands: **Way roots at level 1, the titles off a trunk at 5, theirs at 8.**
+The graph as it stands: **Way roots at level 1, the titles off a trunk at 5, theirs at 8**, and a
+title that needs two roads at once (Assassin) arrives later than either, on purpose (`all`).
 
 > **And here §7 and §5a pull against each other.** *Depth takes commitment* is the device that makes
 > a branch cost more, and costing more is exactly what breaks a level tier. So the rule is

@@ -229,7 +229,7 @@ slaves in Sammel and pays with silver, gold and gemstones from the mines outside
 The Triple Enclave is three frontier enclaves north of the Iron District on the western slopes of the Spear Mountains. The
 towns of Farsight, Highfall and Marke are walled small towns, each around a central castle ruled by
 a duke. They all lie in mountainous country. All three have enchantments from a shared group of blood mages. The enclaves have a common
-safe tunnel connecting them, the **Steel Road**.
+safe tunnel connecting them to Gradenbosch in the Core District, the **Steel Road**.
 
 The towns were important outposts for Denaria before year 0, and they still recognise the emperor in
 Denaria as their ruler, even if exchange between them is sporadic these days. In Farsight the Church

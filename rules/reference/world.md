@@ -392,7 +392,8 @@ slaves in Sammel and pays in silver, gold and gemstones out of its own mines.
 
 **The Triple Enclave.** Three frontier towns north of the Iron District and halfway to Kelp Bay, on
 the western slopes of the Spear Mountains and all of them in mountainous country, each walled around
-a castle and a duke, sharing one group of blood mages and one safe tunnel, the **Steel Road**. They
+a castle and a duke, sharing one group of blood mages and one safe tunnel to Gradenbosch in the
+Core, the **Steel Road**. They
 sit high up, and the winters are cold, but it is far enough south that the rest of the year is
 pleasant in spite of the altitude. Between them they come to religion, drugs and soldiers, one each.
 **Farsight** stands on the open upper slopes and the Church of the Eternal God holds it absolutely,

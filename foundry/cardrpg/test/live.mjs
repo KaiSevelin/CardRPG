@@ -1099,9 +1099,11 @@ async function advancementAcrossClients(page, { sameGM = false } = {}) {
       const { DialogV2 } = foundry.applications.api;
       const prompt = DialogV2.prompt;
       const offered = [];
-      DialogV2.prompt = async ({ content }) => {
+      DialogV2.prompt = async ({ content, window: frame }) => {
         const second = offered.length > 0;
         const menu = String(content);
+        /* [FIXED 2026-12-29] A card menu says card, and what each card does. */
+        globalThis.LIVE_CARD_MENU = `${frame?.title ?? ""} | ${/Action card: /.test(menu)}`;
         offered.push(second ? menu.includes("Take the Shot") && !menu.includes("Pin the Shadow")
           : menu.includes("Pin the Shadow") && menu.includes("Take the Shot"));
         return second ? "Take the Shot" : "Pin the Shadow";
@@ -1110,7 +1112,7 @@ async function advancementAcrossClients(page, { sameGM = false } = {}) {
         const actor = game.actors.get(id);
         const first = await takeNode(actor, "shade.repertoire");
         const second = await takeNode(actor, "shade.practice");
-        return { taken: first && second, offered };
+        return { taken: first && second, offered, menu: globalThis.LIVE_CARD_MENU };
       } finally {
         DialogV2.prompt = prompt;
       }
@@ -1134,7 +1136,9 @@ async function advancementAcrossClients(page, { sameGM = false } = {}) {
       [`each choice is offered once on the player's client${suffix}`, choice.offered.length, 2],
       [`the second menu offers Take the Shot and omits the learned card${suffix}`, choice.offered.every(Boolean), true],
       [`the GM is never asked to pick the player's card${suffix}`, state.prompts + secondGMPrompts, 0],
-      [`each chosen card is granted once${suffix}`, state.cards.join(","), "1,1"]
+      [`each chosen card is granted once${suffix}`, state.cards.join(","), "1,1"],
+      [`the menu is titled as a card choice and says what each card does${suffix}`,
+        /^One action card of your choice from .* \| true$/.test(choice.menu ?? ""), true]
     ];
   } finally {
     await secondGMContext?.close();
@@ -6015,8 +6019,10 @@ async function probes(page) {
         const esc = name => foundry.utils.escapeHTML(name);
         const valtor = (graph.SPELLS_BY_SOURCE.get("Valtor") ?? []).map(sp => esc(sp.name));
         const other = (graph.SPELLS_BY_SOURCE.get("Sessyfyn") ?? []).map(sp => esc(sp.name));
+        let menu = "";
         DialogV2.prompt = async ({ content }) => {
-          offered = [...String(content).matchAll(/<option value="([^"]*)">/g)].map(m => m[1]);
+          menu = String(content);
+          offered = [...String(content).matchAll(/<input type="radio" name="spell" value="([^"]*)"/g)].map(m => m[1]);
           const pick = offered.find(name => !actor.items.some(i => esc(i.name) === name));
           return pick ? new DOMParser().parseFromString(pick, "text/html").body.textContent : null;
         };
@@ -6027,6 +6033,9 @@ async function probes(page) {
           ["the priest takes Ordination", !!took, true],
           ["the menu is Valtor's list", offered.length > 0 && offered.every(n => valtor.includes(n)), true],
           ["and no other god's", offered.some(n => other.includes(n)), false],
+          /* [BUILT 2026-12-29] Each entry says what it does, not just its name. */
+          ["and every entry says what it does", (menu.match(/class="cr-choice"/g) ?? []).length === offered.length
+            && (menu.match(/Valtor \u00b7 strength/g) ?? []).length === offered.length, true],
           ["the chosen miracle is granted", valtor.includes(got), true]
         ];
       } finally {
@@ -9735,6 +9744,12 @@ async function probes(page) {
         out.push(["hovering a name shows what it is",
           /Approach card/.test(document.getElementById("tooltip")?.textContent ?? ""), true]);
         game.tooltip.deactivate();
+        /* [FIXED 2026-12-29] A god's obedience and gift are in the pane before the player swears. */
+        pane.cy.getElementById("faith.first").emit("tap");
+        await LIVE.until(() => box()?.querySelector(".cr-levelup__terms"));
+        out.push(["a god's obedience is in the pane before you swear",
+          [...box().querySelectorAll(".cr-levelup__terms")].map(p => p.textContent.replace(/\s+/g, " ").trim()).join(" | "),
+          `Obedience: ${graph.GRAPH.get("faith.first").obedience} | Gift: ${graph.GRAPH.get("faith.first").gift}`]);
         await pane.close({ animate: false });
       } finally {
         for (const app of panes().filter(a => a.actor === made)) await app.close({ animate: false });

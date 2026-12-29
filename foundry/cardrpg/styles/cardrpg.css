@@ -3089,6 +3089,16 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 #tooltip.cr-tip ul { margin: 4px 0 0; padding-left: 16px; }
 #tooltip.cr-tip .cr-tip__from { opacity: 0.75; font-style: italic; }
 
+/* [BUILT 2026-12-29] A level-up choice: one row per answer, saying what it does (`choiceField`). */
+.cr-choice-list { display: flex; flex-direction: column; gap: 4px; max-height: 420px; overflow-y: auto; margin: 6px 0; }
+.cr-choice { display: flex; align-items: flex-start; gap: 8px; padding: 6px 8px; border: 1px solid var(--cardrpg-rule, #4a505a);
+  border-radius: 3px; cursor: pointer; }
+.cr-choice:has(input:checked) { box-shadow: 0 0 0 2px #7fb2ef inset; }
+.cr-choice input { flex: 0 0 auto; margin-top: 3px; }
+.cr-choice__body { flex: 1 1 auto; min-width: 0; font-size: 0.92em; line-height: 1.35; }
+.cr-choice__body p { margin: 2px 0 0; }
+.cr-choice__note { opacity: 0.75; font-weight: normal; }
+
 /*
  * **[BUILT 2026-12-29] The creation guide** (creation.mjs): three questions, a list of answers on
  * the left and what the marked one means on the right.

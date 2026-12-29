@@ -251,7 +251,8 @@ export const NODES = [
       + "each ringed around its own castle, with a waterfall falling over the wall of the highest of "
       + "them.\n\nFarsight is run by a duchess who is also a cardinal, and religion stands behind "
       + "every law; Marke's duke is powerless and the Dream Guild is not; Highfall keeps up "
-      + "appearances and pays for it in troops. One safe tunnel joins them. You grew up knowing "
+      + "appearances and pays for it in troops. The Steel Road, a safe tunnel, runs from them to "
+      + "Gradenbosch in the Core. You grew up knowing "
       + "which duke is owed what, and that all three still call the emperor in Denaria their ruler, "
       + "which he hears about roughly never."
   },
@@ -556,7 +557,7 @@ export const NODES = [
       + "action in a turn, and buy back **position**: reach, cover, and the step that was not there "
       + "a moment ago.\n\n**Shade** is also what you are called once you walk in: a name, not a power. "
       + "What the Way does comes with its cards and with the titles further in. It is the narrow, "
-      + "deep Way: three titles stand close to the start and nine more behind them, so your first "
+      + "deep Way: a few titles stand close to the start and the rest wait far behind them, so your first "
       + "step commits you to very little, and your depth is a long walk rather than a wide choice."
   },
   {
@@ -573,8 +574,8 @@ export const NODES = [
       + "**position** the other side does not get to choose: ground held, a line that does not move, "
       + "a blow that arrives whether it was answered or not.\n\n**Warrior** is what you are called "
       + "once you walk in: a name, not a power. What the Way does comes with its cards and with the "
-      + "titles further in. It is the broad Way: a dozen titles, most of them reachable from more "
-      + "than one direction, so an early step here shuts almost nothing. It raises what your deck "
+      + "titles further in. It is the broad Way: most of its titles are reachable from more than "
+      + "one direction, so an early step here shuts almost nothing. It raises what your deck "
       + "may hold rather than cutting it down: you take more and get heavier, and you do not get "
       + "neater."
   },
@@ -602,7 +603,7 @@ export const NODES = [
       + "slots and the formulae you set before the fight, and this first step hands you slots your "
       + "sheet had none of.\n\n**Scholar** is what you are called once you walk in. Like every casting "
       + "title, the name raises your spell slot limit; the rest of what the Way does comes with its "
-      + "formulae and the schools further in. Twelve schools wait for you, and a school is a "
+      + "formulae and the schools further in. The schools wait for you, and a school is a "
       + "vocabulary rather than a rank: your depth here is in combining them, not in climbing one. "
       + "Each also asks a price written in something other than slots."
   },
@@ -620,7 +621,7 @@ export const NODES = [
       + "you rather than to the people in front of you.\n\n**Sworn** is what you are called once you "
       + "walk in. Like every casting title, the name raises your spell slot limit; the rest of what "
       + "the Way does comes with the god or order you swear to. It is the one Way whose next step "
-      + "cannot be taken back: twelve gods wait at once, and swearing to one shuts every god of "
+      + "cannot be taken back: the gods all wait at once, and swearing to one shuts every god of "
       + "another religion for good, because here the choice of god IS the Way."
   },
   /*
@@ -995,7 +996,7 @@ export const NODES = [
       + "spent. Double or nothing is an honest name: the losses are real and they are supposed to be."
   },
 
-  { id: "shade.duellist.letters", name: "Letters", after: ["shade.duellist"],
+  { id: "shade.duellist.letters", name: "The Primer", after: ["shade.duellist"],
     grants: { training: "reading", spell: "The Shut Mouth" } },
   {
     id: "shade.duellist.formula", name: "The First Formula", after: ["shade.duellist.letters"],
@@ -2190,7 +2191,7 @@ export const NODES = [
   { id: "faith.vax.ranks", name: "The Ranks", after: ["faith.vax.shield"], grants: { health: 1 } },
   /* Vax is war plainly, and `shield and club` named two weapons rather than a tool type. A soldier
    * of Vax knows the fight nobody chose: close, crowded, and no room to swing. */
-  { id: "faith.vax.drill", name: "Drill", after: ["faith.vax.ranks"],
+  { id: "faith.vax.drill", name: "Close Quarters", after: ["faith.vax.ranks"],
     grants: { knowHow: "a brawl in a confined space", feature: "Might Mastery" } },
   { id: "faith.vax.blood", name: "Blood Paid", after: ["faith.vax.drill"], grants: { health: 1 } },
   {
@@ -2290,7 +2291,7 @@ export const NODES = [
    * third and the **4 stays off the graph** for the god's menu node (4a) to offer.
    *
    * Nothing already on these nodes moved. The 5 is added beside it, which is why Driven Out still
-   * teaches Burrowing and Fury still grants its Health.
+   * teaches Burrowing and Battle Joy still grants its Health.
    */
   {
     id: "faith.sess.salt", name: "Salt Wisdom", after: ["faith.sess.tides"], bespoke: true,
@@ -2315,7 +2316,7 @@ export const NODES = [
       + "resting; they have lost the thread."
   },
   { id: "faith.valtor.drums", name: "The Drums", after: ["faith.valtor"], grants: { spell: "No Step Back" } },
-  { id: "faith.valtor.fury", name: "Fury", after: ["faith.valtor.drums"],
+  { id: "faith.valtor.fury", name: "Battle Joy", after: ["faith.valtor.drums"],
     grants: { health: 1, spell: "Valtor's Own" } },
 
   {
@@ -2596,7 +2597,7 @@ export const NODES = [
    * Presence feature now has a node door inside a religious order -- and `Vintner` is the secular
    * half of the same pair, so no character is obliged to take orders to learn to talk.
    */
-  { id: "faith.order.drums", name: "The Drums", after: ["faith.ordination"],
+  { id: "faith.order.drums", name: "The Pulpit", after: ["faith.ordination"],
     grants: { knowHow: "working a crowd into a state", feature: "Presence Mastery" } },
 
   {

@@ -52,6 +52,7 @@ import {
 import { withAdvancementLock } from "./advancement-lock.mjs";
 import { hasRule, obedienceSlateName, giftSlateName } from "./rule-slates.mjs";
 import { esc } from "./chat-result.mjs";
+import { choiceField } from "./link-tips.mjs";
 
 export const ROOT = "root";
 
@@ -943,7 +944,8 @@ export function describeGrants(node, { links = false } = {}) {
   if (g.choose?.from) {
     lines.push(g.choose.from === SWORN
       ? game.i18n.localize("CARDRPG.Level.ChooseSworn")
-      : game.i18n.format("CARDRPG.Level.Choose", {
+      : game.i18n.format(CARDS_BY_SOURCE.has(g.choose.from)
+        ? "CARDRPG.Level.ChooseCard" : "CARDRPG.Level.Choose", {
         source: g.choose.from, n: choiceList(g.choose.from)?.length ?? 0
       }));
   }
@@ -1282,14 +1284,12 @@ async function grantSpellChoice(actor, source, receipt, context) {
   }
 
   /* Cheapest first, because strength IS the slot cost and a two-slot caster is reading for a 1. */
-  const options = open.map(spell =>
-    `<option value="${foundry.utils.escapeHTML(spell.name)}">`
-    + `${foundry.utils.escapeHTML(spell.name)} (${spell.strength})</option>`).join("");
-
+  /* [2026-12-29] Each with what it does, not a dropdown of names (`choiceField`). */
   const chosen = await context.choose({
     window: { title: game.i18n.format("CARDRPG.Level.ChooseTitle", { source }) },
+    position: { width: 560 },
     content: `<p>${game.i18n.localize("CARDRPG.Level.ChooseBody")}</p>
-      <select name="spell" style="width: 100%">${options}</select>`,
+      ${choiceField("spell", open.map(spell => ({ value: spell.name, kind: contentEntryFor(spell)?.kind ?? "spell", name: spell.name })))}`,
     ok: { label: game.i18n.localize("CARDRPG.Level.ChooseConfirm") }
   }, "spell");
   const entry = contentEntryFor(open.find(spell => spell.name === chosen));
@@ -1333,17 +1333,16 @@ export async function raiseSkillCard(actor, approach, receipt = null, context = 
     return false;
   }
 
-  const options = cards.sort((a, b) => rating(b) - rating(a)
-    || a.name.localeCompare(b.name))
-    .map(card => `<option value="${card.id}">${foundry.utils.escapeHTML(card.name)}`
-      + ` (${rating(card)} → ${rating(card) + 1})</option>`).join("");
+  const offered = cards.sort((a, b) => rating(b) - rating(a) || a.name.localeCompare(b.name))
+    .map(card => ({ value: card.id, kind: "skill", name: card.name, note: `${rating(card)} → ${rating(card) + 1}` }));
 
   const chosen = await context.choose({
     window: {
       title: game.i18n.format("CARDRPG.Level.ExpertiseTitle", { approach: label })
     },
+    position: { width: 520 },
     content: `<p>${game.i18n.format("CARDRPG.Level.ExpertiseBody", { approach: label })}</p>
-      <select name="card" style="width: 100%">${options}</select>`,
+      ${choiceField("card", offered)}`,
     ok: { label: game.i18n.localize("CARDRPG.Level.ExpertiseConfirm") }
   }, "card");
   if (!chosen) return false;
@@ -1669,12 +1668,13 @@ async function grantCardChoice(actor, source, excluded, receipt, context) {
     context.notice("warn", game.i18n.format("CARDRPG.Level.NothingLeft", { source }));
     return false;
   }
-  const options = open.map(card =>
-    `<option value="${foundry.utils.escapeHTML(card.name)}">`
-    + `${foundry.utils.escapeHTML(card.name)}</option>`).join("");
+  /* [FIXED 2026-12-29] An action card menu, titled as one, with what each card does. */
   const chosen = await context.choose({
-    window: { title: game.i18n.format("CARDRPG.Level.Choose", { source, n: open.length }) },
-    content: `<select name="card">${options}</select>`
+    window: { title: game.i18n.format("CARDRPG.Level.ChooseCard", { source, n: open.length }) },
+    position: { width: 560 },
+    content: `<p>${game.i18n.localize("CARDRPG.Level.ChooseCardBody")}</p>
+      ${choiceField("card", open.map(card => ({ value: card.name, kind: "card", name: card.name })))}`,
+    ok: { label: game.i18n.localize("CARDRPG.Level.ChooseCardConfirm") }
   }, "card");
   const entry = contentEntryFor(open.find(card => card.name === chosen));
   return entry ? grantEntry(actor, entry, receipt, context) : false;

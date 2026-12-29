@@ -177,6 +177,21 @@ export function tipped(label, html) {
 export const tippedNode = id => tipped(GRAPH.get(id)?.name ?? id, nodeTip(id));
 export const tippedTitle = title => tipped(title, titleTip(title));
 
+/**
+ * **[BUILT 2026-12-29] A choice that says what each answer does.** The level-up menus were a
+ * dropdown of names: *One formula of your choice from Scholar* offered *Across the Room* and nothing
+ * about it. Each entry is now a row with the same words its tooltip carries, the first one marked.
+ * Radio buttons sharing `field`, so the prompt reads `form.elements[field].value` as it read a
+ * select's. `note` is printed after the name, as `(2 → 3)` on an approach card being raised.
+ */
+export function choiceField(field, entries) {
+  return `<div class="cr-choice-list">${entries.map(({ value, kind, name, note = "" }, index) =>
+    `<label class="cr-choice"><input type="radio" name="${esc(field)}" value="${esc(value)}"${index ? "" : " checked"}>`
+    + `<span class="cr-choice__body">${refTip({ kind, name }).replace(/^<strong>(.*?)<\/strong>/,
+      (_, title) => `<strong>${title}</strong>${note ? ` <span class="cr-choice__note">${esc(note)}</span>` : ""}`)}`
+    + `</span></label>`).join("")}</div>`;
+}
+
 /** The grant lines of a node, each named thing in them tipped. */
 export function grantItems(node) {
   return describeGrants(node, { links: true }).map(line => {

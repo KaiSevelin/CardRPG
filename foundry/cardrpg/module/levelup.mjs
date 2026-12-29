@@ -956,6 +956,19 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
     /*
+     * **A god's terms, before the player swears.**  **[FIXED 2026-12-29]** The obedience and the
+     * gift were on the sheet once sworn and nowhere before it, so The First capped your spell
+     * slots for good in a choice that also shuts every other god, and the pane never said so.
+     */
+    if (node.obedience) {
+      rows.push(`<p class="cr-levelup__terms"><em>${game.i18n.localize("CARDRPG.Level.Obedience")}:</em>
+        ${esc(node.obedience)}</p>`);
+    }
+    if (node.gift) {
+      rows.push(`<p class="cr-levelup__terms"><em>${game.i18n.localize("CARDRPG.Level.Gift")}:</em>
+        ${esc(node.gift)}</p>`);
+    }
+    /*
      * **What it MEANS, before what it gives.** The numbers were the only thing in this panel and
      * they are the second question: a player choosing between four Ways at level 0 is not
      * comparing `spell slots +2` against `nothing numeric`, they are asking what each one makes
