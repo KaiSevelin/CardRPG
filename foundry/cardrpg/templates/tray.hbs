@@ -81,7 +81,7 @@
       <div class="cr-options__vitals">
         <span data-tooltip="Health">&#9829; {{system.health.value}}/{{system.health.max}}</span>
         <span data-tooltip="Block: subtracted from incoming damage, after armor. Blocks add. {{#if system.blockOnce}}{{system.blockOnce}} of it is gone after the next attack. {{/if}}{{#if system.blockLasting}}{{system.blockLasting}} holds against every attack until your next turn. {{/if}}{{#if system.blockFromOthers}}{{system.blockFromOthers}} an ally gave holds until the start of their next turn.{{/if}}">&#9094; {{system.block}}{{#if system.blockLasting}}&infin;{{/if}}</span>
-        <span data-tooltip="Armor: subtracted from incoming damage before Block. Always on.">&#9636; {{system.armor}}</span>
+        <span data-tooltip="Armor: subtracted from incoming damage before Block. Always on.{{#if system.wornBlock}} Your armour also gives Block {{system.wornBlock}} against the first attack of each round.{{/if}}">&#9636; {{system.armor}}</span>
         {{#if system.wounds}}<span data-tooltip="Wounds">&#10006; {{system.wounds}}</span>{{/if}}
         {{#if system.taint.total}}<span data-tooltip="Taint">&#9763; {{system.taint.total}}</span>{{/if}}
       </div>

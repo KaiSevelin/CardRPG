@@ -423,13 +423,21 @@ WARDS = {
 # than coin, and the top two rungs are Heavy Armor, which blocks the Sidestep reaction
 # (core-rules 10). Both halves of that price have to be in the same measurement or the ladder
 # reads as four rungs of free upgrade.
+# [RULED 2026-12-29] Body armour is split: `armor` is always on and `block` meets the first attack
+# of each round, renewed at the hero's turn and never tied to a Defend (equipment.md 5). The rung
+# is still the key a config names, and no longer the armour itself.
 ARMOUR = {
-    0: dict(kg=0,  heavy=False),                    # nothing
-    1: dict(kg=5,  heavy=False),                    # Leather
-    2: dict(kg=9,  heavy=False),                    # Mail Shirt
-    3: dict(kg=12, heavy=True),                     # Brigandine
-    4: dict(kg=20, heavy=True),                     # Plate
+    0: dict(kg=0,  heavy=False, armor=0, block=0),  # nothing
+    1: dict(kg=5,  heavy=False, armor=1, block=0),  # Leather
+    2: dict(kg=9,  heavy=False, armor=1, block=1),  # Mail Shirt
+    3: dict(kg=12, heavy=True, armor=2, block=1),   # Brigandine
+    4: dict(kg=20, heavy=True, armor=2, block=2),   # Plate
 }
+
+
+def armour_rung(cfg):
+    """The rung a config names; one off the ladder is a bare number of armour and no Block."""
+    return ARMOUR.get(cfg.armor, dict(armor=cfg.armor, block=0))
 
 # core-rules 4: the limit is 40 kg, over it you are Burdened (Slowed), over half again
 # Overloaded (Burdened, and 2 random cards are Spent).
@@ -1879,6 +1887,9 @@ class Game:
         # which is why these are counters and not a `del`.
         self.armor_lost = 0
         self.blunt_lost = 0
+        self.armour_base = armour_rung(cfg)['armor']
+        self.armour_block = armour_rung(cfg)['block']
+        self.w['guard'] = self.armour_block     # the armour's Block is up as the fight starts
         self.load = (ARMOUR[cfg.armor]['kg'] + WEAPONS[cfg.weapon]['kg'] + cfg.shield_kg
                      + (WEAPONS[cfg.sling]['kg'] if cfg.sling else 0) + cfg.extra_kg
                      + (IMPLEMENTS[cfg.implement]['kg'] if cfg.implement else 0))
@@ -2162,9 +2173,10 @@ class Game:
         that catches them. A number computed twice is a number that disagrees with itself.
         """
         cfg = self.cfg
-        # *Nothing Gets Through*: while Overloaded, armour counts double. Overloaded is not free --
-        # the hero is Slowed and two cards are Spent for the fight -- so this reads both prices.
-        armor = cfg.armor * 2 if (cfg.armor_doubles_overloaded and self.overloaded) else cfg.armor
+        # *Nothing Gets Through*: while Overloaded, armour counts 2 more (ruled 2026-12-28; the
+        # field keeps its old name). Overloaded is not free -- the hero is Slowed and two cards are
+        # Spent for the fight -- so this reads both prices.
+        armor = self.armour_base + (2 if (cfg.armor_doubles_overloaded and self.overloaded) else 0)
         return max(0, armor - self.armor_lost)   # The Armour Gives, and it does not come back
 
     # --- card valuation
@@ -2652,6 +2664,7 @@ class Game:
             self.hero_turns += 1
         self._board = self.board()
         w['block'] = 0
+        w['guard'] = self.armour_block          # and the armour's Block is up again
         w['acted'] = True
         if cfg.recall and not self.recalled:
             self.try_recall()
@@ -2880,7 +2893,7 @@ class Game:
         # **Off Balance zeroes Block.** Block stays a stored, spent field, so this is a view of it
         # and not a write -- the same split the engine makes between `block` and `blockNow`.
         off_balance = any(CONDITIONS[c['key']].get('zeroes_block') for c in w['conds'])
-        block_now = 0 if off_balance else max(0, w['block'])
+        block_now = 0 if off_balance else max(0, w['block']) + w.get('guard', 0)
         absorbed = 0 if (crit and cfg.crit_unblockable) else min(block_now, d)
         # **A ward answers before anything else, because the blow never arrives.**
         #
@@ -2891,13 +2904,15 @@ class Game:
         # card and the stamina and nothing else.
         if self.try_ward(raw, d, absorbed, melee, src, crit):
             return
+        if not off_balance:
+            w['guard'] = 0                  # the armour's Block met this attack, the first
         if not cfg.persistent_block:
-            w['block'] -= absorbed          # old rule: one hit used the whole block up
+            w['block'] = max(0, w['block'] - absorbed)  # old rule: one hit used the whole block up
         d -= absorbed
         # A Critical always gets at least one point through, after armour and Block alike.
         if crit and cfg.crit_floor:
             d = max(1, d)
-        self.s['prevented_armor'] += min(raw, cfg.armor)
+        self.s['prevented_armor'] += min(raw, self.armour_base)
         self.s['prevented_shieldup'] += absorbed
         can_react = (not w['exhausted'] and any(c != 'Wound' for c in w['hand'])
                      and not self.out_of_stamina())
@@ -2967,7 +2982,7 @@ class Game:
                 self.s['gear_' + key] += 1
             if key == 'corrode':
                 # The Armour Gives: a point off the armour, for the rest of the fight.
-                self.armor_lost = min(cfg.armor, self.armor_lost + 1)
+                self.armor_lost = min(self.armour_base, self.armor_lost + 1)
             elif key == 'blunt':
                 # The Weapon Gives: a point off what the hero strikes for, for the rest of the fight.
                 self.blunt_lost = min(WEAPONS[self.w['weapon']]['strike'],

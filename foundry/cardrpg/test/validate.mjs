@@ -1670,9 +1670,13 @@ for (const [rung, name] of [[1, "Leather Armor"], [2, "Mail Shirt"], [3, "Brigan
     l.startsWith("| **" + name + "**") && l.split("|").length === 8);
   if (!row) { armourDrift.push(name + ": no row"); continue; }
   const c = row.split("|").slice(1, -1).map(x => x.trim());
-  const want = { kg: Number(c[3]), heavy: /Heavy/.test(c[2]), armor: Number(/Armor (\d+)/.exec(c[5])?.[1]) };
+  /* [RULED 2026-12-29] Split: the rung is the ladder's key, and its armour and first-attack Block
+   * are the document's two numbers. */
+  const want = { kg: Number(c[3]), heavy: /Heavy/.test(c[2]), armor: Number(/Armor (\d+)/.exec(c[5])?.[1]),
+    block: Number(/Block (\d+), first attack/.exec(c[5])?.[1] ?? 0) };
   const entry = simEntry(String(rung)) ?? "";
-  if (want.armor !== rung) armourDrift.push(`${name} is Armor ${want.armor}, not rung ${rung}`);
+  if (simField(entry, "armor") !== want.armor) armourDrift.push(`${name} armor ${simField(entry, "armor")} != ${want.armor}`);
+  if (simField(entry, "block") !== want.block) armourDrift.push(`${name} block ${simField(entry, "block")} != ${want.block}`);
   if (simField(entry, "kg") !== want.kg) armourDrift.push(`${name} kg ${simField(entry, "kg")} != ${want.kg}`);
   if (simField(entry, "heavy", false) !== want.heavy) armourDrift.push(`${name} heavy != ${want.heavy}`);
 }
@@ -2265,7 +2269,7 @@ check("and a coating on something that is not melee",
  *
  * It lands on the right side of a trade that already existed rather than inventing one. Measured:
  * a Mace is a Longsword minus the `defend: 1` line plus *ignores 1 armor*, for five gold less; a
- * Warhammer is a Strike 4 that pierces, for a kilogram and ten gold more. The blunt weapons buy
+ * Warhammer is a Strike 3 that pierces 2, for a kilogram and ten gold more. The blunt weapons buy
  * armour penetration with versatility, and the coating is now the third thing on that side of the
  * scale -- which is also why **no poison pierces armour**: a vial that did would hand the sword
  * the blunt weapons' one advantage.
@@ -16983,7 +16987,7 @@ const declaresText = name => declaresField(name, "text");
 check("the item slate's own fields, and none of its verb line's",
   schemaKeys(classBody("ItemSlateData").body, classBody("ItemSlateData").src).join(" "),
   "slot fits hands equipped equippedTo tags freehandCast blocksReactions weight value ammo reload loaded quiver verbs "
-  + "armor corroded blunted broken grants consumed vessel vesselForm borrowedDawn immune quickHand lightRadius lit ammoFor shot shotEffect identified "
+  + "armor armorBlock corroded blunted broken grants consumed vessel vesselForm borrowedDawn immune quickHand lightRadius lit ammoFor shot shotEffect identified "
   + "unidentifiedName "
   + "ritual curse group extendedGroup bonus approachDrawback noUnequip noDiscard triggers aura text npcGear kind blurb "
   + "description "
@@ -17026,7 +17030,8 @@ check("and the stored texts among them", (() => {
   return Object.entries(by).sort().map(([k, n]) => `${k}:${n}`).join(" ");
   /* Card/action 57 on 2026-12-27: eight cards' prose became step fields, and two kept a line. 54 the same day: Roar, Vanish and Smoke and Go. */
   /* Item/feature 35 on 2026-12-27: Two Blades. */
-})(), "Card/action:54 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:41 Item/injury:14 Item/item:91");
+  /* Item/feature 42 on 2026-12-29: Graven Armour says ink and body armour do not add. */
+})(), "Card/action:54 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:42 Item/injury:14 Item/item:91");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -18764,7 +18769,9 @@ section("extended group: one more from a group, when the tags allow it");
   check("every reader goes through the one module",
     [/extensionFor\(actor, bonus\.group, use, \[held\[0\]\.source \?\? null, bonus\.source \?\? null\]\)/.test(resolveSource),
       (resolveSource.match(/lineExtra\(actor, (key|"strike"|"defend"), item/g) ?? []).length,
-      /lineExtra\(this\.actor, step\.verb, item, \{ spent: this\.#spentFor\(half, step\.verb, step\.followup\) \}\)/.test(traySource),
+      /* [2026-12-29] The face's Defend reads `defendValue`, and its Strike reads the line here. */
+      /lineExtra\(this\.actor, step\.verb, item, \{ spent \}\)/.test(traySource)
+        && /const spent = this\.#spentFor\(half, step\.verb, step\.followup\);/.test(traySource),
       /extensionFor\(actor, a\.system\.group, useOf\(b, approaches\), \[a, b\]\)/.test(selection37)].join(","),
     "true,4,true,true");
   check("a line is read from an item in hand, and a carried rule only while it is in use",
@@ -18809,7 +18816,7 @@ section("extended group: one more from a group, when the tags allow it");
     [/const joined = used && \(verb === "strike" \|\| verb === "defend"\)\s*\? lineExtra\(this\.actor, verb, used, \{ spent: taken \}\) : null;\s*if \(joined\) taken\.add\(joined\.item\.id\);/.test(traySource),
       /#spentFor\(half, verb, followup = false\) \{\s*return followup \? new Set\(\) : this\.#claimed\(half, verb\);/.test(traySource),
       (traySource.match(/spent: this\.#spentFor\(half, (step\.verb|"defend")/g) ?? []).length,
-      /!spent\?\.has\?\.\(i\.id\)/.test(resolveSource)].join(","), "true,true,3,true");
+      /!spent\?\.has\?\.\(i\.id\)/.test(resolveSource)].join(","), "true,true,2,true");
   check("and the core rules say so",
     coreRules.includes("**The second item has served its Strike too.**") && coreRules.includes("exception it always was: it swings the primary's weapons again, and that is the pair"), true);
   check("and a weapon or shield wears the Tool rim on the tray",
@@ -20890,7 +20897,7 @@ check("and an attack carries it through",
 check("the tray builds it in one place",
   /#usingFor\(half, verb, item\) \{/.test(traySource) ? "yes" : "no", "yes");
 check("and every reader asks that one place",
-  (traySource.match(/this\.#usingFor\(/g) ?? []).length, 2);
+  (traySource.match(/this\.#usingFor\(/g) ?? []).length, 3); /* 3 on 2026-12-29: a Defend reads its bonuses. */
 /*
  * **The empty Set, said out loud.** `null` means *count everything*, which is what a creature and a
  * macro want; the second Strike of a turn has to say *these, and there are none*. The two are one
@@ -22466,7 +22473,7 @@ check("derived values nothing reads", unread.length ? unread.join(", ") : "none"
 /* **[2026-12-13] 30**: `grantedReactions`, a reaction a Tactic hands over (the Archer's Overwatch). */
 /* **[2026-12-25] 30**: `immunities`, what an item in use keeps off you (the Immune condition). */
 /* 34 on 2026-12-29: anyHitReacts, missOpens and noGuard. 35 on 2026-12-30: tacticRules. */
-check("derived values on the character", assigned.length, 33); /* 33 on 2026-12-28: `exhausted` is gone. */ /* 34 again on 2026-12-31: noGuard is gone. */ /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
+check("derived values on the character", assigned.length, 35); /* 35 on 2026-12-29: armorOverlap and wornBlock. */ /* 33 on 2026-12-28: `exhausted` is gone. */ /* 34 again on 2026-12-31: noGuard is gone. */ /* +1 on 2026-12-27: seesInvisible. */ /* +1 on 2026-12-27: pointBlank; -1 the same day: `terms`, now the Obedience slates. */
 
 /* And the three that were found, now shown rather than deleted. */
 check("the sheet shows which Ways were walked",
@@ -23073,7 +23080,8 @@ check("flat armour is a grant a character reads",
  */
 check("and the derived armour adds it",
   /* [2026-12-25] With a potion's armour (Iron Skin) in the same sum. */
-  /this\.armor = this\.armorZeroed \? 0 : Math\.max\(0, grants\.armor \+ draughtSum\(this\.parent, "armor"\) \+ slates/
+  /* [2026-12-29] Ink and body armour do not add: the higher of the two, then the rest. */
+  /this\.armor = this\.armorZeroed \? 0 : Math\.max\(0, Math\.max\(grants\.armor, body\) \+ elsewhere\s*\+ draughtSum\(this\.parent, "armor"\)\);/
     .test(actorsSource) ? "yes" : "no", "yes");
 /*
  * **Exposed zeroes armour rather than reducing it**, so this is a ternary in front of the sum and

@@ -390,7 +390,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Cen
 File: `cards/starter/weapon-swap.webp`
 
 ```text
-SUBJECT. "Weapon Swap" — Ready · / Strike
+SUBJECT. "Weapon Swap" — Ready · / Strike -1
 
 Draw one weapon let go and falling while the other hand closes on the next. Both are in frame and neither is being held.
 
@@ -540,7 +540,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `cards/shade-starter/off-hand.webp`
 
 ```text
-SUBJECT. "Off Hand" — Ready · / Strike
+SUBJECT. "Off Hand" — Ready · / Strike -1
 
 Draw the second blade already working, held low and reversed in the weaker hand, the blade and the knuckles filling the middle of the frame and the wrist leaving at the bottom edge. Nothing above the hand: no head, no shoulder and no second arm in the picture.
 
@@ -2801,7 +2801,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sla
 File: `cards/faith/the-vow-spoken.webp`
 
 ```text
-SUBJECT. "The Vow Spoken" — Cast +2 · / Heal 2 · Burn 1 on the vow, or nothing at all on the mending. Not both.
+SUBJECT. "The Vow Spoken" — Cast +2 · / Heal 2 · Burn 1 on the vow, or spend the card on the mending. Not both.
 
 Draw the shape forming between the hands, thrown with the whole body, nothing held back; breath coming back -- a chest filling again, a hand steady that was not steady. No wound, no blood and no bandage in the frame.
 
@@ -7395,7 +7395,7 @@ Draw the shape forming between the hands, one line only, from eye to target; sig
 File: `spells/mind/graven-armour.webp`
 
 ```text
-SUBJECT. "Graven Armour" — strength 4 · you count as Burdened always, whatever you carry
+SUBJECT. "Graven Armour" — strength 4 · you count as Burdened always, whatever you carry · Your skin is armour. Ink and worn body armour do not add: the higher counts.
 
 Draw a bare forearm and the back of one hand, plate armour tattooed into the skin in black line -- lames, rivets and the cuff of a vambrace inked where a real one would sit, the lines following the tendons under the skin. Drawn from the elbow down and no higher, the arm entering from the bottom of the frame.
 ```
@@ -7441,7 +7441,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/graven-shield.webp`
 
 ```text
-SUBJECT. "Graven Shield" — strength 2 · Your armour counts more, and nothing takes this off.
+SUBJECT. "Graven Shield" — strength 2 · Your skin is armour, and nothing takes it off. Ink and worn body armour do not add: the higher counts.
 
 A shield you cannot put down, drawn across your back by somebody who knew what they were doing.
 
@@ -12194,7 +12194,7 @@ Draw shaped to a skull, the hollow drawn most carefully.
 File: `items/hollow-bolt.webp`
 
 ```text
-SUBJECT. "Hollow Bolt" — Ammunition · Crossbow. Carries one potion; whatever you hit drinks it. · The shaft unscrews. A fiddly, brilliant, disreputable idea.
+SUBJECT. "Hollow Bolt" — Ammunition · Crossbow. Carries one potion; whatever you hit drinks it. An enemy spits it out with Might 3 or Agility 4. · The shaft unscrews. A fiddly, brilliant, disreputable idea.
 
 Draw one round out of the bundle, its point drawn sharply.
 
@@ -12866,7 +12866,7 @@ MADE OF. 35gp -- true ash, goose fletching and a forged head.
 File: `items/serpents-milk.webp`
 
 ```text
-SUBJECT. "Serpent's Milk" — Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary. · Milked, strained and kept cold. No damage in it at all.
+SUBJECT. "Serpent's Milk" — Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (2) -- no damage, two rounds without a secondary. · Milked, strained and kept cold. No damage in it at all.
 
 Draw a small dark bottle, labelled, a residue dried at the lip.
 

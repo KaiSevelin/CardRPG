@@ -92,7 +92,7 @@ What a first session plays with. Draw these first: ten cards is a playable game.
 | ✓ | **Shield Up** | Defend · / Move 1 | `cards/starter/shield-up.webp` |
 | ✓ | **Strike** | Strike · / Move 1 | `cards/starter/strike.webp` |
 | ✓ | **Taunt** | range 3 Compelled (1) · / Move 1 | `cards/starter/taunt.webp` |
-| ✓ | **Weapon Swap** | Ready · / Strike | `cards/starter/weapon-swap.webp` |
+| ✓ | **Weapon Swap** | Ready · / Strike -1 | `cards/starter/weapon-swap.webp` |
 
 ## The starter Shade's deck
 
@@ -106,7 +106,7 @@ The other half of a first session, and the half that was on no shelf at all unti
 | ✓ | **Draw the Knife** | Strike · / Ready | `cards/shade-starter/draw-the-knife.webp` |
 | ✓ | **Jeer** | range 3 Dazed (1) · / Move 1 | `cards/shade-starter/jeer.webp` |
 | ✓ | **Knife Work** | Strike · / Move 1 | `cards/shade-starter/knife-work.webp` |
-| ✓ | **Off Hand** | Ready · / Strike | `cards/shade-starter/off-hand.webp` |
+| ✓ | **Off Hand** | Ready · / Strike -1 | `cards/shade-starter/off-hand.webp` |
 | ✓ | **Open Vein** | Strike +1 · / Move 1 | `cards/shade-starter/open-vein.webp` |
 | ✓ | **Palm It** | Use · / Ready | `cards/shade-starter/palm-it.webp` |
 | ✓ | **Quick Step** | Move 3 · / Move 2 | `cards/shade-starter/quick-step.webp` |
@@ -310,7 +310,7 @@ The minor-node cards of a built Way: the office kept, the vow spoken, the arm pu
 | ✓ | **The Arm Across** | Cast, Block 1 area 1 · / Move 1 · The Block goes to each adjacent ally. You are busy. | `cards/faith/the-arm-across.webp` |
 | ✓ | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being... | `cards/faith/the-long-prayer.webp` |
 | ✓ | **The Office** | Cast +1 · / Defend · The hours are kept whether or not anything is asked of them. | `cards/faith/the-office.webp` |
-| ✓ | **The Vow Spoken** | Cast +2 · / Heal 2 · Burn 1 on the vow, or nothing at all on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
+| ✓ | **The Vow Spoken** | Cast +2 · / Heal 2 · Burn 1 on the vow, or spend the card on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
 
 ## Way cards
 
@@ -741,11 +741,11 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Empty Hand** | strength 1 · you may Strike with no item, at your own Might | `spells/mind/empty-hand.webp` |
 | ✓ | **Flesh of the Earth** | strength 2 · Cast range 3 Burning 1 (2) and Corrode 1: it eats the armour as well as the man | `spells/mind/flesh-of-the-earth.webp` |
 | ✓ | **Grave Chill** | strength 2 · Cast aimed 2 Dazed (1) | `spells/mind/grave-chill.webp` |
-| ✓ | **Graven Armour** | strength 4 · you count as Burdened always, whatever you carry | `spells/mind/graven-armour.webp` |
+| ✓ | **Graven Armour** | strength 4 · you count as Burdened always, whatever you carry · Your skin is armour. Ink and worn body armour do not add: the higher counts. | `spells/mind/graven-armour.webp` |
 | ✓ | **Graven Eye** | strength 1 · you are never surprised | `spells/mind/graven-eye.webp` |
 | ✓ | **Graven Heart** | strength 3 · Your maximum Health is higher. | `spells/mind/graven-heart.webp` |
 | ✓ | **Graven Road** | strength 1 · your Move is never halved | `spells/mind/graven-road.webp` |
-| ✓ | **Graven Shield** | strength 2 · Your armour counts more, and nothing takes this off. | `spells/mind/graven-shield.webp` |
+| ✓ | **Graven Shield** | strength 2 · Your skin is armour, and nothing takes it off. Ink and worn body armour do not add: the higher counts. | `spells/mind/graven-shield.webp` |
 | ✓ | **Graven Sight** | strength 1 · Sift 2 | `spells/mind/graven-sight.webp` |
 | ✓ | **Hold to the Bargain** | strength 2 · range 99 an ordinary failed check becomes a Partial without spending a token. A kept Fate Miss still fails | `spells/mind/hold-to-the-bargain.webp` |
 | ✓ | **Illusory Servant** | strength 2 · range 2 A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. | `spells/mind/illusory-servant.webp` |
@@ -1174,7 +1174,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Healing Potion** | Consumable · Thick, red, and tastes of iron. | `items/healing-potion.webp` |
 | ✓ | **Heavy Crossbow** | Weapon · Cranked with a windlass. It goes through mail and the man inside it. | `items/heavy-crossbow.webp` |
 | ✓ | **Helm of the Watchful** | Wonder · You are never surprised, and you are Immune to Dazed while you wear it: Poisoned does not Daze you either. · Nothing comes at you from a s... | `items/helm-of-the-watchful.webp` |
-| ✓ | **Hollow Bolt** | Ammunition · Crossbow. Carries one potion; whatever you hit drinks it. · The shaft unscrews. A fiddly, brilliant, disreputable idea. | `items/hollow-bolt.webp` |
+| ✓ | **Hollow Bolt** | Ammunition · Crossbow. Carries one potion; whatever you hit drinks it. An enemy spits it out with Might 3 or Agility 4. · The shaft unscrews. A fid... | `items/hollow-bolt.webp` |
 | ✓ | **Hollow Boots** | Wonder · They sound like a far larger man coming. · Shove an adjacent enemy 2 squares. | `items/hollow-boots.webp` |
 | ✓ | **Holy Symbol** | Power · Whose, and how openly, is the only question that matters in Firma. | `items/holy-symbol.webp` |
 | ✓ | **Hooked Gauntlet** | Wonder · Three hooks along the knuckle, set the wrong way round. · An adjacent enemy is Disarmed (1), save with Might 3 or Agility 4. | `items/hooked-gauntlet.webp` |
@@ -1233,7 +1233,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Ring of the Open Hand** | Power · You may Cast without a free hand. · Plain silver, worn thin. The gesture is already in it. | `items/ring-of-the-open-hand.webp` |
 | ✓ | **Ring of the Ox** | Wonder · While worn, you are Strong. If you are already Strong it lends nothing, and takes nothing when it comes off. · Black iron, far too heavy f... | `items/ring-of-the-ox.webp` |
 | ✓ | **Screaming Shaft** | Ammunition · Bow. Dazed (1), save with Presence 3 or Wits 4. · Bored through so the air goes through it wrong. | `items/screaming-shaft.webp` |
-| ✓ | **Serpent's Milk** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary. · Milked, strained and kept cold... | `items/serpents-milk.webp` |
+| ✓ | **Serpent's Milk** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (2) -- no damage, two rounds without a secondary. · Milked, strained and kept cold. ... | `items/serpents-milk.webp` |
 | ✓ | **Serpent's Tooth Ring** | Wonder · A fang set as a stone, still wet at the root. · One adjacent enemy is Poisoned 1 (2). | `items/serpents-tooth-ring.webp` |
 | ✓ | **Sessyfyn's Tear** | Relic · Obligation: a permanent Miss AND a permanent Critical in your fate deck. · Seawater that has not dried in four hundred years. · Any one fat... | `items/sessyfyns-tear.webp` |
 | ✓ | **Shortbow** | Weapon · Horn and sinew, strung short for close country. | `items/shortbow.webp` |

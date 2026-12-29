@@ -774,9 +774,21 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * the attack will meet. A defence that is quietly worse than it looks is the worst kind of
      * rule, and this is the same decision `movePlayed` makes about a card's printed Move.
      */
-    this.armor = this.armorZeroed ? 0 : Math.max(0, grants.armor + draughtSum(this.parent, "armor") + slates
-      .filter(i => i.type === "item" && CARDRPG.slots[i.system.equippedSlot]?.worn)
-      .reduce((n, i) => n + (i.system.armorNow ?? i.system.armor ?? 0), 0));
+    /*
+     * **Ink and body armour do not add: the higher counts.**  **[RULED 2026-12-29]** The armour a
+     * feature grants is Tattoo Magic's ink, worn in the skin, and plate over it was armour on
+     * armour: 8 and more, past every Strike the bestiary has. Helms, potions and the Ironclad still
+     * add. `armorOverlap` is what the rule took, so the sheet can say so.
+     */
+    const worn = slates.filter(i => i.type === "item" && CARDRPG.slots[i.system.equippedSlot]?.worn);
+    const armourOf = list => list.reduce((n, i) => n + (i.system.armorNow ?? i.system.armor ?? 0), 0);
+    const body = armourOf(worn.filter(i => i.system.equippedSlot === "body"));
+    const elsewhere = armourOf(worn.filter(i => i.system.equippedSlot !== "body"));
+    this.armorOverlap = Math.min(Math.max(0, grants.armor), body);
+    this.armor = this.armorZeroed ? 0 : Math.max(0, Math.max(grants.armor, body) + elsewhere
+      + draughtSum(this.parent, "armor"));
+    /* [RULED 2026-12-29] Worn armour's Block against the first attack of a round (`armorBlock`). */
+    this.wornBlock = worn.reduce((n, i) => n + (i.system.armorBlock ?? 0), 0);
 
     /*
      * --- hands, and whether one of them is free
@@ -1357,9 +1369,11 @@ export class NpcData extends foundry.abstract.TypeDataModel {
   prepareDerivedData() {
     const gear = this.parent.items.filter(i => i.type === "item" && i.system.equipped);
     /* Exposed zeroes a monster's armour the same way: the condition is not the player's alone. */
-    this.armor = this.armorZeroed ? 0 : Math.max(0, this.armorBase + draughtSum(this.parent, "armor") + gear
-      .filter(i => CARDRPG.slots[i.system.equippedSlot]?.worn)
+    const worn = gear.filter(i => CARDRPG.slots[i.system.equippedSlot]?.worn);
+    this.armor = this.armorZeroed ? 0 : Math.max(0, this.armorBase + draughtSum(this.parent, "armor") + worn
       .reduce((n, i) => n + (i.system.armorNow ?? i.system.armor ?? 0), 0));
+    /* [RULED 2026-12-29] Worn armour's Block against the first attack, a creature's as a hero's. */
+    this.wornBlock = worn.reduce((n, i) => n + (i.system.armorBlock ?? 0), 0);
 
     /*
      * --- what a monster's features and gear grant

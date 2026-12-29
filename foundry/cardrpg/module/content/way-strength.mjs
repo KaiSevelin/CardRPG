@@ -63,8 +63,10 @@ export const STRENGTH_POOL = [
     secondary: [{ verb: "move", param: 1, targets: "oneAlly", range: 1 }]
   },
   {
+    /* [RULED 2026-12-29] +2, not the +4 Prone and Frozen pay: Off-Balance is the cheapest state in
+     * the game, unsaved off a 10 g flask or Shoulder Check's own secondary in the same turn. */
     name: "Hammerblow", reaction: "parry", copies: 1, pool: "strength", needs: [],
-    primary: [{ verb: "strike", when: { needs: "offBalance", mod: 4 } }],
+    primary: [{ verb: "strike", when: { needs: "offBalance", mod: 2 } }],
     secondary: [{ verb: "move", param: 1 }]
   },
   {

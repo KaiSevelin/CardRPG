@@ -279,8 +279,10 @@ export const FAITH_CARDS = [
     name: "The Vow Spoken", reaction: "heckle", copies: 1, pool: "faith", needs: [],
     primary: [{ verb: "cast", mod: 2 }],
     secondary: [{ verb: "heal", param: 2 }],
-    costs: { primary: { strain: 1 } },
-    text: "Burn 1 on the vow, or nothing at all on the mending. Not both."
+    /* [RULED 2026-12-29] The mending is spent like every other Heal 2 card: free, it was a heal
+     * on every draw that Second Wind, Bind the Wound and Dig In each give up a card for. */
+    costs: { primary: { strain: 1 }, secondary: { spent: true } },
+    text: "Burn 1 on the vow, or spend the card on the mending. Not both."
   },
   {
     /*

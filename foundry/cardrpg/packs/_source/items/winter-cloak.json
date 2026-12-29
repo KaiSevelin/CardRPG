@@ -12,7 +12,7 @@
   "system": {
     "slot": "cloak",
     "weight": 2,
-    "value": 750,
+    "value": 250,
     "blurb": "The hem is always a little frozen, in any season.",
     "group": "wonder",
     "active": {

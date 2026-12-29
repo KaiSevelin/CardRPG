@@ -146,6 +146,12 @@
           {{#if system.overloadedArmor}}
             <span class="cr-stat__flag" data-tooltip="Overloaded: you are carrying more than you can, and your armour likes it">+{{system.overloadedArmor}}</span>
           {{/if}}
+          {{#if system.wornBlock}}
+            <span class="cr-stat__flag" data-tooltip="Your armour's Block against the first attack of each round, renewed at the start of your turn">+{{system.wornBlock}} Block, first attack</span>
+          {{/if}}
+          {{#if system.armorOverlap}}
+            <span class="cr-stat__flag" data-tooltip="Ink and worn body armour do not add: the higher counts">ink or armour</span>
+          {{/if}}
         </div>
 
         {{!--

@@ -12,7 +12,7 @@ of them. Off-Balance also reduces Block to 0.
 
 | Set this | And these want it |
 |---|---|
-| **Off-Balance** | **Hammerblow** strikes at **+4**. **Sweep the Leg** now needs Agility 7 or Shadow 8. **Overbear** needs Might 5 or Agility 6. Goblins know it too: **Worry It** ignores armour against an off-balance target |
+| **Off-Balance** | **Hammerblow** strikes at **+2**. **Sweep the Leg** now needs Agility 7 or Shadow 8. **Overbear** needs Might 5 or Agility 6. Goblins know it too: **Worry It** ignores armour against an off-balance target |
 | **Marked** | **Between the Plates** ignores armour. **Take the Shot** draws with **advantage**. **Pin the Shadow** now needs Agility 5 or Shadow 6. **Trade Places** needs Might 5 or Agility 6. **Covering Shot** lets one ally next to the enemy immediately **Move 1** on a hit. **Watch the Mark** fires automatically when a Marked enemy enters the watched ground. The Horde knows it too: a commander's **Single It Out** Marks you, and its pack's **Close on the Mark** strikes a Marked target with **advantage** |
 | **Wet** | **Lightning** adds four damage and needs Lore 7 or Presence 8. **Frost** now needs Agility 7 or Shadow 8. **Sessyfyn**'s **The Sea Takes Back** hits for **2** more. Swimmers know it too: **Drag Under** leaves you Wet, and a Naga's **Call the Storm** hits a Wet target for **2** more |
 | **Judged** | **Follow the Verdict** gives a Strike **advantage**. **Take the Blow** reduces damage transferred by Bodyguard by **1** when the attacker is Judged. Faith also has miracles the GM resolves from their descriptions, including **The Weight of It** and **Grey Judgement**. The Church knows it too: a Holy Shield will **Accuse** you, and Flagellants **Scourge the Accused** with **advantage** |

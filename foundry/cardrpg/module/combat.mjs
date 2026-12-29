@@ -1100,6 +1100,10 @@ export function registerCombatHooks() {
     /* Every reload weapon starts a fight loaded (equipment.mjs, *Reload*). **[RULED 2026-12-12]** */
     if (game.users?.activeGM?.isSelf ?? game.user.isGM) {
       for (const combatant of combat.combatants) await loadEverything(combatant.actor);
+      /* [RULED 2026-12-29] Armour's Block is up as the fight starts, for the first attack. */
+      for (const combatant of combat.combatants) {
+        if (combatant.actor) await combatant.actor.update(blockAtOwnTurn(combatant.actor));
+      }
       /* [BUILT 2026-12-31] The House Helps: indoors, the Household mage knows the doors. */
       await houseDoors(combat);
     }

@@ -86,7 +86,8 @@
         "weight": 9,
         "value": 70,
         "kind": "Armor",
-        "armor": 2,
+        "armor": 1,
+        "armorBlock": 1,
         "blurb": "Riveted rings to the hip. The soldier's compromise for eight hundred years.",
         "equipped": true
       }

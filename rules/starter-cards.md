@@ -19,9 +19,9 @@ those values as first guesses.
 | 7 | Quick Hands | Use | Ready | Use | 1 |
 | 8 | Second Wind | Heal yourself 2 — **Spent** | Use | – | 1 |
 | 9 | Taunt | Target enemy is **Compelled (1)**, save Presence 3 or Wits 4 | Move 1 | – | 1 |
-| 10 | Weapon Swap | Ready | Strike | – | 1 |
+| 10 | Weapon Swap | Ready | Strike −1 | – | 1 |
 
-That makes **16** cards: 4 have Ready (2× Draw Steel, Quick Hands, Weapon Swap). Weapon Swap shows Ready on its *primary* half, so you can swap and still Strike in the same turn.
+That makes **16** cards: 4 have Ready (2× Draw Steel, Quick Hands, Weapon Swap). Weapon Swap shows Ready on its *primary* half, so you can swap and still Strike in the same turn. **[RULED 2026-12-29]** Its Strike is −1, as every other secondary Strike is: at full value it was two whole Strikes a turn.
 
 **Taunt used to be unresistable prose.** *Target enemy must attack you next turn* had no saving
 throw, no duration and no keyword — it was the game's oldest compulsion and the only effect of its
@@ -74,7 +74,7 @@ same sentence: *the difference between those two readings is a simulator that mo
 | 7 | Palm It | Use | Ready | Use | 1 |
 | 8 | Bind the Wound | Heal yourself 2 — **Spent** | Use | – | 1 |
 | 9 | Jeer | Target enemy is **Dazed (1)**, save Presence 3 or Wits 4 | Move 1 | – | 1 |
-| 10 | Off Hand | Ready | Strike | – | 1 |
+| 10 | Off Hand | Ready | Strike −1, light off-hand | – | 1 |
 
 **It is built to the Warrior deck's budget, and that is the whole method.** Sixteen cards in ten
 designs, nine Strike halves, eight reaction copies across four designs, four cards carrying Ready,

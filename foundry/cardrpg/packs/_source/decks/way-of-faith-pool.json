@@ -129,9 +129,12 @@
         "costs": {
           "primary": {
             "strain": 1
+          },
+          "secondary": {
+            "spent": true
           }
         },
-        "text": "Burn 1 on the vow, or nothing at all on the mending. Not both."
+        "text": "Burn 1 on the vow, or spend the card on the mending. Not both."
       }
     },
     {

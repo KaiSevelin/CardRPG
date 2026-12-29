@@ -639,6 +639,14 @@ export class ItemSlateData extends SlateData {
 
       armor: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       /**
+       * **The Block this armour gives against the first attack of each round.**  **[RULED
+       * 2026-12-29]** Body armour is split: `armor` is always on, and this part is Block that meets
+       * the first attack after each of your turns begins, and the first of the fight. It is tied to
+       * no Defend. Every worn piece adds it (the actor's `wornBlock`), and like any Block of your
+       * own, Off-Balance keeps it out of a hit.
+       */
+      armorBlock: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+      /**
        * How much of this slate's armor has been eaten away, by acid or anything else that spends
        * gear (core-rules 8). Printed `armor` stays what the item IS, so a repair is a reset to 0
        * rather than guesswork about what the number used to be.

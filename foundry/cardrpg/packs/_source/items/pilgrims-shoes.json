@@ -12,7 +12,7 @@
   "system": {
     "slot": "feet",
     "weight": 1,
-    "value": 90,
+    "value": 900,
     "blurb": "Worn by somebody who got where they were going.",
     "group": "wonder",
     "text": "While you wear them, you hold one more rest token, and a long rest restores it with the others."

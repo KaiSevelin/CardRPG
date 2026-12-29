@@ -619,6 +619,7 @@
         "secondary": [
           {
             "verb": "strike",
+            "mod": -1,
             "requires": {
               "tag": "light",
               "offHand": true

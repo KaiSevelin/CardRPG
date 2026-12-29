@@ -209,8 +209,8 @@ the reason first written ([analysis §§11–13](../sim/analysis-2026-10-30.md))
   > **[RULED 2026-12-13]** Which careers get an answer to armour: every Way has one, and they
   > differ. **Strength breaks it** (*Heavy Swing*, ignores 2). **Shade goes around it**: *Find the
   > Seam* ignores it, *Half-Hilt* ignores 2, *Between the Plates* goes through against a Marked
-  > target. **Mind ignores it** on five spells. **Faith carries a mace**: the Mace and Warhammer
-  > ignore 1 and the crossbows 1&ndash;2. Faith gets no card for it; the gear is its answer. The
+  > target. **Mind ignores it** on five spells. **Faith carries a mace**: the Mace ignores 1, the Warhammer
+  > 2 and the crossbows 1&ndash;2. Faith gets no card for it; the gear is its answer. The
   > counts in the paragraph above are from before the Shade cards were written.
 
   > **[RULED 2026-12-13] The Critical does not change.** Armour answers stay aimed, on cards and
@@ -289,7 +289,7 @@ discipline the magic schools' prices got.
 | **Greatsword** | 2 hands, Back | Heavy, Melee | 2 | 3 | 40 g | **5** | two-handed specialists |
 | **Great Axe** | 2 hands, Back | Heavy, Melee | 2 | 4 | 30 g | **5** | berserkers |
 | **Mace** | 1 hand, Belt | Heavy, Melee | 1 | 2 | 10 g | 3, **ignores 1 armor** | blunt-weapon specialists |
-| **Warhammer** | 1 hand, Back | Heavy, Melee | 1 | 3 | 25 g | 4, **ignores 1 armor** | blunt-weapon specialists |
+| **Warhammer** | 1 hand, Back | Heavy, Melee | 1 | 3 | 25 g | 3, **ignores 2 armor** | blunt-weapon specialists |
 | **Spear** | 1 hand, Back | Medium, Melee, Thrown | 1 | 2 | 8 g | 3 (adjacent, or range 3 thrown) | formation |
 | **Halberd** | 2 hands, Back | Heavy, Melee | 2 | 3 | 35 g | 4, **reach 2** | polearm specialists |
 | **Pike** | 2 hands | Heavy, Melee | 2 | 4 | 20 g | 3, **reach 3** from **2** — useless adjacent | formation specialists |
@@ -395,15 +395,27 @@ on.
 | Item | Slot | Tags | kg | Value | Line |
 |---|---|---|---|---|---|
 | **Leather Armor** | Body | Armor, Light | 5 | 20 g | Armor 1 |
-| **Mail Shirt** | Body | Armor, Medium | 9 | 70 g | Armor 2 |
-| **Brigandine** | Body | Armor, Heavy | 12 | 140 g | Armor 3 · blocks ⚡ Sidestep |
-| **Plate** | Body | Armor, Heavy | 20 | 400 g | Armor 4 · blocks ⚡ Sidestep |
+| **Mail Shirt** | Body | Armor, Medium | 9 | 70 g | Armor 1 · **Block 1, first attack** |
+| **Brigandine** | Body | Armor, Heavy | 12 | 140 g | Armor 2 · **Block 1, first attack** · blocks ⚡ Sidestep |
+| **Plate** | Body | Armor, Heavy | 20 | 400 g | Armor 2 · **Block 2, first attack** · blocks ⚡ Sidestep |
 | **Buckler** | 1 hand, Belt | Shield, Light | 1 | 6 g | Defend 1 |
 | **Wooden Shield** | 1 hand, Back | Shield, Medium | 3 | 10 g | Strike 1 · Defend 2 |
 | **Kite Shield** | 1 hand, Back | Shield, Medium | 4 | 24 g | Defend 2 · **Defend 3 against Ranged** |
 | **Tower Shield** | 1 hand | Shield, Heavy | 8 | 45 g | Defend 3 · your Move is **halved** while it is in hand |
 | **Light Helm** | Head | Armor | 1 | 15 g | Armor 1 |
-| **Great Helm** | Head | Armor, Heavy | 3 | 40 g | Armor 1 · **disadvantage** on 👁 Wits checks |
+| **Great Helm** | Head | Armor, Heavy | 3 | 40 g | Armor 2 · **disadvantage** on 👁 Wits checks |
+
+> **[RULED 2026-12-29] Body armour is split into Armor and a first-attack Block.** Armor is always
+> on. The **Block** meets the **first attack** of each round: it is up when the fight starts and
+> again at the start of each of your turns, and the first attack that reaches you spends it. It is
+> tied to no Defend and costs no half. It is your own Block, so **Off-Balance keeps it out of a
+> hit** (and it is still there for the next one), and a blow that goes round Block goes round it.
+> The first blow meets all of the plate; the rest meet its Armor.
+>
+> **[RULED 2026-12-29] Ink and body armour do not add: the higher counts.** The armour Tattoo Magic
+> grants (*Graven Shield*, *Graven Armour*, *The Whole Skin*) is worn in the skin, and plate over it
+> was armour on armour, past every Strike in the bestiary. Wear plate over Graven Armour and the 3
+> counts, not 5. Helms, potions and the Ironclad still add.
 
 > **[RULED 2026-12-28] Body armour has a class: light, medium or heavy**, the three tags a weapon
 > already carries. Leather is light, Mail Shirt and Proofed Mail are medium, Brigandine and Plate
@@ -664,7 +676,7 @@ works — you can pour one into an unconscious friend.
 | **Draught of Borrowed Dawn** | 120 g | Regain one token and test cumulative [Toxicity](rituals-v0.4.md#borrowed-dawn). |
 | **Draught of Second Breath** | 90 g | **Catch Breath** without spending your turn |
 | **Potion of the Quick Hand** | 110 g | **Every reaction** you take for the rest of this round costs **no stamina** (the card is still spent) |
-| **Potion of Iron Skin** | 120 g | For the fight, **armor +2** |
+| **Potion of Iron Skin** | 120 g | For the fight, **armor +1** |
 | **Greater Healing Potion** | 150 g | **Heal 8** |
 | **Elixir of the Long Night** | 200 g | **+6 temporary Health.** It fades at your next rest |
 
@@ -709,7 +721,7 @@ free, and it is gone whether the shot lands or misses.**
 |---|---|---|---|
 | **Blunt Head** | 20 g | bow, crossbow | The target is **Off-Balance (1)**. No save |
 | **Bodkin Points** | 25 g | bow, crossbow | **Ignores 2 armor** |
-| **Hollow Bolt** | 30 g | crossbow | Carries one **potion**. Whatever you hit drinks it |
+| **Hollow Bolt** | 30 g | crossbow | Carries one **potion**. Whatever you hit drinks it; an **enemy** spits it out with Might 3 or Agility 4 |
 | **Screaming Shaft** | 35 g | bow | **Dazed (1)**, save Presence 3 or Wits 4 |
 | **Chalked Shaft** | 40 g | bow, crossbow | The target is **Marked (1)**. No save |
 | **Moth-wing Fletching** | 40 g | bow | This shot **ignores cover** entirely |
@@ -724,7 +736,9 @@ free, and it is gone whether the shot lands or misses.**
 **The Hollow Bolt is the best thing on this page** and it costs 30 gold: it turns every potion in §8.2
 into a ranged attack, which means a party with an archer can deliver a Tincture of the Clear Eye to
 an ally across the battlefield — or an Elixir of the Long Night, or a Potion of Stone to somebody who
-did not ask for one. One item multiplied by thirteen.
+did not ask for one. One item multiplied by thirteen. **[RULED 2026-12-29]** An enemy saves with
+Might 3 or Agility 4 and spits it out, the dose spent either way: unsaved, a 20 g Draught of Lead
+was a boss with no Move for the whole fight.
 
 **The Grapnel Bolt moves the shooter, not the target.**
 An archer who wants to be somewhere is usually an archer who wants to be somewhere *else*, so this is
@@ -784,10 +798,10 @@ stack with each other on the same roll, and a Wonder never competes with a Tool.
 | Item | Slot | kg | Value | Line |
 |---|---|---|---|---|
 | **Fine Longsword** | 1 hand, Back | 2 | 90 g | **Strike 4**, Defend 1 — the smith's edge is on the blade, not on whoever holds it |
-| **Smith-forged Plate** | Body | 18 | 1200 g | Armor 4 — and **2 kg lighter** than plate, which is the whole craft |
+| **Smith-forged Plate** | Body | 18 | 1200 g | Armor 2 · Block 2, first attack — and **2 kg lighter** than plate, which is the whole craft |
 | **Masterwork Crossbow** | 2 hands, Back | 3 | 300 g | Strike 4, range 8, ignores 1 armor · **reloads on a free hand**, not a Ready |
 | **Balanced Dagger** | 1 hand, Belt | 0 | 70 g | Strike 3, **adjacent, or range 5 thrown** — a smith's dagger throws further than anyone's arm |
-| **Proofed Mail** | Body | 9 | 320 g | **Armor 3 at 9 kg** — brigandine's protection at mail's weight, and no Sidestep penalty |
+| **Proofed Mail** | Body | 9 | 320 g | **Armor 2 · Block 1, first attack, at 9 kg** — brigandine's protection at mail's weight, and no Sidestep penalty |
 
 **The masterwork crossbow is the best thing on this page and it is not magic**, which is the point of
 the Make group: it buys back the **Ready**, and a crossbow that fires every turn is a different weapon
@@ -894,7 +908,7 @@ changes one turn in it.
 |---|---|---|---|---|
 | **Whetstone of the Last Edge** | Pack | 1 | 60 g | **Drain:** one **Spent** card returns to your discard. *Recharge: long rest.* |
 | **Tinker's Thimble** | Fingers | 0 | 80 g | ⤵ **Burn** costs you one card fewer, to a minimum of 1. |
-| **Pilgrim's Shoes** | Feet | 1 | 90 g | One extra **rest token** on every long rest. |
+| **Pilgrim's Shoes** | Feet | 1 | 900 g | One extra **rest token** on every long rest. |
 | **Cracked Spyglass** | Pack | 1 | 150 g | **Foresee** one extra type at the start of a fight. |
 
 **The Dreamwort Tin sits with the minor wonders at 90 gold** and charges for what it gives: 🌀 **Wits +1** on what the dream showed you, and **1 Taint** on the
@@ -912,7 +926,7 @@ below passive.
 | **Quartermaster's Belt** | Belt | 1 | 300 g | **Carry +15 kg.** |
 | **Hollow Boots** | Feet | 1 | 350 g | **Drain:** **shove** an adjacent enemy 2 squares. *Recharge: combat.* |
 | **Marked Arrowhead** | Belt | 0 | 350 g | **Drain:** one enemy you can see is **Marked (1)**. *Recharge: combat.* |
-| **Deep Pockets** | Cloak | 1 | 400 g | Your carrying limit is **+8 kg**. |
+| **Deep Pockets** | Cloak | 1 | 150 g | Your carrying limit is **+8 kg**. |
 | **Cairn Stone** | Pack | 4 | 450 g | Set it down. Its square is **high ground** for the rest of the fight. |
 | **Gorget of the Turned Blade** | Neck | 1 | 450 g | **Drain:** ⚡ **Block 3** as a reaction. *Recharge: combat.* |
 | **Accuser's Ring** | Fingers | 0 | 500 g | **Drain:** one enemy within 3 is **Judged (1)**. *Recharge: combat.* |
@@ -1051,7 +1065,7 @@ specialization and not a thing you buy.
 | **Hooked Gauntlet** | 1 hand | 600 g | **Drain:** an adjacent enemy is **Disarmed (1)**, save Might 3 or Agility 4. *Recharge: combat.* |
 | **Thunderstone** | Pack | 650 g | **Drain:** one enemy within 3 is **Stunned (1)**, save Might 5 or Agility 6. *Recharge: combat.* |
 | **Gag of the Nine** | Neck | 700 g | **Drain:** one enemy within 3 is **Silenced (1)**, save Lore 3 or Presence 4. *Recharge: combat.* |
-| **Winter Cloak** | Cloak | 750 g | **Drain:** everything adjacent to you is **Slowed (1)**. *Recharge: combat.* |
+| **Winter Cloak** | Cloak | 250 g | **Drain:** everything adjacent to you is **Slowed (1)**. *Recharge: combat.* |
 | **Serpent's Tooth Ring** | Fingers | 850 g | **Drain:** one adjacent enemy is **Poisoned 1 (2)**. *Recharge: combat.* |
 
 **Gag of the Nine is one to be careful with.** Silenced can empty a caster's turn, and only a
@@ -1524,7 +1538,7 @@ for.
 | **Blade Venom** | 40 g | **Poisoned 1 (2)**, save Might 3 or Agility 4 |
 | **Drowsing Oil** | 50 g | **Dazed (2)**, save Might 3 or Agility 4 |
 | **Weeping Resin** | 60 g | The target **cannot be healed** for 2 rounds. No save |
-| **Serpent's Milk** | 70 g | **Poisoned 0 (3)** — no damage, three rounds without a secondary |
+| **Serpent's Milk** | 70 g | **Poisoned 0 (2)** — no damage, two rounds without a secondary. No save |
 | **Grave-cap Extract** | 90 g | **Poisoned 2 (2)**, save Might 5 or Agility 6 |
 | **Assassin's Tincture** | 120 g | **Poisoned 1 (2)**, and it does not bite until the **start of their next turn**. No save |
 | **Black Lotus** | 250 g | **Poisoned 3 (2)**, save Might 7 or Agility 8. Illegal in every district of Firma |

@@ -1414,7 +1414,7 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Take the Blow** | 👣 Move 2 | ⇄ Ready | Bodyguard | – |
 | **Steady Your Partner** | 👣 Move 2 | Shake Off 1 round of **Dazed** from an adjacent ally | – | – |
 | **Get Them Clear** | 🛡 Defend | One adjacent ally may immediately **Move 1** under their normal movement rules | – | – |
-| **Hammerblow** | ⚔ Strike — **+4** vs **Off-Balance** | 👣 Move 1 | – | – |
+| **Hammerblow** | ⚔ Strike — **+2** vs **Off-Balance** | 👣 Move 1 | – | – |
 | **Put Them Down** | ⚔ Strike — **+4** vs **Prone** | 👣 Move 1 | – | – |
 | **Shatter** | ⚔ Heavy Strike, **+4** vs **Frozen** and ends Frozen on a hit | Ready | – | Heavy weapon |
 | **Sweep the Leg** | ⚔ Strike · **Prone (1)**, save Agility 3 or Shadow 4 — Agility 7 or Shadow 8 vs **Off-Balance** | 👣 Move 1 | – | – |
@@ -1839,11 +1839,11 @@ no longer is a slot cost, which is the gap below.
 | ✦ **Graven Strength** | 1 | Permanent: **+2 Strike with Heavy items**, never a firearm. Body group, so it does not add to Strong. |
 | **Graven Eye** | 1 | Permanent: you are never surprised. |
 | **Graven Sight** | 1 | Permanent: you may always see the top **two** cards of your draw pile. Seeing only — you may not reorder them (core-rules §8). |
-| **Graven Shield** | 2 | Permanent: **+1 armor**. |
+| **Graven Shield** | 2 | Permanent: **+1 armor**, as ink: ink and worn body armour do not add, the higher counts. |
 | **Graven Road** | 1 | Permanent: your Move is **never halved** — Slowed, Burdened and Overloaded do not slow you. |
-| **Graven Armour** | 4 | Permanent: **+3 armor** — and you count as **Burdened** always, whatever you carry. |
+| **Graven Armour** | 4 | Permanent: **+3 armor**, as ink — and you count as **Burdened** always, whatever you carry. Ink and worn body armour do not add: the higher counts. |
 | **Graven Heart** | 3 | Permanent: **+6 max Health**. The GM writes down a secret worth that much. |
-| **The Whole Skin** | 5 | Permanent, and it is the last thing you ever learn: **+2 Strike, +2 armor, +4 Health**, and Burning never lands on you. You may never prepare another spell. |
+| **The Whole Skin** | 5 | Permanent, and it is the last thing you ever learn: **+2 Strike, +2 armor** (ink, which does not add to worn body armour), **+4 Health**, and Burning never lands on you. You may never prepare another spell. |
 
 > **[GAP] A tattoo spends its slots permanently, and is never prepared.** The second half is built
 > and the first half is not: the engine charges **nothing** for a tattoo. All seven cards name the
@@ -2092,7 +2092,7 @@ rather than decorative. What it spends is **weight** — the shop travels with y
 |---|---|---|---|---|
 | **The Office** | ✦ Cast +1 | 🛡 Defend | Parry | – |
 | **The Arm Across** | ✦ Cast, and **Block 1** to an adjacent ally | 👣 Move 1 | – | – |
-| **The Vow Spoken** | ✦ Cast +2 | ✚ Heal 2 | – | ⤵ **Burn 1** |
+| **The Vow Spoken** | ✦ Cast +2 | ✚ Heal 2 — **Spent** | – | ⤵ **Burn 1** on the Cast |
 | **The Long Prayer** | ✦ Cast, and one ally within 2 is **Blessed (1)** | 👣 Move 1 | – | – |
 | **Nothing Between** | ✦ Cast −1, **answers no cover** | 👣 Move 1 | – | – |
 | **Answer the Call** | ✦ Cast | ⇄ Ready | Bodyguard | – |
@@ -2107,7 +2107,8 @@ half will not fold into a spell, which is why this Way is written out of it.
   sentence it is built on: the Block goes to the ally and never to the holder.
 - **The Vow Spoken puts the heal on the secondary**, so the card is a choice between a hard miracle
   and a quiet mending rather than both — core-rules §3 does not let you play both halves of one
-  card, and that is what makes it a decision.
+  card, and that is what makes it a decision. **[RULED 2026-12-29]** The mending is **Spent**, as
+  every other Heal 2 card is: free, it was a heal on every draw.
 - **Nothing Between answers cover where Mind's *Past the Shield* answers Block**, and the split is
   deliberate: a shield is a thing a man raises and cover is a thing the field gives him, so the two
   Ways answer different obstacles.

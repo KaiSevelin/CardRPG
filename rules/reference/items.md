@@ -21,7 +21,7 @@
 | **Greatsword** | hands (2h) | Heavy | 3 | 40 | Strike 5 (reach 1) | Four feet of edge. Both hands, and nothing held back. |
 | **Great Axe** | hands (2h) | Heavy | 4 | 30 | Strike 5 (reach 1) | Cheaper than a greatsword and it does not care. |
 | **Mace** | hands (1h) | Heavy | 2 | 10 | Strike 3 (reach 1, ignores 1 armour) | Flanged. It does not cut, which is the point against a man in mail. |
-| **Warhammer** | hands (1h) | Heavy | 3 | 25 | Strike 4 (reach 1, ignores 1 armour) | A beak on one side for the plate and a hammer on the other for the man in it. |
+| **Warhammer** | hands (1h) | Heavy | 3 | 25 | Strike 3 (reach 1, ignores 2 armour) | A beak on one side for the plate and a hammer on the other for the man in it. |
 | **Spear** | hands (1h) | Medium | 2 | 8 | Strike 3 (adjacent, or range 3 thrown) | The cheapest thing that keeps a man at arm's length. |
 | **Halberd** | hands (2h) | Heavy | 3 | 35 | Strike 4 (reach 2) | Axe, spike and hook on a six-foot shaft. Reaches over the man in front of you. |
 | **Pike** | hands (2h) | Heavy | 4 | 20 | Strike 3 (reach 3; useless adjacent) | Eighteen feet. Magnificent in a line and worthless on your own. |
@@ -50,11 +50,11 @@
 | Item | Slot | Class | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|---|
 | **Leather Armor** | body | Light | 5 | 20 | Armor 1 | Boiled and riveted, and it still smells of the tannery. |
-| **Mail Shirt** | body | Medium | 9 | 70 | Armor 2 | Riveted rings to the hip. The soldier's compromise for eight hundred years. |
-| **Brigandine** | body | Heavy | 12 | 140 | Armor 3. Blocks Sidestep reactions | Plates riveted between canvas. Heavy enough that you stop dodging. |
-| **Plate** | body | Heavy | 20 | 400 | Armor 4. Blocks Sidestep reactions | Steel from the neck to the knee, and nothing short of a ball goes through it. |
+| **Mail Shirt** | body | Medium | 9 | 70 | Armor 1 | Riveted rings to the hip. The soldier's compromise for eight hundred years. |
+| **Brigandine** | body | Heavy | 12 | 140 | Armor 2. Blocks Sidestep reactions | Plates riveted between canvas. Heavy enough that you stop dodging. |
+| **Plate** | body | Heavy | 20 | 400 | Armor 2. Blocks Sidestep reactions | Steel from the neck to the knee, and nothing short of a ball goes through it. |
 | **Light Helm** | head | – | 1 | 15 | Armor 1 | An open kettle. You can still hear and still see. |
-| **Great Helm** | head | – | 3 | 40 | Armor 1. Disadvantage on Wits checks and saves while worn | Safe, and you cannot hear a thing through it. |
+| **Great Helm** | head | – | 3 | 40 | Armor 2. Disadvantage on Wits checks and saves while worn | Safe, and you cannot hear a thing through it. |
 
 ### Consumables
 
@@ -118,7 +118,7 @@
 | **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 4 (reach 1), Defend 1 | A smith's mark near the hilt, and worth asking after. |
 | **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armour; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
 | **Balanced Dagger** | hands (1h) | Light | 0 | 70 | Strike 3 (adjacent, or range 5 thrown) | Weighted at the tang. It goes where you looked. |
-| **Proofed Mail** | body | Medium | 9 | 320 | Armor 3 | Tested against a bodkin at ten paces and dented, not pierced. |
+| **Proofed Mail** | body | Medium | 9 | 320 | Armor 2 | Tested against a bodkin at ten paces and dented, not pierced. |
 
 ### Wards
 

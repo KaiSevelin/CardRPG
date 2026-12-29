@@ -116,7 +116,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Graven Sight** | 1 | Two small eyes carved behind the ear, looking the way you came. You always know the next two cards you will draw. You may not change their order, and the knowing is worth exactly as much as what you do about it. |
 | **Graven Road** | 1 | Your Move is never halved. A road down the inside of both legs. Slowed, Burdened and Overloaded all still land on you; none of them slows you down. |
 | **Graven Strength** | 1 | **Strike +2 with a heavy weapon that is not a firearm.** Your Strikes with a heavy weapon hit harder. It is in the Body group, so it does not add to Strong. It is on your arm. It does not need remembering, and it never comes off. |
-| **Graven Shield** | 2 | **Armour +1.** Your armour counts more, and nothing takes this off. A shield you cannot put down, drawn across your back by somebody who knew what they were doing. |
+| **Graven Shield** | 2 | **Armour +1.** Your skin is armour, and nothing takes it off. Ink and worn body armour do not add: the higher counts. A shield you cannot put down, drawn across your back by somebody who knew what they were doing. |
 | **Graven Heart** | 3 | **Health +6.** Your maximum Health is higher. A second heart, drawn over the first. |
 | **Graven Armour** | 4 | **Armour +3.** You count as Burdened always, whatever you carry. Plate, in ink, over everything. It weighs nothing and you are never again anything but weighed down. |
 | **The Whole Skin** | 5 | **Armour +2, Health +4, Strike +2 with any weapon but a firearm.** You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |

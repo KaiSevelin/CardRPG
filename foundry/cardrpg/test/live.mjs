@@ -2884,7 +2884,7 @@ async function probes(page) {
           ["and with Poisoned it shakes it off", poisoned, false],
           ["Courage keeps Compelled off for the fight", compelled, null],
           ["for the fight: armor, Move, carry, hand size and Might", JSON.stringify(during),
-            JSON.stringify({ armor: 2, move: 2, carry: 20, hand: -1, might: true })],
+            JSON.stringify({ armor: 1, move: 2, carry: 20, hand: -1, might: true })],
           ["the fight's end takes the fight's potions and leaves the Bear's scene", JSON.stringify(after),
             JSON.stringify({ armor: 0, move: 0, carry: 20, might: true })]
         ];
@@ -3064,6 +3064,56 @@ async function probes(page) {
           ["with The Wall two secondaries add and both last", walled, [small * 2, 0].join(" ")],
           ["and the card says how long, not that they stack",
             /until the start of your next turn/.test(text) && !/stack/i.test(text) ? "yes" : text, "yes"]];
+      } finally {
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
+  /*
+   * **Body armour is armour and a first-attack Block, and ink does not add to it.**  **[RULED
+   * 2026-12-29]**
+   *
+   * Plate is Armour 2 always and Block 2 against the first attack of each round, laid down at the
+   * start of the turn and spent by the next attack, never by a Defend; a helm still adds; a Defend
+   * reads its bonuses (Warden's Seal), which the face had always counted and the Block never had;
+   * and Graven Armour's ink and the plate over it count the higher, not the sum.
+   */
+  await probe("armour splits into armour and a first-attack Block, and ink does not add to it", async () => {
+    return page.evaluate(async () => {
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const { resolveDefend, defendValue, blockAtOwnTurn, spentBlock } =
+        await import("/systems/cardrpg/module/resolve.mjs");
+      const hero = await LIVE.copyActor(LIVE.hero, "Split armour hero");
+      try {
+        const old = hero.items.filter(i => i.type === "item" || (i.system.grants?.armor ?? 0) > 0);
+        await hero.deleteEmbeddedDocuments("Item", old.map(i => i.id));
+        const wear = (name, slot) => contentDocument(contentEntry("item", name), { equipped: true, equippedTo: slot });
+        await hero.createEmbeddedDocuments("Item", [wear("Plate", "body"), wear("Light Helm", "head"),
+          wear("Wooden Shield", "hands"), wear("Warden's Seal", "fingers")]);
+        const shield = hero.items.find(i => i.name === "Wooden Shield");
+        const before = [hero.system.armor, hero.system.wornBlock].join(" ");
+        const face = defendValue(hero, shield).total;
+        await hero.update({ "system.block": 0, "system.blockOnce": 0 });
+        await resolveDefend(hero, { item: shield, half: "primary" });
+        const block = hero.system.block;
+        /* The turn starts: the Defend's Block goes and the armour's is laid down for one attack. */
+        await hero.update(blockAtOwnTurn(hero));
+        const turn = [hero.system.block, hero.system.blockOnce].join(" ");
+        await hero.update(spentBlock(hero));
+        const afterHit = hero.system.block;
+        await hero.update({ "system.block": 0, "system.blockOnce": 0 });
+        await hero.createEmbeddedDocuments("Item", [contentDocument(contentEntry("feature", "Graven Armour"))]);
+        const inked = [hero.system.armor, hero.system.armorOverlap].join(" ");
+        return [
+          ["plate and a helm: armour 2 and 1, and a first-attack Block of 2", before, "3 2"],
+          ["a shield's Defend reads the seal and not the plate: 2 + 1", block, 3],
+          ["and the face promises the same", face, block],
+          ["the turn's start lays the plate's Block down for one attack", turn, "2 2"],
+          ["and the first attack spends it", afterHit, 0],
+          ["Graven Armour over plate: the ink's 3, not 3 + 2, and the helm", inked, "4 2"]
+        ];
       } finally {
         for (const stack of LIVE.allStacks(hero)) await stack.delete();
         await hero.delete();
@@ -15581,7 +15631,7 @@ async function probes(page) {
        * save that comes up Partial *halves the duration* (`resolveCondition`), so a poison with a
        * save lands `(2)` or `(1)` depending on the draw -- which is correct and which made the
        * first draft of this probe fail against the handbook's own table. The Milk prints no save,
-       * so what lands is what the table says: **Poisoned 0 (3)**, three rounds of no secondary
+       * so what lands is what the table says: **Poisoned 0 (2)**, two rounds of no secondary
        * action and no damage at all.
        */
       let landed = false;
@@ -15611,8 +15661,89 @@ async function probes(page) {
         ["a blow connects inside fourteen swings", landed, true],
         ["and it poisons", !!sick, true],
         ["at the strength the table prints", sick ? `${sick.value}/${sick.duration}` : "none",
-          "0/3"],
+          "0/2"],
         ["and every vial used is spent", kept, 0]
+      ];
+    });
+  });
+
+  /*
+   * **A Hollow Bolt's potion: an enemy may spit it out, an ally drinks it.**  **[RULED 2026-12-29]**
+   *
+   * Unsaved, a 20 g Draught of Lead was a boss with no Move for the fight. The enemy now saves with
+   * Might 3 or Agility 4, the Net Bolt's save, and the dose is spent either way. A creature's save
+   * draws by itself, so the probe cannot choose the branch: it asks that every landed shot took
+   * exactly one of the two, and that an ally is never asked at all.
+   */
+  await probe("a hollow bolt's potion is saved against by an enemy and drunk by an ally", async () => {
+    return page.evaluate(async () => {
+      const { ITEMS } = await import("/systems/cardrpg/module/content.mjs");
+      const { slateData } = await import("/systems/cardrpg/module/setup.mjs");
+      const r = await import("/systems/cardrpg/module/resolve.mjs");
+      const { hero } = LIVE;
+      const clean = async name => {
+        const data = {
+          ...hero.toObject(), _id: null, name, items: [],
+          prototypeToken: { ...hero.prototypeToken.toObject(), name, actorLink: true }
+        };
+        delete data.system.decks;
+        const made = await Actor.create(data, { keepId: false });
+        for (let i = 0; i < 40 && !made.system.decks?.actionDiscard; i++) {
+          await new Promise(res => setTimeout(res, 100));
+        }
+        return made;
+      };
+      const wait = ms => new Promise(res => setTimeout(res, ms));
+      const who = await clean("Probe Bolt Shooter");
+      const friend = await clean("Probe Bolt Friend");
+      const source = game.actors.find(a => a.type === "npc");
+      const foe = await Actor.create({
+        ...source.toObject(), _id: null, name: "Probe Bolt Foe",
+        prototypeToken: { ...source.prototypeToken.toObject(), name: "Probe Bolt Foe",
+          disposition: CONST.TOKEN_DISPOSITIONS.HOSTILE }
+      }, { keepId: false });
+      const make = async name => {
+        const def = ITEMS.find(d => d.name === name);
+        if (!def) throw new Error(`no content for ${name}`);
+        return (await who.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
+      };
+      const bow = await make("Crossbow");
+      await bow.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      const drank = actor => (actor.getFlag("cardrpg", "draughts") ?? []).includes("Potion of Iron Skin");
+      const spat = since => game.messages.contents.slice(since)
+        .some(m => /spits out the Potion of Iron Skin/.test(m.content ?? ""));
+
+      /* Shoot until one lands, a fresh bolt and potion each time: both are spent on the shot. */
+      const shoot = async target => {
+        for (let i = 0; i < 14; i++) {
+          const bolt = await make("Hollow Bolt");
+          const potion = await make("Potion of Iron Skin");
+          await potion.update({ "system.equipped": true, "system.equippedTo": "belt" });
+          const since = game.messages.contents.length;
+          const out = await r.resolveAttack(who,
+            { verb: "strike", item: bow, ammo: bolt, payload: potion, targets: [target] });
+          await wait(400);
+          if (!out) return { landed: false, why: "refused" };
+          if (!out.missed) {
+            return { landed: true, drank: drank(target), spat: spat(since), kept: !!who.items.get(potion.id) };
+          }
+          await potion.delete();
+        }
+        return { landed: false, why: "missed" };
+      };
+      const enemy = await shoot(foe);
+      const ally = await shoot(friend);
+
+      await who.delete();
+      await friend.delete();
+      await foe.delete();
+      return [
+        ["a bolt lands on the enemy inside fourteen shots", enemy.landed, true],
+        ["and the enemy either drank it or spat it out, never both", enemy.drank !== enemy.spat, true],
+        ["and the potion is spent either way", enemy.kept, false],
+        ["a bolt lands on the ally inside fourteen shots", ally.landed, true],
+        ["and the ally drinks it without a save", `${ally.drank} ${ally.spat}`, "true false"],
+        ["and that potion is spent too", ally.kept, false]
       ];
     });
   });
@@ -16203,10 +16334,11 @@ async function probes(page) {
         return (await owner.createEmbeddedDocuments("Item", [slateData({ ...def }, "item")]))[0];
       };
 
-      /* Something to eat: a mail shirt is armour 2, so one bite leaves one. */
-      const mail = await make(foe, "Mail Shirt");
+      /* Something to eat: a brigandine is armour 2, so one bite leaves one. [2026-12-29] Mail
+       * Shirt was, until body armour was split into armour and Block on Defend. */
+      const mail = await make(foe, "Brigandine");
       await mail.update({ "system.equipped": true, "system.equippedTo": "body" });
-      const spare = await make(other, "Mail Shirt");
+      const spare = await make(other, "Brigandine");
       await spare.update({ "system.equipped": true, "system.equippedTo": "body" });
       const sword = await make(who, "Reaver's Edge");
       await sword.update({ "system.equipped": true, "system.equippedTo": "hands" });

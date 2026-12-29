@@ -110,7 +110,9 @@ export const ITEMS = [
     name: "Warhammer", slot: "hands", fits: ["back"], hands: 1, tags: ["heavy", "melee"],
     weight: 3, value: 25, kind: "Weapon",
     blurb: "A beak on one side for the plate and a hammer on the other for the man in it.",
-    verbs: { strike: verb(4, { ignores: 1, text: "ignores 1 armour" }) }
+    /* [RULED 2026-12-29] Strike 3 that goes through 2: a pick for plate, not a one-handed
+     * Strike 4 for 25 g that outclassed the Fine Longsword. */
+    verbs: { strike: verb(3, { ignores: 2, text: "ignores 2 armour" }) }
   },
   {
     name: "Spear", ammo: "blade", slot: "hands", fits: ["back"], hands: 1, tags: ["melee", "thrown", "medium"],
@@ -206,22 +208,24 @@ export const ITEMS = [
     verbs: { strike: verb(6, { ignores: 2, range: 12, text: "ignores 2 armour; Ready to reload" }) }
   },
 
-  /* ---- armour: four rungs, bought with kilograms, because armor is a cliff edge ---- */
+  /* ---- armour: four rungs, bought with kilograms, because armor is a cliff edge ----
+   * [RULED 2026-12-29] Split into armour, always on, and Block against the first attack of each
+   * round (`armorBlock`), so the first blow meets all of the plate and the rest meet less. */
   {
     name: "Mail Shirt", slot: "body", tags: ["armor", "medium"],
-    weight: 9, value: 70, kind: "Armor", armor: 2,
+    weight: 9, value: 70, kind: "Armor", armor: 1, armorBlock: 1,
     blurb: "Riveted rings to the hip. The soldier's compromise for eight hundred years."
   },
   {
     name: "Brigandine", slot: "body", tags: ["armor", "heavy"],
-    weight: 12, value: 140, kind: "Armor", armor: 3,
+    weight: 12, value: 140, kind: "Armor", armor: 2, armorBlock: 1,
     blurb: "Plates riveted between canvas. Heavy enough that you stop dodging.",
     blocksReactions: ["sidestep"],
     text: "Blocks Sidestep reactions."
   },
   {
     name: "Plate", slot: "body", tags: ["armor", "heavy"],
-    weight: 20, value: 400, kind: "Armor", armor: 4,
+    weight: 20, value: 400, kind: "Armor", armor: 2, armorBlock: 2,
     // Half a 40 kg allowance: Plate is a bet that nothing will out-range you. [2026-12-28] The
     // blurb says it without the number, which Packhorse or a world's carry limit makes false.
     blurb: "Steel from the neck to the knee, and nothing short of a ball goes through it.",
@@ -253,7 +257,8 @@ export const ITEMS = [
   },
   {
     name: "Great Helm", slot: "head", tags: ["armor", "heavy"],
-    weight: 3, value: 40, kind: "Armor", armor: 1,
+    /* [RULED 2026-12-29] Armour 2, so the weight and the deaf ear buy something over a Light Helm. */
+    weight: 3, value: 40, kind: "Armor", armor: 2,
     blurb: "Safe, and you cannot hear a thing through it.",
     approachDrawback: "wits", text: "Disadvantage on Wits checks and saves while worn."
   },
@@ -1270,7 +1275,7 @@ export const ITEMS = [
   },
   {
     name: "Proofed Mail", slot: "body", tags: ["armor", "medium"],
-    weight: 9, value: 320, kind: "Make", group: "make", armor: 3,
+    weight: 9, value: 320, kind: "Make", group: "make", armor: 2, armorBlock: 1,
     // Brigandine's armour at mail's weight, and no Sidestep penalty: that is the whole craft.
     blurb: "Tested against a bodkin at ten paces and dented, not pierced."
   },
@@ -1300,7 +1305,7 @@ export const ITEMS = [
     text: "Once a fight or scene, a Burn costs you one card fewer, so a Burn 1 costs nothing."
   },
   {
-    name: "Pilgrim's Shoes", slot: "feet", weight: 1, value: 90,
+    name: "Pilgrim's Shoes", slot: "feet", weight: 1, value: 900,
     kind: "Wonder", group: "wonder",
     blurb: "Worn by somebody who got where they were going.",
     text: "While you wear them, you hold one more rest token, and a long rest restores it with the others."
@@ -1333,7 +1338,7 @@ export const ITEMS = [
     active: { text: "One enemy you can see is Marked (1).", boundary: "combat", opening: "marked" }
   },
   {
-    name: "Deep Pockets", slot: "cloak", weight: 1, value: 400,
+    name: "Deep Pockets", slot: "cloak", weight: 1, value: 150,
     kind: "Wonder", group: "wonder",
     blurb: "More in them than went in, and never what you wanted.",
     /*
@@ -1574,7 +1579,7 @@ export const ITEMS = [
     name: "Potion of Iron Skin", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
     weight: 0, value: 120, kind: "Potion", consumed: true,
     blurb: "It goes down like filings and sits there like a breastplate.",
-    verbs: { use: verb(0, { text: "for the fight, armour +2" }) }
+    verbs: { use: verb(0, { text: "for the fight, armour +1" }) }
   },
   {
     name: "Elixir of the Long Night", slot: "belt", fits: ["hands"], hands: 1, tags: ["consumable"],
@@ -1608,7 +1613,8 @@ export const ITEMS = [
     ammoFor: ["crossbow"],
     shotEffect: "carriesPotion",
     blurb: "The shaft unscrews. A fiddly, brilliant, disreputable idea.",
-    text: "Crossbow. Carries one potion; whatever you hit drinks it."
+    text: "Crossbow. Carries one potion; whatever you hit drinks it. An enemy spits it out "
+      + "with Might 3 or Agility 4."
   },
   {
     name: "Screaming Shaft", slot: "belt", tags: ["consumable"],
@@ -1731,7 +1737,7 @@ export const ITEMS = [
     active: { text: "One enemy within 3 is Silenced (1), save with Lore 3 or Presence 4.", boundary: "combat" }
   },
   {
-    name: "Winter Cloak", slot: "cloak", weight: 2, value: 750,
+    name: "Winter Cloak", slot: "cloak", weight: 2, value: 250,
     kind: "Wonder", group: "wonder",
     blurb: "The hem is always a little frozen, in any season.",
     active: { text: "Everything adjacent to you is Slowed (1).", boundary: "combat" }
@@ -2006,8 +2012,9 @@ export const ITEMS = [
     name: "Serpent's Milk", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],
     weight: 0, value: 70, kind: "Poison", consumed: true,
     blurb: "Milked, strained and kept cold. No damage in it at all.",
-    text: "Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary.",
-    triggers: [{ at: "hit", step: { condition: "poisoned", intensity: 0, duration: 3 } }]
+    /* [RULED 2026-12-29] Two rounds, as Drowsing Oil: the twenty gold more buys the missing save. */
+    text: "Apply with a Ready. Next Strike that hits: Poisoned 0 (2) -- no damage, two rounds without a secondary.",
+    triggers: [{ at: "hit", step: { condition: "poisoned", intensity: 0, duration: 2 } }]
   },
   {
     name: "Grave-cap Extract", ammoFor: ["blade"], slot: "belt", tags: ["consumable"],

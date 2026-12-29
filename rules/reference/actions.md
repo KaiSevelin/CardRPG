@@ -15,7 +15,7 @@
 | **Quick Hands** | Use what you are carrying faster than anyone expects, and have the next thing ready. | Use | Ready | Use | 1 |
 | **Second Wind** | You are not finished. You had simply stopped breathing properly. | Heal 2. Spent | Use | Use | 1 |
 | **Taunt** | Make yourself the only thing in the room worth hitting. | At range 3 applies Compelled (1) (save with Wits 4 or Presence 3) (on a Partial, Marked) | Move 1 | Heckle | 1 |
-| **Weapon Swap** | The wrong tool goes away, the right one arrives, and the swing follows it. | Ready | Strike | Use | 1 |
+| **Weapon Swap** | The wrong tool goes away, the right one arrives, and the swing follows it. | Ready | Strike -1 | Use | 1 |
 
 ### The starter Shade's deck
 
@@ -30,7 +30,7 @@
 | **Palm It** | Use it without being seen to use it. | Use | Ready | Use | 1 |
 | **Bind the Wound** | Press the cloth hard and keep moving. | Heal 2. Spent | Use | Use | 1 |
 | **Jeer** | A word in the right place, and they lose the thread of what they were doing. | At range 3 applies Dazed (1) (save with Wits 4 or Presence 3) (on a Partial, Marked) | Move 1 | Heckle | 1 |
-| **Off Hand** | The second blade comes out and goes to work. | Ready | Strike (needs a Light item) (off-hand: not with a Heavy weapon in hand) | Use | 1 |
+| **Off Hand** | The second blade comes out and goes to work. | Ready | Strike -1 (needs a Light item) (off-hand: not with a Heavy weapon in hand) | Use | 1 |
 
 ### The starter Caster's deck
 
@@ -71,7 +71,7 @@
 | **Take the Blow** | You step between your ally and the enemy who has been named. | Move 2 | Ready | Bodyguard (reduce transferred damage by 1 against a Judged attacker) | 1 |
 | **Steady Your Partner** | Catch their eye and give them a moment to get their bearings. | Move 2 | Shake Off 1 (Dazed on an adjacent ally) | Bodyguard | 1 |
 | **Get Them Clear** | Keep the way open while your partner takes the step. | Defend | One adjacent ally may immediately Move 1 | Bodyguard | 1 |
-| **Hammerblow** | A blow that needs them off balance, and settles it once they are. | Strike (against Off-Balance targets, +4 damage) | Move 1 | Parry | 1 |
+| **Hammerblow** | A blow that needs them off balance, and settles it once they are. | Strike (against Off-Balance targets, +2 damage) | Move 1 | Parry | 1 |
 | **Put Them Down** | They are already on the ground. This is the blow that keeps them there. | Strike (against Prone targets, +4 damage) | Move 1 | Parry | 1 |
 | **Shatter** | One heavy blow breaks the ice binding the foe and drives the fragments inward. | Strike (needs a Heavy item) (against Frozen targets, +4 damage, end Frozen on a hit) | Ready | Parry | 1 |
 | **Sweep the Leg** | Take the feet from under somebody who has already lost their footing. | Strike → Prone (1) (save with Agility 3 or Shadow 4) (on a Partial, Off-Balance) (save with Agility 7 or Shadow 8 against Off-Balance targets) | Move 1 | Counter | 1 |
@@ -162,7 +162,7 @@
 |---|---|---|---|---|---|
 | **The Office** | The hours are kept whether or not anybody is listening. *The hours are kept whether or not anything is asked of them.* | Cast +1 | Defend | Parry | 1 |
 | **The Arm Across** | One hand raised for the god, one arm across the man beside you. *The Block goes to each adjacent ally. You are busy.* | Cast, then Block 1 to each adjacent ally | Move 1 | Bodyguard | 1 |
-| **The Vow Spoken** | Said out loud, in front of everyone, and it costs what it costs. *Burn 1 on the vow, or nothing at all on the mending. Not both.* | Cast +2. Burn 1 | Heal 2 | Heckle | 1 |
+| **The Vow Spoken** | Said out loud, in front of everyone, and it costs what it costs. *Burn 1 on the vow, or spend the card on the mending. Not both.* | Cast +2. Burn 1 | Heal 2. Spent | Heckle | 1 |
 | **The Long Prayer** | Someone else's name in it, said long enough that it sticks to them. *One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being prayed for.* | Cast, then At range 2 (one ally) applies Blessed (1) | Move 1 | Bodyguard | 1 |
 | **Nothing Between** | They are behind the wall. The wall is not in the conversation. *Cover is a fact about the field, not about the god. Answers none of it.* | Cast -1 (ignores cover) | Move 1 | Block | 1 |
 | **Answer the Call** | The blow was meant for somebody else. You were closer. *Somebody is owed, and the Way is what they ask.* | Cast | Ready | Bodyguard | 1 |

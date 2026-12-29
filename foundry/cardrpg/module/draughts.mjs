@@ -18,7 +18,7 @@ export const DRAUGHTS = Object.freeze({
   /* A bonus with no group stacks with everything (core-rules 5), so the Bear's has one. */
   "Potion of the Bear": { lasts: "scene", carry: 20, approach: "might", value: 2, group: "body" },
   "Philtre of Borrowed Courage": { lasts: "fight", immune: ["compelled"] },
-  "Potion of Iron Skin": { lasts: "fight", armor: 2 },
+  "Potion of Iron Skin": { lasts: "fight", armor: 1 },
   /* And the bad bottles, which work the same way against the drinker. */
   "Draught of Lead": { lasts: "fight", moveZero: true },
   "Oil of Mislaid Courage": { lasts: "fight", noReactions: true },

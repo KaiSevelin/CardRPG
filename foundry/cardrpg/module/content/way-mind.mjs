@@ -786,7 +786,9 @@ export const MIND_POOL = [
     description: "<p>A shield you cannot put down, drawn across your back by somebody who knew "
       + "what they were doing.</p>",
     /* [RULED 2026-12-27] The rule line, without the number: the reference reads that off the grant. */
-    text: "Your armour counts more, and nothing takes this off.",
+    /* [RULED 2026-12-29] Ink and the body armour you wear do not add: the higher counts. */
+    text: "Your skin is armour, and nothing takes it off. Ink and worn body armour do not add: "
+      + "the higher counts.",
     /* No step at all: what it does is a grant, and a feature is permanent without saying so. */
     grants: { armor: 1 }
   },
@@ -810,6 +812,7 @@ export const MIND_POOL = [
       "a spell slot spent for good"],
     description: "<p>Plate, in ink, over everything. It weighs nothing and you are never again "
       + "anything but weighed down.</p>",
+    text: "Your skin is armour. Ink and worn body armour do not add: the higher counts.",
     grants: { armor: 3 },
     effect: {
       /* The price stays prose: counting as Burdened whatever you carry is the encumbrance tier

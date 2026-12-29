@@ -12,7 +12,7 @@
   "system": {
     "slot": "cloak",
     "weight": 1,
-    "value": 400,
+    "value": 150,
     "blurb": "More in them than went in, and never what you wanted.",
     "group": "wonder",
     "grants": {

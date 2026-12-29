@@ -122,7 +122,8 @@
         "weight": 20,
         "value": 400,
         "kind": "Armor",
-        "armor": 4,
+        "armor": 2,
+        "armorBlock": 2,
         "blurb": "Steel from the neck to the knee, and nothing short of a ball goes through it.",
         "blocksReactions": [
           "sidestep"
@@ -151,7 +152,7 @@
         "weight": 3,
         "value": 40,
         "kind": "Armor",
-        "armor": 1,
+        "armor": 2,
         "blurb": "Safe, and you cannot hear a thing through it.",
         "approachDrawback": "wits",
         "text": "Disadvantage on Wits checks and saves while worn.",

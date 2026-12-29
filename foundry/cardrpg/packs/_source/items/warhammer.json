@@ -24,9 +24,9 @@
     "blurb": "A beak on one side for the plate and a hammer on the other for the man in it.",
     "verbs": {
       "strike": {
-        "value": 4,
-        "ignores": 1,
-        "text": "ignores 1 armour"
+        "value": 3,
+        "ignores": 2,
+        "text": "ignores 2 armour"
       }
     }
   },

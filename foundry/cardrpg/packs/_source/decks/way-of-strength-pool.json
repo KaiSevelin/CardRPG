@@ -273,7 +273,7 @@
             "verb": "strike",
             "when": {
               "needs": "offBalance",
-              "mod": 4
+              "mod": 2
             }
           }
         ],

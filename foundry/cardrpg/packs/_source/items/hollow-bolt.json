@@ -22,7 +22,7 @@
     ],
     "shotEffect": "carriesPotion",
     "blurb": "The shaft unscrews. A fiddly, brilliant, disreputable idea.",
-    "text": "Crossbow. Carries one potion; whatever you hit drinks it."
+    "text": "Crossbow. Carries one potion; whatever you hit drinks it. An enemy spits it out with Might 3 or Agility 4."
   },
   "folder": "P7LY58oqMahxuGmY"
 }

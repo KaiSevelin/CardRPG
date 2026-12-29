@@ -5346,9 +5346,24 @@ export async function resolveAttack(actor, {
   if (!missed) {
     switch (effect) {
       // Whatever you hit drinks it: one potion, delivered at range, and spent in the delivering.
-      case "carriesPotion":
-        if (payload) await resolveUse(actor, { item: payload, target: first });
+      case "carriesPotion": {
+        if (!payload) break;
+        /* [RULED 2026-12-29] An enemy may spit it out, with the Net Bolt's save: a free dose of
+         * Draught of Lead was a boss with no Move for the whole fight. */
+        const drinker = first?.actor ?? first;
+        if (drinker && opposed(first, actor)) {
+          const { outcome } = await makeSave(drinker, saveTargets(null, null, { might: 3, agility: 4 }),
+            payload.name, { partial: "Spit it out", failure: "Drink it" });
+          if (outcome !== "fail") {
+            const escape = foundry.utils.escapeHTML;
+            await sayAs(actor, `<strong>${escape(drinker.name)}</strong> spits out the ${escape(payload.name)}.`);
+            if (payload.system.consumed) await payload.delete();
+            break;
+          }
+        }
+        await resolveUse(actor, { item: payload, target: first });
         break;
+      }
       case "pullsShooter":
         await pullShooterTo(actor, first);
         break;
@@ -5528,19 +5543,31 @@ async function attackCard(actor, info) {
 /* -------------------------------------------- */
 
 /**
+ * **What a Defend comes to, in its parts.**  **[RULED 2026-12-29]** The item's line, a second item
+ * through an extended group, and the Defend bonuses -- Warden's Seal, a Rally -- which the tray's
+ * face had always counted and this never had. One function, so the face and the Block cannot
+ * disagree. Armour's Block is not here: it meets the first attack of a round whatever you play
+ * (`blockAtOwnTurn`).
+ */
+export function defendValue(actor, item, { spent = null, using = null } = {}) {
+  const own = item?.system.verbs?.defend?.value ?? 0;
+  /* [BUILT 2026-12-27] A second item's Defend line, through an extended group. */
+  const joined = lineExtra(actor, "defend", item, { spent });
+  const bonus = collectBonuses(actor, "defend", item, { using }).total;
+  return { own, joined, bonus, total: own + (joined?.value ?? 0) + bonus };
+}
+
+/**
  * Defend gives Block X. Played as a primary it holds against every attack until your next turn;
  * as a secondary or a reaction it covers one attack only.
  */
-export async function resolveDefend(actor, { item, half = "primary", spent = null }) {
+export async function resolveDefend(actor, { item, half = "primary", spent = null, using = null }) {
   if (refusesAction(actor, { half, what: "a Defend" })) return null;
-  const own = item?.system.verbs?.defend?.value;
-  if (!own) {
+  if (!item?.system.verbs?.defend?.value) {
     ui.notifications.warn(`${item?.name ?? "That item"} has no defend line.`);
     return null;
   }
-  /* [BUILT 2026-12-27] A second item's Defend line, through an extended group. */
-  const joined = lineExtra(actor, "defend", item, { spent });
-  const value = own + (joined?.value ?? 0);
+  const { joined, bonus, total: value } = defendValue(actor, item, { spent, using });
 
   // [RULED 2026-12-27] Blocks add, each for as long as it was played to last (addBlock).
   const { block, once, lasting } = await addBlock(actor, value, { lasting: half === "primary", action: true });
@@ -5548,6 +5575,7 @@ export async function resolveDefend(actor, { item, half = "primary", spent = nul
   await sayAs(actor, `<strong>${actor.name}</strong> defends with `
       + `${item.system.tableName}`
       + (joined ? ` and ${joined.item.system.tableName ?? joined.item.name} (${joined.ext.slate.name})` : "")
+      + (bonus ? `, bonuses ${bonus > 0 ? "+" : ""}${bonus}` : "")
       + `: +${value}, Block <strong>${block}</strong>`
       + blockLasts(block, once) + ``);
   return { block, persists: lasting, once };
@@ -5590,12 +5618,20 @@ export async function addBlock(actor, amount = 0, { lasting = false, action = fa
 /** Who a Block is told apart by: the uuid, so two tokens of one creature are two givers. */
 export const whoseBlock = actor => actor?.uuid ?? actor?.id ?? "";
 
-/** What a figure's own turn leaves of its Block: its own goes, Block others gave it stays. */
+/**
+ * What a figure's own turn leaves of its Block: its own goes, Block others gave it stays -- and its
+ * armour's Block is up again.  **[RULED 2026-12-29]** Worn armour's `armorBlock` (the actor's
+ * `wornBlock`) meets the **first attack** of each round and is tied to no Defend: it is laid down
+ * here as the one-attack part, so the next attack spends it (`spentBlock`) and Off-Balance keeps it
+ * out of a hit like any Block of your own. The fight's start lays it down for everyone too.
+ */
 export function blockAtOwnTurn(actor) {
   const me = whoseBlock(actor);
   const kept = (actor?.system?.blockGiven ?? []).filter(p => p.from && p.from !== me && p.amount > 0)
     .map(p => ({ from: p.from, amount: p.amount }));
-  return { "system.block": kept.reduce((n, p) => n + p.amount, 0), "system.blockOnce": 0, "system.blockGiven": kept };
+  const guard = Math.max(0, actor?.system?.wornBlock ?? 0);
+  return { "system.block": kept.reduce((n, p) => n + p.amount, 0) + guard, "system.blockOnce": guard,
+    "system.blockGiven": kept };
 }
 
 /** And what a giver's turn leaves of the Block it gave `holder`: it lasted until now. */

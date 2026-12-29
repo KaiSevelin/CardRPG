@@ -612,7 +612,8 @@
         ],
         "secondary": [
           {
-            "verb": "strike"
+            "verb": "strike",
+            "mod": -1
           }
         ],
         "reaction": "use",

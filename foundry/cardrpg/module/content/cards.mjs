@@ -70,7 +70,7 @@ export function fateCards(back = "", art = () => "") {
  *
  * Weapon Swap's secondary is a Strike, which simulation found to be the strongest thing in the
  * deck. The decision stands that such cards are levelling rewards rather than starter cards, but
- * the starter deck keeps its one copy until levelling exists.
+ * the starter deck keeps its one copy, at -1 like every other secondary Strike.
  */
 export const WARRIOR_DECK = [
   {
@@ -155,9 +155,11 @@ export const WARRIOR_DECK = [
     secondary: [{ verb: "move", param: 1 }]
   },
   {
+    /* [RULED 2026-12-29] The secondary Strike is -1, as every other secondary Strike is: at full
+     * value it was two whole Strikes a turn from a starter, better than The Whole Arc's paid one. */
     name: "Weapon Swap", reaction: "use", copies: 1,
     primary: [{ verb: "ready" }],
-    secondary: [{ verb: "strike" }]
+    secondary: [{ verb: "strike", mod: -1 }]
   }
 ];
 
@@ -328,7 +330,7 @@ export const SHADE_DECK = [
      */
     name: "Off Hand", reaction: "use", copies: 1,
     primary: [{ verb: "ready" }],
-    secondary: [{ verb: "strike", requires: { tag: "light", offHand: true } }]
+    secondary: [{ verb: "strike", mod: -1, requires: { tag: "light", offHand: true } }]
   }
 ];
 

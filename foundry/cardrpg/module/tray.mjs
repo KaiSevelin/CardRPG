@@ -52,7 +52,7 @@ import {
   applyRage,
   reachableAmmo, isUsable,
   resolveTaint, resolveGearEffect, resolveRepair, resolveRepairCheck,
-  liftCondition, resolveForesee, collectBonuses, lineExtra, paysWithAnyCard,
+  liftCondition, resolveForesee, collectBonuses, lineExtra, defendValue, paysWithAnyCard,
   resolveConjure, resolveShape,
   BARE_HANDS,
   itemMeets, bonusFits, requireText, heldHeavy, payToCast, answerCast, grantBlock, raiseOwnBlock,
@@ -2195,12 +2195,19 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
         /* Through the stack, so the face promises exactly what the play will deliver: a waved
          * feature is gone from the number, and the second Strike of a turn is not boosted twice. */
         const using = this.#usingFor(half, step.verb, item);
-        /* [BUILT 2026-12-27] And the second item an extended group lets it read. */
-        const joined = step.verb === "strike" || step.verb === "defend"
-          ? lineExtra(this.actor, step.verb, item, { spent: this.#spentFor(half, step.verb, step.followup) }) : null;
-        if (joined) notes.push(`${joined.item.name} adds ${joined.value} (${joined.ext.slate.name}).`);
-        text += ` ${base + (joined?.value ?? 0) + (step.mod ?? 0)
-          + collectBonuses(this.actor, step.verb, item, { using }).total}`;
+        const spent = this.#spentFor(half, step.verb, step.followup);
+        if (step.verb === "defend") {
+          /* [RULED 2026-12-29] The resolver's own sum: line, second item, worn armour, bonuses. */
+          const d = defendValue(this.actor, item, { spent, using });
+          if (d.joined) notes.push(`${d.joined.item.name} adds ${d.joined.value} (${d.joined.ext.slate.name}).`);
+          text += ` ${d.total + (step.mod ?? 0)}`;
+        } else {
+          /* [BUILT 2026-12-27] And the second item an extended group lets it read. */
+          const joined = step.verb === "strike" ? lineExtra(this.actor, step.verb, item, { spent }) : null;
+          if (joined) notes.push(`${joined.item.name} adds ${joined.value} (${joined.ext.slate.name}).`);
+          text += ` ${base + (joined?.value ?? 0) + (step.mod ?? 0)
+            + collectBonuses(this.actor, step.verb, item, { using }).total}`;
+        }
       } else if (step.mod) text += ` ${step.mod > 0 ? "+" : ""}${step.mod}`;
       /*
        * **The requirement stays on the face, because it decides legality.** *needs a shield* is
@@ -4241,7 +4248,8 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       case "defend": {
         const item = this.#itemFor("defend", half);
         if (!item) return ui.notifications.warn("Nothing equipped can defend.");
-        await resolveDefend(actor, { item, half, spent: this.#spentFor(half, "defend") });
+        await resolveDefend(actor, { item, half, spent: this.#spentFor(half, "defend"),
+          using: this.#usingFor(half, "defend", item) });
         return;
       }
 

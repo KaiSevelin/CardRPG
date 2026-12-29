@@ -618,6 +618,14 @@ What each of these is worth depends entirely on **how much the target's position
 
 **Defend** gives you **Block X**, where X is the item's *Defend* value. Block is subtracted from incoming damage (step 6 of section 5).
 
+Defend bonuses (a Rally, Warden's Seal) add to the Defend's Block.  **[RULED 2026-12-29]**
+
+**Armour gives Block against the first attack.**  **[RULED 2026-12-29]** Body armour prints two
+numbers: **Armor**, always on, and a **Block** that meets the **first attack** of each round. It is
+up when the fight starts and again at the start of each of your turns, the first attack that
+reaches you spends it, and it is tied to no Defend. Plate is Armor 2 and Block 2: the first blow
+meets 4 and the rest meet 2. It is your own Block, so Off-Balance keeps it out of a hit.
+
 How long it lasts depends on how you played it:
 
 | Played as | Block lasts |

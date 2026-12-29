@@ -146,11 +146,11 @@
             "step": {
               "condition": "poisoned",
               "intensity": 0,
-              "duration": 3
+              "duration": 2
             }
           }
         ],
-        "text": "Apply with a Ready. Next Strike that hits: Poisoned 0 (3) -- no damage, three rounds without a secondary.",
+        "text": "Apply with a Ready. Next Strike that hits: Poisoned 0 (2) -- no damage, two rounds without a secondary.",
         "equipped": true
       }
     }

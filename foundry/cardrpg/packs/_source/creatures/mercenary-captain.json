@@ -82,7 +82,8 @@
         "weight": 12,
         "value": 140,
         "kind": "Armor",
-        "armor": 3,
+        "armor": 2,
+        "armorBlock": 1,
         "blurb": "Plates riveted between canvas. Heavy enough that you stop dodging.",
         "blocksReactions": [
           "sidestep"
@@ -111,7 +112,7 @@
         "weight": 3,
         "value": 40,
         "kind": "Armor",
-        "armor": 1,
+        "armor": 2,
         "blurb": "Safe, and you cannot hear a thing through it.",
         "approachDrawback": "wits",
         "text": "Disadvantage on Wits checks and saves while worn.",

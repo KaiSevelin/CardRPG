@@ -17,7 +17,8 @@
     ],
     "weight": 12,
     "value": 140,
-    "armor": 3,
+    "armor": 2,
+    "armorBlock": 1,
     "blurb": "Plates riveted between canvas. Heavy enough that you stop dodging.",
     "blocksReactions": [
       "sidestep"
