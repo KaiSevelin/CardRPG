@@ -9639,6 +9639,77 @@ async function probes(page) {
    * and the level-up pane print carries what it means as a tooltip. Driven through the windows'
    * own buttons, on a character made for it.
    */
+  /*
+   * **[RULED 2026-12-29] One bag of Ritual Supplies stands in for what a working lacks.** Regrowth
+   * asks for a likeness and wax, which nobody carries: without the bag it does not begin, and with
+   * it the bag is spent and the working runs.
+   */
+  await probe("a bag of Ritual Supplies starts a working that lacks its supplies", async () => page.evaluate(async () => {
+    const api = game.cardrpg.challenges;
+    const actor = await LIVE.copyActor(LIVE.hero, "Supplies Probe");
+    const rows = [];
+    try {
+      for (const combat of [...game.combats]) await combat.delete();
+      if (api.staged()) await api.stageAction(api.staged(), "close");
+      const ritual = (await game.packs.get("cardrpg.challenges").getDocuments())
+        .find(d => d.name === "Regrowth").toObject().system;
+      let refused = "";
+      try { await api.startStaged(ritual, [actor.id], {}); } catch (error) { refused = String(error.message ?? error); }
+      rows.push(["without supplies a working does not begin", /Gather/.test(refused), true]);
+      if (api.staged()) await api.stageAction(api.staged(), "close");
+      const bag = (await game.packs.get("cardrpg.items").getDocuments()).find(i => i.name === "Ritual Supplies").toObject();
+      delete bag._id;
+      await actor.createEmbeddedDocuments("Item", [bag]);
+      await api.startStaged(ritual, [actor.id], {});
+      rows.push(["with a bag it begins", !!api.staged()?.work?.started, true],
+        ["and the bag is spent", actor.items.some(i => i.name === "Ritual Supplies"), false],
+        ["for the whole working", api.staged()?.work?.context?.supplied, true]);
+      return rows;
+    } finally {
+      if (api.staged()) await api.stageAction(api.staged(), "close");
+      for (const stack of LIVE.allStacks(actor)) await stack.delete();
+      await actor.delete();
+    }
+  }));
+
+  /*
+   * **[BUILT 2026-12-29] The Culverin is a position, not a load.** Its weight stays off your carry,
+   * your Move is 0 while it is in your hands, and a reload takes two Readies.
+   */
+  await probe("the Culverin is emplaced and takes two Readies to load", async () => page.evaluate(async () => {
+    const { loadWeapons } = await import("/systems/cardrpg/module/equipment.mjs");
+    const actor = await LIVE.copyActor(LIVE.hero, "Gunner Probe");
+    try {
+      const before = actor.system.carry.value;
+      const gun = (await game.packs.get("cardrpg.items").getDocuments()).find(i => i.name === "Culverin").toObject();
+      delete gun._id;
+      const [made] = await actor.createEmbeddedDocuments("Item", [gun]);
+      const carried = actor.system.carry.value - before;
+      const free = actor.system.moveAsPlayed(2).played;
+      const held = actor.items.filter(i => i.type === "item" && i.id !== made.id && i.system.equipped
+        && i.system.equippedTo === "hands");
+      if (held.length) await actor.updateEmbeddedDocuments("Item", held.map(i => ({ _id: i.id, "system.equipped": false })));
+      await made.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      await LIVE.until(() => actor.items.get(made.id)?.system.equippedSlot === "hands");
+      const crewing = actor.system.moveAsPlayed(2).played;
+      await made.update({ "system.loaded": false });
+      await loadWeapons(actor, [made]);
+      const afterOne = made.system.loaded;
+      await loadWeapons(actor, [made]);
+      const afterTwo = made.system.loaded;
+      return [
+        ["its weight is not carried", carried, 0],
+        ["a Move is the card's before you take it up", free > 0, true],
+        ["and 0 while you crew it", crewing, 0],
+        ["one Ready does not load it", afterOne, false],
+        ["the second does", afterTwo, true]
+      ];
+    } finally {
+      for (const stack of LIVE.allStacks(actor)) await stack.delete();
+      await actor.delete();
+    }
+  }));
+
   await probe("the creation guide asks three questions and every name explains itself", async () => {
     return page.evaluate(async () => {
       const out = [];
@@ -16862,7 +16933,8 @@ async function probes(page) {
          * `text` the catalogue cannot derive. The Company Standard still has none, because
          * its aura IS on the item and the handbook derives that sentence. */
         /* 78 with the Knotted Thread [2026-12-25], a ward supply whose sentence is its whole rule. */
-        ["items off the shelf that kept their printed rule", withText.length, 78],
+        /* 81 [2026-12-29]: the Culverin, Smith-forged Plate and Ritual Supplies each print a rule. */
+        ["items off the shelf that kept their printed rule", withText.length, 81],
         ["and the dose still says what it does",
           lotus?.system?.text ?? "nothing",
           "Apply with a Ready. Next Strike that hits: Poisoned 3 (2), save with Might 7 or Agility 8."],

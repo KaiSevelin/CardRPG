@@ -35,6 +35,7 @@
 | **Matchlock Pistol** | hands (1h) | Medium | 1 | 70 | Strike 3 (range 4, ignores 2 armour; Ready to reload) | One hand, so it goes beside a sword. A brace of them is two shots before a reload. |
 | **Arquebus** | hands (2h) | Heavy | 4 | 90 | Strike 5 (range 8, ignores 2 armour; Ready to reload) | Loud, slow, and it does not care what you are wearing. |
 | **Matchlock Musket** | hands (2h) | Heavy | 5 | 150 | Strike 6 (range 12, ignores 2 armour; Ready to reload) | A rest to fire it from and a minute to load it. Worth both. |
+| **Culverin** | hands (2h) | Heavy | 180 | 900 | Strike 6 (range 16, Blast 2, ignores 2 armour; two Readies to reload). Emplaced: it does not count toward your carry, and your Move is 0 while it is in your hands. Two Readies to reload | A long bronze gun on a wheeled carriage, set where it can see the whole field. |
 
 ### Shields
 
@@ -119,6 +120,7 @@
 | **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armour; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
 | **Balanced Dagger** | hands (1h) | Light | 0 | 70 | Strike 3 (adjacent, or range 5 thrown) | Weighted at the tang. It goes where you looked. |
 | **Proofed Mail** | body | Medium | 9 | 320 | Armor 2 | Tested against a bodkin at ten paces and dented, not pierced. |
+| **Smith-forged Plate** | body | Heavy | 18 | 1200 | Armor 2. Blocks Sidestep reactions | Plate fitted to one body, and every plate a little thinner where the body never needed it. |
 
 ### Wards
 
@@ -129,6 +131,12 @@
 | **Clay Sump** | pack | 2 | 45 | Spend during The Silver Sieve to guard one attempt against Residue or Spoiled | An unglazed bowl, thrown badly on purpose. Good clay does not drink. |
 | **Doubled Components** | pack | 1 | 120 | Spend in place of a Clay Sump during The Silver Sieve to guard the whole attempt against Residue or Spoiled, not only one card | Everything the recipe asks for, twice, in two bundles that never travel together. |
 | **Knotted Thread** | pack | 0 | 25 | Spend during The Last Knot to guard one attempt against The Long Way or It Sets | Red thread, knotted every finger's width, wound on a peg. Every knot is a word said backwards. |
+
+### Supplies
+
+| Item | Slot | Weight | Gold | What it does | What it is |
+|---|---|---|---|---|---|
+| **Ritual Supplies** | pack | 1 | 25 | Spent when a ritual or working begins. It stands in for every implement and ingredient the group lacks for that working, except a ward | Chalk, salt, wax, candle ends, thread and a folio, rolled in an oilcloth. |
 
 ### Standards
 

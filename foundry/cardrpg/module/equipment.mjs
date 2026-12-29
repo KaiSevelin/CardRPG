@@ -135,15 +135,37 @@ export async function spendShot(actor, item) {
   }
 }
 
-/** Load these weapons, and say so when `say` is given: the table should hear a reload happen. */
-export async function loadWeapons(actor, items, { say = "" } = {}) {
+/**
+ * Load these weapons, and say so when `say` is given: the table should hear a reload happen.
+ *
+ * **[BUILT 2026-12-29] A reload can take more than one Ready** (`reloadReadies`, the Culverin's
+ * two). Each call is one Ready's work on each weapon; `full` is the fight starting or ending, when
+ * there is all the time in the world.
+ */
+export async function loadWeapons(actor, items, { say = "", full = false } = {}) {
   const empty = items.filter(item => reloads(item) && item.system.loaded === false);
-  for (const item of empty) await item.update({ "system.loaded": true });
-  if (empty.length && say) {
-    await sayLine(actor, `<strong>${actor.name}</strong> reloads `
-        + `<em>${empty.map(item => item.name).join(", ")}</em>${say}.`);
+  const loaded = [];
+  const working = [];
+  for (const item of empty) {
+    const need = Math.max(1, item.system.reloadReadies ?? 1);
+    const progress = (item.system.loadProgress ?? 0) + 1;
+    if (full || progress >= need) {
+      await item.update({ "system.loaded": true, "system.loadProgress": 0 });
+      loaded.push(item);
+    } else {
+      await item.update({ "system.loadProgress": progress });
+      working.push({ item, progress, need });
+    }
   }
-  return empty;
+  if (say && (loaded.length || working.length)) {
+    const parts = [];
+    if (loaded.length) parts.push(`reloads <em>${loaded.map(item => item.name).join(", ")}</em>`);
+    for (const { item, progress, need } of working) {
+      parts.push(`works at reloading <em>${item.name}</em> (${progress} of ${need})`);
+    }
+    await sayLine(actor, `<strong>${actor.name}</strong> ${parts.join(" and ")}${say}.`);
+  }
+  return loaded;
 }
 
 /** Every reload weapon a figure carries, loaded: a fight starts and ends with them so. */
@@ -209,5 +231,5 @@ export async function returnToQuiver(actor) {
 }
 
 export async function loadEverything(actor) {
-  return loadWeapons(actor, [...(actor?.items ?? [])]);
+  return loadWeapons(actor, [...(actor?.items ?? [])], { full: true });
 }

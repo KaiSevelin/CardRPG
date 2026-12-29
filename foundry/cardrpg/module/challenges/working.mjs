@@ -1,7 +1,7 @@
 import { carriedPages, makeBook, privatePage, sealPage, snapshot, transcribe } from "./manuscripts.mjs";
 import { option, field, prompt, esc, library } from "./forms.mjs";
 import { requireRule as check } from "./rules.mjs";
-import { arrival, calls, dues, reserveMaterials, splitList, wards, WHOLE_WARD_SUPPLY } from "./recipe-rules.mjs";
+import { arrival, calls, dues, reserveMaterials, splitList, wards, WHOLE_WARD_SUPPLY, RITUAL_SUPPLIES, suppliesCover } from "./recipe-rules.mjs";
 import { fitsVessel } from "./bonds.mjs";
 import { manifest, depart, release as endControl } from "./control.mjs";
 import { ritualMishap } from "./twists.mjs";
@@ -158,7 +158,16 @@ export async function beginWorking(scene,run) {
   const supplies=stock(run.who);
   const parts=[w.recipe.implementsList,w.recipe.offering,...w.recipe.stageCosts.map(c=>c.ingredients)].flatMap(splitList);
   const missing=reserveMaterials(parts,supplies).filter(r=>!r.uuid);
-  check(!missing.length || w.context.supplied,"Gather "+missing.map(r=>r.line).join(", ")+" or confirm off-sheet supplies.");
+  /* [RULED 2026-12-29] A bag of Ritual Supplies covers what is missing, for the whole working. */
+  const bag=!w.context.supplied && missing.length && suppliesCover(missing)
+    ? supplies.find(i=>i.name===RITUAL_SUPPLIES) : null;
+  check(!missing.length || w.context.supplied || bag,"Gather "+missing.map(r=>r.line).join(", ")+" or confirm off-sheet supplies.");
+  if (bag) {
+    await bag.delete();
+    w.context.supplied=true;
+    (w.spentItems??=[]).push(RITUAL_SUPPLIES);
+    await say(RITUAL_SUPPLIES+" spent · "+missing.map(r=>r.line).join(", "));
+  }
   if (!protect(w.recipe.effect) && run.ritual) {
     const ready=flag(scene,"protections") ?? [];
     w.wards=ready.filter(p=>p.for===w.name);

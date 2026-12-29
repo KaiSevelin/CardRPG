@@ -4,7 +4,7 @@ Use the [recipe catalogue](ritual-recipes-v0.4.md) for all 37 workings and the c
 
 ## At the table
 
-**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or find the ritual on the Table Board’s Challenge tab. Select the reader, participants, subject and supplies. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
+**A ritual is a continuous staged challenge outside combat.** Open a ritual spell, a recipe or a grimoire page, or find the ritual on the Table Board’s Challenge tab. Select the reader, participants, subject and supplies. **A bag of Ritual Supplies is spent as the working begins and stands in for every implement and ingredient the group lacks**, except a ward. A recipe takes no preparation slot. Use the stages printed in that particular book. Different versions of a spell share its recovery time.
 
 Explain how you tackle the current step. Play either half of an approach card. You can add the other half from a different card, or accept one offer from another participant. Each contributor spends one Focus per card. Matching approaches add together. Mixed approaches each try their own difficulty. Draw Fate once. **Ritual Magic adds one to each approach on a ritual check you lead**, including a dance or a craft. Discuss tags such as Performance or Demonic Lore with the GM before committing.
 

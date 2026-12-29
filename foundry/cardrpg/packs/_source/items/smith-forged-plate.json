@@ -1,0 +1,30 @@
+{
+  "_id": "vDKB3daTJeFzcDES",
+  "_key": "!items!vDKB3daTJeFzcDES",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Smith-forged Plate",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/smith-forged-plate.webp",
+  "system": {
+    "slot": "body",
+    "tags": [
+      "armor",
+      "heavy"
+    ],
+    "weight": 18,
+    "value": 1200,
+    "armor": 2,
+    "armorBlock": 2,
+    "blurb": "Plate fitted to one body, and every plate a little thinner where the body never needed it.",
+    "blocksReactions": [
+      "sidestep"
+    ],
+    "group": "make",
+    "text": "Blocks Sidestep reactions."
+  },
+  "folder": "6HX7HoxULRstWMpC"
+}

@@ -7,7 +7,8 @@ import { CARDRPG } from "../module/config.mjs";
 import { RITUAL_TWISTS } from "../module/content/harm.mjs";
 import { opposition, samples } from "../module/content/challenges.mjs";
 
-import { arrival, dues, reserveMaterials, ritualBonus, spendWard, treasure } from "../module/challenges/recipe-rules.mjs";
+const splitInk = text => text.split(",");
+import { arrival, dues, reserveMaterials, ritualBonus, spendWard, treasure, suppliesCover, wardSupplies, materials } from "../module/challenges/recipe-rules.mjs";
 import { fitsVessel, permitsControl, concentrationSaves, lostControl, expired } from "../module/challenges/bonds.mjs";
 
 const recipes=samples(name=>name).filter(d=>d.system.ritual);
@@ -37,6 +38,12 @@ test("sleep charges all participants, strain follows the lead, retries never dou
   work.paid.push(1);
   assert.deepEqual(dues(work,1,party,"reader"),[]);
   assert.deepEqual(reserveMaterials(["Wax/Clay","Clay"],[{uuid:"a",name:"Clay"}]).map(i=>i.uuid),["a",null]);
+  /* [RULED 2026-12-29] Ritual Supplies cover anything a working lacks but a ward, and ink is ink. */
+  assert.deepEqual(wardSupplies,["Iron Stake","Ring of Salt","Clay Sump","Doubled Components","Knotted Thread"]);
+  assert.equal(suppliesCover([{line:"Chalk"},{line:"Writing tools"}]),true);
+  assert.equal(suppliesCover([{line:"Chalk"},{line:"Iron Stake"}]),false);
+  assert.equal(suppliesCover([{line:"Clay Sump/Doubled Components"}]),false);
+  assert.deepEqual(reserveMaterials(splitInk(materials["Copy Recipe"][1]),[{uuid:"i",name:"Flask of Ink"}]).map(i=>i.uuid),[null,"i"]);
   const actor={items:[{type:"feature",name:"Ritual Magic",system:{}}],system:{nodes:["mind.ritual"]}};
   assert.equal(ritualBonus(actor,{ritual:true}),1);
   assert.equal(ritualBonus(actor,{ritual:false}),0);

@@ -384,9 +384,9 @@ sword — and a Musketeer who fires their arquebus, draws the pistol and fires t
 a single reload, which is what a brace of pistols was actually for.
 
 **The Culverin is not an item you carry, it is a position you take.** 180 kg: it is emplaced before
-the fight and the GM can take it from you, which is exactly the **gear you can lose** resource the
-Artillerist pays in ([leveling.md](leveling.md) §5a.1). Its Blast does not care whose side you are
-on.
+the fight and the GM can take it from you. **[BUILT 2026-12-29]** Emplaced means its weight never
+counts toward your carry, and **your Move is 0 while it is in your hands**: you crew it or you leave
+it. Two Readies reload it, one at a time. Its Blast does not care whose side you are on.
 
 ---
 
@@ -1221,7 +1221,7 @@ This is the whole rate control, and the catalogue turned out to be built for it:
 > **A consumable is the only thing a GM can hand out after every fight, because it is the only thing
 > that leaves again.**
 
-**Fifty-four of the 192 items are consumed** — 19 potions, 13 pieces of ammunition, 7 poisons, 8 field
+**Fifty-four of the 195 items are consumed** — 19 potions, 13 pieces of ammunition, 7 poisons, 8 field
 items. Nearly a third of the catalogue, and that is precisely the third that may be found often,
 because next week it is gone and the party is back where they started. The hundred-odd that remain
 are permanent and must therefore be rare.
@@ -1251,8 +1251,8 @@ Four difficulty bands exist ([starter-cards.md](starter-cards.md)) and four item
 |---|---|---|
 | **Easy** | none — consumables only | 54 |
 | **Moderate** | **minor**, 50–150 g | 24 |
-| **Hard** | **lesser**, 300–700 g | 34 |
-| **Deadly** | **greater**, 800–2000 g | 19 |
+| **Hard** | **lesser**, 300–700 g | 36 |
+| **Deadly** | **greater**, 800–2000 g | 20 |
 | *(no band)* | **relic** | 9 |
 
 > **A relic is found by a story and identified by a story.** §11.2 already refuses to let a check
@@ -1274,17 +1274,17 @@ the Quiet Mind* (hand size) and a *Mantle of the Unburdened* (carry) never compe
 > **The group caps what an item adds. The slot caps how many items you wear.** A party does not run
 > out of bonus groups; it runs out of fingers.
 
-**Seventy-seven permanent magic items are findable** — every item that carries a bonus group, less the
-relics, the cursed and the unpriced playtest pieces — and they are not spread evenly across the places a
+**Eighty permanent magic items are findable** — every item that carries a bonus group, less the
+relics, the cursed and the unpriced pieces — and they are not spread evenly across the places a
 character can put them:
 
 | Slot | Items competing for it | Slots available |
 |---|---|---|
 | **Pack** | 15 | as many as you can carry |
 | **Fingers** | 12 | **2** |
-| **Hands** | 15 | 2, and a weapon wants one |
+| **Hands** | 17 | 2, and a weapon wants one |
 | **Neck** | 10 | **1** |
-| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 9 / 3 / 2 | **1** each, the belt **2** |
+| **Cloak** / **Feet** / **Belt** / **Head** / **Body** | 6 / 5 / 9 / 3 / 3 | **1** each, the belt **2** |
 
 So a character wears a handful of permanent items at once and a party a few dozen at most — against
 the whole findable list. Which gives the honest campaign arithmetic, and it answers the thing that
@@ -1307,9 +1307,9 @@ validator can hold this page to it:
 
 | | In the catalogue | Rate |
 |---|---|---|
-| **Cursed** | 8 of the 77 findable permanent magic items | **1 in 10** |
+| **Cursed** | 8 of the 80 findable permanent magic items | **1 in 10** |
 | **A bad potion** | 6 of the 19 potions | **32%** |
-| **Arrives unidentified** | 16 of 192 items — the cursed items, the bad potions and the relics that arrive unknown | every one of them |
+| **Arrives unidentified** | 16 of 195 items — the cursed items, the bad potions and the relics that arrive unknown | every one of them |
 
 **One unidentified bottle in three is a bad one, and that is deliberately steep.** §11.5 explains
 why: *Grey Water* costs 5 gold and does nothing, so the party cannot tell by looking and the cheapest

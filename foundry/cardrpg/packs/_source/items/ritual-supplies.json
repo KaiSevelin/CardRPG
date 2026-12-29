@@ -1,0 +1,20 @@
+{
+  "_id": "Uu0CZ4X2vus82Xou",
+  "_key": "!items!Uu0CZ4X2vus82Xou",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Ritual Supplies",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/ritual-supplies.webp",
+  "system": {
+    "slot": "pack",
+    "weight": 1,
+    "value": 25,
+    "blurb": "Chalk, salt, wax, candle ends, thread and a folio, rolled in an oilcloth.",
+    "text": "Spent when a ritual or working begins. It stands in for every implement and ingredient the group lacks for that working, except a ward."
+  },
+  "folder": "yBZ96OrZaG7h2qlZ"
+}

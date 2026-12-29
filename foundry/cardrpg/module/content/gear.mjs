@@ -36,13 +36,14 @@ export const ITEMS = [
   },
   {
     name: "Staff of Healing", slot: "hands", fits: ["back"], hands: 2, tags: ["arcane", "melee", "medium"],
-    weight: 2, value: 0, kind: "Implement", group: "make",
+    /* [RULED 2026-12-29] Priced: a Heal 3 as often as you draw a Cast half was free. */
+    weight: 2, value: 350, kind: "Implement", group: "make",
     blurb: "Pale wood, warm to the touch.",
     verbs: { strike: verb(1), cast: verb(3, { range: 2, text: "Heal 3" }), defend: verb(1) }
   },
   {
     name: "Fire Wand", slot: "hands", fits: ["belt"], hands: 1, tags: ["arcane"],
-    weight: 0, value: 0, kind: "Implement", group: "make",
+    weight: 0, value: 300, kind: "Implement", group: "make",
     blurb: "Blackened at the tip, and warm even unused.",
     // Blast hits everyone in the area, allies included. It is the default and the cheap one.
     verbs: { cast: verb(2, { range: 4, area: 1, areaKind: "blast" }) }
@@ -206,6 +207,23 @@ export const ITEMS = [
     weight: 5, value: 150, kind: "Weapon",
     blurb: "A rest to fire it from and a minute to load it. Worth both.",
     verbs: { strike: verb(6, { ignores: 2, range: 12, text: "ignores 2 armour; Ready to reload" }) }
+  },
+  /*
+   * **The Culverin: a position you take, not a thing you carry.**  **[BUILT 2026-12-29]**
+   * equipment.md 4 priced it and nothing built it. `emplaced` keeps its 180 kg off your carry,
+   * because it stands on the field rather than on you, and holds your Move at 0 while it is in
+   * your hands. Two Readies to reload (`reloadReadies`), and its Blast does not care whose side
+   * you are on.
+   */
+  {
+    name: "Culverin", reload: true, reloadReadies: 2, emplaced: true, ammo: "firearm",
+    slot: "hands", hands: 2, tags: ["heavy", "ranged", "firearm"],
+    weight: 180, value: 900, kind: "Weapon",
+    blurb: "A long bronze gun on a wheeled carriage, set where it can see the whole field.",
+    text: "Emplaced: it does not count toward your carry, and your Move is 0 while it is in your hands. "
+      + "Two Readies to reload.",
+    verbs: { strike: verb(6, { ignores: 2, range: 16, area: 2, areaKind: "blast",
+      text: "Blast 2, ignores 2 armour; two Readies to reload" }) }
   },
 
   /* ---- armour: four rungs, bought with kilograms, because armor is a cliff edge ----
@@ -838,6 +856,18 @@ export const ITEMS = [
     blurb: "Red thread, knotted every finger's width, wound on a peg. Every knot is a word said backwards.",
     text: "Spend during The Last Knot to guard one attempt against The Long Way or It Sets."
   },
+  /*
+   * **What a ritual asks for, in one bag.**  **[RULED 2026-12-29]** The recipes name some thirty
+   * supplies and none of them was an item, so every working began on the GM's off-sheet tick.
+   * One of these is spent when a working begins and stands in for every implement and ingredient
+   * the group lacks for the whole of it. Never for a ward: those answer one twist each.
+   */
+  {
+    name: "Ritual Supplies", slot: "pack", weight: 1, value: 25, kind: "Supplies",
+    blurb: "Chalk, salt, wax, candle ends, thread and a folio, rolled in an oilcloth.",
+    text: "Spent when a ritual or working begins. It stands in for every implement and ingredient "
+      + "the group lacks for that working, except a ward."
+  },
 
   /* ---- one thing you carry for other people --------------------------------
    * **The first item in the catalogue whose whole effect lands on somebody else.** Eighteen items
@@ -1278,6 +1308,14 @@ export const ITEMS = [
     weight: 9, value: 320, kind: "Make", group: "make", armor: 2, armorBlock: 1,
     // Brigandine's armour at mail's weight, and no Sidestep penalty: that is the whole craft.
     blurb: "Tested against a bodkin at ten paces and dented, not pierced."
+  },
+  {
+    /* [BUILT 2026-12-29] equipment.md 9.1 priced it and nothing built it: plate, 2 kg lighter. */
+    name: "Smith-forged Plate", slot: "body", tags: ["armor", "heavy"],
+    weight: 18, value: 1200, kind: "Make", group: "make", armor: 2, armorBlock: 2,
+    blurb: "Plate fitted to one body, and every plate a little thinner where the body never needed it.",
+    blocksReactions: ["sidestep"],
+    text: "Blocks Sidestep reactions."
   },
   {
     name: "Warden's Seal", slot: "fingers", weight: 0, value: 500,

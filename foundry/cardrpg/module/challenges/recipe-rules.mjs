@@ -12,8 +12,18 @@ export const materials = {
   "The Seal of Mutual Terms":["Signets","Wax"],"Binding of the Name":["","Silver thread"],
   "Closing the Uninvited Door":["Bell","Salt"],"Call a Visitor":["Bell","Chalk,Salt"],
   "Binding to a Vessel":["","Silver thread"],"Release from Servitude":["","Salt"],
-  "Copy Recipe":["Writing tools","Folio,Ink"]
+  /* [2026-12-29] The Flask of Ink is ink. */
+  "Copy Recipe":["Writing tools","Folio,Ink/Flask of Ink"]
 };
+/* [RULED 2026-12-29] One bag that stands in for whatever a working lacks, spent as it begins. */
+export const RITUAL_SUPPLIES = "Ritual Supplies";
+/** The ward items, which nothing stands in for: each answers one twist. */
+export const wardSupplies = wards.flatMap(w=>splitList(materials[w][1]).flatMap(l=>l.split("/").map(s=>s.trim())));
+/** Whether a bag of Ritual Supplies can cover these missing lines: anything but a ward. */
+export function suppliesCover(missing) {
+  const wardNames = wardSupplies.map(s=>s.toLowerCase());
+  return missing.every(r=>!String(r.line ?? r).toLowerCase().split("/").some(n=>wardNames.includes(n.trim())));
+}
 const sleeps = {"Regrowth":[1,1],"Quieting":[0,1],"Unbinding":[0,0,1],"The Long Calling":[1,1,1],
   "The Trial of the Empty Chair":[0,1],"Call a Visitor":[0,1]};
 const strain = {"Regrowth":1,"Unbinding":1,"The Long Calling":1,"Binding of the Name":1,"One Command":0,

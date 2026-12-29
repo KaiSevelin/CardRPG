@@ -1,0 +1,40 @@
+{
+  "_id": "u9UPMVT40cssYgXz",
+  "_key": "!items!u9UPMVT40cssYgXz",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Culverin",
+  "type": "item",
+  "img": "systems/cardrpg/art/items/culverin.webp",
+  "system": {
+    "reload": true,
+    "reloadReadies": 2,
+    "emplaced": true,
+    "ammo": "firearm",
+    "slot": "hands",
+    "hands": 2,
+    "tags": [
+      "heavy",
+      "ranged",
+      "firearm"
+    ],
+    "weight": 180,
+    "value": 900,
+    "blurb": "A long bronze gun on a wheeled carriage, set where it can see the whole field.",
+    "verbs": {
+      "strike": {
+        "value": 6,
+        "ignores": 2,
+        "range": 16,
+        "area": 2,
+        "areaKind": "blast",
+        "text": "Blast 2, ignores 2 armour; two Readies to reload"
+      }
+    },
+    "text": "Emplaced: it does not count toward your carry, and your Move is 0 while it is in your hands. Two Readies to reload."
+  },
+  "folder": "XI3fD52O0ME2NXtm"
+}

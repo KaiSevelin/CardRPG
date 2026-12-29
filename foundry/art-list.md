@@ -1,6 +1,6 @@
 # Art list
 
-**1026 pieces**, of which **1018** are drawn and **8** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1029 pieces**, of which **1021** are drawn and **8** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1015 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1018 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -1093,7 +1093,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 
 The largest group and the least urgent: an item is named on a sheet far more often than it is looked at. A generic picture per KIND would serve until there is art per item.
 
-**188 pieces**, 187 wired up. Suggested path: `cardrpg/art/items/`
+**191 pieces**, 190 wired up. Suggested path: `cardrpg/art/items/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1134,6 +1134,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Cracked Spyglass** | Wonder · At the start of a fight, you Foresee the enemy type nearest you: its intent card for the first round. · The crack does not matter. What yo... | `items/cracked-spyglass.webp` |
 | ✓ | **Crossbow** | Weapon · Anyone can be taught one in a week, which is why lords dislike them. | `items/crossbow.webp` |
 | ✓ | **Crown of the Quiet Mind** | Wonder · Thin gold. Nothing in your head hurries while it is on. | `items/crown-of-the-quiet-mind.webp` |
+| ✓ | **Culverin** | Weapon · Emplaced: it does not count toward your carry, and your Move is 0 while it is in your hands. Two Readies to reload. · A long bronze gun on... | `items/culverin.webp` |
 | ✓ | **Dagger** | Weapon · Short, quick, and easy to hide. | `items/dagger.webp` |
 | ✓ | **Deep Pockets** | Wonder · More in them than went in, and never what you wanted. | `items/deep-pockets.webp` |
 | ✓ | **Discriminating Wand** | Wonder · Your Blasts count as Aimed. · It knows whose side everyone is on, which is more than most people do. | `items/discriminating-wand.webp` |
@@ -1233,6 +1234,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Ring of Salt** | Ward · Spend during The Hushed Bell to guard one attempt against It Answers or Not Alone. · A sack of grey sea salt. Poured, not scattered: the lin... | `items/ring-of-salt.webp` |
 | ✓ | **Ring of the Open Hand** | Power · You may Cast without a free hand. · Plain silver, worn thin. The gesture is already in it. | `items/ring-of-the-open-hand.webp` |
 | ✓ | **Ring of the Ox** | Wonder · While worn, you are Strong. If you are already Strong it lends nothing, and takes nothing when it comes off. · Black iron, far too heavy f... | `items/ring-of-the-ox.webp` |
+| ✓ | **Ritual Supplies** | Supplies · Spent when a ritual or working begins. It stands in for every implement and ingredient the group lacks for that working, except a ward. ... | `items/ritual-supplies.webp` |
 | ✓ | **Screaming Shaft** | Ammunition · Bow. Dazed (1), save with Presence 3 or Wits 4. · Bored through so the air goes through it wrong. | `items/screaming-shaft.webp` |
 | ✓ | **Serpent's Milk** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (2) -- no damage, two rounds without a secondary. · Milked, strained and kept cold. ... | `items/serpents-milk.webp` |
 | ✓ | **Serpent's Tooth Ring** | Wonder · A fang set as a stone, still wet at the root. · One adjacent enemy is Poisoned 1 (2). | `items/serpents-tooth-ring.webp` |
@@ -1240,6 +1242,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Shortbow** | Weapon · Horn and sinew, strung short for close country. | `items/shortbow.webp` |
 | ✓ | **Signet Ring** | Station · A house, a seal, and somebody who will answer for you. | `items/signet-ring.webp` |
 | ✓ | **Silvered Head** | Ammunition · Bow or crossbow. You may target an Invisible enemy you have seen this fight. · Silver remembers what it was aimed at. | `items/silvered-head.webp` |
+| ✓ | **Smith-forged Plate** | Make · Blocks Sidestep reactions. · Plate fitted to one body, and every plate a little thinner where the body never needed it. | `items/smith-forged-plate.webp` |
 | ✓ | **Smith's Hammer** | Tool · A cross-pein and a sense of what metal wants. | `items/smiths-hammer.webp` |
 | ✓ | **Smith's Tools** | Tool · Hammers, tongs, files and a travelling anvil block. The forge is wherever you find one. | `items/smiths-tools.webp` |
 | ✓ | **Smoke Bomb** | Consumable · A waxed clay ball, heavier than it looks. | `items/smoke-bomb.webp` |

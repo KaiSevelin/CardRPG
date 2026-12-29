@@ -386,6 +386,10 @@ function moveAsPlayed(system, printed, { unladen = false } = {}) {
 
   /* [RULED 2026-12-25] A potion drunk for the fight: Stone stops every Move, the Hare adds to one. */
   const drunk = draughtsOn(system.parent);
+  /* [BUILT 2026-12-29] Crewing an emplaced gun: while it is in your hands you go nowhere. */
+  const gun = printed > 0 ? [...(system.parent?.items ?? [])].find(i => i.type === "item"
+    && i.system?.emplaced && i.system.equipped && i.system.equippedSlot === "hands") : null;
+  if (gun) return { printed, played: 0, why: [`${gun.name}: your Move is 0 while you crew it`] };
   if (printed > 0 && drunk.some(d => d.moveZero)) {
     const stone = drunk.find(d => d.moveZero);
     return { printed, played: 0, why: [`${stone.name}: your Move is 0`] };
@@ -912,8 +916,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.carry.bonus = grants.carry + draughtSum(this.parent, "carry");
     this.carry.max = this.carry.base + this.carry.bonus;
     // Everything you own is on you: equipped, or in the pack. There is nowhere else to put it.
+    /* [BUILT 2026-12-29] Except what is emplaced: the Culverin stands on the field, not on you. */
     const gear = slates
-      .filter(i => i.type === "item")
+      .filter(i => i.type === "item" && !i.system.emplaced)
       .reduce((n, i) => n + (i.system.weight ?? 0), 0);
     this.carry.value = gear + Math.floor(this.cash.gold / d.goldPerKilo);
     this.encumbrance = CharacterData.encumbranceTier(this.carry.value, this.carry.max);

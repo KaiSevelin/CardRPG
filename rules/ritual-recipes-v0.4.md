@@ -12,7 +12,7 @@ Keep **Writing tools**. Offer on success **none**.
 
 | Stage | Opposition | Missed sleeps | Strenuous | Spend |
 |---|---|---:|---|---|
-| Reproduce one complete recipe and verify every line | Manuscript | 0 | none | Folio, Ink |
+| Reproduce one complete recipe and verify every line | Manuscript | 0 | none | Folio, Ink/Flask of Ink |
 
 **On failure** The copy is unusable. Lose the time, ink and folio. The source survives.
 

@@ -1,6 +1,6 @@
 # Art prompts
 
-**1026 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1029 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 1015 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1018 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -11225,7 +11225,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 
 ## Items
 
-**188 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
+**191 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/`.
 
 An object, drawn as a plate from a catalogue of things: one item, one light, no hand.
 
@@ -11733,6 +11733,18 @@ SUBJECT. "Crown of the Quiet Mind" — Wonder · Thin gold. Nothing in your head
 Draw shaped to a skull, the hollow drawn most carefully.
 ```
 
+### Culverin
+
+File: `items/culverin.webp`
+
+```text
+SUBJECT. "Culverin" — Weapon · Emplaced: it does not count toward your carry, and your Move is 0 while it is in your hands. Two Readies to reload. · A long bronze gun on a wheeled carriage, set where it can see the whole field.
+
+Draw weight: the object sits, and the surface under it knows; the weapon drawn and held at tension.
+
+MADE OF. 900gp -- watered steel, gold inlay and a stone in the pommel.
+```
+
 ### Dagger
 
 File: `items/dagger.webp`
@@ -11924,7 +11936,7 @@ SUBJECT. "Fire Wand" — Implement · Blackened at the tip, and warm even unused
 
 Draw scribed and calibrated, unreadable to anybody not taught it.
 
-MADE OF. 0gp -- tin, bone or fired clay.
+MADE OF. 300gp -- silver, worked bronze and fine leather.
 ```
 
 ### Firepot
@@ -12861,6 +12873,18 @@ SUBJECT. "Ring of the Ox" — Wonder · While worn, you are Strong. If you are a
 Draw one hand's worth of object, drawn close and large.
 ```
 
+### Ritual Supplies
+
+File: `items/ritual-supplies.webp`
+
+```text
+SUBJECT. "Ritual Supplies" — Supplies · Spent when a ritual or working begins. It stands in for every implement and ingredient the group lacks for that working, except a ward. · Chalk, salt, wax, candle ends, thread and a folio, rolled in an oilcloth.
+
+Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
+
+MADE OF. 25gp -- wrought iron, brass or horn.
+```
+
 ### Screaming Shaft
 
 File: `items/screaming-shaft.webp`
@@ -12941,6 +12965,18 @@ Draw one round out of the bundle, its point drawn sharply.
 MADE OF. 90gp -- true ash, goose fletching and a forged head.
 ```
 
+### Smith-forged Plate
+
+File: `items/smith-forged-plate.webp`
+
+```text
+SUBJECT. "Smith-forged Plate" — Make · Blocks Sidestep reactions. · Plate fitted to one body, and every plate a little thinner where the body never needed it.
+
+Draw made well, by somebody who signed nothing.
+
+MADE OF. 1200gp -- velvet, fur and gold thread.
+```
+
 ### Smith's Hammer
 
 File: `items/smiths-hammer.webp`
@@ -13016,7 +13052,7 @@ SUBJECT. "Staff of Healing" — Implement · Pale wood, warm to the touch.
 
 Draw scribed and calibrated, unreadable to anybody not taught it.
 
-MADE OF. 0gp -- tin, bone or fired clay.
+MADE OF. 350gp -- silver, worked bronze and fine leather.
 ```
 
 ### Staff of the Spoken Word
@@ -15299,7 +15335,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**459 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**462 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **15 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15308,7 +15344,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | Pieces | Bare | They share | Keys |
 |---|---|---|---|
 | **11** | 4 | used up in the open: cloth, wax or powder, half gone | `items/antidote` `items/bear-trap` `items/burst-skin` `items/choke-jar` `items/cleansing-draught` …+6 |
-| **10** | 3 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/exalted-vessel` `items/greater-vessel` …+5 |
+| **11** | 3 | the thing itself, lit from one side, nothing holding it and nothing behind it | `items/clay-sump` `items/company-standard` `items/doubled-components` `items/exalted-vessel` `items/greater-vessel` …+6 |
 | **8** | 3 | the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/strike` `cards/shade-starter/knife-work` `cards/npc/rattle` `cards/strength/nothing-held-back` `signatures/shade/double-or-nothing` …+3 |
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
@@ -15325,9 +15361,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **8** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` `items/surveyors-chain` …+3 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
 | **5** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` |
+| **5** | 1 | made well, by somebody who signed nothing | `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` `items/smith-forged-plate` |
 | **4** | 1 | worn unevenly, and the wear is the subject | `items/boots-of-the-long-step` `items/couriers-boots` `items/hollow-boots` `items/pilgrims-shoes` |
 | **4** | 1 | the weapon drawn and held at tension | `items/crossbow` `items/matchlock-pistol` `items/shortbow` `items/npc/goblin-shortbow` |
-| **4** | 1 | made well, by somebody who signed nothing | `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` |
 | **3** | 1 | the shape forming between the hands, thrown with the whole body, nothing held back | `cards/caster-starter/the-long-word` `cards/mind/the-last-word` `cards/mind/the-long-formula` |
 | **3** | 1 | held, and not letting go | `cards/npc/bear-it-down` `cards/trap/caught-by-the-ankle` `signatures/strength/get-a-grip` |
 | **3** | 1 | a shield, face on and slightly turned, its edge nicked from use | `items/kite-shield` `items/wooden-shield` `items/npc/goblin-shield` |
@@ -15346,9 +15382,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **8** | — | hung on a cord and drawn hanging, turned off square | `items/amulet-of-the-mended-thread` `items/chitin-gorget` `items/gag-of-the-nine` `items/gorget-of-the-turned-blade` `items/hourglass-charm` …+3 |
 | **8** | — | worn through at the one spot a thumb has found | `items/sessyfyns-tear` `items/the-black-lantern` `items/the-bog-iron-edge` `items/the-mourning-blade` `items/the-pale-crown` …+3 |
 | **5** | — | something worn against the skin, shaped by the body that wore it | `features/heavy-bones` `features/loose-joints` `features/sharp-ears` `features/small-hands` `features/strong` |
+| **5** | — | weight: the object sits, and the surface under it knows; the weapon drawn and held at tension | `items/arquebus` `items/culverin` `items/heavy-crossbow` `items/longbow` `items/matchlock-musket` |
 | **5** | — | hung at the hip, the strap cut off at the frame | `items/cairn-stone` `items/dreamwort-tin` `items/drowned-bell` `items/marked-arrowhead` `items/quartermasters-belt` |
 | **5** | — | weight: the object sits, and the surface under it knows; an edge, worn and sharpened back more than once | `items/halberd` `items/lance` `items/mace` `items/pike` `items/warhammer` |
-| **4** | — | weight: the object sits, and the surface under it knows; the weapon drawn and held at tension | `items/arquebus` `items/heavy-crossbow` `items/longbow` `items/matchlock-musket` |
 | **4** | — | cloth with weight in it, hung from one point | `items/cloak-of-nettles` `items/cloak-of-the-grey` `items/mantle-of-the-unburdened` `items/winter-cloak` |
 | **3** | — | armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows | `items/brigandine` `items/great-helm` `items/plate` |
 | **3** | — | shaped to a skull, the hollow drawn most carefully | `items/crown-of-the-quiet-mind` `items/far-sight-monocle` `items/helm-of-the-watchful` |

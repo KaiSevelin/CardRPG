@@ -38,6 +38,8 @@ export const GEAR_SHELVES = Object.freeze([
   ["Poison", "Poisons"],
   ["Consumable", "Consumables"],
   ["Ward", "Wards"],
+  /* [2026-12-29] Ritual Supplies: stands in for what a working lacks, and is not a ward. */
+  ["Supplies", "Supplies"],
   ["Standard", "Standards"]
 ]);
 

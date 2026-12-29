@@ -1,0 +1,17 @@
+{
+  "_id": "yBZ96OrZaG7h2qlZ",
+  "_key": "!folders!yBZ96OrZaG7h2qlZ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Supplies",
+  "type": "Item",
+  "description": "",
+  "folder": "0TX1VQ1vmfX0bkb6",
+  "sorting": "m",
+  "sort": 17,
+  "color": null,
+  "flags": {}
+}

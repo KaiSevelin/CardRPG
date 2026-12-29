@@ -622,6 +622,12 @@ export class ItemSlateData extends SlateData {
        */
       reload: new fields.BooleanField({ initial: false }),
       loaded: new fields.BooleanField({ initial: true }),
+      /* [BUILT 2026-12-29] How many Readies a reload takes (the Culverin's two), and how many are
+       * already spent on this one. */
+      reloadReadies: new fields.NumberField({ required: true, integer: true, min: 1, initial: 1 }),
+      loadProgress: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
+      /* [BUILT 2026-12-29] On the field, not on you: no carry, and Move 0 while it is in hand. */
+      emplaced: new fields.BooleanField({ initial: false }),
       /*
        * **A quiver: every arrow and bolt you carry is within reach.**  **[RULED 2026-12-13]**
        * The belt holds two, and the Unquiet Quiver is sold on a dozen (equipment.md 9.11), so
