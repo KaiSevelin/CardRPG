@@ -20637,6 +20637,10 @@ async function probes(page) {
         const move = rider.system.moveAsPlayed(2).played;
         const unfair = advantageFor(rider, horseActor).reasons
           .some(r => /saddle without riding/.test(r));
+        /* [RULED 2026-12-29] Riding is a feature now, and holding it lifts the penalty. */
+        const [riding] = await rider.createEmbeddedDocuments("Item", [{ name: "Riding", type: "feature" }]);
+        const taught = !advantageFor(rider, horseActor).reasons.some(r => /saddle without riding/.test(r));
+        await riding.delete();
         await horse.update({ x: 34 * size }, { animate: false });
         const carried = await LIVE.until(() => riderToken.x === 34 * size);
 
@@ -20657,6 +20661,7 @@ async function probes(page) {
           /* Ruled 2026-12-13: the horse adds to the card, so Move 2 from a Warhorse is 4. */
           ["a Move from the saddle is the card's and the horse's", move, 4],
           ["and an untrained rider fights at disadvantage", unfair, true],
+          ["and the Riding feature lifts it", taught, true],
           ["the rider goes where the horse goes", carried, true],
           ["a horse at 0 throws its rider Prone", thrown, true],
           ["into a square beside it", off, true],

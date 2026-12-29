@@ -6703,8 +6703,9 @@ const lootNodes = nodes.filter(n => !n.free && n.grants?.item)
   .filter(n => [n.grants.item].flat().some(name => contentCatalogue.contentEntry("item", name)?.source === "gear"));
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
 check("levelled nodes granting ordinary gear", lootNodes.length, 8);
-check("and each of them grants the training the gear is the tool for",
-  lootNodes.filter(n => !n.grants.training).map(n => n.id).join(", ") || "none", "none");
+/* [2026-12-29] A know-how now, since training was removed without replacement (2026-12-25). */
+check("and each of them grants the know-how the gear is the tool for",
+  lootNodes.filter(n => !n.grants.knowHow).map(n => n.id).join(", ") || "none", "none");
 
 check("modules on neither list",
   everyModule.filter(m => !LOADS_ANYWHERE.includes(m) && !NEEDS_FOUNDRY.includes(m))
@@ -8951,7 +8952,8 @@ check("and lists the ones the nodes taught, separately",
 check("the editor offers the nine and nothing else",
   /<label>Language <select name="language">/.test(levelup) ? "yes" : "no", "yes");
 check("and saves what it was given",
-  /"training", "knowHow",\s*"language"/.test(levelup) ? "yes" : "no", "yes");
+  /* [2026-12-29] Training is no longer a grant, so the editor no longer writes one. */
+  /"spell", "knowHow",\s*"language"/.test(levelup) ? "yes" : "no", "yes");
 
 /* Counting what one character can end up with, because a reward nobody can reach is not a reward.
  * A single-Way mage who walks the whole of Way of Mind reads five of the nine. */
@@ -9289,7 +9291,8 @@ check("every grant key the graph uses has a rung",
  * reason it was too expensive is still true of the **unpriced** reward.
  */
 const rewardKeys = {
-  card: "Action card", recipe: "Recipe", training: "Training", knowHow: "Know-how", expertise: "Expertise",
+  /* [2026-12-29] Training left: removed without replacement (2026-12-25), and no node grants it. */
+  card: "Action card", recipe: "Recipe", knowHow: "Know-how", expertise: "Expertise",
   mastery: "Mastery", language: "A language", feature: "Feature", item: "Item",
   prune: "Prune", pruneInjury: "Injury prune", stamina: "Stamina", focus: "Focus", handSize: "Hand size", carry: "Carry",
   /* 2026-12-13: the skill hand, granted by the Way of Mind and Way of Faith nodes. */
@@ -11083,7 +11086,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 1014); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+check("pieces of content that take art", artable.length, 1015); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11648,7 +11651,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 1025); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+  + backs.filter(([k]) => backOfLive(k)).length, 1026); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11674,7 +11677,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 1025); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("art paths the game would hand Foundry", artable.length + backs.length, 1026); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -12033,7 +12036,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 1014); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("briefs the check actually read", briefs.length, 1015); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -14611,7 +14614,7 @@ const castLines = [...artPrompts.matchAll(/that person is (a (?:wo)?man) of ([A-
  * saying there is no skin is the contradiction the refusal was made of. */
 /* 297 since 2026-12-27: The Turned Blade. */
 /* 351 since 2026-12-27: the fifty-four Tactics, each a person standing a way. */
-check("cards, signatures and features given an assigned person", castLines.length, 353); /* -1 on 2026-12-28: the Doubt Twist has nobody in it. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */
+check("cards, signatures and features given an assigned person", castLines.length, 354); /* -1 on 2026-12-28: the Doubt Twist has nobody in it. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /* The NPC pool is the one group that must NOT be cast: its own capsule says the actor is nobody,
  * because one picture is drawn behind a goblin, a troll and a dragon. */
 const npcBlock = /\n## NPC intent cards\n([\s\S]*?)\n## /.exec(artPrompts)?.[1] ?? "";
@@ -14679,7 +14682,7 @@ check("western ancestries among them, which had nearly vanished",
    * Germanic to Persian. The drawn picture is a load on a shoulder, read from behind. */
   /* 119 of 351 [2026-12-27]: 33.9% against 100 of 297, 33.7% -- the fifty-four Tactics held the ratio. */
   /* 121 of 354 on 2026-12-27, 34.2%, against 119 of 348, 34.2%: six features, two westerners. */
-  castLines.filter(m => EURO.has(m[2])).length, 121);
+  castLines.filter(m => EURO.has(m[2])).length, 122); /* +1 on 2026-12-29: Riding, the Seat's feature. */
 check("and every ancestry on the list is used somewhere",
   new Set(castLines.map(m => m[2])).size, 15);
 
@@ -14972,7 +14975,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 1014); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */
+check("file paths in the brief", rows.length, 1015); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -16352,7 +16355,7 @@ check("and what each one holds",
    * filed in (module/shelves.mjs). */
   /* features 38 on 2026-12-27: Two Blades. */
   /* items 250 on 2026-12-27: the Parrying Dagger. */
-  "creatures:119 characters:1 items:250 features:44 spells:179 injuries:14 signatures:31 "
+  "creatures:119 characters:1 items:250 features:45 spells:179 injuries:14 signatures:31 "
   /* macros 1 to 4 on 2026-12-21: Table Board, Insert challenge link and Insert save link. */
   /* opposition 14 to 17 and challenges 41 to 75 on 2026-12-21: three decks, twenty-three common
    * challenges and the eleven folders they are shelved in. opposition 17 to 23 and challenges 75 to
@@ -16406,7 +16409,7 @@ const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.car
 /* +7 on 2026-12-23: six decks, one for each kind of check, and the lock split three ways. */
 /* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. 750 the same day: the folders
  * the gear, features and spells are filed in. */
-check("documents the stamp sweep read", everyPackDoc.length, 758); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
+check("documents the stamp sweep read", everyPackDoc.length, 759); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
@@ -17023,7 +17026,7 @@ for (const p of planned) {
 }
 /* +43 on 2026-12-23: the six decks of a kind of check, their 36 cards and one challenge more. */
 /* 1308 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
-check("documents the text sweep read", storedDocs.length, 1316); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
+check("documents the text sweep read", storedDocs.length, 1317); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 /* Item/feature 31 to 34 on 2026-12-27: the three tattoos print a rule line of their own. */
@@ -17034,7 +17037,7 @@ check("and the stored texts among them", (() => {
   /* Card/action 57 on 2026-12-27: eight cards' prose became step fields, and two kept a line. 54 the same day: Roar, Vanish and Smoke and Go. */
   /* Item/feature 35 on 2026-12-27: Two Blades. */
   /* Item/feature 42 on 2026-12-29: Graven Armour says ink and body armour do not add. */
-})(), "Card/action:54 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:42 Item/injury:14 Item/item:91");
+})(), "Card/action:54 Card/crit:12 Card/npc:56 Card/trap:12 Item/feature:43 Item/injury:14 Item/item:91");
 check("stored texts whose own model would drop them",
   storedDocs.filter(d => d.system?.text && declaresText(models[d.kind]?.[d.type]) !== true)
     .map(d => `${d.kind}/${d.type} ${d.name}`).sort().join(", ") || "none", "none");
@@ -17093,7 +17096,7 @@ const packedFromContent = {
  * pack that lost half its entries would otherwise agree with itself* -- and a break test pointed the
  * derivation at the pack and passed, which is exactly that failure with the comment still above it.
  */
-check("features the content holds", packedFromContent.features, 44); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
+check("features the content holds", packedFromContent.features, 45); /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /* Same reason, for the two this build moved: a literal beside each derivation. */
 check("injuries the content holds", packedFromContent.injuries, 14);
 check("and recipes among the items", content.RITUALS.length, 7);
@@ -17134,7 +17137,7 @@ check("pack sources that disagree with the content",
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
   /* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. 750: the item folders. */
-  planned.reduce((n, p) => n + p.docs.length, 0), 758); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
+  planned.reduce((n, p) => n + p.docs.length, 0), 759); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -17170,7 +17173,7 @@ check("ids that are not the hash of their key, malformed, or shared",
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 /* +43 on 2026-12-23, the same documents and cards. */
 /* 1319 on 2026-12-27: Treat a Serious Wound left the Common shelf. 1370: the item folders. */
-check("ids the rule actually read", everyId.size, 1378); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */
+check("ids the rule actually read", everyId.size, 1379); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -24390,9 +24393,11 @@ for (const name of ["Climbing Rope","Hunting Traps","Gaming Set"]) {
 }
 /* The one that was taught by nothing, and the two nodes that now teach it. A training granted
  * twice is one training: `learned` dedupes, so the cloister and the anatomist agree. */
+/* [2026-12-29] A know-how now: training was removed without replacement. The anatomist keeps its
+ * own know-how, and the backgrounds their skill tags. */
 check("who teaches treating wounds",
-  nodes.filter(n => n.grants?.training === "treating wounds").map(n => n.id).sort().join(", "),
-  "background.acolyte, background.healer, faith.order.cloister, mind.blood.anatomy");
+  nodes.filter(n => n.grants?.knowHow === "treating wounds").map(n => n.id).sort().join(", "),
+  "faith.order.cloister");
 check("and the sheet would not list it twice",
   /trainings: \[\.\.\.new Set\(/.test(
     fs.readFileSync(path.join(root, "module/data/actors.mjs"), "utf8")) ? "yes" : "no", "yes");
@@ -25264,7 +25269,8 @@ const mean8 = f => (lv8.reduce((a, g) => a + f(g), 0) / lv8.length).toFixed(1);
 check("what level 8 adds to the skill side",
   `trainings ${mean8(g => g.trainings.length)} know-how ${mean8(g => g.knowHow.length)}`
   + ` languages ${mean8(g => g.languages.length)} rest ${mean8(g => g.restTokens)}`,
-  "trainings 0.0 know-how 1.1 languages 0.6 rest 0.5");
+  /* [2026-12-29] know-how 1.1 to 1.6: the nodes that taught a training teach a know-how instead. */
+  "trainings 0.0 know-how 1.6 languages 0.6 rest 0.5");
 check("and to the action deck and the body",
   `cards ${mean8(g => g.cards.length)} slots ${mean8(g => g.spellSlots)}`
   + ` carry ${mean8(g => g.carry)} health ${mean8(g => g.health)}`,
@@ -25423,7 +25429,8 @@ check("and sets the two halves of a career against each other",
 check("and the skill half it is weighed against",
   `${routeMean(g => g.trainings.length)} trainings, ${routeMean(g => g.knowHow.length)} know-how, `
   + `${routeMean(g => g.languages.length)} languages and ${routeMean(g => g.restTokens)} rest tokens`,
-  "0.0 trainings, 1.1 know-how, 0.6 languages and 0.5 rest tokens");
+  /* [2026-12-29] 1.1 to 1.6 know-how, for the same reason. */
+  "0.0 trainings, 1.6 know-how, 0.6 languages and 0.5 rest tokens");
 check("no approach gear depends on training",approachGear.some(i=>i.bonus.training),false);
 
 /* ---- expertise, mastery, and how a check's randomness behaves  [BUILT 2026-11-02] ---- */
@@ -29825,9 +29832,12 @@ check("a Move from the saddle is the card's and the horse's",
     .test(actorsModel), true);
 check("only a mount carries", everyCreature.filter(c => (c.system?.carries ?? 0) > 0 && !ridden(c))
   .map(c => c.name).join(", ") || "none", "none");
+/* [RULED 2026-12-29] Riding is a feature, the Seat's, and the check reads the feature. */
 check("an untrained rider fights at disadvantage",
-  /isMounted\(actor\) && !\(actor\.system\.trainings \?\? \[\]\)\.includes\("riding"\)\) \{\s*disadvantage = true;/
+  /isMounted\(actor\) && !actor\.items\?\.some\?\.\(i => i\.type === "feature" && i\.name === "Riding"\)\) \{\s*disadvantage = true;/
     .test(resolveSource), true);
+check("and the Seat grants Riding", graph.GRAPH.get("strength.exec.seat")?.grants?.feature, "Riding");
+check("no node grants a training", nodes.filter(n => n.grants?.training).map(n => n.id).join(", ") || "none", "none");
 check("a shove throws a rider first",
   /if \(isMounted\(target\)\) \{[\s\S]{0,300}await throwRider\(target/.test(resolveSource), true);
 check("a horse at 0, a Prone rider and a Stunned horse each throw",

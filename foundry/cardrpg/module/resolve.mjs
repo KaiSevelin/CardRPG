@@ -1082,8 +1082,9 @@ export function advantageFor(actor, target, {
   const conditionsOf = a => (a?.system.activeConditions ?? []).map(c => c.key);
   const targetConditions = conditionsOf(target);
 
-  /* **[RULED 2026-12-13] Fighting from a saddle you were never taught to sit.** */
-  if (isMounted(actor) && !(actor.system.trainings ?? []).includes("riding")) {
+  /* **[RULED 2026-12-13] Fighting from a saddle you were never taught to sit.** The Riding
+   * feature is what teaches it (ruled 2026-12-29), granted by the Seat. */
+  if (isMounted(actor) && !actor.items?.some?.(i => i.type === "feature" && i.name === "Riding")) {
     disadvantage = true;
     reasons.push("fighting from the saddle without riding");
   }

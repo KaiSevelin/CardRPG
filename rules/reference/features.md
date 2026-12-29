@@ -27,6 +27,7 @@ Features that share a group do not add together, and nor does a feature with an 
 | **Arcane Focus** | Power | +1 to all Cast values. |
 | **Steady** | – | Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes with Poisoned, which still lands and still hurts. |
 | **Alert** | – | You draw with advantage on initiative. |
+| **Riding** | – | You fight from the saddle as well as on foot. Without this feature, attacks you make while mounted draw Fate with disadvantage. |
 | **Packhorse** | – | +20 kg carry allowance. |
 | **Seen Worse** | – | You take one less Fear card. Whatever this is, you have stood in front of worse. |
 | **No Worse Than That** | – | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. |

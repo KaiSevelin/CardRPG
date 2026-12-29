@@ -1795,8 +1795,8 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   > and enemies who want the rider down go for the horse, because a horse at 0 throws its rider.
   > Ground a horse cannot cross, a door it cannot get through and a price are what keep it out of
   > most fights; where none of those apply, it is meant to count. **The Lance carries the `mounted` tag**: from the saddle or not at
-  all, and the tray will not offer it on foot. **Riding** is a training with a number now: without
-  it, attacks from the saddle draw fate with disadvantage. The Culverin's draught animals stay the
+  all, and the tray will not offer it on foot. **Riding** is a feature, the Seat's (**[RULED 2026-12-29]**, once
+  training was removed): without it, attacks from the saddle draw fate with disadvantage. The Culverin's draught animals stay the
   GM's: a team that pulls a gun is scenery until somebody rides one.
 - **[PARTLY ANSWERED 2026-11-08] Nothing in the engine enforces a curse — unless the curse is a
   card.** `curse` is still a string and `identified` still a boolean, and nothing stops a player

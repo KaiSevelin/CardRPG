@@ -295,6 +295,12 @@ export const FEATURES = [
     name: "Alert",
     text: "You draw with advantage on initiative."
   },
+  /* [RULED 2026-12-29] The Seat's reward, read by `advantageFor` in resolve.mjs. */
+  {
+    name: "Riding",
+    text: "You fight from the saddle as well as on foot. Without this feature, attacks you make "
+      + "while mounted draw Fate with disadvantage."
+  },
   {
     name: "Packhorse",
     text: "+20 kg carry allowance.",

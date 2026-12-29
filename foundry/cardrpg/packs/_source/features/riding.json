@@ -1,0 +1,16 @@
+{
+  "_id": "WYoBOUTxK835ciHZ",
+  "_key": "!items!WYoBOUTxK835ciHZ",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Riding",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/riding.webp",
+  "system": {
+    "text": "You fight from the saddle as well as on foot. Without this feature, attacks you make while mounted draw Fate with disadvantage."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

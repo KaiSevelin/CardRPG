@@ -364,7 +364,7 @@ export const NODES = [
     grants: {
       gold: 4,
       skill: ["Soldier's Learning", "Set Your Feet"], skillTag: "Soldiering",
-      feature: "Steady", training: "armour and its repair", item: ["Repair Kit", "Spear", "Leather Armor"],
+      feature: "Steady", item: ["Repair Kit", "Spear", "Leather Armor"],
       knowHow: "military matters, soldiers and camps"
     },
     lore:
@@ -380,7 +380,7 @@ export const NODES = [
       gold: 0,
       skill: ["Out of the Light", "Nimble Fingers"], skillTag: "Streetwise",
       /* [RULED 2026-12-27] Two knives: earlier than Two Blades, and on another path. */
-      feature: ["Agility Mastery", "A Knife in Each Hand"], training: "lockpicks", item: ["Lockpicks", "Dagger"],
+      feature: ["Agility Mastery", "A Knife in Each Hand"], item: ["Lockpicks", "Dagger"],
       knowHow: "streets, alleys and the poor of big cities"
     },
     lore:
@@ -395,7 +395,7 @@ export const NODES = [
     grants: {
       gold: 3,
       skill: ["The Loud Voice", "Read the Signs"], skillTag: "Religion",
-      feature: "Lore Mastery", training: "treating wounds", item: ["Healer's Kit", "Mace"],
+      feature: "Lore Mastery", item: ["Healer's Kit", "Mace"],
       knowHow: "temples, rituals and clergy"
     },
     lore:
@@ -411,7 +411,7 @@ export const NODES = [
     grants: {
       gold: 8,
       skill: ["Keep Your Footing", "Heave"], skillTag: "Seamanship",
-      feature: "Quick", training: "rope and climbing", item: ["Climbing Rope", "Dagger"],
+      feature: "Quick", item: ["Climbing Rope", "Dagger"],
       knowHow: "ships, harbours and the sea"
     },
     lore:
@@ -425,7 +425,7 @@ export const NODES = [
     grants: {
       gold: 5,
       skill: ["Break It", "Set Your Feet"], skillTag: "Mining",
-      feature: "Might Mastery", training: "traps", item: ["Hunting Traps", "Mace"],
+      feature: "Might Mastery", item: ["Hunting Traps", "Mace"],
       knowHow: "stone, tunnels and what is under the ground"
     },
     lore:
@@ -441,7 +441,7 @@ export const NODES = [
     grants: {
       gold: 4,
       skill: ["Sharp Eyes", "Keep Your Footing"], skillTag: "Caravan Travel",
-      feature: "Alert", training: "armour and its repair", item: ["Repair Kit", "Shortbow", "Leather Armor"],
+      feature: "Alert", item: ["Repair Kit", "Shortbow", "Leather Armor"],
       knowHow: "roads, caravans and the country between towns"
     },
     lore:
@@ -456,7 +456,7 @@ export const NODES = [
     grants: {
       gold: 12,
       skill: ["The Loud Voice", "Inspiration"], skillTag: "Trade",
-      feature: ["Good Name", "Dressed for It"], training: "games of chance", item: ["Gaming Set", "Dagger"],
+      feature: ["Good Name", "Dressed for It"], item: ["Gaming Set", "Dagger"],
       knowHow: "merchants, prices and a bad bargain"
     },
     lore:
@@ -470,7 +470,7 @@ export const NODES = [
     grants: {
       gold: 3,
       skill: ["Out of the Light", "Sharp Eyes"], skillTag: "Woodcraft",
-      feature: "Good Aim", training: "traps", item: ["Hunting Traps", "Shortbow"],
+      feature: "Good Aim", item: ["Hunting Traps", "Shortbow"],
       knowHow: "game, snares and what has passed this way"
     },
     lore:
@@ -486,7 +486,7 @@ export const NODES = [
     grants: {
       gold: 4,
       skill: ["Break It", "The Mender's Hand"], skillTag: "Crafting",
-      feature: "Wits Mastery", training: "lockpicks", item: ["Lockpicks", "Dagger"],
+      feature: "Wits Mastery", item: ["Lockpicks", "Dagger"],
       knowHow: "workshops, apprentices and a master's temper"
     },
     lore:
@@ -502,7 +502,7 @@ export const NODES = [
     grants: {
       gold: 2,
       skill: ["The Mender's Hand", "Read the Signs"], skillTag: "Medicine",
-      feature: "Lore Mastery", training: "treating wounds", item: ["Healer's Kit", "Dagger"],
+      feature: "Lore Mastery", item: ["Healer's Kit", "Dagger"],
       knowHow: "sickness, herbs and a village with no physician"
     },
     lore:
@@ -517,7 +517,7 @@ export const NODES = [
     grants: {
       gold: 12,
       skill: ["Nimble Fingers", "A Borrowed Name"], skillTag: "Gambling",
-      feature: "Tough", training: "games of chance", item: ["Gaming Set", "Dagger"],
+      feature: "Tough", item: ["Gaming Set", "Dagger"],
       knowHow: "gambling houses, marks and a crooked table"
     },
     lore:
@@ -533,7 +533,7 @@ export const NODES = [
     grants: {
       gold: 5,
       skill: ["Heave", "Set Your Feet"], skillTag: "Hauling",
-      feature: "Packhorse", training: "rope and climbing", item: ["Climbing Rope", "Mace"],
+      feature: "Packhorse", item: ["Climbing Rope", "Mace"],
       knowHow: "loads, markets and what a thing weighs"
     },
     lore:
@@ -699,7 +699,7 @@ export const NODES = [
    * taper, and an item is worth as much as a card.
    */
   { id: "shade.quiet", name: "Quiet Hands", after: ["shade.footwork"],
-    grants: { item: "Lockpicks", training: "lockpicks", expertise: "shadow" } },
+    grants: { item: "Lockpicks", knowHow: "locks, and the picks that open them", expertise: "shadow" } },
   { id: "shade.patience", name: "Patience", after: ["shade.quiet"], grants: { health: 1 } },
 
   /* --- the three titles off the trunk --- */
@@ -787,7 +787,7 @@ export const NODES = [
   {
     /* specializations.md demotes Fence to a cluster of minor nodes on the way to Cutpurse. */
     id: "shade.thief.fence", name: "Fence", after: ["shade.thief.crowds"], bespoke: true,
-    grants: { knowHow: "valuing stolen goods, and the contact who buys them", training: "appraisal" }
+    grants: { knowHow: "valuing stolen goods, and the contact who buys them" }
   },
   {
     id: "shade.cutpurse", name: "Cutpurse", after: ["shade.thief.fence"], title: "Cutpurse",
@@ -809,7 +809,7 @@ export const NODES = [
       + "eventually."
   },
 
-  { id: "shade.thief.ropework", name: "Ropework", after: ["shade.thief"], grants: { item: "Climbing Rope", training: "rope and climbing" } },
+  { id: "shade.thief.ropework", name: "Ropework", after: ["shade.thief"], grants: { item: "Climbing Rope", knowHow: "rope, knots and a climb in the dark" } },
   { id: "shade.thief.night", name: "Night Work", after: ["shade.thief.ropework"],
     /* [RULED 2026-12-27] Carry is kilograms against a 40 kg base: +1 was a slot's worth of number. */
     grants: { carry: 5, mastery: "shadow" } },
@@ -873,7 +873,7 @@ export const NODES = [
     id: "shade.scout.spy", name: "Spy", after: ["shade.scout.groundwork"], bespoke: true,
     /* The same tongue from the other side: a scholar reads Imperial and a spy speaks it. Two
      * nodes may teach one language, and `learned` dedupes them (data/actors.mjs). */
-    grants: { knowHow: "courts and crowded cities", training: "disguise", language: "Imperial" }
+    grants: { knowHow: "courts and crowded cities", language: "Imperial" }
   },
   {
     id: "shade.trapmaker", name: "Trapmaker", after: ["shade.scout.spy", "shade.cross.wire"],
@@ -997,7 +997,7 @@ export const NODES = [
   },
 
   { id: "shade.duellist.letters", name: "The Primer", after: ["shade.duellist"],
-    grants: { training: "reading", spell: "The Shut Mouth" } },
+    grants: { knowHow: "reading and writing", spell: "The Shut Mouth" } },
   {
     id: "shade.duellist.formula", name: "The First Formula", after: ["shade.duellist.letters"],
     /* [RULED 2026-12-25] A Half-mage's formulas are a mix of schools, one picked up per node. */
@@ -1032,13 +1032,13 @@ export const NODES = [
    */
   /* [RULED 2026-12-27] The Cutpurse's crossing goes to Acrobat on Position; it went to Gambler on
    * Deck shape while the Cutpurse still took cards into its deck. */
-  { id: "shade.cross.crowd1", name: "The Crush", after: ["shade.cutpurse"], grants: { training: "disguise" } },
+  { id: "shade.cross.crowd1", name: "The Crush", after: ["shade.cutpurse"], grants: { knowHow: "a borrowed face that holds up in a crowd" } },
   {
     id: "shade.cross.crowd", name: "Fairground", after: ["shade.cross.crowd1"], bespoke: true,
     grants: { knowHow: "the fairground tumblers, and how they cross a crowd that wants to touch them" }
   },
 
-  { id: "shade.cross.wire1", name: "Tripwire", after: ["shade.burglar"], grants: { training: "traps" } },
+  { id: "shade.cross.wire1", name: "Tripwire", after: ["shade.burglar"], grants: { knowHow: "traps, and finding one before it finds you" } },
   {
     id: "shade.cross.wire", name: "The Second Door", after: ["shade.cross.wire1"], bespoke: true,
     grants: { knowHow: "where a house is weakest from the inside" }
@@ -1234,7 +1234,7 @@ export const NODES = [
     grants: { carry: 10, mastery: "might" } },
   {
     id: "strength.infantry.armoury", name: "Armoury", after: ["strength.infantry.load"],
-    bespoke: true, grants: { item: "Repair Kit", training: "armour and its repair", knowHow: "what a dent means" }
+    bespoke: true, grants: { item: "Repair Kit", knowHow: "what a dent means" }
   },
   {
     id: "strength.ironclad", name: "Ironclad", after: ["strength.infantry.armoury"],
@@ -1260,7 +1260,7 @@ export const NODES = [
   { id: "strength.infantry.crews", name: "Crews", after: ["strength.infantry"], grants: { card: "Shoulder the Load" } },
   {
     id: "strength.infantry.siege", name: "Siegework", after: ["strength.infantry.crews"],
-    bespoke: true, grants: { card: "Set Spear", training: "siege engines" }
+    bespoke: true, grants: { card: "Set Spear", knowHow: "siege engines, and the crews that work them" }
   },
   {
     id: "strength.artillerist", name: "Artillerist", after: ["strength.infantry.siege"],
@@ -1296,11 +1296,13 @@ export const NODES = [
   /* --- Executioner's three --- */
   /*
    * **`riding` has a number now.**  **[RULED 2026-12-13]** It waited on mounts, and mounts are
-   * built (mounts.mjs): without the training, attacks from the saddle draw fate with disadvantage.
-   * The know-how is still what a rider knows that no saddle gives them.
+   * built (mounts.mjs): without it, attacks from the saddle draw fate with disadvantage.
+   * **[RULED 2026-12-29] Riding is a feature**, since training was removed without replacement
+   * (2026-12-25) and the Seat had taught it to nobody since. The know-how is still what a rider
+   * knows that no saddle gives them.
    */
   { id: "strength.exec.seat", name: "The Seat", after: ["strength.executioner"],
-    grants: { training: "riding", knowHow: "a long ride, and what it costs the animal" } },
+    grants: { feature: "Riding", knowHow: "a long ride, and what it costs the animal" } },
   {
     id: "strength.exec.stable", name: "Stablework", after: ["strength.exec.seat"],
     /* Reading an animal that has decided something is Wits, and this node already says so. */
@@ -1365,7 +1367,7 @@ export const NODES = [
   { id: "strength.exec.powder", name: "Powder", after: ["strength.executioner"], grants: { card: "Two-Hand It" } },
   {
     id: "strength.exec.drillshot", name: "The Volley", after: ["strength.exec.powder"],
-    bespoke: true, grants: { training: "firearms and their cleaning" }
+    bespoke: true, grants: { knowHow: "firearms, and keeping one clean enough to fire" }
   },
   {
     id: "strength.musketeer.held", name: "On the Rest", after: ["strength.musketeer"],
@@ -1571,7 +1573,7 @@ export const NODES = [
     id: "mind.guild", name: "The Guild Floor", after: ["mind.letters"],
     /* The kit before the theory, because the Furnace guilds taught it that way round: a drawing is
      * what you are given after you have already filed something true. */
-    grants: { item: "Repair Kit", training: "armour and its repair" }
+    grants: { item: "Repair Kit", knowHow: "armour, and how it is mended" }
   },
   /*
    * --- the two crafts that were left: Smith and Jeweller ---  **[RULED 2026-12-13]**
@@ -1583,7 +1585,7 @@ export const NODES = [
    */
   {
     id: "mind.guild.forge", name: "The Forge", after: ["mind.guild"],
-    grants: { training: "smith-work", item: "Smith's Tools",
+    grants: { item: "Smith's Tools",
       knowHow: "who in a town can work steel, and how well" }
   },
   {
@@ -1592,7 +1594,7 @@ export const NODES = [
   },
   {
     id: "mind.guild.setting", name: "The Setting", after: ["mind.guild"],
-    grants: { training: "jewellery", item: "Jeweller's Loupe",
+    grants: { item: "Jeweller's Loupe",
       knowHow: "which stones will hold a working, and who sells them" }
   },
   {
@@ -1723,7 +1725,7 @@ export const NODES = [
     /* The other half of "treating wounds": a mage who knows what a body is made of can use a
      * Healer's Kit to its printed value, and a training granted twice is one training (actors.mjs
      * dedupes `learned`). */
-    grants: { item: "Healer's Kit", knowHow: "what a body is made of, living or dead", training: "treating wounds",
+    grants: { item: "Healer's Kit", knowHow: "what a body is made of, living or dead",
       feature: "Lore Mastery" }
   },
   {
@@ -1975,7 +1977,7 @@ export const NODES = [
   },
   {
     id: "mind.spirit.skin", name: "Skin and Ink", after: ["mind.spirit.names"],
-    grants: { training: "tattooing" }
+    grants: { knowHow: "tattooing, and what ink does in living skin" }
   },
   {
     id: "mind.tattoo", name: "Tattoo Magic", after: ["mind.spirit.skin"], title: "Tattoo Magic",
@@ -2112,7 +2114,7 @@ export const NODES = [
     grants: { spell: "Steady the Hand" }
   },
   { id: "faith.eg.scripture", name: "Scripture", after: ["faith.eg.office"],
-    grants: { training: "the holy books", expertise: "lore" } },
+    grants: { knowHow: "the holy books", expertise: "lore" } },
   /*
    * --- the top of a god's ladder sits at the bottom of its branch  [BUILT 2026-11-07]
    *
@@ -2581,7 +2583,7 @@ export const NODES = [
   { id: "faith.order.cloister", name: "The Cloister", after: ["faith.ordination"],
     /* The infirmary is monastic in this world as in ours, and the training was the one a tool
      * named and no node taught: a Healer's Kit is Lore +2 and was capped at +1 for ever. */
-    grants: { item: "Healer's Kit", restTokens: 1, training: "treating wounds" } },
+    grants: { item: "Healer's Kit", restTokens: 1, knowHow: "treating wounds" } },
   /*
    * **And the door to Presence's practice column.**  **[BUILT 2026-12-06]**
    *
