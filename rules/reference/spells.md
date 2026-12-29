@@ -134,7 +134,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Last Card** | 2 | – | **(while your hand is exactly one card).** You may play that card for both halves. One card left, and it does both jobs. A hand of one is the worst hand in the game and this is the formula that makes it the best. |
 | **The Hand Given** | 3 | – | And it costs a hand: your bare Strike is a Heavy weapon at Strike 4. For ever, and you will never hold a shield again. |
 | **The Empty Deck** | 4 | – | **(while hand and draw pile are both empty).** You cannot be harmed at all. Nothing in your hand, nothing left to draw, and nothing anybody can do to you. It is the shortest window in the game and it is absolute. |
-| **Nothing At All** | 5 | – | Your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card. |
+| **Nothing At All** | 5 | – | Costs a hand. Forget action cards until four are left, below the floor; every turn you are dealt all four. You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card. |
 
 ### Shadow Magic
 

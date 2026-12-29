@@ -175,7 +175,7 @@ export async function privateDeck(actor) {
   if (intent.cards.size && own) {
     const pile = deckOf(actor, "intent");
     const revealed = !!intent.getFlag("cardrpg", "revealed");
-    const [card] = await moveRandom(own, pile, 1);
+    const [card] = await moveTop(own, pile, 1);
     if (card) {
       await card.update({ face: revealed ? 0 : null });
       await pile.setFlag("cardrpg", "revealed", revealed);
@@ -285,10 +285,22 @@ export async function moveRandom(from, to, n = 1) {
 
   const ids = [];
   const remaining = [...pool];
-  for (let i = 0; i < Math.min(n, pool.length); i++) {
+  while (ids.length < Math.min(n, pool.length)) {
     ids.push(remaining.splice(Math.floor(Math.random() * remaining.length), 1)[0].id);
   }
   return move(from, to, ids);
+}
+
+/*
+ * **The next draws, known in advance.**  **[RULED 2026-12-29]**
+ *
+ * Every deck is drawn off the top and shuffled only when its discard comes back (`moveTop`,
+ * `orderDeck`), so *you always know the next two cards you will draw* (Graven Sight) is the top
+ * of the pile and nothing more: an empty pile shows nothing and a pile of one shows one.
+ */
+export async function peekNext(pile, n = 2) {
+  await orderDeck(pile);
+  return topOf(pile, n);
 }
 
 /**
@@ -589,16 +601,11 @@ export async function normalizeDeck(stack, elsewhere = []) {
  * Nothing is moved here. Seeing is not taking, and the decision about what goes belongs to the
  * player -- which is also what makes this half testable without a dialog in front of it.
  */
-export function cardsToSift(actor, n = 1) {
+export async function cardsToSift(actor, n = 1) {
+  /* [RULED 2026-12-29] The deck has a top now, so Sift is what core-rules 8 says: the top cards. */
   const pile = deckOf(actor, "action");
-  const pool = available(pile);
-  if (!pool.length) return [];
-  const rest = [...pool];
-  const seen = [];
-  for (let i = 0; i < Math.min(Math.max(1, n), pool.length); i++) {
-    seen.push(rest.splice(Math.floor(Math.random() * rest.length), 1)[0]);
-  }
-  return seen;
+  await orderDeck(pile);
+  return topOf(pile, Math.max(1, n));
 }
 
 /**

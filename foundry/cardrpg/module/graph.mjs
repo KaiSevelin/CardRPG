@@ -1126,6 +1126,16 @@ async function deliverReward(actor, nodeId, { kind, name, key }, context, exclud
   if (given && ["card", "cardChoice"].includes(kind) && hasRule(actor, "deckVow")) {
     await keepDeckTo(actor, VOW_SIZE, { ...receipt, kind: "prune", key: JSON.stringify(["vow", nodeId, key]) }, context);
   }
+  /*
+   * **[RULED 2026-12-29] Nothing At All keeps the deck at four**, the same vow at a smaller size:
+   * learning it forgets action cards until four are left, and a card reward afterwards forgets one.
+   */
+  const kept = deckKeptAt(actor);
+  const learnt = ["spell", "spellChoice"].includes(kind)
+    && actor.items?.some?.(i => i.type === "feature" && i.name === given && i.system?.deckSize);
+  if (given && kept && (learnt || ["card", "cardChoice"].includes(kind))) {
+    await keepDeckTo(actor, kept, { ...receipt, kind: "prune", key: JSON.stringify(["kept", nodeId, key]) }, context);
+  }
   return given;
 }
 
@@ -1482,6 +1492,11 @@ function boundToItsSource(actor, card) {
  * table, as every Obedience is warned of rather than blocked.
  */
 const VOW_SIZE = 12;
+
+/** The size a teaching keeps this action deck at (Nothing At All), or null. */
+export function deckKeptAt(actor) {
+  return actor?.system?.actionDeck?.kept ?? null;
+}
 async function keepDeckTo(actor, size, receipt, context) {
   let forgot = false;
   while ((actor.system?.actionDeck?.size ?? 0) > size) {

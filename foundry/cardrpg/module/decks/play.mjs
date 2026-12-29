@@ -16,7 +16,7 @@ import { clearOnce, clearLongRest, inUseItem } from "../once.mjs";
 import { hasRule } from "../rule-slates.mjs";
 import { drawnSays } from "../chat-result.mjs";
 import {
-  allStacks, available, deckOf, move, moveRandom, moveTop, normalizeDeck, reserveHand
+  allStacks, available, deckOf, move, moveTop, normalizeDeck, orderDeck, reserveHand
 } from "./stacks.mjs";
 
 /**
@@ -116,7 +116,10 @@ export async function refill(actor, { handlers = {} } = {}) {
     }
     if (!available(deck).length) break;
 
-    const [card] = await moveRandom(deck, hand, 1);
+    /* [RULED 2026-12-29] Off the top of a shuffled pile, not at random: the pile has an order a
+     * Graven Sight can see. */
+    await orderDeck(deck);
+    const [card] = await moveTop(deck, hand, 1);
     if (!card) break;
 
     const effect = drawEffect(card);
@@ -170,7 +173,8 @@ export async function refill(actor, { handlers = {} } = {}) {
  * button warns the player, and a hand that is short for one of them is short for both.
  */
 export function handShort(actor, short = 0) {
-  const size = actor?.system?.handSize?.max ?? 0;
+  /* [RULED 2026-12-29] A deck kept at four is a full hand at four: holding all of it is not short. */
+  const size = Math.min(actor?.system?.handSize?.max ?? 0, actor?.system?.actionDeck?.kept ?? Infinity);
   if (!size) return 0;
   const held = deckOf(actor, "actionHand")?.cards.size ?? 0;
   return Math.max(0, size - held - short);
@@ -389,8 +393,9 @@ async function fillApproachHand(actor, { newScene = false, count = null } = {}) 
       await move(discard,deck,ids);
       await deck.shuffle({chatNotification:false});
     }
-    const pick=run?.mode==="staged" && run.who.includes(actor.id) ? moveTop : moveRandom;
-    const [card]=await pick(deck,hand,1);
+    /* [RULED 2026-12-29] Every deck is drawn off the top; a staged run already was. */
+    await orderDeck(deck);
+    const [card]=await moveTop(deck,hand,1);
     if (!card) break;
     if (drawEffect(card)==="taint") {
       resolved.add(card.id);

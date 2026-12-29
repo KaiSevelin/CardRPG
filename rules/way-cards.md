@@ -1879,7 +1879,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 | **The Last Card** | 2 | While your hand is exactly **one** card, you may play that card for **both halves**. |
 | **The Empty Deck** | 4 | While your hand **and** your draw pile are both empty, you cannot be harmed at all. |
 | **The Hand Given** | 3 | Permanent, and it costs **a hand**: your bare Strike counts as a **Heavy** weapon at **Strike 4**, for ever. |
-| **Nothing At All** | 5 | Permanent. Your action deck becomes **4 cards** and you hold all four: what you play comes back to your hand as your turn ends, so every turn begins with the same four. You play one primary and one secondary, as anyone does. Costs **a hand**. |
+| **Nothing At All** | 5 | Permanent. **Costs a hand** (the same hand, if *The Hand Given* already took one). Forget action cards until **four** are left, below the deck floor; a card you gain later is followed by forgetting one. A hand of five deals all four every turn, so every turn begins with the same four. You play one primary and one secondary, as anyone does. **[RULED 2026-12-29]** Rewritten from *what you play comes back to your hand as your turn ends*, which the turn's own deal already does with a deck of four. |
 
 > **The Price Paid.** Asceticism costs *parts of your body*, which the world document means
 > literally — and it is the only price that is **not renewable**. One formula is a finger, and the GM

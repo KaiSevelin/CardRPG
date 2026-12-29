@@ -752,7 +752,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Ink Spray** | strength 1 · Blast area 2 end Invisible in the area, and nothing in it may become Invisible until your next turn | `spells/mind/ink-spray.webp` |
 | ✓ | **It Does Not Take** | strength 3 · one condition that would land on you does not | `spells/mind/it-does-not-take.webp` |
 | ✓ | **Longer Shadow** | strength 1 | `spells/mind/longer-shadow.webp` |
-| ✓ | **Nothing At All** | strength 5 · your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand | `spells/mind/nothing-at-all.webp` |
+| ✓ | **Nothing At All** | strength 5 · costs a hand. Forget action cards until four are left, below the floor; every turn you are dealt all four | `spells/mind/nothing-at-all.webp` |
 | ✓ | **Nothing to Carry** | strength 1 · +2 to all Casts | `spells/mind/nothing-to-carry.webp` |
 | ✓ | **One Less Thing** | strength 1 · Sift 1 once a fight | `spells/mind/one-less-thing.webp` |
 | ✓ | **Open the Vein** | strength 1 · Cast +3 range 2 ignores Block · costs 1 Health | `spells/mind/open-the-vein.webp` |

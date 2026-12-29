@@ -597,12 +597,12 @@ test("an origin and an occupation pay their starting gold once, and a repair onl
   const { actor } = fixture(t, []);
   assert.equal(await takeNode(actor, "origin.core"), true);
   assert.equal(await takeNode(actor, "background.vintner"), true);
-  /* The Core prints 8 and the Vintner 12 (rules review B17). */
-  assert.equal(actor.system.cash?.gold, 20);
+  /* The Core prints 15 and the Vintner 12 (rules review B17). */
+  assert.equal(actor.system.cash?.gold, 27);
   await takeNode(actor, "background.vintner");
-  assert.equal(actor.system.cash.gold, 20);
+  assert.equal(actor.system.cash.gold, 27);
   const repair = await repairCharacter(actor);
-  assert.equal(actor.system.cash.gold, 20);
+  assert.equal(actor.system.cash.gold, 27);
   assert.equal(repair.changed, 0);
 });
 

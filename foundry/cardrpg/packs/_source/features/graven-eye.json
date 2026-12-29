@@ -12,6 +12,7 @@
   "system": {
     "strength": 1,
     "source": "Tattoo Magic",
+    "neverSurprised": true,
     "description": "<p>An eye on the back of your neck that is not decorative. You are never surprised again, and you never sleep quite as well.</p>",
     "effect": {
       "text": "you are never surprised"

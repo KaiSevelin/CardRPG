@@ -7,7 +7,7 @@
 
 import { CARDRPG } from "../config.mjs";
 import {
-  allStacks, available, cardName, deckOf, move, moveRandom, moveTop, normalizeDeck,
+  allStacks, available, cardName, deckOf, move, moveTop, normalizeDeck,
   /* A draw off the top needs there to be a top: see orderDeck. */
   orderDeck
 } from "./stacks.mjs";
@@ -45,7 +45,8 @@ export async function drawWildMagic(actor) {
     await move(discard, deck, discard.cards.map(c => c.id));
     await deck.shuffle({ chatNotification: false });
   }
-  const [card] = await moveRandom(deck, discard ?? deck, 1);
+  await orderDeck(deck);
+  const [card] = await moveTop(deck, discard ?? deck, 1);
 
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor }),

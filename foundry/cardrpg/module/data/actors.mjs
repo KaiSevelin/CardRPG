@@ -200,6 +200,10 @@ function slotCapacityOf(system, slot) {
   if (slot !== "hands") return base;
   let lost = 0;
   for (const slate of bitingInjuries(system)) lost += slate.system.takes?.handSlots ?? 0;
+  /* [RULED 2026-12-29] And a hand given up for good (The Hand Given), which holds nothing again. */
+  /* One hand, however many teachings ask for it: Nothing At All gives up the hand The Hand Given did. */
+  if ([...(system.parent?.items ?? [])].some(held => held.type === "feature"
+    && (held.system.givenHand || held.system.costsHand))) lost += 1;
   return Math.max(0, base - lost);
 }
 
@@ -636,6 +640,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     this.element = elementOf(owned);
     /* **[RULED 2026-12-13]** What the nodes refuse to use: the Duellist's shield. */
     this.refuses = refusedTagsOf(owned);
+    /* [RULED 2026-12-29] *you will never hold a shield again* (The Hand Given), refused the way a
+     * Duellist's node refuses one: carried is fine, held is not. */
+    const given = this.parent?.items?.find?.(i => i.type === "feature" && i.system?.givenHand);
+    if (given) this.refuses.shield ??= given.name;
     for (const k of Object.keys(grants)) grants[k] += fromNodes[k] ?? 0;
 
     this.level = levelOf(owned);
@@ -760,8 +768,13 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * standing in for. What stops a deck drifting upward now is Way of Oblivion (leveling 6a).
      * The floor stays, because a deck of nothing is not a deck.
      */
+    /* [RULED 2026-12-29] A deck kept small on purpose (Nothing At All) is its own floor. */
+    const kept = Math.min(...[...(this.parent?.items ?? [])]
+      .filter(held => held.type === "feature" && held.system?.deckSize)
+      .map(held => held.system.deckSize));
     this.actionDeck = {
-      min: d.actionDeckMin,
+      min: Number.isFinite(kept) ? Math.min(d.actionDeckMin, kept) : d.actionDeckMin,
+      kept: Number.isFinite(kept) ? kept : null,
       // Wounds and Taint don't count toward the floor, so a wound never makes a deck illegal.
       size: this.#countCards("action").total
     };

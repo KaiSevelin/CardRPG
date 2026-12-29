@@ -6528,6 +6528,28 @@ export async function applyRage(actor, card) {
 }
 
 /**
+ * **The fist of a hand given up, which is a weapon.**  **[RULED 2026-12-29]**
+ *
+ * *The Hand Given* (Asceticism): *your bare Strike is a Heavy weapon at Strike 4*. The same id as
+ * `BARE_HANDS`, because it IS the bare hand -- a Followup that struck with it finds it again by
+ * that id -- and Heavy rather than Light, so Strong now reaches it and Bare-Knuckle still does.
+ */
+export const GIVEN_HAND = Object.freeze({
+  ...BARE_HANDS,
+  name: "The Hand Given",
+  system: Object.freeze({
+    ...BARE_HANDS.system,
+    tags: new Set(["heavy", "melee", "bare"]),
+    verbs: Object.freeze({ strike: Object.freeze({ value: 4, range: 1 }) })
+  })
+});
+
+/** The fist this actor strikes with: a hand given up, or an ordinary one. */
+export function fistOf(actor) {
+  return actor?.items?.some?.(i => i.type === "feature" && i.system?.givenHand) ? GIVEN_HAND : BARE_HANDS;
+}
+
+/**
  * **What a Rage swings: the card's own number, and nothing of yours.**  [RULED 2026-12-13]
  *
  * A profile like `BARE_HANDS`, built when it is drawn rather than at import, because the number is

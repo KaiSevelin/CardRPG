@@ -15,7 +15,7 @@ import { tickDraughts } from "./conditions.mjs";
 
 import { CARDRPG } from "./config.mjs";
 import {
-  deckOf, drawFate, moveRandom, move, normalizeDeck, allStacks, available, refill, handShort,
+  deckOf, drawFate, moveTop, orderDeck, move, normalizeDeck, allStacks, available, refill, handShort,
   /* A creature's intent can be a dead card, and the reveal is where the table learns it. */
   isDeadCard, intruderLine, afterDrawing, removeCard
 } from "./decks.mjs";
@@ -202,12 +202,12 @@ export class CardRPGCombat extends Combat {
 
     await normalizeDeck(deck, allStacks(actor));
     const sway = conditionSway(actor);
-    const features = actor.items.filter(i => i.type === "feature"
-      && /\binitiative\b/i.test(i.system.text ?? ""));
+    /* [RULED 2026-12-29] Read off the `initiative` field, never off the slate's wording. */
+    const features = actor.items.filter(i => i.type === "feature" && i.system.initiative);
     const advantage = sway.advantage || actor.system.tactics?.includes("ambusher")
-      || features.some(i => /\badvantage\b/i.test(i.system.text));
+      || features.some(i => i.system.initiative === "advantage");
     const disadvantage = sway.disadvantage
-      || features.some(i => /\bdisadvantage\b/i.test(i.system.text));
+      || features.some(i => i.system.initiative === "disadvantage");
     const mode = Number(!!advantage) - Number(disadvantage);
     const { rank } = await drawFate(actor, 0, mode, { why: "initiative", reveal: false });
     return rank;
@@ -222,8 +222,9 @@ export class CardRPGCombat extends Combat {
 export function neverSurprised(actor) {
   if (!actor) return false;
   if (hasRule(actor, "alreadySeen") || inUseItem(actor, "Helm of the Watchful")) return true;
+  /* [RULED 2026-12-29] The `neverSurprised` field, never the slate's wording. */
   return (actor.items?.contents ?? [...(actor.items ?? [])]).some(i => i.type === "feature"
-    && /never surprised/i.test(`${i.system?.effect?.text ?? ""} ${i.system?.text ?? ""} ${i.system?.description ?? ""}`));
+    && i.system?.neverSurprised);
 }
 
 /* -------------------------------------------- */
@@ -348,7 +349,8 @@ export async function drawIntentCard(actor, deck, intent) {
       await deck.shuffle({chatNotification:false});
     }
     const threaded=await drawThreaded(deck,intent);
-    const [card]=threaded ? [threaded] : await moveRandom(deck,intent,1);
+    if (!threaded) await orderDeck(deck);
+    const [card]=threaded ? [threaded] : await moveTop(deck,intent,1);
     if (card?.type!=="taint") return card;
     resolved.add(card.id);
     await (await import("./decks/play.mjs")).applyTaint(actor,card);

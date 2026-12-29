@@ -49,6 +49,11 @@
       <button type="button" class="cr-pile__flip{{#if flip.pinned}} cr-pile__flip--pinned{{/if}}"
               data-action="flipSide" data-tooltip="{{flip.tip}}">{{flip.label}}</button>
     {{/if}}
+    {{!-- Graven Sight: the next draws, seen and not moved. --}}
+    {{#if peek}}
+      <button type="button" class="cr-pile__flip"
+              data-action="peekDraw" data-tooltip="{{peek.tip}}">{{peek.label}}</button>
+    {{/if}}
   </section>
   {{/unless}}
 

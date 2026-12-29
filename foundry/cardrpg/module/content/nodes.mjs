@@ -85,6 +85,11 @@ export const NODES = [
    * enough to be worth a second line on the sheet.
    *
    * Every place named here is in the world file. Nothing was invented for this list.
+   *
+   * **[RULED 2026-12-29] Balanced in two bands.** An origin that also puts a tongue or a body on
+   * the sheet hands over gear and gold worth about 13; one that puts neither hands over about 45,
+   * which is what the second line is taken to be worth. Echterhof teaches Reversed, the tongue its
+   * princes write the Guest Law in, and Xtchaargh, the hive that trains spies, makes you Alert.
    */
   /*
    * **[BUILT 2026-12-05] Three origins put a body on the sheet as well as a know-how.**
@@ -119,7 +124,7 @@ export const NODES = [
    */
   {
     id: "origin.core", name: "The Core", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 8, knowHow: "courts, clerks and who outranks whom", item: "Fine Clothes" },
+    grants: { gold: 15, knowHow: "courts, clerks and who outranks whom", item: "Fine Clothes" },
     lore:
       "You were born on the mesa, or in one of the satellite cities under it: Geistburg, a dozen "
       + "corrupt noble houses and a powerless man still titled emperor. You grew up knowing which of "
@@ -130,7 +135,7 @@ export const NODES = [
   },
   {
     id: "origin.fiord", name: "The Fiord", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 6, knowHow: "boats, tides and harbour business", item: "Lantern" },
+    grants: { gold: 27, knowHow: "boats, tides and harbour business", item: "Trident" },
     lore:
       "You grew up in Black Harbour, in a fishing village, or on one of the islands close enough "
       + "in to count. The sea cuts so deep inland that the ring runs through water, and six enormous "
@@ -141,7 +146,7 @@ export const NODES = [
   },
   {
     id: "origin.ruby", name: "The Ruby", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 10, knowHow: "wine, trade and a good table", item: "Signet Ring" },
+    grants: { gold: 15, knowHow: "wine, trade and a good table", item: "Fine Clothes" },
     lore:
       "You were born in the warm hills of the south-east, among wine, fruit and winter palaces the "
       + "rich no longer visit. A voted council governs from Tanto, and nobody there much minded what "
@@ -163,7 +168,7 @@ export const NODES = [
   },
   {
     id: "origin.amber", name: "The Amber", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 2, knowHow: "forests, tracking and living rough", item: "Travelling Cloak",
+    grants: { gold: 5, knowHow: "forests, tracking and living rough", item: "Travelling Cloak",
       feature: "Loose Joints" },
     lore:
       "You were born in the far east, in the second largest district and the one that was never "
@@ -175,7 +180,7 @@ export const NODES = [
   },
   {
     id: "origin.furnace", name: "Furnace Stock", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 5, knowHow: "machinery, guilds and how a thing was made", item: "Lantern", language: "Valgar" },
+    grants: { gold: 8, knowHow: "machinery, guilds and how a thing was made", item: "Lantern", language: "Valgar" },
     lore:
       "You were not born in the Furnace District: nobody has been for a generation. You were born "
       + "into what came out of it, the engineering guilds its refugees founded in every surviving "
@@ -198,7 +203,7 @@ export const NODES = [
   },
   {
     id: "origin.saag", name: "Saag et Haar", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 1, knowHow: "the dead, tyranny and keeping very quiet", item: "Antidote", language: "Veche" },
+    grants: { gold: 8, knowHow: "the dead, tyranny and keeping very quiet", item: "Lantern", language: "Veche" },
     lore:
       "You come from what is left of Seetch, the realm of the necromancer kings, south of the "
       + "Hyena Desert. The greatest of them, Fahlas, still rules it after four hundred years and has "
@@ -215,7 +220,8 @@ export const NODES = [
      * cost than a slightly longer label. */
     id: "origin.echterhof", name: "Echterhof-born", after: ["root"], free: true,
     exclusive: "origin",
-    grants: { gold: 8, knowHow: "vampires, guest law and whose turn it is", item: "Fine Clothes" },
+    grants: { gold: 8, knowHow: "vampires, guest law and whose turn it is", item: "Lantern",
+      language: "Reversed" },
     lore:
       "You were born in a city in the middle of Horde territory, held by Strigoi princes. At dusk "
       + "the shutters went up street by street, lamps were left burning in the windows so that "
@@ -224,7 +230,8 @@ export const NODES = [
       + "a large human population lives there between the vampires and the Horde. A human mayor "
       + "chooses who is eaten: criminals, usually, and when criminals run short, by lot or by "
       + "grudge. The Guest Law guarantees a guest will not be killed, and guarantees that a guest "
-      + "who breaks any of its many clauses will be. You grew up counting the population, because "
+      + "who breaks any of its many clauses will be. The clauses are written in **Reversed**, the "
+      + "princes' own tongue, and you learned it young. You grew up counting the population, because "
       + "the more people there are, the less likely you are the one chosen."
   },
   {
@@ -233,19 +240,20 @@ export const NODES = [
      * Everything else about the Horde is a thing that happens to you; this is a childhood.
      */
     id: "origin.xtchaargh", name: "Xtchaargh", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 0, knowHow: "the Horde: its hives, its castes and what it will bargain for", item: "Travelling Cloak" },
+    grants: { gold: 5, knowHow: "the Horde: its hives, its castes and what it will bargain for", item: "Travelling Cloak",
+      feature: "Alert" },
     lore:
       "You grew up in the Summer Village: a quarter of ordinary houses and a square, walled into "
       + "the middle of a hive's chaotic tunnels and chambers of chewed earth.\n\nXtchaargh is the only "
       + "hive that receives envoys, and the people of the Summer Village are the Horde's own "
       + "subjects. You were raised there, trusted there, and trained there to go out and unsettle "
-      + "the enclaves. Nobody you meet will be able to decide what that makes you, and you have had "
+      + "the enclaves, which starts with never being the last in a room to move. Nobody you meet will be able to decide what that makes you, and you have had "
       + "longer to think about it than they have."
   },
   {
     id: "origin.triple", name: "The Triple Enclave", after: ["root"], free: true,
     exclusive: "origin",
-    grants: { gold: 8, knowHow: "dreamwort, the Dream Guild and which duke is owed what", item: "Flask of Ink" },
+    grants: { gold: 25, knowHow: "dreamwort, the Dream Guild and which duke is owed what", item: "Flask of Ink" },
     lore:
       "You were born in one of three walled towns on the western slopes of the Spear Mountains, "
       + "each ringed around its own castle, with a waterfall falling over the wall of the highest of "
@@ -258,7 +266,7 @@ export const NODES = [
   },
   {
     id: "origin.regensburg", name: "Regensburg", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 4, knowHow: "drill, rank and the business of holding a wall", item: "Light Helm" },
+    grants: { gold: 30, knowHow: "drill, rank and the business of holding a wall", item: "Light Helm" },
     lore:
       "You grew up behind three concentric walls ten metres high, in a valley of the Spear "
       + "Mountains, each ring cut again into sections by more walls: a city built to be lost one "
@@ -269,7 +277,7 @@ export const NODES = [
   },
   {
     id: "origin.solemn", name: "Solemn", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 0, knowHow: "witches, the Primal Mother and ground that is thin", item: "Healing Potion",
+    grants: { gold: 0, knowHow: "witches, the Primal Mother and ground that is thin", item: "Ring of Salt",
       feature: "Sharp Ears" },
     lore:
       "You were born on a white limestone island south-east of the Ruby, under a walled city of "
@@ -281,7 +289,7 @@ export const NODES = [
   },
   {
     id: "origin.kelpbay", name: "Kelp Bay", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 6, knowHow: "docks, cartels and who is worth trusting on a bad night", item: "Lantern",
+    grants: { gold: 8, knowHow: "docks, cartels and who is worth trusting on a bad night", item: "Lantern",
       feature: "Small Hands" },
     lore:
       "You grew up in cobbled alleys under standing fog, hung with blue lanterns for the bars, red "
@@ -293,7 +301,7 @@ export const NODES = [
   },
   {
     id: "origin.hyrlock", name: "Hyrlock", after: ["root"], free: true, exclusive: "origin",
-    grants: { gold: 6, knowHow: "blood magic, castes and what the tax is really for", item: "Signet Ring" },
+    grants: { gold: 20, knowHow: "blood magic, castes and what the tax is really for", item: "Ritual Supplies" },
     lore:
       "You were born under the Red Tower, fifty metres of it at the top of Mander Cliff, over a "
       + "terraced city on an island a week's sailing from anywhere.\n\nEvery district and enclave on "
@@ -867,7 +875,7 @@ export const NODES = [
 
   /* The other half of the ruling above: Shade's second approach gets its deep step too. */
   { id: "shade.scout.groundwork", name: "Groundwork", after: ["shade.scout"],
-    grants: { restTokens: 1, focus: 1, expertise: "wits", mastery: "wits" } },
+    grants: { restTokens: 1, focus: 1, expertise: "wits" } },
   {
     /* And Spy, the second of the three demoted professions. */
     id: "shade.scout.spy", name: "Spy", after: ["shade.scout.groundwork"], bespoke: true,
@@ -1231,7 +1239,7 @@ export const NODES = [
   /* Mastery is the deeper step and raises what you notice rather than what you can push, so
    * one per Way, behind a title rather than on a trunk. */
   { id: "strength.infantry.load", name: "Load-Bearing", after: ["strength.infantry"],
-    grants: { carry: 10, mastery: "might" } },
+    grants: { carry: 10 } },
   {
     id: "strength.infantry.armoury", name: "Armoury", after: ["strength.infantry.load"],
     bespoke: true, grants: { item: "Repair Kit", knowHow: "what a dent means" }
@@ -1417,7 +1425,7 @@ export const NODES = [
    * is the honest shape for *this is where this Way gets good at that*.
    */
   { id: "strength.glad.hands", name: "Bare Hands", after: ["strength.gladiator"],
-    grants: { card: "Pull Them Down", expertise: "agility", mastery: "agility" } },
+    grants: { card: "Pull Them Down", expertise: "agility" } },
   {
     id: "strength.glad.alley", name: "Alley Work", after: ["strength.glad.hands"],
     bespoke: true, grants: { knowHow: "a crowd that is about to turn", feature: "Good Name" }
@@ -1549,7 +1557,7 @@ export const NODES = [
   },
   {
     id: "mind.ritual.knots", name: "Knots and Bindings", after: ["mind.ritual.nights"],
-    grants: { item: "Recipe: Unknotting", expertise: "lore" }
+    grants: { item: "Recipe: Unknotting" }
   },
 
   /*
@@ -1603,7 +1611,7 @@ export const NODES = [
   },
   {
     id: "mind.guild.tolerances", name: "Tolerances", after: ["mind.guild"],
-    grants: { expertise: "lore", knowHow: "what the Furnace guilds will and will not sell" }
+    grants: { knowHow: "what the Furnace guilds will and will not sell" }
   },
   {
     id: "mind.engineer", name: "Engineer", after: ["mind.guild.tolerances"], title: "Engineer",
@@ -1749,7 +1757,7 @@ export const NODES = [
     grants: { spell: "Boil" }
   },
   { id: "mind.blood.silence", name: "Silence", after: ["mind.blood.fasting"],
-    grants: { health: 1, mastery: "lore" } },
+    grants: { health: 1 } },
   {
     id: "mind.asceticism", name: "Asceticism", after: ["mind.blood.silence"], title: "Asceticism",
     axis: "Deck shape", resource: "an empty hand",
@@ -1947,7 +1955,7 @@ export const NODES = [
      * share a name (the check that found Infantry's Signature wearing its Tactic's). */
     id: "mind.spirit.pact", name: "The First Pact", after: ["mind.spiritualism"],
     /* A pact is a negotiation before it is a formula, which is why Presence is what it teaches. */
-    grants: { spell: "The Small Pact", expertise: "presence" }
+    grants: { spell: "The Small Pact" }
   },
   {
     id: "mind.spirit.debts", name: "Debts", after: ["mind.spirit.pact"], bespoke: true,
@@ -2162,7 +2170,7 @@ export const NODES = [
   {
     id: "faith.es.distance", name: "Distance", after: ["faith.es.hand"], bespoke: true,
     grants: {
-      knowHow: "how far a voice carries, and where it will not", mastery: "presence",
+      knowHow: "how far a voice carries, and where it will not",
       spell: "Breath for the Dying"
     }
   },

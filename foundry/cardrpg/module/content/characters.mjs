@@ -292,7 +292,7 @@ export const FEATURES = [
     active: { text: "Drains by itself when it refuses a Dazed.", boundary: "combat" }
   },
   {
-    name: "Alert",
+    name: "Alert", initiative: "advantage",
     text: "You draw with advantage on initiative."
   },
   /* [RULED 2026-12-29] The Seat's reward, read by `advantageFor` in resolve.mjs. */

@@ -7521,7 +7521,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/nothing-at-all.webp`
 
 ```text
-SUBJECT. "Nothing At All" — strength 5 · your action deck becomes 4 cards and you hold all four: what you play comes back to your hand as your turn ends. Costs a hand
+SUBJECT. "Nothing At All" — strength 5 · costs a hand. Forget action cards until four are left, below the floor; every turn you are dealt all four
 
 You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card.
 

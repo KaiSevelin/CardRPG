@@ -12,6 +12,7 @@
   "system": {
     "strength": 3,
     "source": "Asceticism",
+    "givenHand": true,
     "description": "<p>For ever, and you will never hold a shield again.</p>",
     "effect": {
       "text": "and it costs a hand: your bare Strike is a Heavy weapon at Strike 4"

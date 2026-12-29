@@ -17,6 +17,6 @@
 | **Card Sharp** | Nimble Fingers, A Borrowed Name | Tough | Gambling | gambling houses, marks and a crooked table | Gaming Set, Dagger | 12 |
 | **Porter** | Heave, Set Your Feet | Packhorse | Hauling | loads, markets and what a thing weighs | Climbing Rope, Mace | 5 |
 
-**Starting gold** is your origin's gold plus your occupation's, from 0 to 22. The places and trades with money in them give more, and the ones whose kit is already worth a lot give less. Nobody starts able to buy a Healing Potion.
+**Starting gold** is your origin's gold plus your occupation's, from 2 to 39. The places and trades with money in them give more, and the ones whose kit is already worth a lot give less. Nobody starts able to buy a Healing Potion.
 
 <!-- /generated: occupations -->

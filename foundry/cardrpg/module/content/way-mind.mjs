@@ -760,8 +760,9 @@ export const MIND_POOL = [
    */
   {
     name: "Graven Eye", kind: "feature", strength: 1, pool: "mind", source: "Tattoo Magic",
-    needs: ["a trait that stops you being surprised",
-      "a spell slot spent for good"],
+    /* [RULED 2026-12-29] The engine reads the field (combat.mjs `neverSurprised`). */
+    neverSurprised: true,
+    needs: ["a spell slot spent for good"],
     description: "<p>An eye on the back of your neck that is not decorative. You are never "
       + "surprised again, and you never sleep quite as well.</p>",
     effect: { text: "you are never surprised" }
@@ -945,8 +946,10 @@ export const MIND_POOL = [
   },
   {
     name: "The Hand Given", kind: "feature", strength: 3, pool: "mind", source: "Asceticism",
-    needs: ["a hand given up, which the engine counts for holding things",
-      "a bare Strike that counts as a weapon"],
+    /* [RULED 2026-12-29] Read by the engine: the hands slot holds one fewer (actors.mjs) and the
+     * bare Strike is a Heavy weapon at Strike 4 (resolve.mjs `fistOf`). */
+    givenHand: true,
+    needs: [],
     description: "<p>For ever, and you will never hold a shield again.</p>",
     /* No timing: a feature is permanent by having no gate to pass, and `permanent` is not a
      * timing the step schema offers any more. */
@@ -960,15 +963,19 @@ export const MIND_POOL = [
      * to it, which is exactly the kind of thing that must be in the schema rather than in prose.
      */
     name: "Nothing At All", kind: "feature", strength: 5, pool: "mind", source: "Asceticism",
-    needs: ["a hand given up, which the engine counts for holding things",
-      "a deck size below the floor the rules set"],
+    /* [RULED 2026-12-29] Rewritten to what the turn's deal already does: a deck of four and a hand
+     * of five deal all four every turn, so nothing has to come back at the turn's end. The hand
+     * is the one The Hand Given gave, if that was taken first (actors.mjs `slotCapacityOf`). */
+    costsHand: true,
+    deckSize: 4,
+    needs: [],
     description: "<p>You have given away a hand and most of a deck, and what is left is a man who always has exactly the right card.</p>",
     /* *Any two halves* came off 2026-12-13: with it the four measured +21 to +76 against a
      * wand-only caster, where the other 5s sit at +1 to +24. Holding all four stays, and is the
      * card; one primary and one secondary is what everyone plays (sim/analysis-2026-12-13.md). */
     effect: {
-      text: "your action deck becomes 4 cards and you hold all four: what you play comes back "
-        + "to your hand as your turn ends. Costs a hand"
+      text: "costs a hand. Forget action cards until four are left, below the floor; every turn "
+        + "you are dealt all four"
     }
   },
 

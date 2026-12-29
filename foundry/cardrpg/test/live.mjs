@@ -5680,8 +5680,8 @@ async function probes(page) {
         await LIVE.rest(actor, { long: true });
         const rested = `${frost.system.copiesUsed}/${frost.system.drained}/${frost.system.copies}`;
         return [
-          ["The Core and the Vintner pay their gold", paid, 20],
-          ["and taking the occupation again pays nothing", again, 20],
+          ["The Core and the Vintner pay their gold", paid, 27],
+          ["and taking the occupation again pays nothing", again, 27],
           ["the Mind node gives two slots", slots, 2],
           ["Prepare and Prepare another put Frost in both", twice, "true/2/2"],
           ["and a third copy is refused for want of a slot", thirdRefused, 2],
@@ -9705,6 +9705,146 @@ async function probes(page) {
         ["the second does", afterTwo, true]
       ];
     } finally {
+      for (const stack of LIVE.allStacks(actor)) await stack.delete();
+      await actor.delete();
+    }
+  }));
+
+  /* [RULED 2026-12-29] Graven Sight: the draw pile gets a peek, and the peek is its top. */
+  await probe("Graven Sight puts a peek on the draw pile, and the next draws are the cards it showed", async () => page.evaluate(async () => {
+    const { peekNext, moveTop, available } = await import("/systems/cardrpg/module/decks/stacks.mjs");
+    const actor = await LIVE.copyActor(LIVE.hero, "Sight Probe");
+    const tray = game.cardrpg.openTray(actor);
+    const button = async () => {
+      await tray.render();
+      await LIVE.until(() => tray.element?.querySelector(".cr-pile"));
+      return !!tray.element.querySelector('[data-action="peekDraw"]');
+    };
+    try {
+      tray.side = "action";
+      const pile = LIVE.deckOf(actor, "action");
+      const hand = LIVE.deckOf(actor, "actionHand");
+      const strike = LIVE.content.WARRIOR_DECK.find(card => card.name === "Strike");
+      await pile.createEmbeddedDocuments("Card", Array.from({ length: 4 }, () => LIVE.actionCardData(strike)));
+      const before = await button();
+      const ink = (await game.packs.get("cardrpg.features").getDocuments()).find(i => i.name === "Graven Sight").toObject();
+      delete ink._id;
+      await actor.createEmbeddedDocuments("Item", [ink]);
+      const after = await button();
+      const seen = (await peekNext(pile, 2)).map(c => c.id);
+      const again = (await peekNext(pile, 2)).map(c => c.id);
+      const dealt = (await moveTop(pile, hand, 2)).map(c => c.id);
+      /* Down to one card, then none. */
+      const rest = available(pile);
+      if (rest.length > 1) await moveTop(pile, hand, rest.length - 1);
+      const one = (await peekNext(pile, 2)).length;
+      const withOne = await button();
+      await moveTop(pile, hand, 1);
+      const withNone = await button();
+      return [
+        ["no peek without the ink", before, false],
+        ["a peek with it", after, true],
+        ["it shows two", seen.length, 2],
+        ["and looking again shows the same two", again.join(), seen.join()],
+        ["the next two drawn are those, in order", dealt.join(), seen.join()],
+        ["a pile of one shows one", one, 1],
+        ["and still has the button", withOne, true],
+        ["an empty pile has none", withNone, false]
+      ];
+    } finally {
+      await tray.close();
+      for (const stack of LIVE.allStacks(actor)) await stack.delete();
+      await actor.delete();
+    }
+  }));
+
+  /* [RULED 2026-12-29] The Hand Given: a hand fewer, no shield in it, and a Heavy fist at 4. */
+  await probe("The Hand Given takes a hand and makes the fist a Heavy weapon at Strike 4", async () => page.evaluate(async () => {
+    const actor = await LIVE.copyActor(LIVE.hero, "Given Probe");
+    const tray = game.cardrpg.openTray(actor);
+    try {
+      const held = actor.items.filter(i => i.type === "item" && i.system.equipped && i.system.equippedTo === "hands");
+      if (held.length) await actor.updateEmbeddedDocuments("Item", held.map(i => ({ _id: i.id, "system.equipped": false })));
+      const items = await game.packs.get("cardrpg.items").getDocuments();
+      const take = name => { const d = items.find(i => i.name === name).toObject(); delete d._id; return d; };
+      const [dagger] = await actor.createEmbeddedDocuments("Item", [take("Dagger")]);
+      await dagger.update({ "system.equipped": true, "system.equippedTo": "hands" });
+      const hands = () => actor.system.slotCapacity("hands");
+      const before = hands();
+      const ink = (await game.packs.get("cardrpg.features").getDocuments()).find(i => i.name === "The Hand Given").toObject();
+      delete ink._id;
+      await actor.createEmbeddedDocuments("Item", [ink]);
+      await LIVE.until(() => hands() === before - 1);
+      const [card] = await LIVE.deckOf(actor, "actionHand").createEmbeddedDocuments("Card", [{
+        name: "Probe Given Strike", type: "action",
+        system: { primary: [{ verb: "strike" }], secondary: [{ verb: "move", param: 1 }] } }]);
+      tray.side = "action";
+      tray.staged = [{ cardId: card.id, half: "primary" }];
+      await tray.render();
+      const tip = () => {
+        const el = [...(tray.element?.querySelectorAll(".cr-hud__hand .cr-card") ?? [])].find(c =>
+          c.querySelector(".cr-card__name")?.textContent.trim() === "Probe Given Strike");
+        const seat = el?.querySelector(".cr-half--primary");
+        return (seat?.querySelector(":scope > span[data-tooltip]:not([class])")
+          ?? seat?.querySelector(":scope > .cr-half__play[data-tooltip]"))?.getAttribute("data-tooltip") ?? "";
+      };
+      await LIVE.until(() => /supplies the value/.test(tip()));
+      return [
+        ["the hands slot holds one fewer", `${before} ${hands()}`, `${before} ${before - 1}`],
+        ["and refuses a shield", actor.system.refuses?.shield, "The Hand Given"],
+        ["the Strike swings the fist over the Dagger", /The Hand Given supplies the value/.test(tip()), true]
+      ];
+    } finally {
+      tray.staged = [];
+      await tray.close();
+      for (const stack of LIVE.allStacks(actor)) await stack.delete();
+      await actor.delete();
+    }
+  }));
+
+  /* [RULED 2026-12-29] Nothing At All: learnt, it forgets down to four, and every deal is all four. */
+  await probe("Nothing At All forgets the deck down to four and deals all four every turn", async () => page.evaluate(async () => {
+    const graph = await import("/systems/cardrpg/module/graph.mjs");
+    const { refill, handShort, move } = await import("/systems/cardrpg/module/decks.mjs");
+    const { DialogV2 } = foundry.applications.api;
+    const prompt = DialogV2.prompt;
+    const nodes = [graph.ROOT, ...(graph.REACH.get("mind.asceticism") ?? []), "mind.asceticism"];
+    const actor = await Actor.create({ name: "Probe Four Cards", type: "character", system: { nodes: [...new Set(nodes)] } });
+    let forgets = 0;
+    try {
+      await LIVE.until(() => ["action", "actionHand", "actionDiscard"].every(k => LIVE.deckOf(actor, k)), { tries: 120 });
+      const pile = LIVE.deckOf(actor, "action");
+      const hand = LIVE.deckOf(actor, "actionHand");
+      const strike = LIVE.content.WARRIOR_DECK.find(card => card.name === "Strike");
+      await pile.createEmbeddedDocuments("Card", Array.from({ length: 8 }, () => LIVE.actionCardData(strike)));
+      await LIVE.until(() => actor.system.actionDeck.size >= 8);
+      const before = actor.system.actionDeck.size;
+      const hands = actor.system.slotCapacity("hands");
+      DialogV2.prompt = async ({ content }) => {
+        if (String(content).includes('value="Nothing At All"')) return "Nothing At All";
+        forgets++;
+        return "0";
+      };
+      const took = await graph.takeNode(actor, "mind.ascetic.given");
+      DialogV2.prompt = prompt;
+      await LIVE.until(() => actor.system.actionDeck.size === 4);
+      await refill(actor);
+      const first = hand.cards.size;
+      const short = handShort(actor);
+      await move(hand, LIVE.deckOf(actor, "actionDiscard"), hand.cards.map(c => c.id));
+      await refill(actor);
+      return [
+        ["the node is taken", took, true],
+        ["it starts above four", before > 4, true],
+        ["and is forgotten down to four, one prompt a card", `${actor.system.actionDeck.size} ${forgets}`, `4 ${before - 4}`],
+        ["the floor is four", actor.system.actionDeck.min, 4],
+        ["it costs a hand", actor.system.slotCapacity("hands"), hands - 1],
+        ["a deal is all four", first, 4],
+        ["and that is not short", short, 0],
+        ["the next turn deals the same four again", hand.cards.size, 4]
+      ];
+    } finally {
+      DialogV2.prompt = prompt;
       for (const stack of LIVE.allStacks(actor)) await stack.delete();
       await actor.delete();
     }
@@ -20854,7 +20994,7 @@ async function probes(page) {
       const before = d.available(pile).length;
       const binBefore = bin.cards.size;
 
-      const seen = d.cardsToSift(hero, 3);
+      const seen = await d.cardsToSift(hero, 3);
       const names = seen.map(c => d.cardName(c));
       const unique = new Set(seen.map(c => c.id)).size;
       /* Seeing is not taking: nothing has moved yet. */

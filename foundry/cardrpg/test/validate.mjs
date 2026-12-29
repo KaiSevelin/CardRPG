@@ -5258,7 +5258,9 @@ check("creation nodes that print no gold",
 const startingGold = nodes.filter(n => n.exclusive === "origin").flatMap(o => occupations
   .filter(b => (b.after ?? []).includes(o.id)).map(b => o.grants.gold + b.grants.gold));
 check("starting gold, poorest and richest pair",
-  `${Math.min(...startingGold)} ${Math.max(...startingGold)}`, "0 22");
+  `${Math.min(...startingGold)} ${Math.max(...startingGold)}`,
+  /* [RULED 2026-12-29] 0 22 to 2 39: the origins balanced, a second line against about 30 g. */
+  "2 39");
 check("and a Healing Potion is out of every pair's reach",
   Math.max(...startingGold) < (content.ITEMS.find(i => i.name === "Healing Potion")?.value ?? 0),
   true);
@@ -8896,10 +8898,14 @@ const tongueNodes = nodes.filter(n => n.grants?.language);
  * can go rather than somewhere a character is from. None of the six enclaves that replaced it has
  * a tongue of its own in the world file, and inventing one to keep a number round would be the
  * content answering to the check.
+ *
+ * **Four since 2026-12-29**: Echterhof's princes are undead and write the Guest Law in Reversed,
+ * which the world file names as the undead tongue. Raised under it, not studied into it.
  */
-check("nodes that teach a language", tongueNodes.length, 13);
+/* 13 to 14 on 2026-12-29: Echterhof, whose princes write the Guest Law in Reversed. */
+check("nodes that teach a language", tongueNodes.length, 14);
 check("and which tongue each teaches",
-  tongueNodes.map(n => `${n.id}=${n.grants.language}`).sort().join(", "), "faith.vulpet.driven=Burrowing, mind.blood=Demonic, mind.demon.language=Demonic, mind.divination=Valgar, mind.letters=Imperial, mind.necromancy=Reversed, mind.spirit.debts=Elvish, mind.spirit.names=Troll, origin.furnace=Valgar, origin.saag=Veche, origin.wolfpeak=Perga, shade.duellist.politician=Imperial, shade.scout.spy=Imperial");
+  tongueNodes.map(n => `${n.id}=${n.grants.language}`).sort().join(", "), "faith.vulpet.driven=Burrowing, mind.blood=Demonic, mind.demon.language=Demonic, mind.divination=Valgar, mind.letters=Imperial, mind.necromancy=Reversed, mind.spirit.debts=Elvish, mind.spirit.names=Troll, origin.echterhof=Reversed, origin.furnace=Valgar, origin.saag=Veche, origin.wolfpeak=Perga, shade.duellist.politician=Imperial, shade.scout.spy=Imperial");
 /* Twelve nodes and nine tongues; `learned` dedupes, and a language is binary -- you read
  * Reversed or you do not. **All nine are still taught**, which is the thing that had to survive
  * Velderon leaving: Elvish is owed by a spiritualist, and that was always the studied door. */
@@ -8909,6 +8915,7 @@ check("tongues the graph teaches at all",
  * **Two are reached from two directions, and each pair is the rule stated twice.** Imperial is
  * read by a scholar and spoken by a spy. Valgar is studied by a diviner and grown up in by Furnace
  * stock. Studied and spoken are the two doors, and each of these is one of each.
+ * Reversed joined them on 2026-12-29: a necromancer studies it, an Echterhof child hears it.
  *
  * **Elvish was a third until Velderon retired** and is now studied only, which is the honest state
  * of it: nobody on Firma is raised speaking Elvish. The elves are on the Second Side, their
@@ -8916,7 +8923,7 @@ check("tongues the graph teaches at all",
  */
 check("and the ones taught from two directions",
   [...new Set(tongueNodes.map(n => n.grants.language))]
-    .filter(l => tongueNodes.filter(n => n.grants.language === l).length > 1).sort().join(", "), "Demonic, Imperial, Valgar");
+    .filter(l => tongueNodes.filter(n => n.grants.language === l).length > 1).sort().join(", "), "Demonic, Imperial, Reversed, Valgar");
 const taughtTongues = new Set(tongueNodes.map(n => n.grants.language));
 check("languages no node teaches",
   graph.LANGUAGES.filter(l => !taughtTongues.has(l.name)).map(l => l.name).join(", ") || "none",
@@ -9403,7 +9410,7 @@ check("the rewards only one or two nodes grant",
   /* 2026-12-13: and the skill hand at two, the Way of Mind and Way of Faith nodes -- two on
    * purpose, since the cap is six and a character in both Ways is the one who reaches it. */
   /* 2026-12-27: Something Is Always Listening hears the Invisible, on one Tactic. */
-  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (a miss is only a miss) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the free hand) 2, A rule set aside (the ground) 1, A rule set aside (the serious hit) 1, Hand size 1, Skill hand size 2, Stamina 1");
+  "A reaction granted 1, A rule set aside (a condition) 1, A rule set aside (a miss is only a miss) 1, A rule set aside (being moved) 1, A rule set aside (shooting in melee) 1, A rule set aside (speech) 1, A rule set aside (the Invisible) 1, A rule set aside (the free hand) 2, A rule set aside (the ground) 1, A rule set aside (the serious hit) 1, Hand size 1, Mastery 1, Skill hand size 2, Stamina 1");
   /* the free hand 2 on 2026-12-31: Vax and the Half-mage; Tattoo Magic keeps Silenced only. */
   /* the ground 1 on 2026-12-31: the Ironclad walks mud as anyone does; the Burglar alone sets it aside. */
 /*
@@ -9504,7 +9511,8 @@ const meanAt = lv => {
 check("mean reward at levels 8 through 11",
   /* [2026-12-13] Level 9 rose to 3.05 with Dig In on The Unseen. Dig In was first placed on The
    * Ranks at level 8, which made 8 out-pay 9 (3.25 against 2.90): this check is why it moved. */
-  [8, 9, 10, 11].map(lv => meanAt(lv).toFixed(2)).join(", "), "2.50, 3.05, 3.20, 4.00");
+  /* [2026-12-29] 4.00 to 3.75: Load-Bearing and Silence gave their Masteries back. */
+  [8, 9, 10, 11].map(lv => meanAt(lv).toFixed(2)).join(", "), "2.50, 3.05, 3.20, 3.75");
 check("and it rises every step of the back half",
   [8, 9, 10].every(lv => meanAt(lv) < meanAt(lv + 1)), true);
 /*
@@ -9703,8 +9711,9 @@ check("and mean list weight in slots",
  */
 /* Five again on 2026-12-13: Shadow Magic left when its Wilds learnt to go at a sleep. */
 /* Three on 2026-12-27: The First left when its gift was built. */
+/* Two on 2026-12-29: Asceticism left when The Hand Given was built. */
 check("lists waiting on the engine from end to end",
-  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 3);
+  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 2);
 check("and which they are",
   listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).map(([s]) => s).sort().join(", "),
   /* Fagar and The Grey are finished now: the two cards holding them back were describing
@@ -9727,7 +9736,7 @@ check("and which they are",
    * floor could live, and the protection god is the first source in the game the engine does
    * everything for from strength 1 to strength 5. */
   /* The First left on 2026-12-27, when its gift was built and The Long Night with it. */
-  "Asceticism, Tattoo Magic, The Yellow");
+  "Tattoo Magic, The Yellow");
 check("the list the engine runs best",
   listsBySource.map(([s, l]) => [s, l.filter(x => x.needs?.length).length / l.length])
     .sort((a, b) => a[1] - b[1])[0][0], "Spiritualism");
@@ -10041,8 +10050,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
 /* 169 and 95 on 2026-12-27: Taste of the Rot pays its god every time, and The Line Holds is Anchored. */
 /* 170 on 2026-12-29: Alone on the Road repeats its heal, so its gap is closed. */
 /* 183 and 81 on 2026-12-27: the forty-first sweep cleared thirteen stale gaps and built three. */
-check("content the engine does everything for", workingCards, 183);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 81);
+/* 184 and 80 on 2026-12-29: The Hand Given is built. 185 and 79: Nothing At All, rewritten. */
+check("content the engine does everything for", workingCards, 185);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 79);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -10068,7 +10078,10 @@ for (const card of audited) {
 /* 82 on 2026-12-27: immunity, a conditional price and a condition that never lands are built. */
 /* 81 on 2026-12-29: nothing else asked for an effect that repeats at the start of every turn. */
 /* 75 on 2026-12-27: six gaps no content names any more. */
-check("distinct gaps across all content", gapCounts.size, 75);
+/* 74 on 2026-12-29: Graven Eye reads a field, so *you are never surprised* is closed. */
+/* 73 the same day: *a bare Strike that counts as a weapon* went with it. 71: Nothing At All's
+ * two, the hand given up and the deck below the floor. */
+check("distinct gaps across all content", gapCounts.size, 71);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10448,7 +10461,7 @@ const bestFinish = Math.max(...finishes.values());
  */
 check("the gap that would finish the most content",
   [...finishes.entries()].filter(([, n]) => n === bestFinish).map(([g]) => g).sort().join("; ")
-  + ` (${bestFinish})`, "a spell slot spent for good (4)");
+  + ` (${bestFinish})`, "a spell slot spent for good (5)");
 /* And how much of the queue is one card deep, which is what a long tail of singletons means. */
 /*
  * Fifty, down one: five Shadow formulas that each named a single gap now name two, so they leave
@@ -13147,7 +13160,7 @@ check("a refill brings the whole hand upright",
 /* Before the deal, or the cards drawn into a hand would be stood up and the survivors left down
  * for the length of one more round -- the same bug, one round shorter. */
 check("and it does so before it deals",
-  refillBody.indexOf("reserveHand(actor, false)") < refillBody.indexOf("moveRandom(deck, hand, 1)")
+  refillBody.indexOf("reserveHand(actor, false)") < refillBody.indexOf("moveTop(deck, hand, 1)")
     ? "before" : "after", "before");
 check("and the count comes back with the deal",
   /drawn, short, roused,/.test(refillBody) ? "yes" : "no", "yes");
@@ -16543,6 +16556,9 @@ check("the Eternal God's vow carries its size",
 check("and the vow keeps the deck to it after every new action card",
   /* [RULED 2026-12-27] Read off the vow's slate, not the node. */
   /hasRule\(actor, "deckVow"\)\) \{\s*\n\s*await keepDeckTo\(actor, VOW_SIZE,/.test(graphSource) ? "yes" : "no", "yes");
+/* [RULED 2026-12-29] And Nothing At All, the same vow at four: on learning it, and after a card. */
+check("a deck kept at four forgets down to it, learnt or after a card",
+  /if \(given && kept && \(learnt \|\| \["card", "cardChoice"\]\.includes\(kind\)\)\) \{\n\s*await keepDeckTo\(actor, kept,/.test(graphSource) ? "yes" : "no", "yes");
 /* Two Signatures whose sentences nothing read. */
 /* [RULED 2026-12-27] Read by addBlock now, as a duration: every Block adds, The Wall makes it last. */
 check("The Wall is read by the Defend",
@@ -18986,7 +19002,7 @@ section("thirty-eighth sweep: the way is walked, the belt strikes, and a thrown 
   check("a throw takes the weapon out of use, hit or miss, and a Followup will not swing it",
     [/if \(verb === "strike" && ranged\) await throwAway\(actor, \[item, joined\?\.item\]\);/.test(resolveSource),
       /return item\?\.type === "item" && !!tags\?\.has\?\.\("thrown"\) && !tags\.has\("brace"\) && !tags\.has\("consumable"\);/.test(resolveSource),
-      /again === BARE_HANDS \|\| usableEquipment\(again, this\.#slotFor\(again\)\)/.test(traySource)].join(","), "true,true,true");
+      /again\.id === BARE_HANDS\.id \|\| usableEquipment\(again, this\.#slotFor\(again\)\)/.test(traySource)].join(","), "true,true,true");
   check("and the rules say it",
     [coreRules.includes("**A thrown weapon leaves your hand.**"), equipDoc.includes("**A thrown weapon leaves your hand**")].join(","),
     "true,true");
@@ -20802,7 +20818,7 @@ check("and a Followup reuses what the primary swung",
 /* Bare hands by id, because the fist is not an owned item: a primary that punched is followed up
  * with the same fist, which an `items.get()` would silently turn into nothing. */
 check("and a fist is followed up with the same fist",
-  /id === BARE_HANDS\.id \? BARE_HANDS : this\.actor\.items\.get\(id\)/.test(traySource)
+  /id === BARE_HANDS\.id \? fistOf\(this\.actor\) : this\.actor\.items\.get\(id\)/.test(traySource)
     ? "yes" : "no", "yes");
 /*
  * **A Followup reuses or it does not happen.**  **[RULED 2026-11-26]**
@@ -20855,7 +20871,8 @@ check("and it reads that half's own kit requirement",
  * outright before today. A requirement bare hands do not meet still refuses, and still says which.
  */
 check("a Strike with nothing left falls back to the fist",
-  /return verb === "strike" && itemMeets\(BARE_HANDS, requires\) \? BARE_HANDS : null;/
+  /* [2026-12-29] The fist of whoever strikes: a hand given up is a Heavy one (`fistOf`). */
+  /return verb === "strike" && itemMeets\(fist, requires\) \? fist : null;/
     .test(traySource) ? "yes" : "no", "yes");
 check("and the fist is not a document anybody owns",
   /export const BARE_HANDS = Object\.freeze\(\{/.test(resolveSource) ? "yes" : "no", "yes");
@@ -22695,15 +22712,19 @@ check("while its ladder is still a ladder",
  * slate, and when the bonus moved onto the condition the two spells that give one would have
  * silently joined the list of those still wanting a flag.
  */
-const carries = s => Object.values(s.grants ?? {}).some(v => v) || !!s.effect?.bonus?.value;
-check("and the five that carry a field rather than a sentence",
+/* [2026-12-29] And Graven Eye's `neverSurprised`, and Graven Sight's look, which the tray reads. */
+const carries = s => Object.values(s.grants ?? {}).some(v => v) || !!s.effect?.bonus?.value
+  || !!s.neverSurprised || !!s.givenHand || !!s.deckSize || (s.effect?.verb === "sift" && !!s.effect?.lookOnly);
+check("and the nine that carry a field rather than a sentence",
   permanents.filter(carries).map(s => s.name).sort().join(", "),
-  "Graven Armour, Graven Heart, Graven Shield, Graven Strength, The Whole Skin");
+  "Graven Armour, Graven Eye, Graven Heart, Graven Shield, Graven Sight, Graven Strength, Nothing At All, The Hand Given, The Whole Skin");
 /* The other four are flags nothing in the game has, and their gaps say so now rather than hiding
  * inside a gap about bonuses. */
-check("and the four that still want a flag",
+/* [RULED 2026-12-29] Graven Road stays a sentence: a token is never stopped, so a player can
+ * already move past the Move the reach shows. */
+check("and the one that is a sentence on purpose",
   permanents.filter(s => !carries(s)).map(s => s.name).sort().join(", "),
-  "Graven Eye, Graven Road, Graven Sight, Nothing At All, The Hand Given");
+  "Graven Road");
 /* Both of the two that give a bonus deliver it as Graven, which is the whole change: ink you can
  * see on the token rather than a number on the sheet that nothing mentions. */
 check("teachings that give their bonus as a condition",
@@ -24386,7 +24407,8 @@ check("levelled nodes that issue a weapon or armour",
  */
 check("what creation arms a character with", [...new Set(nodes.filter(n => n.free)
   .flatMap(n => [n.grants?.item ?? []].flat()).filter(measured))].sort().join(", "),
-  "Dagger, Leather Armor, Light Helm, Mace, Shortbow, Spear");
+  /* [2026-12-29] The Fiord's Trident. */
+  "Dagger, Leather Armor, Light Helm, Mace, Shortbow, Spear, Trident");
 
 /* The three the catalogue could already carry, so a later edit cannot quietly un-pair them. */
 for (const name of ["Climbing Rope","Hunting Traps","Gaming Set"]) {
@@ -25449,62 +25471,36 @@ check("no approach gear depends on training",approachGear.some(i=>i.bonus.traini
 const expertiseNodes = nodes.filter(n => n.grants?.expertise);
 const masteryNodes = nodes.filter(n => n.grants?.mastery);
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("nodes granting an expertise", expertiseNodes.length, 13);
-check("nodes granting a mastery", masteryNodes.length, 6);
+/* [RULED 2026-12-29] 13 to 10 and 6 to 1: no node hands out two copies at once, and the
+ * approaches that stacked highest gave some back. */
+check("nodes granting an expertise", expertiseNodes.length, 10);
+check("nodes granting a mastery", masteryNodes.length, 1);
 /*
- * **One mastery per approach a Way scales, and nobody scales an approach that is not theirs.**
- * **[RULED 2026-12-05]**
- *
- * It used to read *two expertises per Way and one mastery per Way: every Way scales its own
- * approaches, and nobody scales all six*, and the second half of that sentence is the part that
- * was load-bearing. The first half meant each Way went **deep on one of its two approaches and
- * shallow on the other** -- and the trap deck made that a defect rather than a shape, because
- * `TRAP_RESISTS` is `["agility", "shadow"]` and a mastery is the only thing that raises a passive.
- * Agility and Wits had an expertise, which moves a check you choose, and nothing at all for a save
- * that happens to you.
- *
- * So Strength and Shade have two each -- their own two approaches -- and Mind and Faith one each,
- * because theirs are lore and presence and they share them. Six masteries, six approaches, and
- * every one of them on the Way that already scales it.
+ * **[RULED 2026-12-29] A copy is a copy.** `expertise`, `mastery` and a plain `feature: "Lore
+ * Mastery"` all put the same stackable feature on the sheet (rewardPlan; actors.mjs merges the
+ * two keys), so the old split -- an expertise moves a check, a mastery a passive -- no longer
+ * describes anything and the rows that kept it are gone. What is ruled instead: there is no stack
+ * cap, a node never hands out two copies at once, and no approach is fed by more than three Way
+ * nodes. An occupation's copy comes on top, once.
  */
-check("expertise, by Way",
-  ["strength", "shade", "mind", "faith"]
-    .map(w => `${w} ${expertiseNodes.filter(n => n.id.startsWith(w)).length}`).join(", "), "strength 2, shade 2, mind 7, faith 2");
-check("mastery, by Way",
-  ["strength", "shade", "mind", "faith"]
-    .map(w => `${w} ${masteryNodes.filter(n => n.id.startsWith(w)).length}`).join(", "),
-  "strength 2, shade 2, mind 1, faith 1");
-/*
- * **And a mastery only ever scales an approach that Way already has an expertise in**, which is the
- * half of the old rule that did not move and the one that keeps anybody from scaling all six. It is
- * also what refuses the Politician a presence mastery, a refusal that predates this change.
- */
-check("masteries in an approach their Way does not scale",
-  masteryNodes.filter(m => !expertiseNodes.some(e =>
-    e.id.split(".")[0] === m.id.split(".")[0] && e.grants.expertise === m.grants.mastery))
-    .map(m => `${m.id}:${m.grants.mastery}`).join(", ") || "none", "none");
-check("and the approaches each scales",
-  expertiseNodes.map(n => `${n.id.split(".")[0]}:${n.grants.expertise}`).sort().join(", "), "faith:lore, faith:presence, mind:lore, mind:lore, mind:lore, mind:might, mind:presence, mind:presence, mind:wits, shade:shadow, shade:wits, strength:agility, strength:might");
-/*
- * **All six approaches reachable by both steps now**, and the four-of-six that used to be here was
- * the gap rather than the scarcity it was written up as: an approach with an expertise and no
- * mastery is an approach whose **saving throw** nothing can improve.
- */
-check("approaches an expertise exists for",
-  [...new Set(expertiseNodes.map(n => n.grants.expertise))].sort().join(", "),
-  "agility, lore, might, presence, shadow, wits");
-check("and a mastery",
-  [...new Set(masteryNodes.map(n => n.grants.mastery))].sort().join(", "),
-  "agility, lore, might, presence, shadow, wits");
-/* A mastery sits deeper than the expertise of its Way, which is the enforcement: no node says so,
- * the graph does. */
-check("a mastery is always deeper than that Way's expertise",
-  masteryNodes.filter(m => {
-    const way = m.id.split(".")[0];
-    const shallowest = Math.min(...expertiseNodes.filter(e => e.id.startsWith(way))
-      .map(e => graph.levelFor(e.id)));
-    return graph.levelFor(m.id) <= shallowest;
-  }).map(m => m.id).join(", ") || "none", "none");
+const masteryCopies = n => [n.grants?.expertise, n.grants?.mastery,
+  ...[n.grants?.feature ?? []].flat().filter(f => / Mastery$/.test(f ?? ""))
+    .map(f => f.split(" ")[0].toLowerCase())].filter(Boolean);
+const wayMasteryNodes = nodes.filter(n => !n.free && masteryCopies(n).length);
+check("nodes that hand out two Mastery copies at once",
+  nodes.filter(n => masteryCopies(n).length > 1).map(n => n.id).join(", ") || "none", "none");
+check("Way nodes feeding each approach's Mastery",
+  ["agility", "lore", "might", "presence", "shadow", "wits"]
+    .map(a => `${a} ${wayMasteryNodes.filter(n => masteryCopies(n).includes(a)).length}`).join(", "),
+  "agility 2, lore 3, might 3, presence 3, shadow 3, wits 3");
+check("and which they are",
+  wayMasteryNodes.map(n => `${n.id}:${masteryCopies(n)[0]}`).sort().join(", "),
+  "faith.eg.scripture:lore, faith.order.drums:presence, faith.pilgrimage:presence, "
+  + "faith.vax.drill:might, mind.blood.anatomy:lore, mind.demonology:presence, "
+  + "mind.guild.proofing:might, mind.guild.steady:wits, mind.letters:lore, "
+  + "shade.duellist.tumbling:agility, shade.quiet:shadow, shade.scout.groundwork:wits, "
+  + "shade.thief.night:shadow, shade.thief.shadowing:shadow, strength.drill:might, "
+  + "strength.exec.stable:wits, strength.glad.hands:agility");
 
 /* Nothing new was added to the graph for any of it. */
 check("nodes in the graph", nodes.length, 284);
@@ -25554,7 +25550,7 @@ check("the pane says what each one gives",
  * mutations said so; these are the checks that answer them.
  */
 check("the graph sums a node's mastery",
-  graph.grantsOf(new Set(["mind.blood.silence"])).masteries.join(", "), "lore");
+  graph.grantsOf(new Set(["shade.thief.night"])).masteries.join(", "), "shadow");
 check("and a node's expertise",
   graph.grantsOf(new Set(["mind.letters"])).expertise.join(", "), "lore");
 check("both styles of grant are listed as Mastery",
@@ -28688,7 +28684,17 @@ check("the stack repair runs it",
 /* And the two paths that read an order and could not wait for the repair: the fate draw, which is
  * twenty draws from its first reshuffle, and a Read, which is the rule that did nothing. */
 check("the fate draw asks for an order first",
-  /await orderDeck\(deck\);/.test(fateSource) ? "yes" : "no", "yes");
+  /await orderDeck\(deck\);\n\n  \/\*\n   \* \*\*Off the top, not at random/.test(fateSource) ? "yes" : "no", "yes");
+/*
+ * **[RULED 2026-12-29] Every deck is drawn off the top**, shuffled when its discard comes back:
+ * the action and skill refills, a creature's intent and the Wild Magic deck, as fate already was.
+ * `moveRandom` is left for what has no order, a hand.
+ */
+check("no deck is drawn at random",
+  [playSource, combatSource, fateSource].map(src => /moveRandom\(/.test(src)).join(","), "false,false,false");
+check("and Graven Sight's peek is the top of the pile",
+  /export async function peekNext\(pile, n = 2\) \{\n  await orderDeck\(pile\);\n  return topOf\(pile, n\);/
+    .test(fs.readFileSync(path.join(root, "module/decks/stacks.mjs"), "utf8")), true);
 check("and so does a Read",
   /await orderDeck\(stack\);\n  const seen = topOf\(stack, n\);/
     .test(resolveSource) ? "yes" : "no", "yes");

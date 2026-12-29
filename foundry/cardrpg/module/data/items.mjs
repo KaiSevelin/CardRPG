@@ -1284,6 +1284,19 @@ export class FeatureSlateData extends SlateData {
        * everybody, and this project measures those first.
        */
       steels: pick(["fear", "doubt", "rage", "compulsion", "confusion"]),
+      /* [RULED 2026-12-29] How this slate draws initiative (Alert), as a field: it was found by the
+       * words "initiative" and "advantage" in its text, and rewording it would have switched it off. */
+      initiative: pick(["advantage", "disadvantage"]),
+      /* [RULED 2026-12-29] Never surprised (the Graven Eye), as a field for the same reason. */
+      neverSurprised: new fields.BooleanField({ initial: false }),
+      /* [RULED 2026-12-29] The Hand Given: one hand fewer in the hands slot, and the fist that is
+       * left is a Heavy weapon (resolve.mjs `fistOf`, actors.mjs `slotCapacityOf`). */
+      givenHand: new fields.BooleanField({ initial: false }),
+      /* [RULED 2026-12-29] Nothing At All: a hand given up without the fist, and an action deck
+       * kept at this many cards -- the floor drops to it, learning it forgets down to it, and a card
+       * reward afterwards forgets one (graph.mjs `deckKeptAt`). */
+      costsHand: new fields.BooleanField({ initial: false }),
+      deckSize: new fields.NumberField({ integer: true, min: 1, nullable: true, initial: null }),
 
       /**
        * **A weak fate card that reads as a plain one, for whoever holds this.**

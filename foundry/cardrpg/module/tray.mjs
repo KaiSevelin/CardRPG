@@ -43,7 +43,9 @@ import {
    * the deck list there are the same register of the same question. */
   cardLine,
   /* Sift's two halves, which live in the deck layer so they can be driven without a dialog. */
-  cardsToSift, binSifted
+  cardsToSift, binSifted,
+  /* Graven Sight's peek, which fixes the next draws rather than guessing at them. */
+  peekNext
 } from "./decks.mjs";
 import {
   resolveAttack, resolveDefend, resolveHeal, resolveUse, resolveCondition, resolveShake, lastShakeable, areaTargets,
@@ -54,7 +56,7 @@ import {
   resolveTaint, resolveGearEffect, resolveRepair, resolveRepairCheck,
   liftCondition, resolveForesee, collectBonuses, lineExtra, defendValue, paysWithAnyCard,
   resolveConjure, resolveShape,
-  BARE_HANDS,
+  BARE_HANDS, fistOf,
   itemMeets, bonusFits, requireText, heldHeavy, payToCast, answerCast, grantBlock, raiseOwnBlock,
   refusesAction, refusesTiming, refusesState, stateHolds, stateWords, resolveRead, compellerOf, disarmedOf,
   planTradePlaces, resolveTradePlaces,
@@ -284,6 +286,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       sayWhy: CardRPGTray.#onSayWhy,
       // Which of the character's two decks this window is playing from.
       flipSide: CardRPGTray.#onFlipSide,
+      peekDraw: CardRPGTray.#onPeekDraw,
       // The monster side: a sequence resolves in order and a weapon resolves on its own.
       playStep: CardRPGTray.#onPlayStep,
       playIntent: CardRPGTray.#onPlayIntent,
@@ -943,6 +946,13 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
             + "staged is put back first.",
         pinned: this.side !== null
       },
+      /* [BUILT 2026-12-29] Graven Sight: a peek at the next cards, on the action side only. */
+      /* Not on an empty pile: there is nothing to see. A pile of one shows one. */
+      peek: (!npc && side === "action" && this.#sightOf() && available(deckOf(actor, "action")).length) ? {
+        label: "Peek",
+        tip: `${this.#sightOf().name}: see the next ${this.#sightOf().system.effect.param ?? 2} cards you will draw. `
+          + "You may not change their order."
+      } : null,
       inCombat: !!myCombatant,
       myTurn: combat?.combatant?.actor?.id === actor.id,
       turnOwner: combat?.combatant?.name ?? "",
@@ -2820,10 +2830,10 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      */
     if (followup) {
       for (const id of this.#claimed(half, verb)) {
-        const again = id === BARE_HANDS.id ? BARE_HANDS : this.actor.items.get(id);
+        const again = id === BARE_HANDS.id ? fistOf(this.actor) : this.actor.items.get(id);
         /* [RULED 2026-12-27] And still in use: a thrown Spear is not there to swing again. */
         if (again && itemMeets(again, requires)
-          && (again === BARE_HANDS || usableEquipment(again, this.#slotFor(again)))) return again;
+          && (again.id === BARE_HANDS.id || usableEquipment(again, this.#slotFor(again)))) return again;
       }
       /*
        * **A Followup reuses or it does not happen.**  **[RULED 2026-11-26]**
@@ -2856,6 +2866,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * does, rather than the next best. A shield takes a Strike only when it is added by hand.
      */
     const every = this.#itemsFor(verb, requires).filter(i => !taken.has(i.id));
+    /* [RULED 2026-12-29] A hand given up is a weapon (The Hand Given), so it is ranked with the
+     * others rather than waiting for them all to be gone. */
+    const fist = fistOf(this.actor);
+    if (verb === "strike" && fist !== BARE_HANDS && itemMeets(fist, requires) && !taken.has(fist.id)) {
+      const worth = i => i.system.valueFor?.(verb) ?? i.system.verbs?.[verb]?.value ?? 0;
+      every.push(fist);
+      every.sort((a, b) => worth(b) - worth(a));
+    }
     const byHand = every.filter(i => this.added.get(i.id) === half && !this.#isOut(i.id, half));
     const best = this.#bestOf(byHand.length ? byHand : every, verb, half);
     const candidates = best && !this.#isOut(best.id, half) ? [best] : [];
@@ -2866,7 +2884,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * A requirement bare hands do not meet still refuses, and says which requirement.
      */
     if (!candidates.length) {
-      return verb === "strike" && itemMeets(BARE_HANDS, requires) ? BARE_HANDS : null;
+      return verb === "strike" && itemMeets(fist, requires) ? fist : null;
     }
     return candidates[0];
   }
@@ -3329,6 +3347,47 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       this.#skillCheckPending = false;
       this.render();
     }
+  }
+
+  /** The slate that lets this character see their next draws (Graven Sight), if they hold one. */
+  #sightOf() {
+    return this.actor.items.find(i => i.type === "feature" && !i.system.drained
+      && i.system.effect?.verb === "sift" && i.system.effect?.lookOnly) ?? null;
+  }
+
+  /**
+   * **A peek at the next draws.**  **[BUILT 2026-12-29]** The cards shown are the next ones dealt,
+   * in that order (`peekNext`), and nothing here moves them.
+   */
+  static async #onPeekDraw() {
+    const sight = this.#sightOf();
+    const pile = deckOf(this.actor, "action");
+    if (!sight || !pile) return;
+    const seen = await peekNext(pile, sight.system.effect.param ?? 2);
+    if (!seen.length) return ui.notifications.info("Nothing left in the draw pile to see.");
+    await foundry.applications.api.DialogV2.prompt({
+      window: { title: sight.name },
+      content: `<div class="cardrpg cr-sift"><p class="cr-note">The next ${seen.length === 1 ? "card" : `${seen.length} cards`} `
+        + `you will draw, in order. Nothing moves.</p><ul class="cr-sift__cards">`
+        + seen.map(card => `<li class="cr-sift__seen">${this.#faceHtml(card)}</li>`).join("")
+        + `</ul></div>`,
+      ok: { label: "Seen" },
+      rejectClose: false
+    });
+  }
+
+  /** One card as a small face, drawn through the hand's own renderer (Sift and the peek). */
+  #faceHtml(card) {
+    const glyph = key => Handlebars.helpers.crIcon(key).toString();
+    const face = this.#renderCard(card, new Set(), false);
+    const body = face.harm
+      ? `<div class="cr-half"><span class="cr-note">Can\u2019t be played.</span></div>`
+      : (face.halves ?? []).map(h => `<div class="cr-half cr-half--${h.name}">`
+        + `<span class="cr-half__marker">${glyph(h.icon)}</span>`
+        + `<span>${esc(h.text)}</span></div>`).join("");
+    return `<div class="cr-card${face.harm ? " cr-card--harm" : ""}"`
+      + (face.art ? ` style="--cr-art: ${Handlebars.helpers.crArt(face.art)}"` : "")
+      + `><div class="cr-card__name">${esc(face.name)}</div>${body}</div>`;
   }
 
   static async #onFlipSide() {
@@ -4323,7 +4382,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
        */
       case "sift": {
         const n = Math.max(1, step.param ?? 1);
-        const seen = cardsToSift(actor, n);
+        const seen = await cardsToSift(actor, n);
         if (!seen.length) {
           return ui.notifications.info("Nothing left in the draw pile to sift.");
         }
@@ -4348,18 +4407,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
          * card sideways: the checkbox is still there, still named `bin`, and still what the
          * button reads -- it is just no longer the only thing you can hit.
          */
-        const glyph = key => Handlebars.helpers.crIcon(key).toString();
-        const cardHtml = card => {
-          const face = this.#renderCard(card, new Set(), false);
-          const body = face.harm
-            ? `<div class="cr-half"><span class="cr-note">Can\u2019t be played.</span></div>`
-            : (face.halves ?? []).map(h => `<div class="cr-half cr-half--${h.name}">`
-              + `<span class="cr-half__marker">${glyph(h.icon)}</span>`
-              + `<span>${esc(h.text)}</span></div>`).join("");
-          return `<div class="cr-card${face.harm ? " cr-card--harm" : ""}"`
-            + (face.art ? ` style="--cr-art: ${Handlebars.helpers.crArt(face.art)}"` : "")
-            + `><div class="cr-card__name">${esc(face.name)}</div>${body}</div>`;
-        };
+        const cardHtml = card => this.#faceHtml(card);
 
         const rows = seen.map(card => lookOnly
           ? `<li class="cr-sift__seen">${cardHtml(card)}</li>`
@@ -4662,7 +4710,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       const serving = verbs.map(verb => {
         const step = this.#stepFor(half, verb);
         return this.#itemFor(verb, half, step?.requires ?? null, !!step?.followup);
-      }).filter(i => i && i !== BARE_HANDS);
+      }).filter(i => i && i.id !== BARE_HANDS.id);
       if (serving.length) { full ??= { half, verb: verbs[0], item: serving[0] }; continue; }
       this.leftOut.delete(`${half}:${item.id}`);
       this.added.set(item.id, half);

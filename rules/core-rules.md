@@ -2359,6 +2359,11 @@ Sift costs the fight nothing — what it moves goes to the discard, which the ne
 on its own — so what it buys is a worse next hand traded for a better one after that. The no-repeat clause is what
 stops it being a dig.
 
+> **[RULED 2026-12-29] Every deck has a top.** A deck is shuffled when its discard comes back and
+> is drawn off the top, the way the fate deck already was. **Sift N** looks at the top N cards, and
+> the ones you keep stay on top in the order they were. *Graven Sight* is the top two, seen. The
+> ruling below is the one this replaces.
+>
 > **[RULED 2026-12-12] This deck has no top, and the rule says so now.** **Sift N** is *look at N
 > cards of your draw pile, and discard any of them*; the cards you keep stay in the pile and are
 > drawn at random like the rest. The section above is reworded to match, and the action deck keeps
@@ -2434,7 +2439,8 @@ A card you play has two destinations, and a half may name either:
 
 - **[RETIRED 2026-12-25] The top and the bottom of the draw pile.** This table offered both as open
   destinations, but the action deck has no top: it is drawn at random (*Sift*, above), so a card put
-  "on top" or "at the bottom" lands nowhere in particular. A rung between Burn and Spent
+  "on top" or "at the bottom" lands nowhere in particular. The deck has a top again since 2026-12-29, and the
+  two stay retired: putting a card on top is a tutor. A rung between Burn and Spent
   ([way-cards.md](way-cards.md) §1.3) would need a deck with an order first.
 - **A card that returns to your hand is a card played every turn for ever.** Nothing in the game
   does it, and anything that ever does needs a once-per-turn clause — or it is not a card, it is a

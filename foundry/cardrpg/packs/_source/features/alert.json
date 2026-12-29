@@ -10,6 +10,7 @@
   "type": "feature",
   "img": "systems/cardrpg/art/features/alert.webp",
   "system": {
+    "initiative": "advantage",
     "text": "You draw with advantage on initiative."
   },
   "folder": "EFvJ1BagdaFC5iq4"
