@@ -9649,7 +9649,10 @@ async function probes(page) {
           root()?.querySelector(".cr-create__step.is-current .cr-create__step-label")?.textContent.trim(),
           "Where you are from"]);
         out.push(["and offers every place", root()?.querySelectorAll(".cr-create__option").length, 15]);
-        out.push(["and Next waits for an answer", root()?.querySelector("[data-action=next]")?.disabled, true]);
+        /* [CHANGED 2026-12-29] On its first answer rather than an instruction. */
+        out.push(["and opens on the first answer, ready to go on",
+          `${detail()?.querySelector("h3")?.textContent} ${root()?.querySelector("[data-action=next]")?.disabled}`,
+          "The Core false"]);
 
         press('[data-id="origin.wolfpeak"]');
         await LIVE.until(() => detail()?.querySelector("h3")?.textContent === "Wolf Peak");
@@ -9667,6 +9670,11 @@ async function probes(page) {
           root().querySelectorAll(".cr-create__option").length, 4]);
         press('[data-id="background.soldier"]');
         await LIVE.until(() => detail()?.querySelector("h3")?.textContent === "Soldier");
+        out.push(["a trade says what it opens", [...detail().querySelectorAll(".cr-create__next .cr-tip-link")]
+          .map(e => e.textContent).includes("Way of Strength"), true]);
+        out.push(["and what it shuts for good, each explained",
+          [...detail().querySelectorAll(".cr-create__closes .cr-tip-link")].map(e => e.textContent).sort().join(", "),
+          "Acolyte, Forester, Miner"]);
         press("[data-action=next]");
         await LIVE.until(() => root().querySelector('[data-id="strength"]'));
         out.push(["the third offers the Ways",
@@ -9691,6 +9699,21 @@ async function probes(page) {
           { tries: 100 });
         const pane = panes().find(a => a.constructor.name === "LevelUpPane" && a.actor === made);
         const box = () => pane.element.querySelector(".cr-levelup__detail");
+        /*
+         * **[FIXED 2026-12-29] The map is in view when the pane opens straight after creation.**
+         * The first choice's centring animation began against a box with no size and ended after
+         * the fit, on an empty stretch below the map.
+         */
+        await LIVE.until(() => pane.fitted, { tries: 100 });
+        await new Promise(r => setTimeout(r, 400));
+        const inView = pane.cy.nodes("[state = 'available']").filter(n => {
+          const p = n.renderedPosition();
+          return p.x >= 0 && p.y >= 0 && p.x <= pane.cy.width() && p.y <= pane.cy.height();
+        }).length;
+        out.push(["the pane opens with every choice in view",
+          `${inView} of ${pane.cy.nodes("[state = 'available']").length}`,
+          `${pane.cy.nodes("[state = 'available']").length} of ${pane.cy.nodes("[state = 'available']").length}`]);
+        out.push(["and counts from the first", /^1 \//.test(pane.element.querySelector(".cr-levelup__choice-at")?.textContent ?? ""), true]);
         pane.cy.getElementById("faith.vax").emit("tap");
         await LIVE.until(() => box()?.querySelector(".cr-levelup__closes"));
         out.push(["a choice that shuts others names each one it shuts, explained",
@@ -24873,6 +24896,39 @@ async function shots(page, dir) {
     await el.screenshot({ path: path.join(dir, `${name}.png`) });
     console.log(`shot    : ${path.join(dir, `${name}.png`)}`);
   };
+  /*
+   * **[BUILT 2026-12-29] A character made the way a player makes one**: the sheet opened as the
+   * sidebar opens it, the guide it opens, Begin, and the level-up pane from the sheet's button.
+   * `--shotset=creation` takes these and nothing else.
+   */
+  const made = await page.evaluate(async () => {
+    const actor = await LIVE.copyActor(LIVE.hero, "Shot Creation");
+    await actor.update({ "system.nodes": [], "flags.cardrpg.advancement": [] });
+    await actor.sheet.render(true, { renderContext: "createActor" });
+    await LIVE.until(() => document.querySelector(".cr-create .cr-create__option"), { tries: 100 });
+    return actor.id;
+  });
+  await page.waitForTimeout(500);
+  await save("create-origin", ".cr-create");
+  for (const id of ["origin.solemn", null, "background.acolyte", null, "shade"]) {
+    await page.evaluate(id => document.querySelector(id ? `.cr-create [data-id="${id}"]`
+      : ".cr-create [data-action=next]")?.click(), id);
+    await page.waitForTimeout(400);
+    if (id === "background.acolyte") await save("create-background", ".cr-create");
+  }
+  await save("create-way", ".cr-create");
+  await page.evaluate(() => document.querySelector(".cr-create [data-action=finish]")?.click());
+  await page.waitForFunction(() => !document.querySelector(".cr-create"), null, { timeout: 30000 }).catch(() => {});
+  await page.evaluate(id => game.actors.get(id).sheet.element.querySelector("[data-action=levelUp]")?.click(), made);
+  await page.waitForTimeout(2500);
+  await save("create-levelup", ".cr-levelup");
+  console.log("levelup : " + await page.evaluate(() => {
+    const pane = [...foundry.applications.instances.values()].find(a => a.constructor.name === "LevelUpPane");
+    const host = pane?.element?.querySelector(".cr-graph");
+    return JSON.stringify({ zoom: pane?.cy?.zoom(), pan: pane?.cy?.pan(), w: host?.clientWidth, h: host?.clientHeight,
+      canvas: host?.querySelector("canvas")?.width, errors: (globalThis.LIVE_ERRORS ?? []).slice(-3) });
+  }));
+  if (arg("shotset") === "creation") return;
   /* Bonus groups [2026-12-27]: a grouped card's rim all round and its icon in the corner. */
   const grouped = await page.evaluate(async () => {
     /* The hero's own Longsword shows the Tool rim a weapon's line wears [2026-12-27]. */

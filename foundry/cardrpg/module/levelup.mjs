@@ -344,6 +344,14 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!host.clientWidth || !host.clientHeight) return;
       this.cy.resize();
       if (!this.fitted) {
+        /*
+         * **[FIXED 2026-12-29] A move begun before the box had a size is dropped here.** The
+         * first look centres on the first choice with an animation, and an animation started
+         * against a 0x0 viewport ends on a pan computed for no viewport at all -- after this fit,
+         * so it won: the pane opened on an empty stretch below the map. Seen every time a pane
+         * opened straight after the creation guide.
+         */
+        this.cy.stop(true, true);
         this.#focus();
         this.fitted = true;
       }
@@ -365,6 +373,8 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   #focus() {
     if (!this.cy) return;
+    /* Fitting into a box with no size frames nothing; the observer frames it once it has one. */
+    if (!this.cy.width() || !this.cy.height()) return;
     const frontier = this.cy.nodes("[state = 'owned'], [state = 'available']");
     const around = frontier.length ? frontier.closedNeighborhood().nodes() : this.cy.nodes();
     this.cy.fit(around.length ? around : this.cy.nodes(), 60);
@@ -744,12 +754,17 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
    *
    * @param {number} by -1 or 1
    */
-  #stepChoice(by) {
+  /** What can be taken now, in the order the arrows walk it: nearest first, then by name. */
+  #choices() {
     const owned = ownedIds(this.actor);
     const closed = closedIds(owned);
-    const choices = frontier(owned, closed, this.actor)
+    return frontier(owned, closed, this.actor)
       .sort((a, b) => (DEPTH.get(a) ?? 0) - (DEPTH.get(b) ?? 0)
         || (GRAPH.get(a)?.name ?? a).localeCompare(GRAPH.get(b)?.name ?? b));
+  }
+
+  #stepChoice(by) {
+    const choices = this.#choices();
     if (!choices.length) return;
     const at = choices.indexOf(this.tentative);
     /* From nowhere, the first step lands on the first choice rather than the second: a player who
@@ -758,8 +773,11 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
       ? (by > 0 ? 0 : choices.length - 1)
       : (at + by + choices.length) % choices.length;
     this.#pick(choices[next]);
-    this.cy?.animate({ center: { eles: this.cy.getElementById(choices[next]) } },
-      { duration: 180 });
+    /* Only once the map is framed: before that the observer's fit frames the choices. */
+    if (this.fitted) {
+      this.cy?.animate({ center: { eles: this.cy.getElementById(choices[next]) } },
+        { duration: 180 });
+    }
     this.#renderChoiceCount(choices, next);
   }
 
@@ -767,7 +785,8 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
   #renderChoiceCount(choices = null, at = null) {
     const label = this.element?.querySelector(".cr-levelup__choice-at");
     if (!label) return;
-    const list = choices ?? frontier(ownedIds(this.actor), undefined, this.actor);
+    /* [FIXED 2026-12-29] The arrows' own order, or the count says *3 / 7* on the first choice. */
+    const list = choices ?? this.#choices();
     const index = at ?? list.indexOf(this.tentative);
     label.textContent = list.length
       ? (index < 0 ? `\u2014 / ${list.length}` : `${index + 1} / ${list.length}`)

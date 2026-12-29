@@ -3109,8 +3109,9 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-create__body { flex: 1 1 auto; display: flex; gap: 10px; min-height: 0; }
 .cr-create__options { flex: 0 0 260px; list-style: none; margin: 0; padding: 0; overflow-y: auto;
   display: flex; flex-direction: column; gap: 4px; }
-.cr-create__option { width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 6px;
-  text-align: left; height: auto; line-height: 1.2; }
+/* Start-aligned: a button centres its contents, which put each thumbnail at a different indent. */
+.cr-create__option { width: 100%; display: flex; align-items: center; justify-content: flex-start; gap: 8px;
+  padding: 4px 6px; text-align: left; height: auto; line-height: 1.2; }
 .cr-create__option.is-picked { box-shadow: 0 0 0 2px #7fb2ef inset; font-weight: normal; }
 .cr-create__thumb { flex: 0 0 36px; height: 54px; border-radius: 3px; background-size: cover; background-position: center;
   background-color: var(--cardrpg-dark, #221d1a); }
@@ -3126,7 +3127,8 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-create__grants { margin: 0; padding-left: 18px; }
 .cr-create__next { margin-top: 10px; font-size: 0.9em; opacity: 0.85; clear: both; }
 .cr-create__title { margin: 0 0 6px; }
-.cr-create__hint { opacity: 0.7; font-style: italic; }
+/* What the answer shuts for good: the pane's warning colour, because it cannot be undone. */
+.cr-create__closes { margin-top: 8px; font-size: 0.9em; color: #e08a8a; }
 .cr-create__actions { flex: 0 0 auto; display: flex; gap: 6px; justify-content: flex-end; }
 .cr-create__actions button { flex: 0 0 140px; }
 .cr-create__finish:not(:disabled) { box-shadow: 0 0 0 1px #7ab874 inset; font-weight: bold; }

@@ -17,7 +17,7 @@
  * the sheet) and from the sheet's **Begin** button for as long as no Way has been walked.
  */
 
-import { GRAPH, ownedIds, closedIds, canTake, takeNode } from "./graph.mjs";
+import { GRAPH, SUCCESSORS, ownedIds, closedIds, canTake, takeNode, wouldCloseIds } from "./graph.mjs";
 import { artIn } from "./decks.mjs";
 import { esc } from "./chat-result.mjs";
 import { grantItems, prose, tipped, tippedNode, tippedTitle, titlesDownstream } from "./link-tips.mjs";
@@ -121,6 +121,9 @@ export class CreationGuide extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async _prepareContext(options) {
     const step = STEPS[this.step];
+    /* [CHANGED 2026-12-29] A step opens on its first answer rather than on an instruction: the
+     * player reads one straight away and changes it if they like. */
+    this.picks[step.key] ??= this.optionsFor(this.step)[0];
     const picked = this.picks[step.key];
     const options_ = this.optionsFor(this.step).map(id => {
       const node = GRAPH.get(id);
@@ -141,7 +144,7 @@ export class CreationGuide extends HandlebarsApplicationMixin(ApplicationV2) {
       })),
       ask: game.i18n.localize(step.ask),
       options: options_,
-      detail: picked ? this.#detail(picked) : `<p class="cr-create__hint">${esc(game.i18n.localize("CARDRPG.Create.Hint"))}</p>`,
+      detail: picked ? this.#detail(picked) : "",
       picked: !!picked,
       canBack: this.step > 0,
       last: this.step === STEPS.length - 1,
@@ -149,9 +152,10 @@ export class CreationGuide extends HandlebarsApplicationMixin(ApplicationV2) {
     };
   }
 
-  /** What an answer means, in full: picture, prose, what it gives and where it goes next. */
+  /** What an answer means, in full: picture, prose, what it gives, what it opens and what it shuts. */
   #detail(id) {
     const node = GRAPH.get(id);
+    const index = STEPS.findIndex(step => step.is(node));
     const art = artIn(node);
     const rows = [];
     if (art) {
@@ -167,12 +171,11 @@ export class CreationGuide extends HandlebarsApplicationMixin(ApplicationV2) {
     if (grants.length) {
       rows.push(`<h4>${esc(game.i18n.localize("CARDRPG.Create.YouGet"))}</h4><ul class="cr-create__grants">${grants.join("")}</ul>`);
     }
-    if (isOrigin(node)) {
-      const next = [...GRAPH.values()].filter(n => isBackground(n) && n.after?.includes(id));
-      if (next.length) {
-        rows.push(`<p class="cr-create__next">${esc(game.i18n.localize("CARDRPG.Create.OriginLeads"))}: `
-          + `${next.map(n => tippedNode(n.id)).join(", ")}</p>`);
-      }
+    /* [BUILT 2026-12-29] What this answer opens, and what it shuts for good, as the pane says it. */
+    const opens = SUCCESSORS.get(id) ?? [];
+    if (opens.length) {
+      rows.push(`<p class="cr-create__next">${esc(game.i18n.localize(isOrigin(node)
+        ? "CARDRPG.Create.OriginLeads" : "CARDRPG.Level.Opens"))}: ${opens.map(tippedNode).join(", ")}</p>`);
     }
     if (isWay(node)) {
       const { titles, rest } = titlesDownstream(id);
@@ -181,6 +184,11 @@ export class CreationGuide extends HandlebarsApplicationMixin(ApplicationV2) {
           + `${titles.map(tippedTitle).join(", ")}${rest.length ? ` ${tipped(game.i18n.format("CARDRPG.Level.AndMore",
             { n: rest.length }), rest.map(esc).join(", "))}` : ""}</p>`);
       }
+    }
+    const shuts = this.held.has(id) ? [] : wouldCloseIds(id, this.#ownedBefore(index));
+    if (shuts.length) {
+      rows.push(`<p class="cr-create__closes"><strong>${esc(game.i18n.localize("CARDRPG.Level.Closes"))}:</strong> `
+        + `${shuts.map(tippedNode).join(", ")}</p>`);
     }
     return rows.join("");
   }
