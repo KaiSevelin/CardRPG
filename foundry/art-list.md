@@ -580,10 +580,10 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Vax** | Vax · Position / Health — A war god with followers in every town in the Amber, where nobody minds what you believe because there is too much else t... | `nodes/title/vax.webp` |
 | ✓ | **Vulpet** | Vulpet · Preparation / an ally — The outcast's god. Vulpet is owed by the people nobody else is obliged to, and the priesthood goes where the rest ... | `nodes/title/vulpet.webp` |
 | ✓ | **Ward Magic** | Ward Magic · Reactions / Spent — Unmaking. A warder's craft is the opposite of every other school's: not doing a thing, but ensuring a thing does n... | `nodes/title/ward-magic.webp` |
-| ✓ | **Way of Faith** | Sworn · Support / an obligation — You stand for something that is not you. Faith spends an obligation: somebody is owed, and the Way is what they ask. | `nodes/title/way-of-faith.webp` |
-| ✓ | **Way of Mind** | Scholar · Preparation / spell slots — You win by what you decided before it mattered. Mind spends preparation, the spell slots and the formulae you... | `nodes/title/way-of-mind.webp` |
-| ✓ | **Way of Shade** | Shade · Position / halves — You choose the ground before anybody swings. Shade spends halves, the second action in a turn, and buys back position: ... | `nodes/title/way-of-shade.webp` |
-| ✓ | **Way of Strength** | Warrior · Position / weight — You take mass that is already moving and make it somebody else's problem. | `nodes/title/way-of-strength.webp` |
+| ✓ | **Way of Faith** | Sworn · Support / an obligation — Faith stands for something that is not you. It spends an obligation: somebody is owed, and the Way is what they ask. | `nodes/title/way-of-faith.webp` |
+| ✓ | **Way of Mind** | Scholar · Preparation / spell slots — Mind wins by what was decided before it mattered. It spends preparation, the spell slots and the formulae you... | `nodes/title/way-of-mind.webp` |
+| ✓ | **Way of Shade** | Shade · Position / halves — Shade chooses the ground before anybody swings. Its cards spend halves, the second action in a turn, and buy back posit... | `nodes/title/way-of-shade.webp` |
+| ✓ | **Way of Strength** | Warrior · Position / weight — Strength takes mass that is already moving and makes it somebody else's problem. | `nodes/title/way-of-strength.webp` |
 
 ## Wounds and Taint
 

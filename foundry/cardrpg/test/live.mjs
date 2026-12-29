@@ -9682,6 +9682,9 @@ async function probes(page) {
           "Way of Shade, Way of Strength, Way of Mind, Way of Faith"]);
         press('[data-id="strength"]');
         await LIVE.until(() => detail()?.querySelector("h3")?.textContent === "Way of Strength");
+        /* [RULED 2026-12-29] A Way's own title is a name, and the guide says so. */
+        out.push(["a Way says its title is a name", /^A name for anyone who walks this Way/
+          .test(detail().querySelector(".cr-create__cell")?.textContent ?? ""), true]);
         out.push(["a Way names the titles it leads to, each explained",
           detail().querySelectorAll(".cr-create__next .cr-tip-link").length > 3, true]);
         out.push(["nothing is written before Begin", (made.system.nodes ?? []).length, 0]);
@@ -9720,6 +9723,10 @@ async function probes(page) {
           box().querySelectorAll(".cr-levelup__closes .cr-tip-link").length > 5, true]);
         pane.cy.getElementById("faith").emit("tap");
         await LIVE.until(() => box()?.querySelector("h3")?.textContent === "Way of Faith");
+        out.push(["the pane says a Way's title is a name, and what the casting title raises",
+          [/A name for anyone who walks this Way/.test(box().textContent),
+            /Spell slot limit \+1/.test(box().querySelector(".cr-levelup__grants")?.textContent ?? "")].join(","),
+          "true,true"]);
         out.push(["and what it opens", box().querySelectorAll(".cr-levelup__opens .cr-tip-link").length,
           graph.SUCCESSORS.get("faith").length]);
         out.push(["and the titles it leads to", box().querySelectorAll(".cr-levelup__leads .cr-tip-link").length > 3, true]);

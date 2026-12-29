@@ -35,7 +35,7 @@ import { contentEntry } from "./catalogue.mjs";
 import { artIn } from "./decks.mjs";
 import { CARDRPG } from "./config.mjs";
 import { esc } from "./chat-result.mjs";
-import { grantItems, tipped, tippedNode, tippedTitle, prose, titlesDownstream } from "./link-tips.mjs";
+import { grantItems, tipped, tippedNode, tippedTitle, prose, titlesDownstream, isWayRoot, leansLine } from "./link-tips.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { DialogV2 } = foundry.applications.api;
@@ -938,9 +938,11 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
     if (node.title) {
       rows.push(`<p class="cr-levelup__title-row">${game.i18n.localize("CARDRPG.Level.Title")}:
         <strong>${esc(node.title)}</strong></p>`);
-      if (node.axis) {
-        rows.push(`<p class="cr-levelup__cell">${esc(node.axis)} / ${esc(node.resource ?? "")}</p>`);
+      /* [RULED 2026-12-29] A Way's own title is a name, and the pane says so. */
+      if (isWayRoot(node)) {
+        rows.push(`<p class="cr-levelup__cell">${esc(game.i18n.localize("CARDRPG.Level.TitleIsName"))}</p>`);
       }
+      if (node.axis) rows.push(`<p class="cr-levelup__cell">${esc(leansLine(node))}</p>`);
       if (node.signature) {
         rows.push(`<p><em>${game.i18n.localize("CARDRPG.Level.Signature")}:</em>
           ${esc(node.signature)}</p>`);

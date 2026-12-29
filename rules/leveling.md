@@ -778,10 +778,17 @@ you took them.
 
 ## 5a. Writing a major node
 
-A **major node** is a Way root or a specialization — a node that gives you a title. Ordinary nodes
-are small and may be anything; major nodes are what a character *is*, so they are written to a fixed
-shape, the way [backgrounds.md](backgrounds.md) writes backgrounds to five parts. Same reason: they
-become simple to write and easy to compare.
+A **major node** is a specialization — a node that gives you a title and a fighting identity.
+Ordinary nodes are small and may be anything; major nodes are what a character *is*, so they are
+written to a fixed shape, the way [backgrounds.md](backgrounds.md) writes backgrounds to five parts.
+Same reason: they become simple to write and easy to compare.
+
+**[RULED 2026-12-29] A Way root's title is a name.** Warrior, Shade, Scholar and Sworn are titles,
+but walking into a Way is not yet a specialization: a root has no Signature and no Tactic, and is not
+written to the eight parts below. What it gives is its own grants, an approach card and, on the two
+casting Ways, spell slots and the slot limit every casting title raises. The Way's axis and resource
+describe what its cards and specializations do, and the pane and the creation guide say so rather
+than print them as something the first step gives.
 
 ### The stringency problem
 

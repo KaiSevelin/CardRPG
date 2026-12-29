@@ -238,6 +238,8 @@ Watch **Controlling** on your own sheet. Damage can call for a concentration sav
 
 When the GM awards a level, open the graph on your sheet. The available choices connected to what you already own are your **frontier**. Select a node to preview its rewards and any branches it closes. Confirm one choice and finish the prompts for cards, spells or equipment.
 
+Your first step into a Way gives you its first title: **Warrior**, **Shade**, **Scholar** or **Sworn**. That title is a name. It has no Signature and no Tactic; what the Way does comes with its cards and with the specializations further in. Scholar and Sworn, like every casting title, also raise your spell slot limit.
+
 You can own **many specializations**, including ones from different Ways. You hold every title you earn, and each title's Tactic. You retain the other rewards you earned. A school of magic is a specialization in its own Way. You can follow a different branch next time unless an exclusive choice closed it.
 
 Look for nodes that increase **Focus** or **tokens**, grow a hand, teach a skill or grant a feature. Features stack unless they share a named group. Only one bonus in a group applies, and that holds between a feature and an item too: Good Name and a Signet Ring are both Station, so only the better counts. Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery have no group. Each copy adds one to that approach.

@@ -5557,7 +5557,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `nodes/title/way-of-faith.webp`
 
 ```text
-SUBJECT. "Way of Faith" — Sworn · Support / an obligation — You stand for something that is not you. Faith spends an obligation: somebody is owed, and the Way is what they ask.
+SUBJECT. "Way of Faith" — Sworn · Support / an obligation — Faith stands for something that is not you. It spends an obligation: somebody is owed, and the Way is what they ask.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5569,7 +5569,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `nodes/title/way-of-mind.webp`
 
 ```text
-SUBJECT. "Way of Mind" — Scholar · Preparation / spell slots — You win by what you decided before it mattered. Mind spends preparation, the spell slots and the formulae you set before the fight, and your first step hands you a resource your sheet
+SUBJECT. "Way of Mind" — Scholar · Preparation / spell slots — Mind wins by what was decided before it mattered. It spends preparation, the spell slots and the formulae you set before the fight, and this first step hands you slots your sheet had
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5581,7 +5581,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 File: `nodes/title/way-of-shade.webp`
 
 ```text
-SUBJECT. "Way of Shade" — Shade · Position / halves — You choose the ground before anybody swings. Shade spends halves, the second action in a turn, and buys back position: reach, cover, and the step that was not there a moment ago.
+SUBJECT. "Way of Shade" — Shade · Position / halves — Shade chooses the ground before anybody swings. Its cards spend halves, the second action in a turn, and buy back position: reach, cover, and the step that was not there a moment ago.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5593,7 +5593,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `nodes/title/way-of-strength.webp`
 
 ```text
-SUBJECT. "Way of Strength" — Warrior · Position / weight — You take mass that is already moving and make it somebody else's problem.
+SUBJECT. "Way of Strength" — Warrior · Position / weight — Strength takes mass that is already moving and makes it somebody else's problem.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 

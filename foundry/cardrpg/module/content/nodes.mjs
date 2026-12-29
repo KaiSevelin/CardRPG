@@ -552,11 +552,12 @@ export const NODES = [
     grants: { skill: ["The Quiet Way"] }, title: "Shade",
     axis: "Position", resource: "halves",
     lore:
-      "You choose the ground before anybody swings. Shade spends **halves**, the second action in "
-      + "a turn, and buys back **position**: reach, cover, and the step that was not there a moment "
-      + "ago.\n\nIt is the narrow, deep Way. Three titles stand close to the start and nine more "
-      + "behind them, so your first step commits you to very little, and your depth is a long walk "
-      + "rather than a wide choice."
+      "Shade chooses the ground before anybody swings. Its cards spend **halves**, the second "
+      + "action in a turn, and buy back **position**: reach, cover, and the step that was not there "
+      + "a moment ago.\n\n**Shade** is also what you are called once you walk in: a name, not a power. "
+      + "What the Way does comes with its cards and with the titles further in. It is the narrow, "
+      + "deep Way: three titles stand close to the start and nine more behind them, so your first "
+      + "step commits you to very little, and your depth is a long walk rather than a wide choice."
   },
   {
     id: "strength", name: "Way of Strength", after: [
@@ -567,13 +568,15 @@ export const NODES = [
     grants: { skill: ["Set Against It"] }, title: "Warrior",
     axis: "Position", resource: "weight",
     lore:
-      "You take mass that is already moving and make it somebody else's problem. Strength spends "
-      + "**weight**, what you carry and what carrying it costs you, and turns it into **position** "
-      + "the other side does not get to choose: ground held, a line that does not move, a blow that "
-      + "arrives whether it was answered or not.\n\nIt is the broad Way. A dozen titles, most of them "
-      + "reachable from more than one direction, so an early step here shuts almost nothing. "
-      + "Strength raises what your deck may hold rather than cutting it down: you take more and get "
-      + "heavier, and you do not get neater."
+      "Strength takes mass that is already moving and makes it somebody else's problem. Its cards "
+      + "spend **weight**, what you carry and what carrying it costs you, and turn it into "
+      + "**position** the other side does not get to choose: ground held, a line that does not move, "
+      + "a blow that arrives whether it was answered or not.\n\n**Warrior** is what you are called "
+      + "once you walk in: a name, not a power. What the Way does comes with its cards and with the "
+      + "titles further in. It is the broad Way: a dozen titles, most of them reachable from more "
+      + "than one direction, so an early step here shuts almost nothing. It raises what your deck "
+      + "may hold rather than cutting it down: you take more and get heavier, and you do not get "
+      + "neater."
   },
   /*
    * **Both of these grant two slots, and neither did.** way-cards 1.4 says it in one line -- *a
@@ -595,11 +598,13 @@ export const NODES = [
     axis: "Preparation", resource: "spell slots",
     grants: { slotLimit: 1, skill: ["The Long Study"], spellSlots: 2, skillHandSize: 1 },
     lore:
-      "You win by what you decided before it mattered. Mind spends **preparation**, the spell "
-      + "slots and the formulae you set before the fight, and your first step hands you a resource "
-      + "your sheet had none of at all.\n\nTwelve schools wait for you, and a school is a vocabulary "
-      + "rather than a rank: your depth here is in combining them, not in climbing one. Each also "
-      + "asks a price written in something other than slots."
+      "Mind wins by what was decided before it mattered. It spends **preparation**, the spell "
+      + "slots and the formulae you set before the fight, and this first step hands you slots your "
+      + "sheet had none of.\n\n**Scholar** is what you are called once you walk in. Like every casting "
+      + "title, the name raises your spell slot limit; the rest of what the Way does comes with its "
+      + "formulae and the schools further in. Twelve schools wait for you, and a school is a "
+      + "vocabulary rather than a rank: your depth here is in combining them, not in climbing one. "
+      + "Each also asks a price written in something other than slots."
   },
   {
     id: "faith", name: "Way of Faith", after: [
@@ -610,11 +615,13 @@ export const NODES = [
     axis: "Support", resource: "an obligation",
     grants: { slotLimit: 1, skill: ["The Words"], spellSlots: 2, skillHandSize: 1 },
     lore:
-      "You stand for something that is not you. Faith spends an **obligation**: somebody is owed, "
+      "Faith stands for something that is not you. It spends an **obligation**: somebody is owed, "
       + "and the Way is what they ask. It answers in **support**, what you do for the people beside "
-      + "you rather than to the people in front of you.\n\nIt is the one Way whose next step cannot be "
-      + "taken back. Twelve gods wait at once, and swearing to one refuses you the rest for good, "
-      + "because here the choice of god IS the Way. Wide at that step, and committed from it."
+      + "you rather than to the people in front of you.\n\n**Sworn** is what you are called once you "
+      + "walk in. Like every casting title, the name raises your spell slot limit; the rest of what "
+      + "the Way does comes with the god or order you swear to. It is the one Way whose next step "
+      + "cannot be taken back: twelve gods wait at once, and swearing to one shuts every god of "
+      + "another religion for good, because here the choice of god IS the Way."
   },
   /*
    * **Way of Oblivion: twenty prunes and nothing else.**  **[BUILT 2026-12-11]**

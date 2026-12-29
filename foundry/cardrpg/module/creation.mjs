@@ -20,7 +20,7 @@
 import { GRAPH, SUCCESSORS, ownedIds, closedIds, canTake, takeNode, wouldCloseIds } from "./graph.mjs";
 import { artIn } from "./decks.mjs";
 import { esc } from "./chat-result.mjs";
-import { grantItems, prose, tipped, tippedNode, tippedTitle, titlesDownstream } from "./link-tips.mjs";
+import { grantItems, prose, tipped, tippedNode, tippedTitle, titlesDownstream, leansLine } from "./link-tips.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -130,7 +130,7 @@ export class CreationGuide extends HandlebarsApplicationMixin(ApplicationV2) {
       const art = artIn(node);
       return {
         id, name: node.name ?? id, picked: id === picked,
-        sub: node.title ? `${node.title} · ${node.axis ?? ""}` : node.grants?.knowHow ?? "",
+        sub: node.title ? `${game.i18n.localize("CARDRPG.Level.Title")}: ${node.title}` : node.grants?.knowHow ?? "",
         art: art ? foundry.utils.getRoute(art).replaceAll("'", "%27") : ""
       };
     });
@@ -164,7 +164,10 @@ export class CreationGuide extends HandlebarsApplicationMixin(ApplicationV2) {
     rows.push(`<h3>${esc(node.name ?? id)}</h3>`);
     if (node.title) {
       rows.push(`<p class="cr-create__title">${esc(game.i18n.localize("CARDRPG.Level.Title"))}: `
-        + `<strong>${tippedTitle(node.title)}</strong>${node.axis ? ` · ${esc(node.axis)} / ${esc(node.resource ?? "")}` : ""}</p>`);
+        + `<strong>${tippedTitle(node.title)}</strong></p>`);
+      /* [RULED 2026-12-29] A Way's own title is a name; the Way leans and pays through what follows. */
+      rows.push(`<p class="cr-create__cell">${esc(game.i18n.localize("CARDRPG.Level.TitleIsName"))}`
+        + `${node.axis ? ` ${esc(leansLine(node))}.` : ""}</p>`);
     }
     if (node.lore) rows.push(`<div class="cr-create__lore">${node.lore.split("\n\n").map(p => `<p>${prose(p)}</p>`).join("")}</div>`);
     const grants = grantItems(node);

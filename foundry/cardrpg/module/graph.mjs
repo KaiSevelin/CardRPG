@@ -961,6 +961,8 @@ export function describeGrants(node, { links = false } = {}) {
   number("skillHandSize", game.i18n.localize("CARDRPG.SkillHandSize"));
   number("carry", game.i18n.localize("CARDRPG.Carry"));
   number("spellSlots", game.i18n.localize("CARDRPG.SpellSlots"));
+  /* [2026-12-29] What every casting title raises, Scholar and Sworn included (way-cards 1.4). */
+  number("slotLimit", game.i18n.localize("CARDRPG.Level.SlotLimit"));
   number("restTokens", game.i18n.localize("CARDRPG.RestTokens"));
   if (g.prune) lines.push(game.i18n.localize("CARDRPG.Level.Prune"));
   if (g.pruneInjury) lines.push(game.i18n.localize("CARDRPG.Level.PruneInjury"));

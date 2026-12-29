@@ -19,6 +19,22 @@ import { esc } from "./chat-result.mjs";
 
 const cap = word => word ? word[0].toUpperCase() + word.slice(1) : "";
 
+/**
+ * **[RULED 2026-12-29] The first step into a Way gives a title that is a name.** Warrior, Shade,
+ * Scholar and Sworn carry no Signature and no Tactic: walking into a Way is not yet a
+ * specialization. Every place a title is printed says so for these four, so a player does not read
+ * the Way's style as something the first step gives.
+ */
+export const isWayRoot = node => !!node?.title
+  && (node.after ?? []).some(id => GRAPH.get(id)?.exclusive === "background");
+
+/** What a title leans on and pays in, in words rather than as `Position / halves`. */
+export function leansLine(node) {
+  if (!node?.axis) return "";
+  return game.i18n.format(isWayRoot(node) ? "CARDRPG.Level.WayLeans" : "CARDRPG.Level.Leans",
+    { axis: node.axis, resource: node.resource ?? "" });
+}
+
 /** Escaped, with the lore's `**bold**` kept. */
 export function prose(text) {
   return esc(text ?? "").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
@@ -57,7 +73,8 @@ export function nodeTip(id) {
 export function titleTip(title) {
   const node = [...GRAPH.values()].find(n => n.title === title);
   const parts = [`<strong>${esc(title)}</strong>`];
-  if (node?.axis) parts.push(`<p><em>${esc(node.axis)} / ${esc(node.resource ?? "")}</em></p>`);
+  if (isWayRoot(node)) parts.push(`<p>${esc(game.i18n.localize("CARDRPG.Level.TitleIsName"))}</p>`);
+  if (node?.axis) parts.push(`<p><em>${esc(leansLine(node))}</em></p>`);
   const about = titleBlurb(title) || firstParagraph(node?.lore);
   if (about) parts.push(`<p>${prose(about)}</p>`);
   if (node?.tactic) {

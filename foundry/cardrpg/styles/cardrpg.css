@@ -3126,7 +3126,8 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-create__lore p { margin: 0 0 8px; }
 .cr-create__grants { margin: 0; padding-left: 18px; }
 .cr-create__next { margin-top: 10px; font-size: 0.9em; opacity: 0.85; clear: both; }
-.cr-create__title { margin: 0 0 6px; }
+.cr-create__title { margin: 0 0 2px; }
+.cr-create__cell { margin: 0 0 8px; font-size: 0.9em; opacity: 0.8; }
 /* What the answer shuts for good: the pane's warning colour, because it cannot be undone. */
 .cr-create__closes { margin-top: 8px; font-size: 0.9em; color: #e08a8a; }
 .cr-create__actions { flex: 0 0 auto; display: flex; gap: 6px; justify-content: flex-end; }
