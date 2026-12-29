@@ -23,6 +23,11 @@
               open a graph of 169. --}}
         {{#if frontierCount}}<span class="cr-level-button__open">{{frontierCount}} open</span>{{/if}}
       </button>
+      {{!-- [BUILT 2026-12-29] The three first choices, asked as questions (creation.mjs). --}}
+      {{#if needsCreation}}
+        <button type="button" class="cr-begin-button" data-action="beginCharacter"
+                data-tooltip="{{localize 'CARDRPG.Create.BeginHint'}}">{{localize "CARDRPG.Create.Begin"}}</button>
+      {{/if}}
     </div>
     <div class="cr-sheet__identity">
       {{!--

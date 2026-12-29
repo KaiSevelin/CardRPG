@@ -903,10 +903,21 @@ export function registerProjectionHooks() {
 /*  Reading a node out loud                     */
 /* -------------------------------------------- */
 
-/** How a grant reads on the pane: one line each, in the order §4 lists the reward kinds. */
-export function describeGrants(node) {
+/**
+ * How a grant reads on the pane: one line each, in the order §4 lists the reward kinds.
+ *
+ * **[BUILT 2026-12-29] With `links`, each line also says what it names**, as `{ text, label, refs }`
+ * where a ref is `{ kind, name }`: the pane hangs a tooltip on every card, feature, item, skill
+ * card, know-how and language it prints, so a player reads what *Steady* is without leaving it.
+ */
+export function describeGrants(node, { links = false } = {}) {
   const g = node?.grants ?? {};
   const lines = [];
+  const ref = (label, kind, names, text) => {
+    const list = [names].flat().filter(Boolean);
+    if (!list.length) return;
+    lines.push({ text: text ?? `${label}: ${list.join(", ")}`, label, refs: list.map(name => ({ kind, name })) });
+  };
   /*
    * **The sign is the value's, not a literal.**  **[2026-11-12]**
    *
@@ -917,21 +928,17 @@ export function describeGrants(node) {
   const number = (key, label) => {
     if (g[key]) lines.push(`${label} ${g[key] < 0 ? "" : "+"}${g[key]}`);
   };
-  if (g.card) lines.push(`${game.i18n.localize("CARDRPG.Level.Card")}: ${g.card}`);
-  if (g.feature) lines.push(`${game.i18n.localize("CARDRPG.Level.Feature")}: ${g.feature}`);
-  if (g.spell) lines.push(`${game.i18n.localize("CARDRPG.Level.Spell")}: ${g.spell}`);
+  ref(game.i18n.localize("CARDRPG.Level.Card"), "card", g.card);
+  ref(game.i18n.localize("CARDRPG.Level.Feature"), "feature", g.feature);
+  ref(game.i18n.localize("CARDRPG.Level.Spell"), "spell", g.spell);
   /*
    * **Gear and skill cards, which this panel has never named.**  [FIXED 2026-11-14] Twenty-one
    * nodes grant an item and twelve grant skill cards, and the one window whose job is to say what
    * a level buys listed neither. A player taking Street Urchin was told *Feature: Light Step,
    * Training: lockpicks* and not that it also hands over the lockpicks.
    */
-  for (const name of [g.item ?? []].flat()) {
-    lines.push(`${game.i18n.localize("CARDRPG.Level.Item")}: ${name}`);
-  }
-  for (const name of [g.skill ?? []].flat()) {
-    lines.push(`${game.i18n.localize("CARDRPG.Level.Skill")}: ${name}`);
-  }
+  for (const name of [g.item ?? []].flat()) ref(game.i18n.localize("CARDRPG.Level.Item"), "item", name);
+  for (const name of [g.skill ?? []].flat()) ref(game.i18n.localize("CARDRPG.Level.Skill"), "skill", name);
   if (g.gold) lines.push(game.i18n.format("CARDRPG.Level.Gold", { n: g.gold }));
   if (g.choose?.from) {
     lines.push(g.choose.from === SWORN
@@ -940,12 +947,10 @@ export function describeGrants(node) {
         source: g.choose.from, n: choiceList(g.choose.from)?.length ?? 0
       }));
   }
-  if (g.recipe) lines.push("Recipe: " + g.recipe);
-  if (g.skillTag) lines.push("Skill tag · "+g.skillTag);
-  if (g.knowHow) lines.push(`${game.i18n.localize("CARDRPG.Level.KnowHow")}: ${g.knowHow}`);
-  if (g.language) {
-    lines.push(`${game.i18n.localize("CARDRPG.Level.Language")}: ${g.language}`);
-  }
+  ref("Recipe", "recipe", g.recipe);
+  ref("Skill tag", "skillTag", g.skillTag, g.skillTag ? "Skill tag · " + g.skillTag : undefined);
+  ref(game.i18n.localize("CARDRPG.Level.KnowHow"), "knowHow", g.knowHow);
+  ref(game.i18n.localize("CARDRPG.Level.Language"), "language", g.language);
   for (const key of [g.expertise,g.mastery]) {
     if (key) lines.push(key[0].toUpperCase()+key.slice(1)+" Mastery (+1)");
   }
@@ -964,7 +969,8 @@ export function describeGrants(node) {
     lines.push(game.i18n.format("CARDRPG.Level.Fate",
       { card: game.i18n.localize(CARDRPG.fateSpecials[special]?.label ?? special) }));
   }
-  return lines;
+  return links ? lines.map(line => typeof line === "string" ? { text: line, refs: [] } : line)
+    : lines.map(line => typeof line === "string" ? line : line.text);
 }
 
 /**

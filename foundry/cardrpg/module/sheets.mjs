@@ -9,6 +9,7 @@
 import { CARDRPG } from "./config.mjs";
 import { contentEntry, contentEntryForDocument } from "./catalogue.mjs";
 import { LevelUpPane } from "./levelup.mjs";
+import { CreationGuide, needsCreation } from "./creation.mjs";
 /* The node index, so the sheet can name what it is taking back rather than printing an id. */
 import { GRAPH, nothingToRemove } from "./graph.mjs";
 /* One answer to "is there art on this", shared with the tray rather than spelled twice -- and
@@ -118,6 +119,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       switchTab: CharacterSheet.#onTab,
       openTray: CharacterSheet.#onOpenTray,
       levelUp: CharacterSheet.#onLevelUp,
+      beginCharacter: CharacterSheet.#onBeginCharacter,
       dropNode: CharacterSheet.#onDropNode,
       identifySlate: CharacterSheet.#onIdentifySlate,
       toggleEquipped: CharacterSheet.#onToggleEquipped,
@@ -448,6 +450,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       /* The derived frontier is the graph's alone; a Way of Oblivion step with nothing to remove
        * is on it and not takeable, so the count asks the character the way the pane does. */
       frontierCount: (system.frontier ?? []).filter(id => !nothingToRemove(id, this.actor)).length,
+      /* [BUILT 2026-12-29] Where you are from, what you did and the first Way, until all three are
+       * answered (creation.mjs). */
+      needsCreation: this.isEditable && needsCreation(this.actor),
       fromNodes: {
         trainings: (system.learned?.trainings ?? []).filter(t => !(system.trainings ?? []).includes(t)),
         knowHow: (system.learned?.knowHow ?? []).filter(k => !(system.knowHow ?? []).includes(k))
@@ -485,6 +490,8 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
+    /* A character just made from the sidebar opens on the three questions. */
+    if (options?.renderContext === "createActor" && context.needsCreation) CreationGuide.openFor(this.actor);
     for (const input of this.element.querySelectorAll(".cr-entry__new")) {
       input.addEventListener("keydown", event => {
         if (event.key !== "Enter") return;
@@ -587,6 +594,10 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   static #onLevelUp() {
     LevelUpPane.openFor(this.document);
+  }
+
+  static #onBeginCharacter() {
+    CreationGuide.openFor(this.document);
   }
 
   /*

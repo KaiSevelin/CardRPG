@@ -29,12 +29,13 @@ import {
   ALL_TACTICS,
   rebuildGraph, GRAPH, SUCCESSORS, DEPTH, ROOT, SPELLS_BY_SOURCE, LANGUAGES,
   ownedIds, closedIds, reachable, canTake, stateOf, frontier,
-  levelOf, titleOf, describeGrants, wouldClose, wouldCloseIds, takeNode
+  levelOf, titleOf, wouldClose, wouldCloseIds, takeNode
 } from "./graph.mjs";
 import { contentEntry } from "./catalogue.mjs";
 import { artIn } from "./decks.mjs";
 import { CARDRPG } from "./config.mjs";
 import { esc } from "./chat-result.mjs";
+import { grantItems, tipped, tippedNode, tippedTitle, prose, titlesDownstream } from "./link-tips.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { DialogV2 } = foundry.applications.api;
@@ -841,19 +842,8 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
    * graph has fourteen of them and they all add destinations.
    */
   #leadsTo(id, limit = 8) {
-    const seen = new Set([id]);
-    const queue = [id];
-    const titles = [];
-    while (queue.length) {
-      for (const next of SUCCESSORS.get(queue.shift()) ?? []) {
-        if (seen.has(next)) continue;
-        seen.add(next);
-        queue.push(next);
-        const title = GRAPH.get(next)?.title;
-        if (title) titles.push(title);
-      }
-    }
-    return { titles: titles.slice(0, limit), more: Math.max(0, titles.length - limit) };
+    const { titles, rest } = titlesDownstream(id, limit);
+    return { titles, more: rest.length, rest };
   }
 
   /**
@@ -908,12 +898,13 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
     }
 
     const node = GRAPH.get(showing);
-    const grants = describeGrants(node);
+    /* [BUILT 2026-12-29] Every name below carries what it means on hover (link-tips.mjs). */
+    const grants = grantItems(node);
     const owned = ownedIds(this.actor);
     const closed = closedIds(owned);
     const state = stateOf(showing, owned, closed, null, this.actor);
-    const opens = (SUCCESSORS.get(showing) ?? []).map(id => GRAPH.get(id)?.name ?? id);
-    const closes = wouldClose(showing, owned);
+    const opens = SUCCESSORS.get(showing) ?? [];
+    const closes = wouldCloseIds(showing, owned);
 
     const rows = [];
     /* **The state, said in words and first.** The colour says it on the map and the map is behind
@@ -952,26 +943,27 @@ export class LevelUpPane extends HandlebarsApplicationMixin(ApplicationV2) {
      */
     if (node.lore) {
       rows.push(`<div class="cr-levelup__lore">${node.lore.split("\n\n")
-        .map(p => `<p>${esc(p).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")}</p>`)
+        .map(p => `<p>${prose(p)}</p>`)
         .join("")}</div>`);
     }
     rows.push(grants.length
-      ? `<ul class="cr-levelup__grants">${grants.map(g => `<li>${esc(g)}</li>`).join("")}</ul>`
+      ? `<ul class="cr-levelup__grants">${grants.join("")}</ul>`
       : `<p class="cr-levelup__hint">${game.i18n.localize("CARDRPG.Level.NothingNumeric")}</p>`);
     if (opens.length) {
       rows.push(`<p class="cr-levelup__opens">${game.i18n.localize("CARDRPG.Level.Opens")}:
-        ${opens.map(esc).join(", ")}</p>`);
+        ${opens.map(tippedNode).join(", ")}</p>`);
     }
     /* And the far end of those edges, which is what a trunk node is actually choosing between. */
     const leads = this.#leadsTo(showing);
     if (leads.titles.length) {
       rows.push(`<p class="cr-levelup__leads">${game.i18n.localize("CARDRPG.Level.LeadsTo")}:
-        ${leads.titles.map(esc).join(", ")}${leads.more
-        ? ` ${game.i18n.format("CARDRPG.Level.AndMore", { n: leads.more })}` : ""}</p>`);
+        ${leads.titles.map(tippedTitle).join(", ")}${leads.more
+        ? ` ${tipped(game.i18n.format("CARDRPG.Level.AndMore", { n: leads.more }), leads.rest.map(esc).join(", "))}`
+        : ""}</p>`);
     }
     if (closes.length) {
       rows.push(`<p class="cr-levelup__closes"><strong>
-        ${game.i18n.localize("CARDRPG.Level.Closes")}:</strong> ${closes.map(esc).join(", ")}</p>`);
+        ${game.i18n.localize("CARDRPG.Level.Closes")}:</strong> ${closes.map(tippedNode).join(", ")}</p>`);
     }
 
     /*

@@ -56,6 +56,7 @@ import { registerItemFolders, fileItems } from "./module/item-folders.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
 import { registerTwistClicks } from "./module/twist-costs.mjs";
 import { LevelUpPane } from "./module/levelup.mjs";
+import { CreationGuide } from "./module/creation.mjs";
 import { applyRulesNumbers, rulesNumbersMenu, editRulesNumbers } from "./module/rules-numbers.mjs";
 import * as decks from "./module/decks.mjs";
 import {
@@ -470,6 +471,8 @@ Hooks.once("ready", async () => {
     },
     openTray: actor => CardRPGTray.openFor(actor),
     levelUp: actor => LevelUpPane.openFor(actor),
+    /* [BUILT 2026-12-29] Where you are from, what you did and the first Way (creation.mjs). */
+    createCharacter: actor => CreationGuide.openFor(actor),
     /*
      * **Any creature in the roster, on demand.** The starter world builds the goblin line and
      * nothing else -- forty-seven monsters in a new world is a world nobody can find anything in --

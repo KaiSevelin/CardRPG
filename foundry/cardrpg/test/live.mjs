@@ -1165,7 +1165,10 @@ async function probes(page) {
       await combat.createEmbeddedDocuments("Combatant",[{tokenId:caster.id,sceneId:scene.id,actorId:hero.id,initiative:20}]);
       try {
         await combat.startCombat();
+        /* [2026-12-29] Until the fight's opening deal has stopped moving the hero's piles, not a
+         * fixed wait: the Miss set on top below was dealt under once in three full runs. */
         await new Promise(resolve=>setTimeout(resolve,450));
+        await LIVE.settled([hero]);
         const [spell] = await hero.createEmbeddedDocuments("Item",[{name:"Call the Unquiet",type:"spell",system:{strength:3}}]);
         const point = {x:1500+scene.grid.size,y:1500};
         await api.cast(hero,spell,point);
@@ -9620,6 +9623,99 @@ async function probes(page) {
   });
 
   /*
+   * **[BUILT 2026-12-29] The creation guide, and a name that explains itself.**
+   *
+   * A new character answers three questions -- where you are from, what you did, your first Way --
+   * one at a time, in the second person, and nothing is written until Begin. Every name the guide
+   * and the level-up pane print carries what it means as a tooltip. Driven through the windows'
+   * own buttons, on a character made for it.
+   */
+  await probe("the creation guide asks three questions and every name explains itself", async () => {
+    return page.evaluate(async () => {
+      const out = [];
+      const { needsCreation } = await import("/systems/cardrpg/module/creation.mjs");
+      const graph = await import("/systems/cardrpg/module/graph.mjs");
+      const made = await LIVE.copyActor(LIVE.hero, "Creation Probe");
+      await made.update({ "system.nodes": [], "flags.cardrpg.advancement": [] });
+      const panes = () => [...foundry.applications.instances.values()];
+      try {
+        out.push(["a new character still has to be made", needsCreation(made), true]);
+        const guide = game.cardrpg.createCharacter(made);
+        const root = () => guide.element;
+        const detail = () => root()?.querySelector(".cr-create__detail");
+        const press = selector => root().querySelector(selector)?.click();
+        await LIVE.until(() => root()?.querySelector(".cr-create__option"), { tries: 100 });
+        out.push(["the guide opens on where you are from",
+          root()?.querySelector(".cr-create__step.is-current .cr-create__step-label")?.textContent.trim(),
+          "Where you are from"]);
+        out.push(["and offers every place", root()?.querySelectorAll(".cr-create__option").length, 15]);
+        out.push(["and Next waits for an answer", root()?.querySelector("[data-action=next]")?.disabled, true]);
+
+        press('[data-id="origin.wolfpeak"]');
+        await LIVE.until(() => detail()?.querySelector("h3")?.textContent === "Wolf Peak");
+        out.push(["the answer is written to the player",
+          /^You /.test(detail()?.querySelector(".cr-create__lore p")?.textContent ?? ""), true]);
+        out.push(["and what it gives explains itself on hover",
+          !!detail()?.querySelector(".cr-create__grants .cr-tip-link[data-tooltip-html]"), true]);
+        out.push(["and so do the trades it leads to",
+          [...detail().querySelectorAll(".cr-create__next .cr-tip-link")].map(e => e.textContent).sort().join(", "),
+          "Acolyte, Forester, Miner, Soldier"]);
+
+        press("[data-action=next]");
+        await LIVE.until(() => root().querySelector('[data-id="background.soldier"]'));
+        out.push(["the second question offers what that place could have made",
+          root().querySelectorAll(".cr-create__option").length, 4]);
+        press('[data-id="background.soldier"]');
+        await LIVE.until(() => detail()?.querySelector("h3")?.textContent === "Soldier");
+        press("[data-action=next]");
+        await LIVE.until(() => root().querySelector('[data-id="strength"]'));
+        out.push(["the third offers the Ways",
+          [...root().querySelectorAll(".cr-create__option strong")].map(e => e.textContent).join(", "),
+          "Way of Shade, Way of Strength, Way of Mind, Way of Faith"]);
+        press('[data-id="strength"]');
+        await LIVE.until(() => detail()?.querySelector("h3")?.textContent === "Way of Strength");
+        out.push(["a Way names the titles it leads to, each explained",
+          detail().querySelectorAll(".cr-create__next .cr-tip-link").length > 3, true]);
+        out.push(["nothing is written before Begin", (made.system.nodes ?? []).length, 0]);
+
+        press("[data-action=finish]");
+        await LIVE.until(() => !guide.rendered, { tries: 200, gap: 100 });
+        out.push(["Begin takes all three in order", (made.system.nodes ?? []).join(", "),
+          "origin.wolfpeak, background.soldier, strength"]);
+        out.push(["and hands over what they give", !!made.items.getName("Spear"), true]);
+        out.push(["and the guide is done", `${guide.rendered} ${needsCreation(made)}`, "false false"]);
+
+        /* The level-up pane: what a node opens and shuts, and what it gives, all explained. */
+        game.cardrpg.levelUp(made);
+        await LIVE.until(() => panes().find(a => a.constructor.name === "LevelUpPane" && a.actor === made)?.cy,
+          { tries: 100 });
+        const pane = panes().find(a => a.constructor.name === "LevelUpPane" && a.actor === made);
+        const box = () => pane.element.querySelector(".cr-levelup__detail");
+        pane.cy.getElementById("faith.vax").emit("tap");
+        await LIVE.until(() => box()?.querySelector(".cr-levelup__closes"));
+        out.push(["a choice that shuts others names each one it shuts, explained",
+          box().querySelectorAll(".cr-levelup__closes .cr-tip-link").length > 5, true]);
+        pane.cy.getElementById("faith").emit("tap");
+        await LIVE.until(() => box()?.querySelector("h3")?.textContent === "Way of Faith");
+        out.push(["and what it opens", box().querySelectorAll(".cr-levelup__opens .cr-tip-link").length,
+          graph.SUCCESSORS.get("faith").length]);
+        out.push(["and the titles it leads to", box().querySelectorAll(".cr-levelup__leads .cr-tip-link").length > 3, true]);
+        const card = box().querySelector(".cr-levelup__grants .cr-tip-link");
+        game.tooltip.activate(card);
+        out.push(["hovering a name shows what it is",
+          /Approach card/.test(document.getElementById("tooltip")?.textContent ?? ""), true]);
+        game.tooltip.deactivate();
+        await pane.close({ animate: false });
+      } finally {
+        for (const app of panes().filter(a => a.actor === made)) await app.close({ animate: false });
+        await Cards.deleteDocuments(LIVE.allStacks(made).map(stack => stack.id));
+        await made.delete();
+      }
+      return out;
+    });
+  });
+
+  /*
    * **The release button, pressed.**  [BUILT 2026-11-13]
    *
    * `createStarterContent` is what a world runs to pick up a content change, and it now has a
@@ -10747,6 +10843,12 @@ async function probes(page) {
         const open = await strike();
         await near.actor.update({ "system.conditions": [] });
         const shut = await strike();
+        /* [2026-12-29] Doubled once in three full runs and never alone: if it does again, the row
+         * says which half of *One Opening* answered, as the target stood when it was struck. */
+        const shutSays = !shut?.rows?.[0]?.doubled ? false
+          : `doubled: opening ${LIVE.anyOpening(near.actor)} [${(near.actor.system.activeConditions ?? [])
+            .map(c => c.key).join("+")}], unaware ${LIVE.notYetActed(near.actor)}, `
+            + `combat ${game.combat?.id ?? "none"} round ${game.combat?.round ?? "-"}`;
 
         const spear = near.actor.items.find(i => i.system?.verbs?.strike?.value != null);
         let swarm = null, threw = "none";
@@ -10770,7 +10872,7 @@ async function probes(page) {
           ["and none when it asks for more", has(short, "Moved"), false],
           ["the record lapses with the turn", lapsed, 0],
           ["One Opening doubles against a Marked target", open?.rows?.[0]?.doubled, true],
-          ["and not against a target with no opening, outside a fight", shut?.rows?.[0]?.doubled, false],
+          ["and not against a target with no opening, outside a fight", shutSays, false],
           ["a Swarm's strike with an ally beside its target resolves", threw, "none"],
           ["and adds the ally", [swarm?.rows?.[0]?.combo, swarm?.rows?.[0]?.opening].join(","), "1,allies beside"],
           ["a thief is offered what the target carries", offered.includes("Lockpicks"), true],

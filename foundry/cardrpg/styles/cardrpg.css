@@ -3078,3 +3078,55 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 
 /* [RULED 2026-12-28] A card that prints no reaction: said in words, with no switch beside it. */
 .cardrpg .cr-half__none { color: var(--cardrpg-dim); font-style: italic; }
+
+/*
+ * **[BUILT 2026-12-29] A name that explains itself on hover** (link-tips.mjs): a dotted underline
+ * says *there is more here*, and the tip is a small card of its own rather than a line of text.
+ */
+.cr-tip-link { text-decoration: underline dotted; text-underline-offset: 2px; cursor: help; }
+#tooltip.cr-tip { max-width: 340px; text-align: left; font-size: 0.9em; line-height: 1.35; }
+#tooltip.cr-tip p { margin: 4px 0 0; }
+#tooltip.cr-tip ul { margin: 4px 0 0; padding-left: 16px; }
+#tooltip.cr-tip .cr-tip__from { opacity: 0.75; font-style: italic; }
+
+/*
+ * **[BUILT 2026-12-29] The creation guide** (creation.mjs): three questions, a list of answers on
+ * the left and what the marked one means on the right.
+ */
+.cr-begin-button { white-space: nowrap; box-shadow: 0 0 0 1px #7ab874 inset; font-weight: bold; }
+.cr-create .window-content { padding: 0; }
+.cr-create__frame { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: 10px; gap: 8px; }
+.cr-create__steps { display: flex; gap: 6px; flex: 0 0 auto; }
+.cr-create__step { flex: 1 1 0; display: flex; align-items: baseline; gap: 6px; justify-content: flex-start;
+  padding: 4px 8px; text-align: left; white-space: nowrap; overflow: hidden; }
+.cr-create__step:disabled { opacity: 0.45; }
+.cr-create__step.is-current { box-shadow: 0 0 0 2px #7fb2ef inset; }
+.cr-create__step-n { flex: 0 0 auto; font-weight: 700; opacity: 0.7; }
+.cr-create__step.is-done .cr-create__step-n { color: #7ab874; opacity: 1; }
+.cr-create__step-label { flex: 0 0 auto; font-weight: 600; }
+.cr-create__step-pick { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; opacity: 0.8; }
+.cr-create__ask { flex: 0 0 auto; margin: 2px 0 0; border: none; }
+.cr-create__body { flex: 1 1 auto; display: flex; gap: 10px; min-height: 0; }
+.cr-create__options { flex: 0 0 260px; list-style: none; margin: 0; padding: 0; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px; }
+.cr-create__option { width: 100%; display: flex; align-items: center; gap: 8px; padding: 4px 6px;
+  text-align: left; height: auto; line-height: 1.2; }
+.cr-create__option.is-picked { box-shadow: 0 0 0 2px #7fb2ef inset; font-weight: normal; }
+.cr-create__thumb { flex: 0 0 36px; height: 54px; border-radius: 3px; background-size: cover; background-position: center;
+  background-color: var(--cardrpg-dark, #221d1a); }
+.cr-create__option-text { display: flex; flex-direction: column; min-width: 0; }
+.cr-create__option-text small { opacity: 0.75; white-space: normal; }
+.cr-create__detail { flex: 1 1 auto; overflow-y: auto; padding: 8px 10px; border: 1px solid var(--cardrpg-rule, #4a505a);
+  border-radius: 3px; }
+.cr-create__detail h3 { margin: 0 0 6px; }
+.cr-create__detail h4 { margin: 10px 0 4px; border: none; }
+.cr-create__art { float: right; width: 150px; aspect-ratio: var(--cardrpg-card-ratio, 0.667); margin: 0 0 8px 12px;
+  border-radius: 3px; background-size: cover; background-position: center; background-color: var(--cardrpg-dark, #221d1a); }
+.cr-create__lore p { margin: 0 0 8px; }
+.cr-create__grants { margin: 0; padding-left: 18px; }
+.cr-create__next { margin-top: 10px; font-size: 0.9em; opacity: 0.85; clear: both; }
+.cr-create__title { margin: 0 0 6px; }
+.cr-create__hint { opacity: 0.7; font-style: italic; }
+.cr-create__actions { flex: 0 0 auto; display: flex; gap: 6px; justify-content: flex-end; }
+.cr-create__actions button { flex: 0 0 140px; }
+.cr-create__finish:not(:disabled) { box-shadow: 0 0 0 1px #7ab874 inset; font-weight: bold; }

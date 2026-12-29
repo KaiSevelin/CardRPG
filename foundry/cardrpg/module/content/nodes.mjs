@@ -121,87 +121,91 @@ export const NODES = [
     id: "origin.core", name: "The Core", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 8, knowHow: "courts, clerks and who outranks whom", item: "Fine Clothes" },
     lore:
-      "Born on the mesa or in the satellite cities under it: Geistburg, a dozen corrupt noble "
-      + "houses and a powerless man still titled emperor. You grew up knowing which of them to be "
-      + "careful of.\n\nThe rich live inside the walls, the slums cover the rest of the rock, and "
-      + "ordinary people are out on the plain where the food is grown. Whichever of those you came "
-      + "from, you learned the shape of the whole thing -- that is what the Core teaches."
+      "You were born on the mesa, or in one of the satellite cities under it: Geistburg, a dozen "
+      + "corrupt noble houses and a powerless man still titled emperor. You grew up knowing which of "
+      + "them to be careful of.\n\nThe rich live inside the walls, the slums cover the rest of the "
+      + "rock, and ordinary people are out on the plain where the food is grown. Whichever of those "
+      + "was yours, you learned the shape of the whole thing, and you still read a room by who "
+      + "outranks whom."
   },
   {
     id: "origin.fiord", name: "The Fiord", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 6, knowHow: "boats, tides and harbour business", item: "Lantern" },
     lore:
-      "Black Harbour, the fishing villages, or one of the islands close enough in to count. The sea "
-      + "cuts so deep inland here that the ring runs through water, and six enormous lighthouses mark "
-      + "where.\n\nThe Salt Barons are gone and their habits are not: fishing, smuggling and piracy "
-      + "were one trade with three names. The old faith of the Five is strong and the Church of the "
-      + "Eternal God is blasphemy, which is worth remembering before you say grace."
+      "You grew up in Black Harbour, in a fishing village, or on one of the islands close enough "
+      + "in to count. The sea cuts so deep inland that the ring runs through water, and six enormous "
+      + "lighthouses mark where.\n\nThe Salt Barons are gone and their habits are not: where you come "
+      + "from, fishing, smuggling and piracy were one trade with three names. You were raised on the "
+      + "old faith of the Five, and you know the Church of the Eternal God is blasphemy at home, "
+      + "which is worth remembering before you say grace anywhere else."
   },
   {
     id: "origin.ruby", name: "The Ruby", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 10, knowHow: "wine, trade and a good table", item: "Signet Ring" },
     lore:
-      "Warm hills in the south-east, wine and fruit, winter palaces the rich no longer visit. A "
-      + "voted council governs from Tanto and nobody especially minds what you believe or who you "
-      + "are.\n\nIt is the easiest district to have been a child in and the hardest to be taken "
-      + "seriously from. Sol is down the road, the underground city where everything is permitted, "
-      + "and half the continent assumes you have been."
+      "You were born in the warm hills of the south-east, among wine, fruit and winter palaces the "
+      + "rich no longer visit. A voted council governs from Tanto, and nobody there much minded what "
+      + "you believed or who you were.\n\nIt was the easiest place on the continent to be a child, and "
+      + "it makes you the hardest to take seriously. Sol, the underground city where everything is "
+      + "permitted, is down the road, and half the continent assumes you have been."
   },
   {
     id: "origin.iron", name: "The Iron", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 5, knowHow: "deserts, caravans and what water is worth", item: "Travelling Cloak",
       feature: "Heavy Bones" },
     lore:
-      "The northern half of the Hyena Desert, or the mineral mountains above it. Sammel is the only "
-      + "real city and the emirs have cut it into sealed quarters called Rote -- the old assassin "
-      + "state holds the central one, around the Ziggurat.\n\nOut past the oases there is nothing but "
-      + "a caravan camp wherever there is water. You know what a day's march costs, and you know that "
-      + "the embassies in the Rote sell things under the table in every district but the Amber."
+      "You grew up in the northern half of the Hyena Desert, or in the mineral mountains above it. "
+      + "Sammel is the only real city, and the emirs have cut it into sealed quarters called Rote; "
+      + "the old assassin state holds the central one, around the Ziggurat.\n\nOut past the oases "
+      + "there is nothing but a caravan camp wherever there is water. You know what a day's march "
+      + "costs, you carry more than people expect, and you know the embassies in the Rote sell "
+      + "things under the table in every district but the Amber."
   },
   {
     id: "origin.amber", name: "The Amber", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 2, knowHow: "forests, tracking and living rough", item: "Travelling Cloak",
       feature: "Loose Joints" },
     lore:
-      "The far east, the second largest district and the one that was never entirely tamed. Dragons "
-      + "turn up. Trolls live in the forests. Dense wet conifer, broken by lakes and bog.\n\nKarmat "
-      + "is in decline and mercenaries are the only thing it still sells; every town runs itself and "
-      + "the mayor's chair changes hands bloodily and often. Vax has the most followers and nobody "
-      + "minds what you believe, because there is too much else to mind."
+      "You were born in the far east, in the second largest district and the one that was never "
+      + "entirely tamed. Dragons turn up. Trolls live in the forests. You grew up in dense wet "
+      + "conifer, broken by lakes and bog, crossing ground that does not hold.\n\nKarmat is in decline "
+      + "and mercenaries are the only thing it still sells; every town runs itself, and the mayor's "
+      + "chair changes hands bloodily and often. Vax has the most followers, and nobody minded what "
+      + "you believed, because there was too much else to mind."
   },
   {
     id: "origin.furnace", name: "Furnace Stock", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 5, knowHow: "machinery, guilds and how a thing was made", item: "Lantern", language: "Valgar" },
     lore:
-      "You were not born in the Furnace District -- nobody has been for a generation. You were born "
-      + "into what came out of it: the engineering guilds its refugees founded in every surviving "
-      + "district, which kept the trade, the manners and the language.\n\nThe Furnace built the "
-      + "Iron's trains, the Fiord's sea defences and the Core's cable cars, and then the Horde came "
-      + "in and Weder went to ruins and bog. Everyone in the guild hall speaks **Valgar** and nobody "
+      "You were not born in the Furnace District: nobody has been for a generation. You were born "
+      + "into what came out of it, the engineering guilds its refugees founded in every surviving "
+      + "district, which kept the trade, the manners and the language.\n\nYour people built the Iron's "
+      + "trains, the Fiord's sea defences and the Core's cable cars, and then the Horde came in and "
+      + "Weder went to ruins and bog. Everyone in your guild hall speaks **Valgar**, and nobody "
       + "outside it does."
   },
   {
     id: "origin.wolfpeak", name: "Wolf Peak", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 3, knowHow: "fire, powder and the discipline of a closed order", item: "Flask of Oil", language: "Perga" },
     lore:
-      "A monastery cut into the steep flank of a dormant volcano north of the Amber: terraces, "
-      + "stairs and bell towers stepped up the black scree, never once taken. The roads to the "
-      + "summit are easy to hold and the mountain feeds itself.\n\nIt "
-      + "also makes the best gunpowder and firearms on the continent, because every ingredient is in "
-      + "the mountain. The priesthood has its own dress, tattoos over every inch of them, and its own "
-      + "tongue, **Perga**. They are rarely seen outside, which is the first thing anyone will notice "
+      "You were raised in a monastery cut into the steep flank of a dormant volcano north of the "
+      + "Amber: terraces, stairs and bell towers stepped up the black scree, never once taken. The "
+      + "roads to the summit are easy to hold, and the mountain feeds itself.\n\nIt also makes the "
+      + "best gunpowder and firearms on the continent, because every ingredient is in the mountain. "
+      + "You know the priesthood's dress, its tattoos over every inch of skin and its own tongue, "
+      + "**Perga**. Its people are rarely seen outside, which is the first thing anyone will notice "
       + "about you."
   },
   {
     id: "origin.saag", name: "Saag et Haar", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 1, knowHow: "the dead, tyranny and keeping very quiet", item: "Antidote", language: "Veche" },
     lore:
-      "What is left of Seetch, the realm of the necromancer kings, south of the Hyena Desert. The "
-      + "greatest of them, Fahlas, still rules it after four hundred years and has become a minor "
-      + "god.\n\nRaising the dead keeps the number of sacrifices lower than elsewhere, which is the "
-      + "closest thing to a mercy on offer. The religion is the death goddess Aecht, the government "
-      + "is a tyranny, the tongue is **Veche**, and the city buys slaves in Sammel and pays in stones "
-      + "out of its own mines."
+      "You come from what is left of Seetch, the realm of the necromancer kings, south of the "
+      + "Hyena Desert. The greatest of them, Fahlas, still rules it after four hundred years and has "
+      + "become a minor god.\n\nRaising the dead keeps the number of sacrifices lower than elsewhere, "
+      + "which was the closest thing to a mercy you grew up with. You were raised under the death "
+      + "goddess Aecht and a tyranny that rewards keeping very quiet, you speak **Veche**, and you "
+      + "have seen the city buy slaves in Sammel and pay in stones out of its own mines."
   },
   {
     /* **-born, because `faith.first.echterhof` already carries the bare name.** Four pairs of
@@ -213,15 +217,15 @@ export const NODES = [
     exclusive: "origin",
     grants: { gold: 8, knowHow: "vampires, guest law and whose turn it is", item: "Fine Clothes" },
     lore:
-      "A city in the middle of Horde territory held by Strigoi princes. At dusk the shutters go "
-      + "up street by street, lamps are left burning in the windows so that whatever walks can see "
-      + "who is at home, and the long cold hall on the hill opens its doors.\n\nThe farmland "
-      + "around it has been left alone, and Strigoi live off humans, so a large human population "
-      + "lives there between the vampires and the Horde. A human mayor chooses who is "
-      + "eaten -- criminals, usually, and when criminals run short it is done by lot or by grudge. "
-      + "The Guest Law guarantees a guest will not be killed and guarantees that a guest who breaks "
-      + "any of its many clauses will be. You grew up counting the population, because the more "
-      + "people there are the less likely you are the one chosen."
+      "You were born in a city in the middle of Horde territory, held by Strigoi princes. At dusk "
+      + "the shutters went up street by street, lamps were left burning in the windows so that "
+      + "whatever walked could see who was at home, and the long cold hall on the hill opened its "
+      + "doors.\n\nThe Horde leaves the farmland around it alone, and the Strigoi live off humans, so "
+      + "a large human population lives there between the vampires and the Horde. A human mayor "
+      + "chooses who is eaten: criminals, usually, and when criminals run short, by lot or by "
+      + "grudge. The Guest Law guarantees a guest will not be killed, and guarantees that a guest "
+      + "who breaks any of its many clauses will be. You grew up counting the population, because "
+      + "the more people there are, the less likely you are the one chosen."
   },
   {
     /*
@@ -231,11 +235,11 @@ export const NODES = [
     id: "origin.xtchaargh", name: "Xtchaargh", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 0, knowHow: "the Horde: its hives, its castes and what it will bargain for", item: "Travelling Cloak" },
     lore:
-      "The Summer Village: a quarter of ordinary houses and a square, walled into the middle of a "
-      + "hive's chaotic tunnels and chambers of chewed earth.\n\nXtchaargh is the only hive that "
-      + "receives envoys, and the people in the Summer Village are the Horde's own subjects -- "
-      + "raised there, trusted there, and trained there to go out and unsettle the enclaves. "
-      + "Nobody you meet afterwards will be able to decide what that makes you, and you have had "
+      "You grew up in the Summer Village: a quarter of ordinary houses and a square, walled into "
+      + "the middle of a hive's chaotic tunnels and chambers of chewed earth.\n\nXtchaargh is the only "
+      + "hive that receives envoys, and the people of the Summer Village are the Horde's own "
+      + "subjects. You were raised there, trusted there, and trained there to go out and unsettle "
+      + "the enclaves. Nobody you meet will be able to decide what that makes you, and you have had "
       + "longer to think about it than they have."
   },
   {
@@ -243,55 +247,57 @@ export const NODES = [
     exclusive: "origin",
     grants: { gold: 8, knowHow: "dreamwort, the Dream Guild and which duke is owed what", item: "Flask of Ink" },
     lore:
-      "Three walled towns on the western slopes of the Spear Mountains, each ringed around its own "
-      + "castle, with a waterfall falling over the wall of the highest of them.\n\nFarsight is run "
-      + "by a duchess who is also a cardinal and religion stands behind every law; Marke's duke is "
-      + "powerless and the Dream Guild is not; Highfall keeps up appearances and pays for it in "
-      + "troops. One safe tunnel joins them, and all three still call the emperor in Denaria their "
-      + "ruler, which he hears about roughly never."
+      "You were born in one of three walled towns on the western slopes of the Spear Mountains, "
+      + "each ringed around its own castle, with a waterfall falling over the wall of the highest of "
+      + "them.\n\nFarsight is run by a duchess who is also a cardinal, and religion stands behind "
+      + "every law; Marke's duke is powerless and the Dream Guild is not; Highfall keeps up "
+      + "appearances and pays for it in troops. One safe tunnel joins them. You grew up knowing "
+      + "which duke is owed what, and that all three still call the emperor in Denaria their ruler, "
+      + "which he hears about roughly never."
   },
   {
     id: "origin.regensburg", name: "Regensburg", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 4, knowHow: "drill, rank and the business of holding a wall", item: "Light Helm" },
     lore:
-      "Three concentric walls ten metres high in a valley of the Spear Mountains, each ring cut "
-      + "again into sections by more walls: a city built to be lost one street at a time.\n\nIt "
-      + "could hold for years without an enchantment and everyone there knows it. The government is "
-      + "military, the hierarchy is strict, the Marshal of the Realm is at the top of it, and the "
-      + "cavalry is hired out to districts that pay in the food the valley cannot grow."
+      "You grew up behind three concentric walls ten metres high, in a valley of the Spear "
+      + "Mountains, each ring cut again into sections by more walls: a city built to be lost one "
+      + "street at a time.\n\nIt could hold for years without an enchantment, and everyone there knows "
+      + "it. The government is military, the hierarchy is strict and the Marshal of the Realm is at "
+      + "the top of it. You learned drill and rank before you learned your letters, and you watched "
+      + "the cavalry ride out to districts that pay in the food the valley cannot grow."
   },
   {
     id: "origin.solemn", name: "Solemn", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 0, knowHow: "witches, the Primal Mother and ground that is thin", item: "Healing Potion",
       feature: "Sharp Ears" },
     lore:
-      "A white limestone island south-east of the Ruby, with a walled city of towers and spires at "
-      + "the top of it: Sonebra, where the sisterhood keeps its own counsel.\n\nSolemn is one of "
-      + "the few places that does not buy its protection from blood mages -- the witches have an "
-      + "enchantment of their own and will not say how it works. The island's borders to the Second "
-      + "and Third Sides are thin, which is either the explanation or a coincidence nobody is "
-      + "allowed to test."
+      "You were born on a white limestone island south-east of the Ruby, under a walled city of "
+      + "towers and spires at the top of it: Sonebra, where the sisterhood keeps its own "
+      + "counsel.\n\nSolemn is one of the few places that does not buy its protection from blood "
+      + "mages; the witches have an enchantment of their own and will not say how it works. The "
+      + "island's borders to the Second and Third Sides are thin, and growing up on that rock taught "
+      + "you to hear what is on the other side of them."
   },
   {
     id: "origin.kelpbay", name: "Kelp Bay", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 6, knowHow: "docks, cartels and who is worth trusting on a bad night", item: "Lantern",
       feature: "Small Hands" },
     lore:
-      "Cobbled alleys under standing fog, hung with blue lanterns for the bars, red for the "
-      + "brothels and green for the business nobody names, over the smell of fermenting "
-      + "kelp.\n\nIt was an insignificant port until it became the only one left on the west coast "
-      + "and the only way to Hyrlock. Three shipping companies run the voyages and do not like each "
-      + "other. People arrive to get rich on the blood tax run and a good many of them do not come "
-      + "back, which has done to the town what you would expect."
+      "You grew up in cobbled alleys under standing fog, hung with blue lanterns for the bars, red "
+      + "for the brothels and green for the business nobody names, over the smell of fermenting "
+      + "kelp.\n\nIt was an insignificant port until it became the only one left on the west coast and "
+      + "the only way to Hyrlock. Three shipping companies run the voyages and do not like each "
+      + "other. People arrive to get rich on the blood tax run, and a good many of them do not come "
+      + "back. You learned quick hands and who is worth trusting on a bad night."
   },
   {
     id: "origin.hyrlock", name: "Hyrlock", after: ["root"], free: true, exclusive: "origin",
     grants: { gold: 6, knowHow: "blood magic, castes and what the tax is really for", item: "Signet Ring" },
     lore:
-      "The Red Tower, fifty metres of it at the top of Mander Cliff, over a terraced city on an "
-      + "island a week's sailing from anywhere.\n\nEvery district and enclave on Firma pays "
-      + "Hyrlock an annual tax in goods and thralls to keep the enchantments up, and all the power "
-      + "on the island sits in that tower. Under the mages are the administrators and the "
+      "You were born under the Red Tower, fifty metres of it at the top of Mander Cliff, over a "
+      + "terraced city on an island a week's sailing from anywhere.\n\nEvery district and enclave on "
+      + "Firma pays Hyrlock an annual tax in goods and thralls to keep the enchantments up, and all "
+      + "the power on the island sits in that tower. Under the mages are the administrators and the "
       + "merchants, under them the workers, and under them the thralls, who are bred. Wherever you "
       + "stood in that, you grew up knowing exactly where it was."
   },
@@ -362,9 +368,9 @@ export const NODES = [
     },
     lore:
       "Somebody drilled you until it stopped being a decision. Every district hires soldiers and "
-      + "only the Amber sells nothing else, so where you did it says as much as that you did.\n\nWhat "
-      + "it leaves is not courage, which nobody can train. It is the habit of standing in the place "
-      + "you were told to stand while something is coming at it."
+      + "the Amber sells nothing else, so where you served says as much about you as that you "
+      + "did.\n\nWhat it left you is not courage, which nobody can train. It is the habit of standing "
+      + "in the place you were told to stand while something is coming at it."
   },
   {
     id: "background.urchin", name: "Street Urchin", after: ["origin.core", "origin.fiord", "origin.iron", "origin.saag",
@@ -377,10 +383,10 @@ export const NODES = [
       knowHow: "streets, alleys and the poor of big cities"
     },
     lore:
-      "You grew up in the parts of a city that are on no map the city admits to: the slums over the "
-      + "rock under Geistburg, the back of Black Harbour, the Rote nobody collects rubbish "
+      "You grew up in the parts of a city that are on no map the city admits to: the slums over "
+      + "the rock under Geistburg, the back of Black Harbour, the Rote nobody collects rubbish "
       + "from.\n\nBeing small and fast was not a tactic, it was the whole of it. You know which doors "
-      + "are never locked and which of them it is worth being caught behind."
+      + "are never locked, and which of them it is worth being caught behind."
   },
   {
     id: "background.acolyte", name: "Acolyte", after: ["origin.core", "origin.fiord", "origin.amber", "origin.wolfpeak",
@@ -392,11 +398,11 @@ export const NODES = [
       knowHow: "temples, rituals and clergy"
     },
     lore:
-      "You were raised in or given to a temple -- of the Eternal God in the Core, of the Five in "
-      + "the Fiord, of the Fire on Wolf Peak, of Aecht in Saag et Haar. Which one you were is a "
-      + "different question from which one you are.\n\nYou can read, which most of Firma cannot, and "
-      + "you were taught to say words in the right order in front of frightened people. Both turn out "
-      + "to be useful well outside a temple."
+      "You were raised in a temple, or given to one: the Eternal God in the Core, the Five in the "
+      + "Fiord, the Fire on Wolf Peak, Aecht in Saag et Haar. Which god you served then is a "
+      + "different question from which one you serve now.\n\nYou can read, which most of Firma cannot, "
+      + "and you were taught to say words in the right order in front of frightened people. Both "
+      + "turn out to be useful well outside a temple."
   },
   {
     id: "background.sailor", name: "Sailor", after: ["origin.fiord", "origin.ruby", "origin.amber", "origin.kelpbay",
@@ -408,10 +414,10 @@ export const NODES = [
       knowHow: "ships, harbours and the sea"
     },
     lore:
-      "The Fiord lands most of the continent's fish and the Ruby's coast feeds its cities, so there "
-      + "is work on the water for anybody who can keep their feet on a wet deck.\n\nThe Salt Barons "
-      + "are gone and their arrangements are not. Whether you were crew, smuggler or both depends "
-      + "mostly on who was asking at the time."
+      "You worked the water. The Fiord lands most of the continent's fish and the Ruby's coast "
+      + "feeds its cities, so there is work for anybody who can keep their feet on a wet deck.\n\nThe "
+      + "Salt Barons are gone and their arrangements are not. Whether you were crew, smuggler or "
+      + "both depended mostly on who was asking at the time."
   },
   {
     id: "background.miner", name: "Miner", after: ["origin.iron", "origin.furnace", "origin.saag", "origin.wolfpeak"], free: true, exclusive: "background",
@@ -422,10 +428,11 @@ export const NODES = [
       knowHow: "stone, tunnels and what is under the ground"
     },
     lore:
-      "The Mouse Mountains above the Hyena Desert, or the Spear Mountains, or one of the roads "
-      + "being cut between districts. The Iron's mining is also why the East Road is the least safe "
-      + "road: dig far enough and something comes through.\n\nYou know how a tunnel is held up, how "
-      + "it sounds before it stops being held up, and what to do in the dark when it does."
+      "You dug: in the Mouse Mountains above the Hyena Desert, in the Spear Mountains, or on one "
+      + "of the roads being cut between districts. The Iron's mining is also why the East Road is "
+      + "the least safe road: dig far enough and something comes through.\n\nYou know how a tunnel is "
+      + "held up, how it sounds before it stops being held up, and what to do in the dark when it "
+      + "does."
   },
   {
     id: "background.caravan", name: "Caravan Guard", after: ["origin.core", "origin.ruby", "origin.iron", "origin.amber",
@@ -437,11 +444,11 @@ export const NODES = [
       knowHow: "roads, caravans and the country between towns"
     },
     lore:
-      "Everything between the districts moves by road or does not move. The West Road is a tunnel "
-      + "with cities in it, the Cracked Road is limestone and not safe, and the East Road has the "
-      + "Night Express running through its own coal smoke because nothing else will.\n\nYou slept "
-      + "badly for money. What you learned was not fighting -- it was noticing, which is the half "
-      + "that keeps a caravan whole."
+      "You guarded caravans. Everything between the districts moves by road or does not move: the "
+      + "West Road is a tunnel with cities in it, the Cracked Road is limestone and not safe, and "
+      + "the East Road has the Night Express running through its own coal smoke because nothing else "
+      + "will.\n\nYou slept badly for money. What you learned was not fighting; it was noticing, which "
+      + "is the half that keeps a caravan whole."
   },
   {
     id: "background.vintner", name: "Vintner", after: ["origin.core", "origin.fiord", "origin.ruby", "origin.kelpbay"], free: true, exclusive: "background",
@@ -452,10 +459,10 @@ export const NODES = [
       knowHow: "merchants, prices and a bad bargain"
     },
     lore:
-      "The Ruby's hills are warm and its wine is what the district is known for, and selling it "
-      + "means a season on the roads with something fragile and valuable.\n\nYou can judge what a "
-      + "thing is worth and what the person in front of you thinks it is worth, which are two numbers "
-      + "and the gap between them is the trade."
+      "You sold wine. The Ruby's hills are warm and its wine is what the district is known for, "
+      + "and selling it meant a season on the roads with something fragile and valuable.\n\nYou can "
+      + "judge what a thing is worth and what the person in front of you thinks it is worth. Those "
+      + "are two numbers, and the gap between them is the trade."
   },
   {
     id: "background.forester", name: "Forester", after: ["origin.amber", "origin.furnace", "origin.wolfpeak", "origin.xtchaargh"], free: true, exclusive: "background",
@@ -466,11 +473,11 @@ export const NODES = [
       knowHow: "game, snares and what has passed this way"
     },
     lore:
-      "The Amber is wet conifer forest broken by lakes and bog, and most of it is nobody's. Timber "
-      + "was the export until the Furnace fell and took the routes with it; what is left is hunting, "
-      + "and the forest barons who are broken but not gone.\n\nTrolls live in those woods. Reading "
-      + "the ground is not a hobby there -- it is how you find out what is ahead of you before it "
-      + "finds out about you."
+      "You worked the woods. The Amber is wet conifer forest broken by lakes and bog, and most of "
+      + "it is nobody's. Timber was the export until the Furnace fell and took the routes with it; "
+      + "what is left is hunting, and the forest barons who are broken but not gone.\n\nTrolls live in "
+      + "those woods. Reading the ground was never a hobby for you: it is how you find out what is "
+      + "ahead of you before it finds out about you."
   },
   {
     id: "background.guild", name: "Guild Apprentice", after: ["origin.core", "origin.ruby", "origin.iron", "origin.furnace",
@@ -482,10 +489,11 @@ export const NODES = [
       knowHow: "workshops, apprentices and a master's temper"
     },
     lore:
-      "The Furnace's refugees founded engineering guilds in every surviving district, and a guild "
-      + "takes children. Seven years of fetching, grinding and being shouted at, and somewhere in it "
-      + "you learned how things come apart.\n\nYou did not finish, or you would not be here. What you "
-      + "have is the hands and the eye and an unfinished indenture somebody may still remember."
+      "You were apprenticed to a guild. The Furnace's refugees founded engineering guilds in every "
+      + "surviving district, and a guild takes children: seven years of fetching, grinding and being "
+      + "shouted at, and somewhere in it you learned how things come apart.\n\nYou did not finish, or "
+      + "you would not be here. What you have is the hands, the eye, and an unfinished indenture "
+      + "somebody may still remember."
   },
   {
     id: "background.healer", name: "Hedge Healer", after: ["origin.fiord", "origin.ruby", "origin.iron", "origin.amber",
@@ -498,9 +506,9 @@ export const NODES = [
     },
     lore:
       "Most of Firma has no physician and never will. What it has is somebody in the village who "
-      + "knows which leaf, who has set bones before, and who is sent for at night.\n\nThat was you, "
-      + "or the person who raised you. It is not magic and it is not respected, and it is the only "
-      + "thing between a farming village and whatever is going around."
+      + "knows which leaf, who has set bones before, and who is sent for at night.\n\nThat was you, or "
+      + "the person who raised you and taught you. It is not magic and it is not respected, and it "
+      + "is the only thing between a farming village and whatever is going around."
   },
   {
     id: "background.sharp", name: "Card Sharp", after: ["origin.core", "origin.ruby", "origin.iron", "origin.echterhof",
@@ -512,10 +520,10 @@ export const NODES = [
       knowHow: "gambling houses, marks and a crooked table"
     },
     lore:
-      "Sol, where everything is permitted, or the back of any inn on any road. A deck is honest and "
-      + "the hands holding it are the variable.\n\nThe feature this leaves you is not dexterity. It "
-      + "is that you have been found out before, in a room with no other door, and you walked out of "
-      + "it."
+      "You played cards for a living: in Sol, where everything is permitted, or at the back of any "
+      + "inn on any road. A deck is honest; the hands holding it are the variable.\n\nWhat it left you "
+      + "is not dexterity. It is that you have been found out before, in a room with no other door, "
+      + "and you walked out of it."
   },
   {
     id: "background.porter", name: "Porter", after: ["origin.core", "origin.fiord", "origin.ruby", "origin.iron",
@@ -528,10 +536,10 @@ export const NODES = [
       knowHow: "loads, markets and what a thing weighs"
     },
     lore:
-      "Somebody carries it. On the mesa it goes up by cable car and at both ends of that it "
-      + "goes on a back; in Sammel it crosses between sealed quarters; in the Amber it goes "
-      + "where no cart will.\n\nIt is the least regarded trade on this list and the one that "
-      + "teaches the most about weight, which this game happens to measure."
+      "You carried things. Somebody has to: on the mesa it goes up by cable car and at both ends "
+      + "of that it goes on a back; in Sammel it crosses between sealed quarters; in the Amber it "
+      + "goes where no cart will.\n\nIt is the least regarded trade there is, and it taught you more "
+      + "about weight than anyone you will meet, which this game happens to measure."
   },
 
   /* --- the four Ways, all of them on your frontier for life (leveling 6) --- */
@@ -544,11 +552,11 @@ export const NODES = [
     grants: { skill: ["The Quiet Way"] }, title: "Shade",
     axis: "Position", resource: "halves",
     lore:
-      "Choosing the ground before anybody swings. Shade spends **halves** -- the second "
-      + "action in a turn -- and buys back **position**: reach, cover, and the step that was "
-      + "not there a moment ago.\n\nIt is the narrow, deep Way. Three titles stand close to "
-      + "the start and nine more behind them, so the first step commits to very little and "
-      + "the depth is a long walk rather than a wide choice."
+      "You choose the ground before anybody swings. Shade spends **halves**, the second action in "
+      + "a turn, and buys back **position**: reach, cover, and the step that was not there a moment "
+      + "ago.\n\nIt is the narrow, deep Way. Three titles stand close to the start and nine more "
+      + "behind them, so your first step commits you to very little, and your depth is a long walk "
+      + "rather than a wide choice."
   },
   {
     id: "strength", name: "Way of Strength", after: [
@@ -559,13 +567,13 @@ export const NODES = [
     grants: { skill: ["Set Against It"] }, title: "Warrior",
     axis: "Position", resource: "weight",
     lore:
-      "Mass that is already moving, and making it somebody else's problem. Strength spends "
-      + "**weight** -- what you carry and what carrying it costs you -- and turns it into "
-      + "**position** the other side does not get to choose: ground held, a line that does "
-      + "not move, a blow that arrives whether it was answered or not.\n\nIt is the broad "
-      + "Way. A dozen titles, most of them reachable from more than one direction, so an "
-      + "early step here shuts almost nothing. Strength raises what your deck may hold rather "
-      + "than cutting it down: it takes more and gets heavier, and it does not get neater."
+      "You take mass that is already moving and make it somebody else's problem. Strength spends "
+      + "**weight**, what you carry and what carrying it costs you, and turns it into **position** "
+      + "the other side does not get to choose: ground held, a line that does not move, a blow that "
+      + "arrives whether it was answered or not.\n\nIt is the broad Way. A dozen titles, most of them "
+      + "reachable from more than one direction, so an early step here shuts almost nothing. "
+      + "Strength raises what your deck may hold rather than cutting it down: you take more and get "
+      + "heavier, and you do not get neater."
   },
   /*
    * **Both of these grant two slots, and neither did.** way-cards 1.4 says it in one line -- *a
@@ -587,11 +595,11 @@ export const NODES = [
     axis: "Preparation", resource: "spell slots",
     grants: { slotLimit: 1, skill: ["The Long Study"], spellSlots: 2, skillHandSize: 1 },
     lore:
-      "What was decided before it mattered. Mind spends **preparation** -- the spell slots "
-      + "and the formulae set before the fight -- and its first step "
-      + "hands you a resource the sheet had none of at all.\n\nTwelve schools, and a school "
-      + "is a vocabulary rather than a rank: the depth here is in combining them, not in "
-      + "climbing one. Each is also a price written in something other than slots."
+      "You win by what you decided before it mattered. Mind spends **preparation**, the spell "
+      + "slots and the formulae you set before the fight, and your first step hands you a resource "
+      + "your sheet had none of at all.\n\nTwelve schools wait for you, and a school is a vocabulary "
+      + "rather than a rank: your depth here is in combining them, not in climbing one. Each also "
+      + "asks a price written in something other than slots."
   },
   {
     id: "faith", name: "Way of Faith", after: [
@@ -602,12 +610,11 @@ export const NODES = [
     axis: "Support", resource: "an obligation",
     grants: { slotLimit: 1, skill: ["The Words"], spellSlots: 2, skillHandSize: 1 },
     lore:
-      "Standing for something that is not you. Faith spends an **obligation** -- somebody "
-      + "is owed, and the Way is what they ask -- and it answers in **support**: what you do "
-      + "for the people beside you rather than to the people in front of you.\n\nIt is the "
-      + "one Way whose first step is irreversible. Twelve gods fan out at once and swearing "
-      + "to one refuses the rest for good, because here the first choice IS the content. Wide "
-      + "at that step and committed from it."
+      "You stand for something that is not you. Faith spends an **obligation**: somebody is owed, "
+      + "and the Way is what they ask. It answers in **support**, what you do for the people beside "
+      + "you rather than to the people in front of you.\n\nIt is the one Way whose next step cannot be "
+      + "taken back. Twelve gods wait at once, and swearing to one refuses you the rest for good, "
+      + "because here the choice of god IS the Way. Wide at that step, and committed from it."
   },
   /*
    * **Way of Oblivion: twenty prunes and nothing else.**  **[BUILT 2026-12-11]**
@@ -638,12 +645,12 @@ export const NODES = [
       "background.guild", "background.healer", "background.sharp", "background.porter"
     ],
     lore:
-      "Forgetting on purpose. Oblivion gives you nothing new: every step down it takes "
-      + "something away, and that is the whole of what it is for.\n\nTwo roads leave it. "
-      + "One forgets the **cards** you no longer play, one at a time, so the deck you hold is "
-      + "the deck you meant. The other sets down a **permanent injury** -- the limp, the hand "
-      + "that will not close -- for good. Walk either as far as you like and leave whenever you "
-      + "want; each step is a level you did not spend getting stronger, and that is the price."
+      "You forget on purpose. Oblivion gives you nothing new: every step down it takes something "
+      + "away, and that is the whole of what it is for.\n\nTwo roads leave it. One forgets the "
+      + "**cards** you no longer play, one at a time, so the deck you hold is the deck you meant. "
+      + "The other sets down a **permanent injury**, the limp or the hand that will not close, for "
+      + "good. Walk either as far as you like and leave whenever you want; each step is a level you "
+      + "did not spend getting stronger, and that is the price."
   },
 
   /* --- the Shade trunk: three ordinary nodes before the first title --- */

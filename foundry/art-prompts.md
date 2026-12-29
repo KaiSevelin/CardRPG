@@ -4461,7 +4461,7 @@ Use the full range, both ends of it:
 File: `nodes/origin/echterhof-born.webp`
 
 ```text
-SUBJECT. "Echterhof-born" — A city in the middle of Horde territory held by Strigoi princes. At dusk the shutters go up street by street, lamps are left burning in the windows so that whatever walks can see who is at home, and the long cold hall
+SUBJECT. "Echterhof-born" — You were born in a city in the middle of Horde territory, held by Strigoi princes.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4471,7 +4471,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/furnace-stock.webp`
 
 ```text
-SUBJECT. "Furnace Stock" — You were not born in the Furnace District -- nobody has been for a generation.
+SUBJECT. "Furnace Stock" — You were not born in the Furnace District: nobody has been for a generation.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4481,7 +4481,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/hyrlock.webp`
 
 ```text
-SUBJECT. "Hyrlock" — The Red Tower, fifty metres of it at the top of Mander Cliff, over a terraced city on an island a week's sailing from anywhere.
+SUBJECT. "Hyrlock" — You were born under the Red Tower, fifty metres of it at the top of Mander Cliff, over a terraced city on an island a week's sailing from anywhere.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4491,7 +4491,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/kelp-bay.webp`
 
 ```text
-SUBJECT. "Kelp Bay" — Cobbled alleys under standing fog, hung with blue lanterns for the bars, red for the brothels and green for the business nobody names, over the smell of fermenting kelp.
+SUBJECT. "Kelp Bay" — You grew up in cobbled alleys under standing fog, hung with blue lanterns for the bars, red for the brothels and green for the business nobody names, over the smell of fermenting kelp.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4501,7 +4501,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/regensburg.webp`
 
 ```text
-SUBJECT. "Regensburg" — Three concentric walls ten metres high in a valley of the Spear Mountains, each ring cut again into sections by more walls: a city built to be lost one street at a time.
+SUBJECT. "Regensburg" — You grew up behind three concentric walls ten metres high, in a valley of the Spear Mountains, each ring cut again into sections by more walls: a city built to be lost one street at a time.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4511,7 +4511,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/saag-et-haar.webp`
 
 ```text
-SUBJECT. "Saag et Haar" — What is left of Seetch, the realm of the necromancer kings, south of the Hyena Desert. The greatest of them, Fahlas, still rules it after four hundred years and has become a minor god.
+SUBJECT. "Saag et Haar" — You come from what is left of Seetch, the realm of the necromancer kings, south of the Hyena Desert. The greatest of them, Fahlas, still rules it after four hundred years and has become a minor god.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4521,7 +4521,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/solemn.webp`
 
 ```text
-SUBJECT. "Solemn" — A white limestone island south-east of the Ruby, with a walled city of towers and spires at the top of it: Sonebra, where the sisterhood keeps its own counsel.
+SUBJECT. "Solemn" — You were born on a white limestone island south-east of the Ruby, under a walled city of towers and spires at the top of it: Sonebra, where the sisterhood keeps its own counsel.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4531,7 +4531,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/the-amber.webp`
 
 ```text
-SUBJECT. "The Amber" — The far east, the second largest district and the one that was never entirely tamed. Dragons turn up. Trolls live in the forests. Dense wet conifer, broken by lakes and bog.
+SUBJECT. "The Amber" — You were born in the far east, in the second largest district and the one that was never entirely tamed. Dragons turn up. Trolls live in the forests.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4541,7 +4541,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/the-core.webp`
 
 ```text
-SUBJECT. "The Core" — Born on the mesa or in the satellite cities under it: Geistburg, a dozen corrupt noble houses and a powerless man still titled emperor. You grew up knowing which of them to be careful of.
+SUBJECT. "The Core" — You were born on the mesa, or in one of the satellite cities under it: Geistburg, a dozen corrupt noble houses and a powerless man still titled emperor. You grew up knowing which of them to be careful of.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4551,7 +4551,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/the-fiord.webp`
 
 ```text
-SUBJECT. "The Fiord" — Black Harbour, the fishing villages, or one of the islands close enough in to count. The sea cuts so deep inland here that the ring runs through water, and six enormous lighthouses mark where.
+SUBJECT. "The Fiord" — You grew up in Black Harbour, in a fishing village, or on one of the islands close enough in to count. The sea cuts so deep inland that the ring runs through water, and six enormous lighthouses mark where.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4561,7 +4561,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/the-iron.webp`
 
 ```text
-SUBJECT. "The Iron" — The northern half of the Hyena Desert, or the mineral mountains above it. Sammel is the only real city and the emirs have cut it into sealed quarters called Rote -- the old assassin state holds the central one, around
+SUBJECT. "The Iron" — You grew up in the northern half of the Hyena Desert, or in the mineral mountains above it.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4571,7 +4571,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/the-ruby.webp`
 
 ```text
-SUBJECT. "The Ruby" — Warm hills in the south-east, wine and fruit, winter palaces the rich no longer visit. A voted council governs from Tanto and nobody especially minds what you believe or who you are.
+SUBJECT. "The Ruby" — You were born in the warm hills of the south-east, among wine, fruit and winter palaces the rich no longer visit. A voted council governs from Tanto, and nobody there much minded what you believed or who you were.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4581,7 +4581,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/the-triple-enclave.webp`
 
 ```text
-SUBJECT. "The Triple Enclave" — Three walled towns on the western slopes of the Spear Mountains, each ringed around its own castle, with a waterfall falling over the wall of the highest of them.
+SUBJECT. "The Triple Enclave" — You were born in one of three walled towns on the western slopes of the Spear Mountains, each ringed around its own castle, with a waterfall falling over the wall of the highest of them.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4591,7 +4591,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/wolf-peak.webp`
 
 ```text
-SUBJECT. "Wolf Peak" — A monastery cut into the steep flank of a dormant volcano north of the Amber: terraces, stairs and bell towers stepped up the black scree, never once taken.
+SUBJECT. "Wolf Peak" — You were raised in a monastery cut into the steep flank of a dormant volcano north of the Amber: terraces, stairs and bell towers stepped up the black scree, never once taken.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4601,7 +4601,7 @@ Draw the place and nobody in it: somewhere a person could be standing, at an hou
 File: `nodes/origin/xtchaargh.webp`
 
 ```text
-SUBJECT. "Xtchaargh" — The Summer Village: a quarter of ordinary houses and a square, walled into the middle of a hive's chaotic tunnels and chambers of chewed earth.
+SUBJECT. "Xtchaargh" — You grew up in the Summer Village: a quarter of ordinary houses and a square, walled into the middle of a hive's chaotic tunnels and chambers of chewed earth.
 
 Draw the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all.
 ```
@@ -4701,7 +4701,7 @@ Use the full range, both ends of it:
 File: `nodes/background/acolyte.webp`
 
 ```text
-SUBJECT. "Acolyte" — You were raised in or given to a temple -- of the Eternal God in the Core, of the Five in the Fiord, of the Fire on Wolf Peak, of Aecht in Saag et Haar. Which one you were is a different question from which one you are.
+SUBJECT. "Acolyte" — You were raised in a temple, or given to one: the Eternal God in the Core, the Five in the Fiord, the Fire on Wolf Peak, Aecht in Saag et Haar.
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -4711,7 +4711,7 @@ Draw the work and not the worker -- the kit laid out, the bench, the deck at the
 File: `nodes/background/caravan-guard.webp`
 
 ```text
-SUBJECT. "Caravan Guard" — Everything between the districts moves by road or does not move. The West Road is a tunnel with cities in it, the Cracked Road is limestone and not safe, and the East Road has the Night Express running through its own
+SUBJECT. "Caravan Guard" — You guarded caravans. Everything between the districts moves by road or does not move: the West Road is a tunnel with cities in it, the Cracked Road is limestone and not safe, and the East Road has the Night Express
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -4721,7 +4721,7 @@ Draw the work and not the worker -- the kit laid out, the bench, the deck at the
 File: `nodes/background/card-sharp.webp`
 
 ```text
-SUBJECT. "Card Sharp" — Sol, where everything is permitted, or the back of any inn on any road. A deck is honest and the hands holding it are the variable.
+SUBJECT. "Card Sharp" — You played cards for a living: in Sol, where everything is permitted, or at the back of any inn on any road. A deck is honest; the hands holding it are the variable.
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -4731,7 +4731,7 @@ Draw the work and not the worker -- the kit laid out, the bench, the deck at the
 File: `nodes/background/forester.webp`
 
 ```text
-SUBJECT. "Forester" — The Amber is wet conifer forest broken by lakes and bog, and most of it is nobody's.
+SUBJECT. "Forester" — You worked the woods. The Amber is wet conifer forest broken by lakes and bog, and most of it is nobody's.
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -4761,7 +4761,7 @@ Draw the work and not the worker -- the kit laid out, the bench, the deck at the
 File: `nodes/background/miner.webp`
 
 ```text
-SUBJECT. "Miner" — The Mouse Mountains above the Hyena Desert, or the Spear Mountains, or one of the roads being cut between districts.
+SUBJECT. "Miner" — You dug: in the Mouse Mountains above the Hyena Desert, in the Spear Mountains, or on one of the roads being cut between districts.
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -4771,7 +4771,7 @@ Draw the work and not the worker -- the kit laid out, the bench, the deck at the
 File: `nodes/background/porter.webp`
 
 ```text
-SUBJECT. "Porter" — Somebody carries it. On the mesa it goes up by cable car and at both ends of that it goes on a back; in Sammel it crosses between sealed quarters; in the Amber it goes where no cart will.
+SUBJECT. "Porter" — You carried things. Somebody has to: on the mesa it goes up by cable car and at both ends of that it goes on a back; in Sammel it crosses between sealed quarters; in the Amber it goes where no cart will.
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -4781,7 +4781,7 @@ Draw the work and not the worker -- the kit laid out, the bench, the deck at the
 File: `nodes/background/sailor.webp`
 
 ```text
-SUBJECT. "Sailor" — The Fiord lands most of the continent's fish and the Ruby's coast feeds its cities, so there is work on the water for anybody who can keep their feet on a wet deck.
+SUBJECT. "Sailor" — You worked the water. The Fiord lands most of the continent's fish and the Ruby's coast feeds its cities, so there is work for anybody who can keep their feet on a wet deck.
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -4791,7 +4791,7 @@ Draw the work and not the worker -- the kit laid out, the bench, the deck at the
 File: `nodes/background/soldier.webp`
 
 ```text
-SUBJECT. "Soldier" — Somebody drilled you until it stopped being a decision. Every district hires soldiers and only the Amber sells nothing else, so where you did it says as much as that you did.
+SUBJECT. "Soldier" — Somebody drilled you until it stopped being a decision. Every district hires soldiers and the Amber sells nothing else, so where you served says as much about you as that you did.
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -4811,7 +4811,7 @@ Draw a dark cloak folded on a windowsill with a set of picks laid on top of it a
 File: `nodes/background/vintner.webp`
 
 ```text
-SUBJECT. "Vintner" — The Ruby's hills are warm and its wine is what the district is known for, and selling it means a season on the roads with something fragile and valuable.
+SUBJECT. "Vintner" — You sold wine. The Ruby's hills are warm and its wine is what the district is known for, and selling it meant a season on the roads with something fragile and valuable.
 
 Draw the work and not the worker -- the kit laid out, the bench, the deck at the hour the job is done. Hands at most, and never a face.
 ```
@@ -5557,7 +5557,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `nodes/title/way-of-faith.webp`
 
 ```text
-SUBJECT. "Way of Faith" — Sworn · Support / an obligation — Standing for something that is not you. Faith spends an obligation -- somebody is owed, and the Way is what they ask -- and it answers in support: what you do for the people beside you
+SUBJECT. "Way of Faith" — Sworn · Support / an obligation — You stand for something that is not you. Faith spends an obligation: somebody is owed, and the Way is what they ask.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5569,7 +5569,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `nodes/title/way-of-mind.webp`
 
 ```text
-SUBJECT. "Way of Mind" — Scholar · Preparation / spell slots — What was decided before it mattered. Mind spends preparation -- the spell slots and the formulae set before the fight -- and its first step hands you a resource the sheet had none of
+SUBJECT. "Way of Mind" — Scholar · Preparation / spell slots — You win by what you decided before it mattered. Mind spends preparation, the spell slots and the formulae you set before the fight, and your first step hands you a resource your sheet
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5581,7 +5581,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of E
 File: `nodes/title/way-of-shade.webp`
 
 ```text
-SUBJECT. "Way of Shade" — Shade · Position / halves — Choosing the ground before anybody swings. Shade spends halves -- the second action in a turn -- and buys back position: reach, cover, and the step that was not there a moment ago.
+SUBJECT. "Way of Shade" — Shade · Position / halves — You choose the ground before anybody swings. Shade spends halves, the second action in a turn, and buys back position: reach, cover, and the step that was not there a moment ago.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5593,7 +5593,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `nodes/title/way-of-strength.webp`
 
 ```text
-SUBJECT. "Way of Strength" — Warrior · Position / weight — Mass that is already moving, and making it somebody else's problem.
+SUBJECT. "Way of Strength" — Warrior · Position / weight — You take mass that is already moving and make it somebody else's problem.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 

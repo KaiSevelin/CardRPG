@@ -477,21 +477,21 @@ Turned face up in front of four people who have been working toward this for a s
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Echterhof-born** | A city in the middle of Horde territory held by Strigoi princes. At dusk the shutters go up street by street, lamps are left burning in the windows... | `nodes/origin/echterhof-born.webp` |
-| ✓ | **Furnace Stock** | You were not born in the Furnace District -- nobody has been for a generation. | `nodes/origin/furnace-stock.webp` |
-| ✓ | **Hyrlock** | The Red Tower, fifty metres of it at the top of Mander Cliff, over a terraced city on an island a week's sailing from anywhere. | `nodes/origin/hyrlock.webp` |
-| ✓ | **Kelp Bay** | Cobbled alleys under standing fog, hung with blue lanterns for the bars, red for the brothels and green for the business nobody names, over the sme... | `nodes/origin/kelp-bay.webp` |
-| ✓ | **Regensburg** | Three concentric walls ten metres high in a valley of the Spear Mountains, each ring cut again into sections by more walls: a city built to be lost... | `nodes/origin/regensburg.webp` |
-| ✓ | **Saag et Haar** | What is left of Seetch, the realm of the necromancer kings, south of the Hyena Desert. The greatest of them, Fahlas, still rules it after four hund... | `nodes/origin/saag-et-haar.webp` |
-| ✓ | **Solemn** | A white limestone island south-east of the Ruby, with a walled city of towers and spires at the top of it: Sonebra, where the sisterhood keeps its ... | `nodes/origin/solemn.webp` |
-| ✓ | **The Amber** | The far east, the second largest district and the one that was never entirely tamed. Dragons turn up. Trolls live in the forests. Dense wet conifer... | `nodes/origin/the-amber.webp` |
-| ✓ | **The Core** | Born on the mesa or in the satellite cities under it: Geistburg, a dozen corrupt noble houses and a powerless man still titled emperor. You grew up... | `nodes/origin/the-core.webp` |
-| ✓ | **The Fiord** | Black Harbour, the fishing villages, or one of the islands close enough in to count. The sea cuts so deep inland here that the ring runs through wa... | `nodes/origin/the-fiord.webp` |
-| ✓ | **The Iron** | The northern half of the Hyena Desert, or the mineral mountains above it. Sammel is the only real city and the emirs have cut it into sealed quarte... | `nodes/origin/the-iron.webp` |
-| ✓ | **The Ruby** | Warm hills in the south-east, wine and fruit, winter palaces the rich no longer visit. A voted council governs from Tanto and nobody especially min... | `nodes/origin/the-ruby.webp` |
-| ✓ | **The Triple Enclave** | Three walled towns on the western slopes of the Spear Mountains, each ringed around its own castle, with a waterfall falling over the wall of the h... | `nodes/origin/the-triple-enclave.webp` |
-| ✓ | **Wolf Peak** | A monastery cut into the steep flank of a dormant volcano north of the Amber: terraces, stairs and bell towers stepped up the black scree, never on... | `nodes/origin/wolf-peak.webp` |
-| ✓ | **Xtchaargh** | The Summer Village: a quarter of ordinary houses and a square, walled into the middle of a hive's chaotic tunnels and chambers of chewed earth. | `nodes/origin/xtchaargh.webp` |
+| ✓ | **Echterhof-born** | You were born in a city in the middle of Horde territory, held by Strigoi princes. | `nodes/origin/echterhof-born.webp` |
+| ✓ | **Furnace Stock** | You were not born in the Furnace District: nobody has been for a generation. | `nodes/origin/furnace-stock.webp` |
+| ✓ | **Hyrlock** | You were born under the Red Tower, fifty metres of it at the top of Mander Cliff, over a terraced city on an island a week's sailing from anywhere. | `nodes/origin/hyrlock.webp` |
+| ✓ | **Kelp Bay** | You grew up in cobbled alleys under standing fog, hung with blue lanterns for the bars, red for the brothels and green for the business nobody name... | `nodes/origin/kelp-bay.webp` |
+| ✓ | **Regensburg** | You grew up behind three concentric walls ten metres high, in a valley of the Spear Mountains, each ring cut again into sections by more walls: a c... | `nodes/origin/regensburg.webp` |
+| ✓ | **Saag et Haar** | You come from what is left of Seetch, the realm of the necromancer kings, south of the Hyena Desert. The greatest of them, Fahlas, still rules it a... | `nodes/origin/saag-et-haar.webp` |
+| ✓ | **Solemn** | You were born on a white limestone island south-east of the Ruby, under a walled city of towers and spires at the top of it: Sonebra, where the sis... | `nodes/origin/solemn.webp` |
+| ✓ | **The Amber** | You were born in the far east, in the second largest district and the one that was never entirely tamed. Dragons turn up. Trolls live in the forests. | `nodes/origin/the-amber.webp` |
+| ✓ | **The Core** | You were born on the mesa, or in one of the satellite cities under it: Geistburg, a dozen corrupt noble houses and a powerless man still titled emp... | `nodes/origin/the-core.webp` |
+| ✓ | **The Fiord** | You grew up in Black Harbour, in a fishing village, or on one of the islands close enough in to count. The sea cuts so deep inland that the ring ru... | `nodes/origin/the-fiord.webp` |
+| ✓ | **The Iron** | You grew up in the northern half of the Hyena Desert, or in the mineral mountains above it. | `nodes/origin/the-iron.webp` |
+| ✓ | **The Ruby** | You were born in the warm hills of the south-east, among wine, fruit and winter palaces the rich no longer visit. A voted council governs from Tant... | `nodes/origin/the-ruby.webp` |
+| ✓ | **The Triple Enclave** | You were born in one of three walled towns on the western slopes of the Spear Mountains, each ringed around its own castle, with a waterfall fallin... | `nodes/origin/the-triple-enclave.webp` |
+| ✓ | **Wolf Peak** | You were raised in a monastery cut into the steep flank of a dormant volcano north of the Amber: terraces, stairs and bell towers stepped up the bl... | `nodes/origin/wolf-peak.webp` |
+| ✓ | **Xtchaargh** | You grew up in the Summer Village: a quarter of ordinary houses and a square, walled into the middle of a hive's chaotic tunnels and chambers of ch... | `nodes/origin/xtchaargh.webp` |
 
 ## Backgrounds — what a character did before
 
@@ -503,18 +503,18 @@ Turned face up in front of four people who have been working toward this for a s
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Acolyte** | You were raised in or given to a temple -- of the Eternal God in the Core, of the Five in the Fiord, of the Fire on Wolf Peak, of Aecht in Saag et ... | `nodes/background/acolyte.webp` |
-| ✓ | **Caravan Guard** | Everything between the districts moves by road or does not move. The West Road is a tunnel with cities in it, the Cracked Road is limestone and not... | `nodes/background/caravan-guard.webp` |
-| ✓ | **Card Sharp** | Sol, where everything is permitted, or the back of any inn on any road. A deck is honest and the hands holding it are the variable. | `nodes/background/card-sharp.webp` |
-| ✓ | **Forester** | The Amber is wet conifer forest broken by lakes and bog, and most of it is nobody's. | `nodes/background/forester.webp` |
-| ✓ | **Guild Apprentice** | The Furnace's refugees founded engineering guilds in every surviving district, and a guild takes children. Seven years of fetching, grinding and be... | `nodes/background/guild-apprentice.webp` |
+| ✓ | **Acolyte** | You were raised in a temple, or given to one: the Eternal God in the Core, the Five in the Fiord, the Fire on Wolf Peak, Aecht in Saag et Haar. | `nodes/background/acolyte.webp` |
+| ✓ | **Caravan Guard** | You guarded caravans. Everything between the districts moves by road or does not move: the West Road is a tunnel with cities in it, the Cracked Roa... | `nodes/background/caravan-guard.webp` |
+| ✓ | **Card Sharp** | You played cards for a living: in Sol, where everything is permitted, or at the back of any inn on any road. A deck is honest; the hands holding it... | `nodes/background/card-sharp.webp` |
+| ✓ | **Forester** | You worked the woods. The Amber is wet conifer forest broken by lakes and bog, and most of it is nobody's. | `nodes/background/forester.webp` |
+| ✓ | **Guild Apprentice** | You were apprenticed to a guild. The Furnace's refugees founded engineering guilds in every surviving district, and a guild takes children: seven y... | `nodes/background/guild-apprentice.webp` |
 | ✓ | **Hedge Healer** | Most of Firma has no physician and never will. What it has is somebody in the village who knows which leaf, who has set bones before, and who is se... | `nodes/background/hedge-healer.webp` |
-| ✓ | **Miner** | The Mouse Mountains above the Hyena Desert, or the Spear Mountains, or one of the roads being cut between districts. | `nodes/background/miner.webp` |
-| ✓ | **Porter** | Somebody carries it. On the mesa it goes up by cable car and at both ends of that it goes on a back; in Sammel it crosses between sealed quarters; ... | `nodes/background/porter.webp` |
-| ✓ | **Sailor** | The Fiord lands most of the continent's fish and the Ruby's coast feeds its cities, so there is work on the water for anybody who can keep their fe... | `nodes/background/sailor.webp` |
-| ✓ | **Soldier** | Somebody drilled you until it stopped being a decision. Every district hires soldiers and only the Amber sells nothing else, so where you did it sa... | `nodes/background/soldier.webp` |
+| ✓ | **Miner** | You dug: in the Mouse Mountains above the Hyena Desert, in the Spear Mountains, or on one of the roads being cut between districts. | `nodes/background/miner.webp` |
+| ✓ | **Porter** | You carried things. Somebody has to: on the mesa it goes up by cable car and at both ends of that it goes on a back; in Sammel it crosses between s... | `nodes/background/porter.webp` |
+| ✓ | **Sailor** | You worked the water. The Fiord lands most of the continent's fish and the Ruby's coast feeds its cities, so there is work for anybody who can keep... | `nodes/background/sailor.webp` |
+| ✓ | **Soldier** | Somebody drilled you until it stopped being a decision. Every district hires soldiers and the Amber sells nothing else, so where you served says as... | `nodes/background/soldier.webp` |
 | ✓ | **Street Urchin** | You grew up in the parts of a city that are on no map the city admits to: the slums over the rock under Geistburg, the back of Black Harbour, the R... | `nodes/background/street-urchin.webp` |
-| ✓ | **Vintner** | The Ruby's hills are warm and its wine is what the district is known for, and selling it means a season on the roads with something fragile and val... | `nodes/background/vintner.webp` |
+| ✓ | **Vintner** | You sold wine. The Ruby's hills are warm and its wine is what the district is known for, and selling it meant a season on the roads with something ... | `nodes/background/vintner.webp` |
 
 ## Titles — who a character becomes
 
@@ -580,10 +580,10 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Vax** | Vax · Position / Health — A war god with followers in every town in the Amber, where nobody minds what you believe because there is too much else t... | `nodes/title/vax.webp` |
 | ✓ | **Vulpet** | Vulpet · Preparation / an ally — The outcast's god. Vulpet is owed by the people nobody else is obliged to, and the priesthood goes where the rest ... | `nodes/title/vulpet.webp` |
 | ✓ | **Ward Magic** | Ward Magic · Reactions / Spent — Unmaking. A warder's craft is the opposite of every other school's: not doing a thing, but ensuring a thing does n... | `nodes/title/ward-magic.webp` |
-| ✓ | **Way of Faith** | Sworn · Support / an obligation — Standing for something that is not you. Faith spends an obligation -- somebody is owed, and the Way is what they ... | `nodes/title/way-of-faith.webp` |
-| ✓ | **Way of Mind** | Scholar · Preparation / spell slots — What was decided before it mattered. Mind spends preparation -- the spell slots and the formulae set before t... | `nodes/title/way-of-mind.webp` |
-| ✓ | **Way of Shade** | Shade · Position / halves — Choosing the ground before anybody swings. Shade spends halves -- the second action in a turn -- and buys back position... | `nodes/title/way-of-shade.webp` |
-| ✓ | **Way of Strength** | Warrior · Position / weight — Mass that is already moving, and making it somebody else's problem. | `nodes/title/way-of-strength.webp` |
+| ✓ | **Way of Faith** | Sworn · Support / an obligation — You stand for something that is not you. Faith spends an obligation: somebody is owed, and the Way is what they ask. | `nodes/title/way-of-faith.webp` |
+| ✓ | **Way of Mind** | Scholar · Preparation / spell slots — You win by what you decided before it mattered. Mind spends preparation, the spell slots and the formulae you... | `nodes/title/way-of-mind.webp` |
+| ✓ | **Way of Shade** | Shade · Position / halves — You choose the ground before anybody swings. Shade spends halves, the second action in a turn, and buys back position: ... | `nodes/title/way-of-shade.webp` |
+| ✓ | **Way of Strength** | Warrior · Position / weight — You take mass that is already moving and make it somebody else's problem. | `nodes/title/way-of-strength.webp` |
 
 ## Wounds and Taint
 

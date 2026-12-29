@@ -1,0 +1,55 @@
+{{!--
+  The creation guide (creation.mjs): three questions, one at a time. The list on the left is what
+  this answer may be; the panel on the right is what the marked one means, in the second person,
+  with every name in it explained on hover. Nothing is written until Begin.
+--}}
+<div class="cr-create__frame">
+
+  <nav class="cr-create__steps">
+    {{#each steps}}
+      <button type="button" class="cr-create__step {{#if current}}is-current{{/if}} {{#if done}}is-done{{/if}}"
+              data-action="goStep" data-step="{{index}}" {{#unless reachable}}disabled{{/unless}}>
+        <span class="cr-create__step-n">{{n}}</span>
+        <span class="cr-create__step-label">{{label}}</span>
+        {{#if pick}}<em class="cr-create__step-pick">{{pick}}</em>{{/if}}
+      </button>
+    {{/each}}
+  </nav>
+
+  <h2 class="cr-create__ask">{{ask}}</h2>
+
+  <div class="cr-create__body">
+    <ul class="cr-create__options">
+      {{#each options}}
+        <li>
+          <button type="button" class="cr-create__option {{#if picked}}is-picked{{/if}}"
+                  data-action="choose" data-id="{{id}}">
+            {{#if art}}<span class="cr-create__thumb" style="background-image: url('{{art}}')"></span>{{/if}}
+            <span class="cr-create__option-text">
+              <strong>{{name}}</strong>
+              {{#if sub}}<small>{{sub}}</small>{{/if}}
+            </span>
+          </button>
+        </li>
+      {{/each}}
+    </ul>
+
+    <section class="cr-create__detail">{{{detail}}}</section>
+  </div>
+
+  <footer class="cr-create__actions">
+    <button type="button" data-action="back" {{#unless canBack}}disabled{{/unless}}>
+      {{localize "CARDRPG.Create.Back"}}
+    </button>
+    {{#if last}}
+      <button type="button" class="cr-create__finish" data-action="finish"
+              {{#unless picked}}disabled{{/unless}} {{#if busy}}disabled{{/if}}>
+        {{#if busy}}{{localize "CARDRPG.Create.Working"}}{{else}}{{localize "CARDRPG.Create.Finish"}}{{/if}}
+      </button>
+    {{else}}
+      <button type="button" data-action="next" {{#unless picked}}disabled{{/unless}}>
+        {{localize "CARDRPG.Create.Next"}}
+      </button>
+    {{/if}}
+  </footer>
+</div>

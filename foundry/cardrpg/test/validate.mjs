@@ -6628,7 +6628,9 @@ const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extend
   /* [BUILT 2026-12-24] The result card builder touches Foundry only when it posts. */
   "chat-result",
   /* [RULED 2026-12-25] What a drunk potion does: a table and four helpers over a flag. */
-  "draughts", ...CONTENT_MODULES];
+  "draughts",
+  /* [BUILT 2026-12-29] What a name on the level-up pane means: built only when hovered. */
+  "link-tips", ...CONTENT_MODULES];
 /*
  * And the ones that legitimately cannot: three data models extending Foundry's own classes, three
  * applications extending ApplicationV2, and the combat document. Every one of them is a SUBCLASS
@@ -6637,7 +6639,8 @@ const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extend
  * other reason is a design decision rather than an inheritance.
  */
 /* `launcher` since 2026-12-21: the Table Board, an ApplicationV2 like the level-up pane. */
-const NEEDS_FOUNDRY = ["combat", "launcher", "levelup", "sheets", "tray",
+/* `creation` since 2026-12-29: the creation guide, an ApplicationV2 like the level-up pane. */
+const NEEDS_FOUNDRY = ["combat", "launcher", "levelup", "creation", "sheets", "tray",
   "data/actors", "data/cards", "data/items"];
 /*
  * **`data/fields` is the fourth file in that folder and it is on the other list.**
@@ -9913,7 +9916,7 @@ check("the engine reads a list of gear as readily as one name",
   /\[names \?\? \[\]\]\.flat\(\)/.test(rewardPlanSource)
     && rewardPlanSource.includes('add("item", grants.item)'), true);
 check("and the panel does too",
-  /for \(const name of \[g\.item \?\? \[\]\]\.flat\(\)\) \{/.test(graphSource) ? "yes" : "no",
+  /for \(const name of \[g\.item \?\? \[\]\]\.flat\(\)\) ref\(/.test(graphSource) ? "yes" : "no",
   "yes");
 
 /* The engine reads the key in all four places a grant has to be read -- and since 2026-11-07 it
@@ -22262,7 +22265,7 @@ const api = [...new Set([...apiBlock.matchAll(/^\s{4}([a-zA-Z]+):/gm)].map(m => 
  * **And one longer since 2026-11-24**: `cleanse`. A Cleansing is a downtime challenge the GM runs,
  * so the engine owes it the payout and not a button -- a button would say the software had decided
  * the challenge was won. The same arrangement `liftInjury` has had since rituals were built. */
-check("the macro API", api.join(", "), "control, challenges, config, sceneUse, hazards, dying, openTray, levelUp, cleanse");
+check("the macro API", api.join(", "), "control, challenges, config, sceneUse, hazards, dying, openTray, levelUp, createCharacter, cleanse");
 /*
  * **The bare members, listed rather than measured.**  [FIXED 2026-11-13]
  *
