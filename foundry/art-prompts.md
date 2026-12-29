@@ -6165,7 +6165,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Car
 File: `signatures/strength/nothing-gets-through.webp`
 
 ```text
-SUBJECT. "Nothing Gets Through" — While you are Overloaded, your armour counts double.
+SUBJECT. "Nothing Gets Through" — While you are Overloaded, your armour counts 2 more.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -6380,7 +6380,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Sou
 File: `signatures/mind/graven-strength.webp`
 
 ```text
-SUBJECT. "Graven Strength" — strength 1 · Graven · Your Strikes with a heavy weapon hit harder.
+SUBJECT. "Graven Strength" — strength 1 · Graven · Your Strikes with a heavy weapon hit harder. It is in the Body group, so it does not add to Strong.
 
 It is on your arm. It does not need remembering, and it never comes off.
 
@@ -7275,7 +7275,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/become-the-shadow.webp`
 
 ```text
-SUBJECT. "Become the Shadow" — strength 5 · until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you
+SUBJECT. "Become the Shadow" — strength 5 · for three rounds you are in every shadow at once: Strike from any shadowed square, and nothing can target you
 
 Not in a shadow: in all of them. You can reach anything standing in the dark.
 
@@ -8492,7 +8492,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/alone-on-the-road.webp`
 
 ```text
-SUBJECT. "Alone on the Road" — strength 1 · Heal 2
+SUBJECT. "Alone on the Road" — strength 1 · Heal 1
 
 The road heals you while you walk it alone. No ally may heal a priest of hers; this is healing that needs nobody.
 
@@ -8956,7 +8956,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-silent-knife.webp`
 
 ```text
-SUBJECT. "The Silent Knife" — strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw
+SUBJECT. "The Silent Knife" — strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health
 
 That is what a god of the silent approach has instead of a spell.
 
@@ -8980,7 +8980,7 @@ Draw something going wrong under the skin.
 File: `spells/faith/the-slow-mercy.webp`
 
 ```text
-SUBJECT. "The Slow Mercy" — strength 2 · range 3 healed to full
+SUBJECT. "The Slow Mercy" — strength 3 · range 3 healed to full
 
 Name them now. They are whole when it comes due, which is either too late or exactly right.
 
@@ -9028,9 +9028,9 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-war-drum.webp`
 
 ```text
-SUBJECT. "The War Drum" — strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Burn
+SUBJECT. "The War Drum" — strength 4 · area 2 every ally within 2 plays one extra primary, now · costs 3 Burn
 
-Burn, and everybody near you goes again, bought with pain instead of blood.
+Burn, and everybody near you strikes again, bought with pain instead of blood.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -9112,7 +9112,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/what-grows-out-of-us.webp`
 
 ```text
-SUBJECT. "What Grows Out of Us" — strength 5 · every ally including the dead stands at full Health
+SUBJECT. "What Grows Out of Us" — strength 5 · every ally stands at full Health, and an ally who died in this fight stands with them
 
 Everybody stands up, the ones who had stopped being people and started being ground among them.
 
@@ -10176,7 +10176,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/strong.webp`
 
 ```text
-SUBJECT. "Strong" — +1 damage on Strike with Heavy items.
+SUBJECT. "Strong" — +1 damage on Strike with Heavy items, but not with a firearm.
 
 Draw something worn against the skin, shaped by the body that wore it.
 
@@ -10676,7 +10676,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `features/tactics/from-behind.webp`
 
 ```text
-SUBJECT. "From Behind" — You have advantage against any enemy that is adjacent to one of your allies. · The Tactic of Assassin. A hand on a dagger hilt at the edge of a melee, the assassin's eyes on the back of a fighter already busy with somebody else.
+SUBJECT. "From Behind" — You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. · The Tactic of Assassin. A hand on a dagger hilt at the edge of a melee, the assassin's eyes on the back of a fighter already busy with somebody else.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10856,7 +10856,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/tactics/one-at-a-time.webp`
 
 ```text
-SUBJECT. "One at a Time" — While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. · The Tactic of Duellist. A duellist side-on in a narrow passage, sword point level at a single opponent, the passage too tight for a second.
+SUBJECT. "One at a Time" — While exactly one enemy is adjacent to you, you have advantage against it. · The Tactic of Duellist. A duellist side-on in a narrow passage, sword point level at a single opponent, the passage too tight for a second.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11132,7 +11132,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `features/tactics/the-still-point.webp`
 
 ```text
-SUBJECT. "The Still Point" — If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.
+SUBJECT. "The Still Point" — If you have not Moved since your last turn began, forced movement never moves you and melee attacks against you have disadvantage. · The Tactic of Asceticism. An ascetic standing barefoot and perfectly still on a stone, a thrown spear glancing off the air beside them.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11676,7 +11676,7 @@ SUBJECT. "Company Standard" — Standard · A pole, a crossbar, and somebody's c
 
 Draw the thing itself, lit from one side, nothing holding it and nothing behind it.
 
-MADE OF. 40gp -- wrought iron, brass or horn.
+MADE OF. 120gp -- silver, worked bronze and fine leather.
 ```
 
 ### Courier's Boots
@@ -15289,7 +15289,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 **458 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
-**14 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
+**15 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
 Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and regenerating. The row shrinks or disappears when it is done.
 
@@ -15301,6 +15301,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/palm-it` `cards/caster-starter/wand-work` |
+| **136** | 2 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+131 |
 | **19** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-borrowed-dawn` `items/draught-of-lead` `items/draught-of-second-breath` …+14 |
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
 | **9** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/jewellers-loupe` `items/lantern` `items/repair-kit` …+4 |
@@ -15309,11 +15310,9 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **3** | 2 | an edge, worn and sharpened back more than once | `items/arming-sword` `items/trident` `items/npc/goblin-spear` |
 | **2** | 2 | the blow landing, against a target already Grappled -- held, and not letting go | `cards/npc/pile-on` `cards/shade/held-for-the-knife` |
 | **2** | 2 | ground covered -- weight forward, the last footfall still behind; a weapon coming to hand, caught between carried and held | `cards/shade/slip-past` `cards/strength/take-the-blow` |
-| **136** | 1 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+131 |
 | **8** | 1 | set down on nothing, carried a long way among other things | `items/beggars-bowl` `items/cracked-spyglass` `items/locked-casket` `items/loose-cobble` `items/surveyors-chain` …+3 |
 | **7** | 1 | a small dark bottle, labelled, a residue dried at the lip | `items/assassins-tincture` `items/black-lotus` `items/blade-venom` `items/drowsing-oil` `items/grave-cap-extract` …+2 |
 | **5** | 1 | a thing that says who somebody is before they speak | `features/good-name` `items/fine-clothes` `items/gaming-set` `items/guest-token-of-echterhof` `items/signet-ring` |
-| **5** | 1 | something worn against the skin, shaped by the body that wore it | `features/heavy-bones` `features/loose-joints` `features/sharp-ears` `features/small-hands` `features/strong` |
 | **4** | 1 | worn unevenly, and the wear is the subject | `items/boots-of-the-long-step` `items/couriers-boots` `items/hollow-boots` `items/pilgrims-shoes` |
 | **4** | 1 | the weapon drawn and held at tension | `items/crossbow` `items/matchlock-pistol` `items/shortbow` `items/npc/goblin-shortbow` |
 | **4** | 1 | made well, by somebody who signed nothing | `items/fine-longsword` `items/marching-boots` `items/masterwork-crossbow` `items/proofed-mail` |
@@ -15334,6 +15333,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **8** | — | one hand's worth of object, drawn close and large | `items/accusers-ring` `items/blood-tax-seal` `items/gamblers-coin` `items/mnemonic-stone` `items/pact-iron` …+3 |
 | **8** | — | hung on a cord and drawn hanging, turned off square | `items/amulet-of-the-mended-thread` `items/chitin-gorget` `items/gag-of-the-nine` `items/gorget-of-the-turned-blade` `items/hourglass-charm` …+3 |
 | **8** | — | worn through at the one spot a thumb has found | `items/sessyfyns-tear` `items/the-black-lantern` `items/the-bog-iron-edge` `items/the-mourning-blade` `items/the-pale-crown` …+3 |
+| **5** | — | something worn against the skin, shaped by the body that wore it | `features/heavy-bones` `features/loose-joints` `features/sharp-ears` `features/small-hands` `features/strong` |
 | **5** | — | hung at the hip, the strap cut off at the frame | `items/cairn-stone` `items/dreamwort-tin` `items/drowned-bell` `items/marked-arrowhead` `items/quartermasters-belt` |
 | **5** | — | weight: the object sits, and the surface under it knows; an edge, worn and sharpened back more than once | `items/halberd` `items/lance` `items/mace` `items/pike` `items/warhammer` |
 | **4** | — | weight: the object sits, and the surface under it knows; the weapon drawn and held at tension | `items/arquebus` `items/heavy-crossbow` `items/longbow` `items/matchlock-musket` |

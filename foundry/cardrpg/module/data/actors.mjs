@@ -28,7 +28,7 @@ import { sumGrants, slateCounts, CHARACTER_GRANTS, NPC_GRANTS } from "../grants.
  */
 const STANDING_STATES = { "": () => true, handsEmpty: system => system.handsUsed === 0 };
 const standsFor = (system, which) => !!STANDING_STATES[which]?.(system);
-import { fields, pick, oneOf, bonusField, itemMeets } from "./fields.mjs";
+import { fields, pick, oneOf, bonusField, itemMeets, bonusFits } from "./fields.mjs";
 
 /* -------------------------------------------- */
 /*  Shared                                      */
@@ -97,7 +97,7 @@ function conditionField() {
      */
     /*
      * The same call a card step's bonus makes, because the two are the ends of one wire rather
-     * than two look-alikes: `carriedBonus` copies the three fields across at resolve time.
+     * than two look-alikes: `carriedBonus` copies the four fields across at resolve time.
      * **[CENTRALISED 2026-12-01]** Written out here until then -- and written out with nothing
      * validating any of the three, so this instance could carry `verb: "nonsense"` and the schema
      * had no opinion. The factory's `pick` has one.
@@ -317,7 +317,7 @@ function rangeOnLine(system, line, item, verb) {
      * was found by a break test and is grepped against; the grep read the resolver only, and this
      * is the site it could not see. It reads both now.
      */
-    if (bonus.requiresTag && !itemMeets(item, { tag: bonus.requiresTag })) continue;
+    if (!bonusFits(bonus, item)) continue;
     n += bonus.range;
   }
   /* [RULED 2026-12-26] The Far-sight Monocle doubles a Ranged item's range, after every bonus. */
@@ -813,9 +813,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
      * --- armour again, for the one feature that reads the encumbrance tier
      *
      * This has to come after the tier is known, which is why it is not up with the armour sum: the
-     * Ironclad doubles armour only while Overloaded, and Overloaded is itself derived from weight.
+     * Ironclad adds armour only while Overloaded, and Overloaded is itself derived from weight.
      */
-    this.armorDoubled = false;
+    this.overloadedArmor = 0;
 
     /*
      * **The other casting rule a node can set aside, and the first exemption from a condition.**
@@ -926,10 +926,10 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       this.stamina.max = Math.max(1, this.stamina.max - d.overloadedStamina);
       this.stamina.value = Math.min(this.stamina.value, this.stamina.max);
     }
-    if (["overloaded", "immobile"].includes(this.encumbrance)
-      && slates.some(i => i.type === "feature" && i.system.armor?.doubleWhenOverloaded)) {
-      this.armor *= 2;
-      this.armorDoubled = true;
+    if (["overloaded", "immobile"].includes(this.encumbrance)) {
+      this.overloadedArmor = slates.filter(i => i.type === "feature")
+        .reduce((n, i) => Math.max(n, i.system.armor?.whileOverloaded ?? 0), 0);
+      if (!this.armorZeroed) this.armor += this.overloadedArmor;
     }
 
     // --- exhaustion is a stamina fact, so it is derived too
@@ -1013,7 +1013,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
         key: step.condition, duration: null, creatorId: slate.id,
         ...(step.bonus?.value
           ? { bonus: { verb: step.bonus.verb ?? "", value: step.bonus.value,
-            requiresTag: step.bonus.requiresTag ?? "" } }
+            requiresTag: step.bonus.requiresTag ?? "", prohibitedTag: step.bonus.prohibitedTag ?? "" } }
           : {})
       });
     }

@@ -841,7 +841,7 @@ export const MIND_POOL = [
     immune: ["burning"],
     effect: {
       condition: "graven",
-      bonus: { verb: "strike", value: 2 },
+      bonus: { verb: "strike", value: 2, prohibitedTag: "firearm" },
       /* The one thing no field holds: a spell budget closed for good. It is the price of the
        * school's 5 and it is still prose. */
       text: "You may never prepare another spell"
@@ -1040,7 +1040,8 @@ export const MIND_POOL = [
     needs: ["shadow as a state a square is in", "a limit on who may target you at all"],
     description: "<p>Not in a shadow: in all of them. You can reach anything standing in the dark.</p>",
     effect: {
-      text: "until the fight ends you are in every shadow at once: Strike from any shadowed "
+      /* [RULED 2026-12-29] Three rounds: untouchable for the whole fight was the fight. */
+      text: "for three rounds you are in every shadow at once: Strike from any shadowed "
         + "square, and nothing can target you"
     }
   },
@@ -1564,13 +1565,14 @@ export const MIND_SIGNATURES = [
     needs: ["a spell slot spent for good"],
     description: "<p>It is on your arm. It does not need remembering, and it never comes off.</p>",
     /* [RULED 2026-12-27] The rule line, without the number: the reference reads that off the bonus. */
-    text: "Your Strikes with a heavy weapon hit harder.",
+    text: "Your Strikes with a heavy weapon hit harder. It is in the Body group, so it does not "
+      + "add to Strong.",
     effect: {
       condition: "graven",
       /* The bonus rides on the condition, so the tattoo SHOWS on the token instead of being a
        * standing number nobody can see -- and `activeConditions` derives it from the feature, so
        * nothing has to apply it and nothing can leave it behind. */
-      bonus: { verb: "strike", value: 2, requiresTag: "heavy" }
+      bonus: { verb: "strike", value: 2, requiresTag: "heavy", prohibitedTag: "firearm" }
     }
   },
   {
@@ -1666,8 +1668,8 @@ export const MIND_TACTICS = {
     + "skin, not in your mouth.",
   /* [RULED 2026-12-30] Asked on somebody else's turn, so the clock is your own last turn. */
   "The Still Point":
-    "If you have not Moved since your last turn began, forced movement never moves you and attacks "
-    + "against you have disadvantage.",
+"If you have not Moved since your last turn began, forced movement never moves you and melee "
+    + "attacks against you have disadvantage.",
   "At Home in the Dark":
     "While you stand in a shadowed square, enemies more than 2 squares away cannot target you "
     + "at all.",

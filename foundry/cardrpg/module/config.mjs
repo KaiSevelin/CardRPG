@@ -458,6 +458,8 @@ CARDRPG.conditions = {
     label: "CARDRPG.Condition.Graven",
     icon: "aura",
     noDuration: true,
+    /* [RULED 2026-12-29] Ink on the body: its bonus is in the Body group, so it never adds to Strong. */
+    bonusGroup: "body",
     /*
      * **Nothing takes it off**, and it has to say so rather than be recognised by having no flags.
      * The suite sorts every condition into one of the ways it can end -- Health, weight, the clock,
@@ -825,6 +827,9 @@ CARDRPG.itemTags = [
   /* **[RULED 2026-12-27]** One of several carried, so throwing it leaves the rest: a Light knife
    * is thrown without leaving the hand, and any other thrown weapon goes (resolve.mjs, `throwAway`). */
   "brace",
+  /* **[RULED 2026-12-29]** Powder and ball. Muscle does not add to a bullet, so Strong and the
+   * Graven bonuses never work with one: they name it as the tag they refuse. */
+  "firearm",
   /* **[FIXED 2026-12-19]** The empty hand: `BARE_HANDS` carries it and Bare-Knuckle requires it.
    * It was in neither list, so the schema refused the feature and "Rebuild world content" stopped
    * on it. */

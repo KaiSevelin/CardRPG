@@ -635,7 +635,7 @@ A title's own piece of content, and what its node wears in the levelling graph.
 | ✓ | **Get a Grip** | Grappled (2) · / Move 1 · No save at all if both your hands are empty. | `signatures/strength/get-a-grip.webp` |
 | ✓ | **Interpose** | Defend · / Move 1 · Take a hit meant for an adjacent ally. | `signatures/strength/interpose.webp` |
 | ✓ | **Loaded Before the Bell** | Your first Strike of each fight with a reload weapon is +2. | `signatures/strength/loaded-before-the-bell.webp` |
-| ✓ | **Nothing Gets Through** | While you are Overloaded, your armour counts double. | `signatures/strength/nothing-gets-through.webp` |
+| ✓ | **Nothing Gets Through** | While you are Overloaded, your armour counts 2 more. | `signatures/strength/nothing-gets-through.webp` |
 | ✓ | **On My Call** | Ready · / Move 1 · On an ally's turn you may spend this card from your hand: they may play one card with its halves swapped, its secondary as a pri... | `signatures/strength/on-my-call.webp` |
 | ✓ | **Play to the Crowd** | Compelled (1) · / Move 1 · When this Block fires, the attacker is Compelled with no save: the blow has already landed. | `signatures/strength/play-to-the-crowd.webp` |
 | ✓ | **Ranging Shot** | Strike blast 1 · / Ready | `signatures/strength/ranging-shot.webp` |
@@ -654,7 +654,7 @@ Eleven, not twelve: *Step Through* is in the Shadow formulas below.
 |---|---|---|---|
 | ✓ | **Blood Price** | strength 2 · Cast +4 range 3 ignores armour · costs 2 Health | `signatures/mind/blood-price.webp` |
 | ✓ | **Call the Unquiet** | strength 3 · Conjure range 2 a corpse rises and fights for you | `signatures/mind/call-the-unquiet.webp` |
-| ✓ | **Graven Strength** | strength 1 · Graven · Your Strikes with a heavy weapon hit harder. | `signatures/mind/graven-strength.webp` |
+| ✓ | **Graven Strength** | strength 1 · Graven · Your Strikes with a heavy weapon hit harder. It is in the Body group, so it does not add to Strong. | `signatures/mind/graven-strength.webp` |
 | ✓ | **Hearth and Home** | a camp nobody unfriendly can find, through the night after the working | `signatures/mind/hearth-and-home.webp` |
 | ✓ | **Not Here** | strength 2 · Invisible (1) until you Strike or Cast at someone | `signatures/mind/not-here.webp` |
 | ✓ | **Nothing Left to Take** | strength 1 · you cannot be reduced below 1 Health | `signatures/mind/nothing-left-to-take.webp` |
@@ -731,7 +731,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **Animate Object** | strength 3 · range 3 An unattended object within 3 unfolds into a walking figure under your control until the fight ends. | `spells/mind/animate-object.webp` |
 | ✓ | **Ask the Dead** | strength 1 · a corpse answers three questions, as truthfully as it knew | `spells/mind/ask-the-dead.webp` |
 | ✓ | **Banish** | strength 4 · range 4 Force one conjured visitor within 4 back to its home plane on a failed save with Presence 5 or Wits 6. Its vessel stays empty. | `spells/mind/banish.webp` |
-| ✓ | **Become the Shadow** | strength 5 · until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you | `spells/mind/become-the-shadow.webp` |
+| ✓ | **Become the Shadow** | strength 5 · for three rounds you are in every shadow at once: Strike from any shadowed square, and nothing can target you | `spells/mind/become-the-shadow.webp` |
 | ✓ | **Boil** | strength 3 · Cast Burning 3 (2) · costs 2 Health | `spells/mind/boil.webp` |
 | ✓ | **Cast No Shadow** | strength 2 · until your next turn nothing further than 1 square away can target you | `spells/mind/cast-no-shadow.webp` |
 | ✓ | **Command Undead** | strength 3 · range 3 Choose one undead creature within 3. A failed save with Lore 3 or Presence 4 puts it under your direction for three rounds. | `spells/mind/command-undead.webp` |
@@ -835,7 +835,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **A Word for You** | strength 1 · range 3 Blessed | `spells/faith/a-word-for-you.webp` |
 | ✓ | **A Word Withdrawn** | strength 1 · Lift range 3 Blessed or Cursed | `spells/faith/a-word-withdrawn.webp` |
 | ✓ | **All at Once** | strength 2 · area 2 every ally within 2 may Move their full value, at once, now · costs 2 Burn | `spells/faith/all-at-once.webp` |
-| ✓ | **Alone on the Road** | strength 1 · Heal 2 | `spells/faith/alone-on-the-road.webp` |
+| ✓ | **Alone on the Road** | strength 1 · Heal 1 | `spells/faith/alone-on-the-road.webp` |
 | ✓ | **Bear It for Them** | strength 2 · range 3 move one condition off an ally and onto yourself | `spells/faith/bear-it-for-them.webp` |
 | ✓ | **Breath for the Dying** | strength 5 · every ally at 0 Health stands at half Health. You may carry nothing for the rest of the day | `spells/faith/breath-for-the-dying.webp` |
 | ✓ | **Everyone Wears His Face** | strength 5 · range 3 until your next turn each attack they make targets another enemy | `spells/faith/everyone-wears-his-face.webp` |
@@ -874,20 +874,20 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Second Face** | strength 1 · read one enemy's intent card for this round before anyone acts | `spells/faith/the-second-face.webp` |
 | ✓ | **The Second Thought** | strength 1 · range 3 Dazed (1) | `spells/faith/the-second-thought.webp` |
 | ✓ | **The Shield Line** | strength 2 · range 1 adjacent allies gain your armour as Block · costs 1 Health | `spells/faith/the-shield-line.webp` |
-| ✓ | **The Silent Knife** | strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw | `spells/faith/the-silent-knife.webp` |
+| ✓ | **The Silent Knife** | strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw. An Elite or a boss is ... | `spells/faith/the-silent-knife.webp` |
 | ✓ | **The Slow Failure** | strength 5 · Tainting 3 · costs 2 Taint | `spells/faith/the-slow-failure.webp` |
-| ✓ | **The Slow Mercy** | strength 2 · range 3 healed to full | `spells/faith/the-slow-mercy.webp` |
+| ✓ | **The Slow Mercy** | strength 3 · range 3 healed to full | `spells/faith/the-slow-mercy.webp` |
 | ✓ | **The Spring Tide** | strength 4 · until your next turn every ally draws fate twice on each action: both cards' values add together, and a Miss or a Critical on either c... | `spells/faith/the-spring-tide.webp` |
 | ✓ | **The Turning Tide** | strength 2 · range 3 an ally redraws a fate card and keeps the second. The Cursed is yours | `spells/faith/the-turning-tide.webp` |
 | ✓ | **The Unnamed Grave** | one burial nobody can find, name or ask after | `spells/faith/the-unnamed-grave.webp` |
-| ✓ | **The War Drum** | strength 4 · area 2 every ally within 2 takes their whole turn again, now · costs 3 Burn | `spells/faith/the-war-drum.webp` |
+| ✓ | **The War Drum** | strength 4 · area 2 every ally within 2 plays one extra primary, now · costs 3 Burn | `spells/faith/the-war-drum.webp` |
 | ✓ | **The Washing of the Dead** | one body laid properly: nothing of them walks or answers | `spells/faith/the-washing-of-the-dead.webp` |
 | ✓ | **The Weight of It** | strength 2 · range 6 a Judged enemy's armour counts 0 against everyone until your next turn | `spells/faith/the-weight-of-it.webp` |
 | ✓ | **The Whole Cloth** | strength 4 · one enemy type believes the party are its own, for as long as you spend a secondary each round | `spells/faith/the-whole-cloth.webp` |
 | ✓ | **Undertow** | strength 2 · Cast range 3 blast 2 Wet (1) every target is moved 1 square you choose | `spells/faith/undertow.webp` |
 | ✓ | **Valtor's Own** | strength 5 · for the rest of the fight you play a primary and two secondaries each turn · costs 1 Burn | `spells/faith/valtors-own.webp` |
 | ✓ | **What Does Not Die** | strength 3 · drop to 1 instead of 0, and lose a spell slot for good | `spells/faith/what-does-not-die.webp` |
-| ✓ | **What Grows Out of Us** | strength 5 · every ally including the dead stands at full Health | `spells/faith/what-grows-out-of-us.webp` |
+| ✓ | **What Grows Out of Us** | strength 5 · every ally stands at full Health, and an ally who died in this fight stands with them | `spells/faith/what-grows-out-of-us.webp` |
 
 ## Conditions
 
@@ -994,7 +994,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Sharp Ears** | +1 on Wits checks and saves. You heard it through a door, and you were not listening. | `features/sharp-ears.webp` |
 | ✓ | **Small Hands** | +1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed. | `features/small-hands.webp` |
 | ✓ | **Steady** | Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes with Poisoned, which still lands and still hurts. · Dr... | `features/steady.webp` |
-| ✓ | **Strong** | +1 damage on Strike with Heavy items. | `features/strong.webp` |
+| ✓ | **Strong** | +1 damage on Strike with Heavy items, but not with a firearm. | `features/strong.webp` |
 | ✓ | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
 | ✓ | **Tough** | +4 max Health. | `features/tough.webp` |
 |   | **Two Blades** | A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one, as a Par... | `features/two-blades.webp` |
@@ -1042,7 +1042,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. · The Tactic of Shadow Magic. A shadow mage half m... | `features/tactics/at-home-in-the-dark.webp` |
 | ✓ | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival sets off deals half damage, rounded down. · The Tacti... | `features/tactics/close-enough-to-touch.webp` |
 | ✓ | **Forward Only** | Your Strikes draw fate with advantage, and so does every attack against you. · The Tactic of Berserker. A berserker wading forward between two enem... | `features/tactics/forward-only.webp` |
-| ✓ | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. · The Tactic of Assassin. A hand on a dagger hilt at the edge of a mel... | `features/tactics/from-behind.webp` |
+| ✓ | **From Behind** | You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. · The Tactic of Assassin. A hand on a... | `features/tactics/from-behind.webp` |
 | ✓ | **Furthest Forward** | In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side ... | `features/tactics/furthest-forward.webp` |
 | ✓ | **Immovable** | Forced movement never moves you. · The Tactic of Ironclad. An armoured figure with heels dug into the ground, a charging beast's horns broken again... | `features/tactics/immovable.webp` |
 | ✓ | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your h... | `features/tactics/never-cornered.webp` |
@@ -1057,7 +1057,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Nobody Remembers Your Face** | The first attack an enemy makes on you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood i... | `features/tactics/nobody-remembers-your-face.webp` |
 | ✓ | **Nothing Is Scrap** | Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no ... | `features/tactics/nothing-is-scrap.webp` |
 | ✓ | **Nothing to Prepare** | Silenced does not stop you -- your spells are on your skin, not in your mouth. · The Tactic of Tattoo Magic. A tattooed mage with both hands grippi... | `features/tactics/nothing-to-prepare.webp` |
-| ✓ | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. · The Tactic of Duellist. A duellist... | `features/tactics/one-at-a-time.webp` |
+| ✓ | **One at a Time** | While exactly one enemy is adjacent to you, you have advantage against it. · The Tactic of Duellist. A duellist side-on in a narrow passage, sword ... | `features/tactics/one-at-a-time.webp` |
 | ✓ | **One Hand Free** | Casting never needs a hand free. · The Tactic of Half-mage. A half-mage with a sword in one hand and a shield in the other, sparks of a spell flari... | `features/tactics/one-hand-free.webp` |
 | ✓ | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. · The T... | `features/tactics/overwatch.webp` |
 | ✓ | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. · The Tactic of Flagellant. A bloodied flage... | `features/tactics/past-caring.webp` |
@@ -1080,7 +1080,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mo... | `features/tactics/the-running-commentary.webp` |
 | ✓ | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. · The Tactic of Elemental Magic. A mage standing untouched in the eye of their own blast, ... | `features/tactics/the-sphere-holds.webp` |
 | ✓ | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage hol... | `features/tactics/the-standing-guard.webp` |
-| ✓ | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. · The Tactic of Asceti... | `features/tactics/the-still-point.webp` |
+| ✓ | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and melee attacks against you have disadvantage. · The Tactic of ... | `features/tactics/the-still-point.webp` |
 | ✓ | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. · The Tactic of Demonology. A demonologist's hand pressing a glo... | `features/tactics/the-terms-are-binding.webp` |
 | ✓ | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. · The Tactic of Sessyfyn. A priest with an open hand sweeping sideways like a wave,... | `features/tactics/the-tide-comes-in.webp` |
 | ✓ | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. · The Tactic of Burglar. A burglar going feet-fi... | `features/tactics/through-the-window.webp` |

@@ -135,6 +135,6 @@
 | Item | Slot | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|
 | **Marshal's Field Colours** | hands (1h) | 4 | 120 | While held, you have The Marshal's Line: you and every ally within 1 are Rallied | Regensburg's three walls in silver on black, on a shaft with a spike in the butt. |
-| **Company Standard** | hands (1h) | 4 | 40 | Allies within 2 are Rallied: Defend +1 | A pole, a crossbar, and somebody's colours. It has never hurt anybody. |
+| **Company Standard** | hands (1h) | 4 | 120 | Allies within 2 are Rallied: Defend +1 | A pole, a crossbar, and somebody's colours. It has never hurt anybody. |
 
 <!-- /generated: items -->

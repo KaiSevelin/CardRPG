@@ -70,7 +70,7 @@ import {
 /* Re-exported so a probe that holds the resolver holds these too. */
 export { movedThisTurn, noteMoved };
 import { slateData } from "./setup.mjs";
-import { carriedBonus, itemMeets } from "./data/fields.mjs";
+import { carriedBonus, itemMeets, bonusFits } from "./data/fields.mjs";
 import {
   drawFate, deckOf, uprightCards, discardCards, cardName, addFateCards, moveRandom, move,
   /* A Read is an order, so it needs the top of a stack and a way to put cards back in one -- and
@@ -97,7 +97,7 @@ import { BY_HAND, SHAKES, drinkDraught, draughtsOn } from "./draughts.mjs";
  * model**, so the actor model cannot import the resolver. The long note is over the function in
  * data/fields.mjs, with the TypeError that made the case.
  */
-export { itemMeets };
+export { itemMeets, bonusFits };
 
 /**
  * What a requirement reads as, on a face and in the warning when nothing qualifies.
@@ -268,10 +268,11 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
     if (!bonus?.value || bonus.verb !== verb) continue;
     /* Through the same predicate a slate's bonus and a card step both use, rather than reading the
      * tags again here: a tag requirement asked two ways is a tag requirement nobody can change. */
-    if (bonus.requiresTag && !itemMeets(item, { tag: bonus.requiresTag })) continue;
+    if (!bonusFits(bonus, item)) continue;
     candidates.push({
       name: game.i18n.localize(CARDRPG.conditions[c.key]?.label ?? c.key),
-      group: c.key,
+      /* [RULED 2026-12-29] A condition may name its group: Graven is Body, beside Strong. */
+      group: CARDRPG.conditions[c.key]?.bonusGroup ?? c.key,
       value: bonus.value
     });
   }
@@ -291,7 +292,7 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
     if (slate.system.drained) continue;
     // A tag requirement is about the item in hand, not the feature -- the same question a card
     // step asks, so it goes through the same predicate rather than testing the tags again here.
-    if (bonus.requiresTag && !itemMeets(item, { tag: bonus.requiresTag })) continue;
+    if (!bonusFits(bonus, item)) continue;
 
     candidates.push({
       name: slate.name,

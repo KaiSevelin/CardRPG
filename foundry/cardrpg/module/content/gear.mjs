@@ -188,19 +188,19 @@ export const ITEMS = [
 
   /* ---- firearms: matchlocks, and the reason plate stopped being worth its weight ---- */
   {
-    name: "Matchlock Pistol", reload: true, ammo: "firearm", slot: "hands", fits: ["belt"], hands: 1, tags: ["ranged", "medium"],
+    name: "Matchlock Pistol", reload: true, ammo: "firearm", slot: "hands", fits: ["belt"], hands: 1, tags: ["ranged", "medium", "firearm"],
     weight: 1, value: 70, kind: "Weapon",
     blurb: "One hand, so it goes beside a sword. A brace of them is two shots before a reload.",
     verbs: { strike: verb(3, { ignores: 2, range: 4, text: "ignores 2 armour; Ready to reload" }) }
   },
   {
-    name: "Arquebus", reload: true, ammo: "firearm", slot: "hands", fits: ["back"], hands: 2, tags: ["heavy", "ranged"],
+    name: "Arquebus", reload: true, ammo: "firearm", slot: "hands", fits: ["back"], hands: 2, tags: ["heavy", "ranged", "firearm"],
     weight: 4, value: 90, kind: "Weapon",
     blurb: "Loud, slow, and it does not care what you are wearing.",
     verbs: { strike: verb(5, { ignores: 2, range: 8, text: "ignores 2 armour; Ready to reload" }) }
   },
   {
-    name: "Matchlock Musket", reload: true, ammo: "firearm", slot: "hands", hands: 2, tags: ["heavy", "ranged"],
+    name: "Matchlock Musket", reload: true, ammo: "firearm", slot: "hands", hands: 2, tags: ["heavy", "ranged", "firearm"],
     weight: 5, value: 150, kind: "Weapon",
     blurb: "A rest to fire it from and a minute to load it. Worth both.",
     verbs: { strike: verb(6, { ignores: 2, range: 12, text: "ignores 2 armour; Ready to reload" }) }
@@ -881,7 +881,9 @@ export const ITEMS = [
   },
 
   {
-    name: "Company Standard", slot: "hands", hands: 1, weight: 4, value: 40, kind: "Standard",
+    /* [RULED 2026-12-29] The Colours' price: reach 2 without you against reach 1 with you is a
+     * choice, and at a third of the price it was not one. */
+    name: "Company Standard", slot: "hands", hands: 1, weight: 4, value: 120, kind: "Standard",
     blurb: "A pole, a crossbar, and somebody's colours. It has never hurt anybody.",
     /*
      * **The aura is on the object because it leaves its bearer out**, which is this catalogue's

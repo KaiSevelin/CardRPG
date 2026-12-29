@@ -115,11 +115,11 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Graven Eye** | 1 | An eye on the back of your neck that is not decorative. You are never surprised again, and you never sleep quite as well. |
 | **Graven Sight** | 1 | Two small eyes carved behind the ear, looking the way you came. You always know the next two cards you will draw. You may not change their order, and the knowing is worth exactly as much as what you do about it. |
 | **Graven Road** | 1 | Your Move is never halved. A road down the inside of both legs. Slowed, Burdened and Overloaded all still land on you; none of them slows you down. |
-| **Graven Strength** | 1 | **Strike +2 with a heavy weapon.** Your Strikes with a heavy weapon hit harder. It is on your arm. It does not need remembering, and it never comes off. |
+| **Graven Strength** | 1 | **Strike +2 with a heavy weapon that is not a firearm.** Your Strikes with a heavy weapon hit harder. It is in the Body group, so it does not add to Strong. It is on your arm. It does not need remembering, and it never comes off. |
 | **Graven Shield** | 2 | **Armour +1.** Your armour counts more, and nothing takes this off. A shield you cannot put down, drawn across your back by somebody who knew what they were doing. |
 | **Graven Heart** | 3 | **Health +6.** Your maximum Health is higher. A second heart, drawn over the first. |
 | **Graven Armour** | 4 | **Armour +3.** You count as Burdened always, whatever you carry. Plate, in ink, over everything. It weighs nothing and you are never again anything but weighed down. |
-| **The Whole Skin** | 5 | **Armour +2, Health +4, Strike +2.** You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |
+| **The Whole Skin** | 5 | **Armour +2, Health +4, Strike +2 with any weapon but a firearm.** You may never prepare another spell. There is no skin left to write on. It is the last thing you ever learn, and afterwards you are something else wearing a mage's name. |
 
 ### Asceticism
 
@@ -147,7 +147,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Marked targets).** Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep. |
 | **The Borrowed Dark** | 3 | 1 Wild card into your Fate deck | **Leaving shadowed ground over the whole map (until the end of the round).** Every square on the map, dark at once, for your allies as much as for you, and for anyone else who knows what to do with it. |
 | **The Shadow Road** | 4 | 1 Wild card into your Fate deck | **In an area of 1 (you and allies in range).** You and every ally within 1 teleport to any shadowed square on the map. You take them with you. The whole front rank arrives behind the enemy line at once, and that can win a fight outright. |
-| **Become the Shadow** | 5 | 5 Wild cards into your Fate deck | Until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you. Not in a shadow: in all of them. You can reach anything standing in the dark. |
+| **Become the Shadow** | 5 | 5 Wild cards into your Fate deck | For three rounds you are in every shadow at once: Strike from any shadowed square, and nothing can target you. Not in a shadow: in all of them. You can reach anything standing in the dark. |
 
 ### Household Magic
 
@@ -233,7 +233,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Drum** | 1 | – | Your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms. |
 | **No Step Back** | 2 | – | **Block 2 to each ally within 2.** Every ally around you gains Block until your next turn. Valtor's answer to being outnumbered is that nobody moves. |
 | **All at Once** | 2 | Burn 2 | **In an area of 2 (every ally in range).** Every ally within 2 may Move their full value, at once, now. A Burn, and the whole line moves at once, the way one body would. |
-| **The War Drum** | 4 | Burn 3 | **In an area of 2 (every ally in range).** Every ally within 2 takes their whole turn again, now. Burn, and everybody near you goes again, bought with pain instead of blood. |
+| **The War Drum** | 4 | Burn 3 | **In an area of 2 (every ally in range).** Every ally within 2 plays one extra primary, now. Burn, and everybody near you strikes again, bought with pain instead of blood. |
 | **Valtor's Own** | 5 | Discard your action hand | For the rest of the fight you play a primary and two secondaries each turn. Your whole hand, burned, and from then on you act like a small army. |
 
 ### Fagar
@@ -251,7 +251,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength or ritual time | Timing and costs | What it does |
 |---|---|---|---|
 | **The Outcast's Road** | 2 nights (ritual) | – | The party cannot be tracked or asked after while they keep walking. Nights off the road, sleeping cold and leaving nothing. You and those with you cannot be tracked, named or asked after until you stop walking. |
-| **Alone on the Road** | 1 | – | **Heal 2 (while no ally is within 2) (again at the start of each of your turns until the fight ends).** The road heals you while you walk it alone. No ally may heal a priest of hers; this is healing that needs nobody. |
+| **Alone on the Road** | 1 | – | **Heal 1 (while no ally is within 2) (again at the start of each of your turns until the fight ends).** The road heals you while you walk it alone. No ally may heal a priest of hers; this is healing that needs nobody. |
 | **Nobody's Friend** | 2 | – | **At range 3 (one enemy).** Until your next turn none of its allies may Heal it, take a hit for it, or redirect a hit from it. One of them is alone now, and none of its own will come near it. Vulpet's priests understand this condition from the inside. |
 | **The Outcast's Due** | 3 | – | **Cast in Blast 1 → Compelled (2) (save with Wits 4 or Presence 3).** Every enemy next to you turns on you, because the outcast is who the crowd turns on. That is not a side effect; it is the prayer. |
 | **The Driven Out** | 4 | – | **On every enemy within 3 applies Compelled (1) (save with Wits 6 or Presence 5).** And you gain Block 3 for each enemy Compelled. Everything near you wants you and nothing else, and you are better shielded for each one of them. It is a good trade and a terrible position. |
@@ -263,10 +263,10 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Blessed Furrow** | 1 night (ritual) | – | One barren field carries one crop. A night in a field nobody can farm. By morning it will carry one crop, and everyone within a day's walk will know who stood in it. |
 | **Full Belly** | 1 | Out of combat | Out of combat: the party's next rest returns one extra token. |
-| **The Slow Mercy** | 2 | – | **At range 3 (one ally) (at the start of your third turn after this).** Healed to full. Name them now. They are whole when it comes due, which is either too late or exactly right. |
+| **The Slow Mercy** | 3 | – | **At range 3 (one ally) (at the start of your third turn after this).** Healed to full. Name them now. They are whole when it comes due, which is either too late or exactly right. |
 | **Out of Barren Ground** | 3 | – | **Heal 4 at range 2 (every ally in range) (at the start of your second turn after this).** Plant it, and wait. Nothing he gives arrives when you ask for it. |
 | **The Orchard** | 4 | – | **Heal 4 (every ally) (at the start of your second turn after this).** And sheds one condition. What you plant now feeds the whole party later. Planting is the god's only verb. |
-| **What Grows Out of Us** | 5 | – | **(every ally) (at the start of your fourth turn after this).** Every ally including the dead stands at full Health. Everybody stands up, the ones who had stopped being people and started being ground among them. |
+| **What Grows Out of Us** | 5 | – | **(every ally) (at the start of your fourth turn after this).** Every ally stands at full Health, and an ally who died in this fight stands with them. Everybody stands up, the ones who had stopped being people and started being ground among them. |
 
 ### The Grey
 
@@ -278,7 +278,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Close Work** | 2 | Reaction (a serious hit lands on you) | Adjacent: an enemy's Strike hits the nearest other enemy instead. You move his arm. The man behind him takes it, and neither of them understands what happened. |
 | **The Silent Hour** | 2 | Reaction | **At range 1 applies Dazed (1) (save with Wits 4 or Presence 3).** Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is. |
 | **The Grey Hour** | 4 | Reaction | **At range 1 applies Halted (1) (save with Lore 5 or Presence 6).** Its whole turn does not happen. Not interrupted, it simply never took place, and the round moves on without it. |
-| **The Silent Knife** | 5 | – | **At range 1 (save with Agility 8 or Wits 7).** An enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw. That is what a god of the silent approach has instead of a spell. |
+| **The Silent Knife** | 5 | – | **At range 1 (save with Agility 8 or Wits 7).** An enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health. That is what a god of the silent approach has instead of a spell. |
 
 ### The Purple
 

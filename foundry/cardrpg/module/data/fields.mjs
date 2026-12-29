@@ -168,6 +168,8 @@ export function bonusField({ skill = false, ranged = false, tool = false } = {})
       ? { range: new fields.NumberField({ integer: true, nullable: true, initial: null }) }
       : {}),
     requiresTag: pick(CARDRPG.itemTags),
+    /* [RULED 2026-12-29] And the tag it never works with: muscle does not add to a bullet. */
+    prohibitedTag: pick(CARDRPG.itemTags),
     ...(tool
       ? {
         training: new fields.StringField({ required: false, blank: true, initial: "" }),
@@ -229,9 +231,9 @@ export function auraField() {
  * **The bonus a step hands a condition**, which is the narrow shape travelling between its two
  * homes.
  *
- * It is here rather than in the resolver because what it has to agree with is the schema: the three
- * fields copied are the three fields `bonusField()` declares, and a fourth added there has to
- * arrive here or it does not arrive at all. That is the whole reason this is a function.
+ * It is here rather than in the resolver because what it has to agree with is the schema: the four
+ * fields copied are the four fields `bonusField()` declares, and a fifth added there has to
+ * arrive here or it does not arrive at all. The fourth, `prohibitedTag`, arrived 2026-12-29. That is the whole reason this is a function.
  *
  * `null` for a bonus with no value, because a bonus of nothing is not a bonus -- `collectBonuses`
  * skips it at the other end, and writing it onto the instance would show an empty row on the token.
@@ -266,7 +268,9 @@ export function auraField() {
  */
 export function itemMeets(item, requires) {
   const tag = requires?.tag ?? "";
+  const without = requires?.without ?? "";
   const bothHands = !!requires?.bothHands;
+  if (without && item?.system?.tags?.has?.(without)) return false;
   if (!tag && !bothHands) return true;
   if (!item) return false;
   if (tag && !item.system?.tags?.has?.(tag)) return false;
@@ -279,6 +283,12 @@ export function carriedBonus(bonus) {
   return {
     verb: bonus.verb ?? "",
     value: bonus.value,
-    requiresTag: bonus.requiresTag ?? ""
+    requiresTag: bonus.requiresTag ?? "",
+    prohibitedTag: bonus.prohibitedTag ?? ""
   };
+}
+
+/** Whether a bonus works with this item: the tag it asks for, and never the tag it refuses. */
+export function bonusFits(bonus, item) {
+  return itemMeets(item, { tag: bonus?.requiresTag ?? "", without: bonus?.prohibitedTag ?? "" });
 }

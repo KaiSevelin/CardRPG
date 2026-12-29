@@ -102,7 +102,7 @@ export const CHARACTER_GRANTS = ["health", "stamina", "handSize", "carry", "spel
   /* The skill hand, a base on the sheet since 2026-12-13 (approach-deck 7). */
   "skillHandSize",
   /* Flat armour, which had no home in the game until the Graven line needed one: a worn
-   * item's `armor` is a number and a feature's is `doubleWhenOverloaded`, so a thing that
+   * item's `armor` is a number and a feature's is `whileOverloaded`, so a thing that
    * simply makes you harder to hurt had nowhere to say so. */
   "armor"];
 

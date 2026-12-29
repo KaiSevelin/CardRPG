@@ -16,7 +16,7 @@
     "effect": {
       "targets": "everyAlly",
       "delay": 4,
-      "text": "every ally including the dead stands at full Health"
+      "text": "every ally stands at full Health, and an ally who died in this fight stands with them"
     },
     "kind": "miracle",
     "prepared": false

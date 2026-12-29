@@ -11,8 +11,8 @@
   "img": "systems/cardrpg/art/signatures/strength/nothing-gets-through.webp",
   "system": {
     "armor": {
-      "doubleWhenOverloaded": true
+      "whileOverloaded": 2
     },
-    "text": "While you are Overloaded, your armour counts double."
+    "text": "While you are Overloaded, your armour counts 2 more."
   }
 }

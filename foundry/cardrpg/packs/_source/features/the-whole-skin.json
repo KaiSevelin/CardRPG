@@ -20,7 +20,8 @@
       "condition": "graven",
       "bonus": {
         "verb": "strike",
-        "value": 2
+        "value": 2,
+        "prohibitedTag": "firearm"
       },
       "text": "You may never prepare another spell"
     },

@@ -211,6 +211,18 @@ export function isAdjacent(a, b) {
   return away !== null && away > 0 && away <= 1;
 }
 
+/**
+ * **Whether `a` and `b` stand on opposite sides of `between`.**  **[RULED 2026-12-29]**
+ * From the middle of each footprint, so a large figure is measured from its centre: the angle at
+ * `between` is wider than a right angle. Null when any of the three is off the board.
+ */
+export function onFarSide(a, between, b) {
+  const spans = [a, between, b].map(footprintOf);
+  if (spans.some(f => !f)) return null;
+  const [p, m, q] = spans.map(f => ({ x: f.j + f.w / 2, y: f.i + f.h / 2 }));
+  return (p.x - m.x) * (q.x - m.x) + (p.y - m.y) * (q.y - m.y) < 0;
+}
+
 /** A wall can stop movement even when it leaves sight open. */
 export function stepBlocked(from, to) {
   const backend = globalThis.CONFIG?.Canvas?.polygonBackends?.move;

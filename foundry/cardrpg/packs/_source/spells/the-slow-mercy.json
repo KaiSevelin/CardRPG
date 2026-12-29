@@ -10,7 +10,7 @@
   "type": "spell",
   "img": "systems/cardrpg/art/spells/faith/the-slow-mercy.webp",
   "system": {
-    "strength": 2,
+    "strength": 3,
     "source": "Brendan",
     "description": "<p>Name them now. They are whole when it comes due, which is either too late or exactly right.</p>",
     "effect": {

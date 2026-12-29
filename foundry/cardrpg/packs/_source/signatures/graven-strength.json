@@ -18,9 +18,10 @@
       "bonus": {
         "verb": "strike",
         "value": 2,
-        "requiresTag": "heavy"
+        "requiresTag": "heavy",
+        "prohibitedTag": "firearm"
       }
     },
-    "text": "Your Strikes with a heavy weapon hit harder."
+    "text": "Your Strikes with a heavy weapon hit harder. It is in the Body group, so it does not add to Strong."
   }
 }

@@ -6412,7 +6412,8 @@ check("and both of those are derived in one place",
 /* [RULED 2026-12-13] Mounts: the Riding Horse and the Warhorse, the Lance's `mounted` tag. */
 check("the tag vocabulary", CARDRPG.itemTags.join(" "),
   /* brace on 2026-12-27: one of several, so a throw leaves the rest in hand. */
-  "heavy medium light melee ranged thrown arcane shield armor consumable natural mounted brace bare");
+  /* firearm on 2026-12-29: muscle does not add to a bullet, so Strong refuses it. */
+  "heavy medium light melee ranged thrown arcane shield armor consumable natural mounted brace firearm bare");
 /*
  * **And every tag a bonus requires** [FIXED 2026-12-19]. The sweep above reads gear, and
  * Bare-Knuckle's `requiresTag: "bare"` sat on a feature where it read nothing. The schema refused
@@ -8204,8 +8205,8 @@ check("and both models answer it",
 check("and the line says the card read as a plain one",
   /if \(fate\.softened\) \{/.test(resolveSource) ? "yes" : "no", "yes");
 
-check("the feature schema carries the armour doubling",
-  /armor: new fields\.SchemaField\(\{\s*\n\s*doubleWhenOverloaded/.test(itemSource)
+check("the feature schema carries the Ironclad's armour",
+  /armor: new fields\.SchemaField\(\{\s*\n\s*whileOverloaded/.test(itemSource)
     ? "yes" : "no", "yes");
 /*
  * **The widest span in the file, and the right answer was written beside it.**  [FIXED 2026-11-22]
@@ -8219,10 +8220,11 @@ check("the feature schema carries the armour doubling",
  */
 check("the actor applies it after the encumbrance tier",
   inOrder(actorModel,
-    ["this.encumbrance = CharacterData.encumbranceTier", "doubleWhenOverloaded"]), "in order");
-check("only the Ironclad's Signature claims it",
-  sigs.filter(sg => sg.armor?.doubleWhenOverloaded).map(sg => sg.name).join(", "),
-  "Nothing Gets Through");
+    ["this.encumbrance = CharacterData.encumbranceTier", "whileOverloaded"]), "in order");
+check("only the Ironclad's Signature claims it, and it adds rather than doubles",
+  sigs.filter(sg => sg.armor?.whileOverloaded).map(sg => `${sg.name} +${sg.armor.whileOverloaded}`).join(", ")
+    + (/this\.armor \*= 2/.test(actorModel) ? " and doubles" : ""),
+  "Nothing Gets Through +2");
 
 /*
  * Two pieces of content with one name. way-cards called Infantry's Signature AND its Tactic
@@ -9667,7 +9669,8 @@ check("mean list size, mind against faith",
   "8.8 / 5.8");
 check("and mean list weight in slots",
   ["mind", "faith"].map(w => avg(listsOf(w)
-    .map(([, l]) => l.reduce((a, s) => a + s.strength, 0))).toFixed(1)).join(" / "), "20.5 / 14.4");
+    .map(([, l]) => l.reduce((a, s) => a + s.strength, 0))).toFixed(1)).join(" / "), "20.5 / 14.5");
+/* 14.5 on 2026-12-29: The Slow Mercy is strength 3. */
 /* **The slot weight fell while the lists grew**, which is the ten rituals arriving: a ritual is
  * strength 0, so a list that gained one got longer and no heavier. The two numbers moving in
  * opposite directions is the whole of what a ritual costs said arithmetically. [2026-11-27] */
@@ -10883,9 +10886,10 @@ check("the requirement narrows the list before the best is chosen",
  * count rather than a grep, which is the suite's own rule -- a grep two places can answer is a grep
  * about neither, and the second caller arrived the day the bonus moved onto a condition.
  */
+/* [RULED 2026-12-29] `bonusFits`: the tag a bonus needs, and the one it refuses, asked as one. */
 check("callers that ask the same predicate for a bonus's tag",
-  (resolveSource.match(
-    /if \(bonus\.requiresTag && !itemMeets\(item, \{ tag: bonus\.requiresTag \}\)\)/g) ?? []).length,
+  (resolveSource.match(/if \(!bonusFits\(bonus, item\)\)/g) ?? []).length
+    + (/bonus\.requiresTag && !itemMeets/.test(resolveSource) ? 10 : 0),
   2);
 /*
  * An unmet requirement switches the half OFF, which is a separate thing from explaining why. The
@@ -16818,7 +16822,7 @@ section("nineteenth sweep: guides and vows that say what the content does");
   check("the reference reads a tattoo's numbers off its grant",
     [/\| \*\*Graven Shield\*\* \| 2 \| \*\*Armour \+1\.\*\*/.test(spellsRef),
       /\| \*\*Graven Heart\*\* \| 3 \| \*\*Health \+6\.\*\*/.test(spellsRef),
-      /\| \*\*Graven Strength\*\* \| 1 \| \*\*Strike \+2 with a heavy weapon\.\*\*/.test(spellsRef)].join(","),
+      /\| \*\*Graven Strength\*\* \| 1 \| \*\*Strike \+2 with a heavy weapon that is not a firearm\.\*\*/.test(spellsRef)].join(","),
     "true,true,true");
   const { spliceConditionSources } = await import("./handbook.mjs");
   check("what applies each condition is generated, and current",
@@ -17885,8 +17889,8 @@ section("twenty-fifth sweep: title notes that say what the cards do");
     /cancels its secondary unless it saves/.test(play("The Grey")) ? "yes" : "no", "yes");
   check("Not Here ends when you act, not when you are attacked",
     /Strike or Cast at someone/.test(play("Glamour")) && !/or are attacked/.test(play("Glamour")) ? "yes" : "no", "yes");
-  check("From Behind reads adjacency to an ally",
-    /next to one of your allies/.test(play("Assassin")) && !/holding/.test(play("Assassin")) ? "yes" : "no", "yes");
+  check("From Behind reads a flank: an ally on the far side",
+    /from its far side/.test(play("Assassin")) && !/holding/.test(play("Assassin")) ? "yes" : "no", "yes");
   check("the Bard's note neither waits for an arrival nor reaches allies",
     !/arriving/.test(play("Bard")) && /every enemy near you/.test(play("Bard")) ? "yes" : "no", "yes");
   check("Ranging Shot is Aimed for standing still, not a Blast for it",
@@ -18488,11 +18492,38 @@ section("thirty-third sweep: sides, and the Tactics a save hears");
       "true,true,false");
 
     const duellist = figure("duellist", "character", 500, 500, { rules: ["oneAtATime"] });
-    const caster = figure("caster", "npc", 600, 500, { rules: ["fromBehind"] });
+    const loner = figure("loner", "character", 500, 500, { rules: ["aloneUnafraid"] });
+    const caster = figure("caster", "npc", 600, 500);
+    lay(loner, caster);
+    const leaning = rules.conditionSaveTactics(caster, loner, { cast: true });
     lay(duellist, caster);
-    const leaning = rules.conditionSaveTactics(caster, duellist, { cast: true });
     check("a condition Cast is an attack the target's Tactic sees, on the save",
       [leaning.helps.length, leaning.hurts.length].join(","), "1,0");
+    /* [RULED 2026-12-29] One at a Time is advantage for the Duellist and nothing on the enemy. */
+    check("One at a Time: the Duellist's advantage, and no disadvantage on the enemy",
+      [rules.attackTactics(duellist, caster, {}).advantage.some(r => r.startsWith("One at a Time")),
+        rules.attackTactics(caster, duellist, {}).disadvantage.some(r => r.startsWith("One at a Time"))].join(","),
+      "true,false");
+
+    /* [RULED 2026-12-29] From Behind is a flank: the ally on the target's far side from you. */
+    const assassin = figure("assassin", "character", 500, 500, { rules: ["fromBehind"] });
+    const mark = figure("mark", "npc", 600, 500);
+    const flanker = figure("flanker", "character", 700, 600);
+    const beside = figure("beside", "character", 600, 600);
+    const flanked = () => rules.attackTactics(assassin, mark, {}).advantage.some(r => r.startsWith("From Behind"));
+    lay(assassin, mark, beside);
+    const sideOn = flanked();
+    lay(assassin, mark, flanker);
+    check("From Behind: an ally at the target's side is no flank, one on its far side is",
+      [sideOn, flanked()].join(","), "false,true");
+
+    /* [RULED 2026-12-29] The Still Point is melee only. */
+    const still = figure("still", "character", 500, 500, { rules: ["stillPoint"] });
+    const striker = figure("striker", "npc", 600, 500);
+    lay(still, striker);
+    const stillOn = o => rules.attackTactics(striker, still, o).disadvantage.some(r => r.startsWith("The Still Point"));
+    check("The Still Point: a melee attack has disadvantage, a shot and a Cast do not",
+      [stillOn({}), stillOn({ ranged: true }), stillOn({ cast: true })].join(","), "true,false,false");
 
     const sworn = figure("sworn", "character", 500, 500, { rules: ["nobodyFalls"] });
     const ward = figure("ward", "character", 500, 600);
@@ -19615,8 +19646,8 @@ section("no Tactic sits wholly inside another");
   const EFFECTS = {
     "Never Where You Looked": ["attacker-off-balance@it-missed-you"],
     "Furthest Forward": ["act-before-enemies@first-round"],
-    "One at a Time": ["advantage@one-enemy-beside", "disadvantage-on-you@one-enemy-beside"],
-    "From Behind": ["advantage@target-beside-ally"],
+    "One at a Time": ["advantage@one-enemy-beside"],
+    "From Behind": ["advantage@target-flanked-by-ally"],
     "Through the Window": ["ignore-difficult@always", "pass-obstacles@always"],
     "Overwatch": ["reaction-strike@enemy-enters-watch"],
     "Never Cornered": ["reaction-move@attacked"],
@@ -19639,7 +19670,7 @@ section("no Tactic sits wholly inside another");
     "The Sphere Holds": ["own-blast-spares@always"],
     "Never Quite There": ["disadvantage-on-ranged@from-far"],
     "Nothing to Prepare": ["cast-silenced@always"],
-    "The Still Point": ["immovable@not-moved", "disadvantage-on-you@not-moved"],
+    "The Still Point": ["immovable@not-moved", "melee-disadvantage-on-you@not-moved"],
     "At Home in the Dark": ["untargetable@shadowed-far"],
     "Something Is Always Listening": ["see-invisible@within-6"],
     "The House Helps": ["ignore-difficult@indoors", "know-doors@indoors"],
@@ -20710,7 +20741,7 @@ check("and an active one is still offered rather than assumed",
   /if \(f\.type !== "feature" \|\| !f\.system\.ready\) return false;/
     .test(bodyOf(traySource, "\n  #featuresFor(verbs)")) ? "yes" : "no", "yes");
 check("and the tag is tested against the item that will serve",
-  /!bonus\.requiresTag \|\| itemMeets\(item, \{ tag: bonus\.requiresTag \}\)/
+  /return bonusFits\(bonus, item\);/
     .test(bodyOf(traySource, "#freeBoostsFor(verb, item)")) ? "yes" : "no", "yes");
 check("and a waved one is left out",
   /if \(this\.waved\.has\(f\.id\)\) return false;/
@@ -21903,8 +21934,11 @@ check("while the bonus row is a row rather than the file",
  * the tag a step requires in hand, the tags a quarantine filter takes away, and the tag a carried
  * bonus requires -- +2 Strike with Heavy items is a different tattoo from +2 Strike.
  */
+/* 4 on 2026-12-29: and the tag a bonus refuses, "Never with". */
 check("while the tag a step requires in hand is still offered",
-  (stepPart.match(/\{\{#each config\.itemTags\}\}/g) ?? []).length, 3);
+  (stepPart.match(/\{\{#each config\.itemTags\}\}/g) ?? []).length, 4);
+check("and the tag a bonus refuses",
+  /<select name="\{\{path\}\}\.bonus\.prohibitedTag">/.test(stepPart), true);
 /*
  * **Each sub-field of `shape` by name.** The sweep above reads the FIRST segment of every input
  * name, so `shape` counted as editable on the strength of `shape.quarantine.features` alone --
@@ -22388,7 +22422,7 @@ check("and a non-character is refused rather than half-repaired",
 
 /*
  * The find this section was written for. Three values were derived on every render and read by
- * nothing: `waysOwned`, `frontier` and `armorDoubled` -- and the first two are the answer to
+ * nothing: `waysOwned`, `frontier` and `overloadedArmor` -- and the first two are the answer to
  * questions a player asks constantly (which Ways have I walked, how many nodes can I take). The
  * know-how was the worst of it: `learned` merged the trainings and know-how 29 bespoke minor nodes
  * exist to hand over, and the sheet showed none of them.
@@ -22439,8 +22473,8 @@ check("the sheet shows which Ways were walked",
   /\{\{waysWalked\}\}/.test(charTemplate) ? "yes" : "no", "yes");
 check("and how many nodes are open",
   /\{\{frontierCount\}\}/.test(charTemplate) ? "yes" : "no", "yes");
-check("and when the Ironclad's armour doubles",
-  /\{\{#if system\.armorDoubled\}\}/.test(charTemplate) ? "yes" : "no", "yes");
+check("and what the Ironclad's armour gains",
+  /\{\{#if system\.overloadedArmor\}\}/.test(charTemplate) ? "yes" : "no", "yes");
 check("and what the graph taught you",
   /\{\{#each fromNodes\.knowHow\}\}/.test(charTemplate) ? "yes" : "no", "yes");
 
@@ -22700,8 +22734,11 @@ check("the bonus accumulator reads the conditions a creature is under",
 check("and no longer reads a spell as a source of bonus",
   /slate\.type === "spell" && slate\.system\.effect/.test(resolveSource) ? "still does" : "no",
   "no");
+/* [RULED 2026-12-29] Unless the condition names a group: Graven is Body, so it caps against Strong. */
 check("and groups it under the condition, so two tattoos cap each other",
-  /group: c\.key,/.test(resolveSource) ? "yes" : "no", "yes");
+  /group: CARDRPG\.conditions\[c\.key\]\?\.bonusGroup \?\? c\.key,/.test(resolveSource) ? "yes" : "no", "yes");
+check("and Graven names the Body group, beside Strong",
+  CARDRPG.conditions.graven.bonusGroup, "body");
 /* -------------------------------------------- */
 /*  One shape, and no second printer of it      */
 /* -------------------------------------------- */
@@ -22845,7 +22882,7 @@ check("accumulator branches that ask which verb the bonus is for",
   (resolveSource.match(/if \(!bonus\?\.value \|\| bonus\.verb !== verb\) continue;/g) ?? []).length,
   2);
 check("and that ask what the hand must be holding",
-  (resolveSource.match(/if \(bonus\.requiresTag && !itemMeets\(item, \{ tag: bonus\.requiresTag \}\)\) continue;/g) ?? []).length,
+  (resolveSource.match(/if \(!bonusFits\(bonus, item\)\) continue;/g) ?? []).length,
   2);
 /* Through the one predicate, not read off the tags a second time: the slate branch says so in a
  * comment and the condition branch did it by hand until a break test made the point. */
@@ -22958,11 +22995,23 @@ check("conditions that put a floor under Health",
 check("the predicate is declared beside the fields it reads",
   /export function itemMeets\(item, requires\)/.test(fieldsSource) ? "yes" : "no", "yes");
 check("and the resolver hands on the one from there",
-  /import \{ carriedBonus, itemMeets \} from "\.\/data\/fields\.mjs";/.test(resolveSource)
-    && /export \{ itemMeets \};/.test(resolveSource) ? "yes" : "no", "yes");
+  /import \{ carriedBonus, itemMeets, bonusFits \} from "\.\/data\/fields\.mjs";/.test(resolveSource)
+    && /export \{ itemMeets, bonusFits \};/.test(resolveSource) ? "yes" : "no", "yes");
 check("and the actor model asks it rather than the tags",
-  /if \(bonus\.requiresTag && !itemMeets\(item, \{ tag: bonus\.requiresTag \}\)\) continue;/
+  /if \(!bonusFits\(bonus, item\)\) continue;/
     .test(actorsSource) ? "yes" : "no", "yes");
+{
+  const { bonusFits } = await import("../module/data/fields.mjs");
+  const held = (...tags) => ({ system: { tags: new Set(tags) } });
+  const strong = { requiresTag: "heavy", prohibitedTag: "firearm" };
+  check("muscle adds to a greatsword and a longbow, and never to a musket",
+    [bonusFits(strong, held("heavy", "melee")), bonusFits(strong, held("heavy", "ranged")),
+      bonusFits(strong, held("heavy", "ranged", "firearm")), bonusFits({ prohibitedTag: "firearm" }, held("light"))].join(","),
+    "true,true,false,true");
+  check("and every firearm says so",
+    content.ITEMS.filter(i => i.ammo === "firearm" && !(i.tags ?? []).includes("firearm")).map(i => i.name).join(", ") || "none",
+    "none");
+}
 
 /*
  * **A spell costs no stamina. The CARD that casts it or answers with it costs one.**
@@ -26055,7 +26104,7 @@ check("and what the lent one costs",
 check("and what the two on objects cost",
   auraItems.filter(i => content.ITEMS.includes(i))
     .map(i => `${i.name}: ${i.slot} ${i.hands}h, ${i.value}g`).join(" | "),
-  "Wolf Peak Censer: hands 1h, 800g | Company Standard: hands 1h, 40g");
+  "Wolf Peak Censer: hands 1h, 800g | Company Standard: hands 1h, 120g");
 /*
  * **A lent feature is reachable only through the object**, which is what makes a standard loot
  * rather than a build: nothing in the levelling graph names either of them, so there is no way to
@@ -26088,7 +26137,8 @@ check("groups on the aura content",
 /* No bonus group, because the cap is the condition's own key: two standards do not stack and
  * core-rules 5 is what says so, without this entry having to. */
 check("and two of them cap each other by the condition's key",
-  /group: c\.key,/.test(resolveSource) ? "yes" : "no", "yes");
+  /group: CARDRPG\.conditions\[c\.key\]\?\.bonusGroup \?\? c\.key,/.test(resolveSource)
+    && !CARDRPG.conditions.rallied?.bonusGroup ? "yes" : "no", "yes");
 
 /*
  * **Rallied is not an opening**, and that is a decision rather than an omission: an opening is a
@@ -31141,6 +31191,7 @@ const absentGreps = [
   String.raw`nothing builds a fate card by hand any more :: createEmbeddedDocuments\("Card", \[\{\s*name: fateCard`,
   String.raw`nothing in the resolver reads a default :: defaultFor|system\.defaults`,
   String.raw`nothing on the sheet grants a level :: grantLevel`,
+  String.raw`only the Ironclad's Signature claims it, and it adds rather than doubles :: this\.armor \*= 2`,
   String.raw`reaction timer retired from config :: reactionTimer`,
   String.raw`reaction timer retired from settings :: reactionTimer`,
   String.raw`reaction timer retired from the HUD spec :: \*\*Setting: ` + "`" + String.raw`reactionTimer` + "`" + String.raw`\*\*`,
@@ -31158,6 +31209,7 @@ const absentGreps = [
   String.raw`cover and difficult ground name examples, not the one thing :: is the card that ignores it`,
   String.raw`cover and difficult ground name examples, not the one thing :: is the one thing in the game that\nignores both`,
   String.raw`core rules no longer fire only the best reaction, nor choose a Use in place of a reduction :: the best reaction\nyour hand can offer fires`,
+  String.raw`callers that ask the same predicate for a bonus's tag :: bonus\.requiresTag && !itemMeets`,
   String.raw`core rules no longer fire only the best reaction, nor choose a Use in place of a reduction :: can be chosen in place of a reduction`,
   String.raw`the deck module reaches back into the resolver :: from "\.\/resolve\.mjs"`,
   String.raw`the deck module reaches back into the resolver :: resolve\.mjs"\)`,

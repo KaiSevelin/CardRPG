@@ -20,7 +20,7 @@
  */
 import { opposed, allied } from "./sides.mjs";
 import { CARDRPG } from "./config.mjs";
-import { squaresBetween } from "./board.mjs";
+import { squaresBetween, onFarSide } from "./board.mjs";
 import { groundFor } from "./ground.mjs";
 import { movedThisTurn, movedThisRound, movedSinceOwnTurn, pathThisTurn } from "./moved.mjs";
 
@@ -81,8 +81,10 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
       const close = adjacentEnemies(actor);
       if (close.length === 1 && close[0] === target) out.advantage.push(`${say("oneAtATime")}: the only enemy beside you`);
     }
-    if (hasRule(actor, "fromBehind") && within(alliesOf(actor), target, 1).length) {
-      out.advantage.push(`${say("fromBehind")}: an ally is beside the target`);
+    /* [RULED 2026-12-29] A flank: the ally beside the target stands on its far side from you. */
+    if (hasRule(actor, "fromBehind")
+      && within(alliesOf(actor), target, 1).some(ally => onFarSide(actor, target, ally))) {
+      out.advantage.push(`${say("fromBehind")}: an ally stands on the target's far side`);
     }
     if (hasRule(actor, "longOdds") && adjacentEnemies(actor).length >= 2) {
       out.advantage.push(`${say("longOdds")}: two or more enemies beside you`);
@@ -104,15 +106,12 @@ export function attackTactics(actor, target, { ranged = false, area = false, cas
     if (hasRule(target, "forwardOnly")) {
       out.advantage.push(`${say("forwardOnly")}: ${target.name} holds nothing back`);
     }
-    if (hasRule(target, "oneAtATime")) {
-      const close = adjacentEnemies(target);
-      if (close.length === 1 && close[0] === actor) out.disadvantage.push(`${say("oneAtATime")}: the only enemy beside ${target.name}`);
-    }
     if (hasRule(target, "neverQuiteThere") && ranged && (away(actor, target) ?? 0) > 3) {
       out.disadvantage.push(`${say("neverQuiteThere")}: a ranged attack from more than 3 squares`);
     }
-    if (hasRule(target, "stillPoint") && fightId() && !movedSinceOwnTurn(target)) {
-      out.disadvantage.push(`${say("stillPoint")}: ${target.name} has not Moved since their last turn began`);
+    /* [RULED 2026-12-29] Melee only: a caster at the back rarely moves, and the arrow still finds them. */
+    if (hasRule(target, "stillPoint") && !ranged && !area && !cast && fightId() && !movedSinceOwnTurn(target)) {
+      out.disadvantage.push(`${say("stillPoint")}: a melee attack, and ${target.name} has not Moved since their last turn began`);
     }
     if (hasRule(target, "firstAttacker") && fightId() && target.getFlag?.("cardrpg", "firstAttacked") !== fightId()) {
       out.disadvantage.push(`${say("firstAttacker")}: the first enemy to attack ${target.name} this fight`);

@@ -13,7 +13,7 @@
     "slot": "hands",
     "hands": 1,
     "weight": 4,
-    "value": 40,
+    "value": 120,
     "blurb": "A pole, a crossbar, and somebody's colours. It has never hurt anybody.",
     "aura": {
       "condition": "rallied",

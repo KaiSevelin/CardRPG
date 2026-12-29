@@ -407,7 +407,8 @@ export const FAITH_POOL = [
     description: "<p>The road heals you while you walk it alone. No ally may heal a "
       + "priest of hers; this is healing that needs nobody.</p>",
     effect: {
-      verb: "heal", param: 2, whileState: "noAllyNear", repeats: "turnStart"
+      /* [RULED 2026-12-29] 1 a turn: 2 every turn for the fight was more than Lay On at the same strength. */
+      verb: "heal", param: 1, whileState: "noAllyNear", repeats: "turnStart"
     }
   },
   {
@@ -750,11 +751,13 @@ export const FAITH_POOL = [
   },
   {
     name: "The War Drum", strength: 4, pool: "faith", source: "Valtor",
-    needs: ["a whole turn taken again, now"],
-    description: "<p>Burn, and everybody near you goes again, bought with pain instead of blood.</p>",
+    needs: ["a second primary in one turn"],
+    description: "<p>Burn, and everybody near you strikes again, bought with pain instead of blood.</p>",
     cost: { strain: 3 },
+    /* [RULED 2026-12-29] One extra primary each, the party's Second Heartbeat: a whole turn for
+     * every ally at strength 4 outran The Last Drop's one turn at 5. */
     effect: { area: 2, targets: "alliesInRange",
-    text: "every ally within 2 takes their whole turn again, now" }
+    text: "every ally within 2 plays one extra primary, now" }
   },
   {
     name: "Valtor's Own", strength: 5, pool: "faith", source: "Valtor",
@@ -865,7 +868,8 @@ export const FAITH_POOL = [
    * many turns it waits.
    */
   {
-    name: "The Slow Mercy", strength: 2, pool: "faith", source: "Brendan",
+    /* [RULED 2026-12-29] Strength 3: a full heal at 2 outweighed everything else at 2. */
+    name: "The Slow Mercy", strength: 3, pool: "faith", source: "Brendan",
     needs: [],
     description: "<p>Name them now. They are whole when it comes due, which is either too late "
       + "or exactly right.</p>",
@@ -908,7 +912,9 @@ export const FAITH_POOL = [
       + "being ground among them.</p>",
     effect: {
       targets: "everyAlly", delay: 4,
-      text: "every ally including the dead stands at full Health"
+      /* [RULED 2026-12-29] The dead of this fight only: a resurrection of everyone, for good, is
+       * more than any other 5 gives. */
+      text: "every ally stands at full Health, and an ally who died in this fight stands with them"
     }
   },
 
@@ -978,8 +984,9 @@ export const FAITH_POOL = [
     needs: ["a kill on a failed save, against an enemy that has not yet acted"],
     description: "<p>That is what a god of the silent approach has instead of a spell.</p>",
     effect: { range: 1, saves: { wits: 7, agility: 8 },
+      /* [RULED 2026-12-29] Not a boss: an Elite or boss survives it, Wounded and halved. */
       text: "an enemy unaware of you, one that has not yet acted this fight, is dead on a failed "
-        + "save. No fate draw" }
+        + "save. No fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health" }
   },
 
   /*

@@ -586,7 +586,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 |---|---|---|
 | **Infantry** | **Shoulder to Shoulder** | Primary: Strike. Every **ally adjacent to you** gains Block 1 until your next turn. |
 | **Guardian** | **The Wall** | Feature: **every Block your own actions raise on you holds until the start of your next turn**, so a Defend secondary lasts as long as a primary; a reaction still answers only the hit it meets (**[RULED 2026-12-27]**). Blocks add for everyone (core-rules §4, **[RULED 2026-12-27]**); this is how long they last. |
-| **Ironclad** | **Nothing Gets Through** | Feature: while you are **Overloaded**, your armor counts **double**. The one build that wants to be over the limit. |
+| **Ironclad** | **Nothing Gets Through** | Feature: while you are **Overloaded**, your armor counts **2 more**. The one build that wants to be over the limit. **[RULED 2026-12-29]** It doubled, and plate with a helm doubled past every Strike a creature has. |
 | **Artillerist** | **Ranging Shot** | Primary: a ranged Strike with an **Aimed** area — or **Blast** instead, if you did not Move this turn. |
 | **Tactician** | **On My Call** | Reaction, on an ally's turn: they may play the card in their hand **halves swapped** — its secondary as a primary. |
 | **Executioner** | **Cleave to the Bone** | Feature: when a blow of yours **Wounds a creature**, one **Confusion** goes into its kind's deck, and leaves once drawn (core-rules §8). |
@@ -818,7 +818,7 @@ Formulas, with their strength in brackets. Strength is the slot cost.
 | **Elemental Magic** | **Wall of the Sphere** (2) | A 3-square line of your element: cover, and difficult ground, until your next turn. Whoever enters it or starts a turn in it takes the element's condition. |
 | **Poison** | **Wither** (2) | **Poisoned 1 (2)** on one target, save Might 3 or Agility 4 — Dazed, and 1 a turn past armor. |
 | **Glamour** | **Not Here** (2) | You are **Invisible** until you attack or are attacked. |
-| **Tattoo Magic** | **Graven Strength** (1) | A permanent tattoo: **+2 Strike with Heavy items** — and the GM writes down a secret. |
+| **Tattoo Magic** | **Graven Strength** (1) | A permanent tattoo: **+2 Strike with Heavy items**, never a firearm, in the **Body** group with Strong — and the GM writes down a secret. |
 | **Asceticism** | **Nothing Left to Take** (1) | While your **hand is empty**, you cannot be reduced below 1 Health. |
 | **Shadow Magic** | **Step Through** (2) | Teleport to any shadowed square you can see. A **Wild** card joins your fate deck, for good. |
 | **Spiritualism** | **The Bargain** (3) | A minor god acts once this fight, from wherever it is. **The GM decides how**, and that is the point. |
@@ -1169,8 +1169,8 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 |---|---|---|
 | **Thief** | **Never Where You Looked** | When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. |
 | **Scout** | **Furthest Forward** | In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side was caught. |
-| **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
-| **Assassin** | **From Behind** | You have advantage against any enemy that is adjacent to one of your allies. |
+| **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, you have advantage against it. |
+| **Assassin** | **From Behind** | You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. |
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
 | **Acrobat** | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
@@ -1199,7 +1199,7 @@ sight, and their own Blast. Every tactic here is about that.
 | **Blood Magic** | **Your Own Blood Is Nearest** | You never take disadvantage for casting with an enemy adjacent. |
 | **Elemental Magic** | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | **Something Is Always Listening** | An enemy within 6 of you is never Invisible to you. |
-| **Asceticism** | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. |
+| **Asceticism** | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and melee attacks against you have disadvantage. |
 | **Demonology** | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Shadow Magic** | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
 | **Ward Magic** | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. |
@@ -1836,7 +1836,7 @@ no longer is a slot cost, which is the gap below.
 
 | Teaching | Str | Effect |
 |---|---|---|
-| ✦ **Graven Strength** | 1 | Permanent: **+2 Strike with Heavy items**. |
+| ✦ **Graven Strength** | 1 | Permanent: **+2 Strike with Heavy items**, never a firearm. Body group, so it does not add to Strong. |
 | **Graven Eye** | 1 | Permanent: you are never surprised. |
 | **Graven Sight** | 1 | Permanent: you may always see the top **two** cards of your draw pile. Seeing only — you may not reorder them (core-rules §8). |
 | **Graven Shield** | 2 | Permanent: **+1 armor**. |
@@ -1898,7 +1898,7 @@ nothing to prepare once you have given the hand. The other six are formulas.
 | **Cast No Shadow** | 2 | Until your next turn, nothing further than **1 square** away can target you at all. |
 | **The Shadow Road** | 4 | You and every ally within 1 teleport to any shadowed square on the map. |
 | **The Borrowed Dark** | 3 | Until your next turn, **every square on the map is shadowed** — for your allies as much as for you. |
-| **Become the Shadow** | 5 | Until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you. **Five** Wild cards join your fate deck, for good. |
+| **Become the Shadow** | 5 | For three rounds you are in every shadow at once: Strike from any shadowed square, and nothing can target you. **Five** Wild cards join your fate deck, for good. |
 
 > **Each cast puts a Wild card in your fate deck** — one you did not choose, in the deck you draw
 > luck from, until you have slept (core-rules §6). Four casts is four Wild cards in twenty-four, so a
@@ -2211,7 +2211,7 @@ reshuffle cards are hers by standing order.
 | ✦ **The Drum** | 1 | Your next Strike this turn is **+3**. |
 | **No Step Back** | 2 | Every ally within 2 gains **Block 2** until your next turn. |
 | **All at Once** | 2 | ⤵ **Burn 2**: every ally within 2 may **Move their full value**, at once, now. |
-| **The War Drum** | 4 | ⤵ **Burn 3**: every ally within 2 takes their **whole turn again**, now. |
+| **The War Drum** | 4 | ⤵ **Burn 3**: every ally within 2 plays **one extra primary**, now. |
 | **Valtor's Own** | 5 | ⤵ **Burn your entire hand**: for the rest of the fight you play a primary **and two secondaries** each turn. |
 
 **Valtor is the Tempo god and Burn is the Tempo coin** — it takes cards out of your hand *now*,
@@ -2244,7 +2244,7 @@ that works once grants miracles that work once, so the price and the fiction are
 |---|---|---|
 | ✦ **The Outcast's Due** | 3 | Every enemy adjacent to you is **Compelled (2)**, save Presence 3 or Wits 4. The outcast is who the crowd turns on. |
 | **Nobody's Friend** | 2 | Until your next turn none of one enemy's allies may Heal it, Interpose for it, or redirect a hit from it. |
-| **Alone on the Road** | 1 | While **no ally is within 2 squares**, heal **2** now and again at the start of each of your turns until the fight ends. |
+| **Alone on the Road** | 1 | While **no ally is within 2 squares**, heal **1** now and again at the start of each of your turns until the fight ends. |
 | **The Driven Out** | 4 | Every enemy within 3 is **Compelled (1)** to attack you — and you gain **Block 3** for each one that is. |
 | **The Land Beneath** | 5 | The ground opens. Every enemy within 2 is **gone from the fight** until the start of your third turn. You are **Prone**, and alone, when they come back. |
 | **The Outcast's Road** | ritual | **Two nights.** You and those with you cannot be tracked, named or asked after until you stop walking. |
@@ -2262,9 +2262,9 @@ a priest of hers can ever receive — her own, and only when standing apart.
 |---|---|---|
 | ✦ **Out of Barren Ground** | 3 | Plant it. At the start of your **second** turn after, every ally within 2 heals **4**. |
 | **Full Belly** | 1 | Out of combat: the party's next rest returns one extra rest token. |
-| **The Slow Mercy** | 2 | Name an ally. At the start of your **third** turn after this, they are healed to full. |
+| **The Slow Mercy** | 3 | Name an ally. At the start of your **third** turn after this, they are healed to full. |
 | **The Orchard** | 4 | At the start of your **second** turn after, every ally heals **4** and sheds one condition. |
-| **What Grows Out of Us** | 5 | At the start of your **fourth** turn after, every ally — **including the dead** — stands at full Health. |
+| **What Grows Out of Us** | 5 | At the start of your **fourth** turn after, every ally — **including those who died in this fight** — stands at full Health. |
 | **The Blessed Furrow** | ritual | **One night.** One barren field carries one crop, and everyone within a day's walk knows who stood in it. |
 
 **The Slow Mercy is the largest heal in the game and it is three turns away**, which is the whole of
@@ -2283,7 +2283,7 @@ rounds wastes it entirely, and that is the risk the priest takes when they cast 
 | **A Hand on the Shoulder** | 1 | Adjacent: **Marked (2)**. No save. Faith's one way to Shade's opening, and it lasts two rounds because The Grey has to touch. |
 | **The Close Work** | 2 | ⚡ Reaction, adjacent: an adjacent enemy's Strike hits **the nearest other enemy** instead. |
 | **The Grey Hour** | 4 | ⚡ Reaction, adjacent: an adjacent enemy's **whole turn** does not happen. |
-| **The Silent Knife** | 5 | Adjacent only. One enemy is **dead**. No save, no fate draw, no roll of any kind. |
+| **The Silent Knife** | 5 | Adjacent only, against an enemy that has not yet acted. It is **dead** on a failed save; no fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health. |
 | **The Unnamed Grave** | ritual | **One night.** One burial nobody can find, name or ask after. No trace, no name, nothing to be asked. |
 
 **Range is the coin and it is paid in risk, not resources** — a priest of The Grey has to be standing
@@ -2444,7 +2444,7 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   fate cards, both applying, is a new distribution and nothing else in the game does it),
   **Cleave to the Bone** (a Confusion into a wounded creature's kind, worth most against a swarm),
   **The Wall** (a Defend secondary lasting as long as a primary, against the measured value of one) and
-  **Nothing Gets Through** (doubled armor against the cliff-edge behaviour armor already has). §3.7
+  **Nothing Gets Through** (more armor against the cliff-edge behaviour armor already has). §3.7
   names the four minor-node cards with the same claim on a simulator.
 - **[MEASURED 2026-12-14] How a combo actually performs.** Strength's pair (*Shoulder Check* and
   *Hammerblow*), measured in a party against the two plain Strikes it could have been

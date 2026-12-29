@@ -1215,13 +1215,13 @@ export class FeatureSlateData extends SlateData {
       /**
        * What this feature does to the armour it is worn with, read in `prepareDerivedData`.
        *
-       * `doubleWhenOverloaded` is the Ironclad's Signature and the only thing in the game that
-       * WANTS you over the carry limit. Both halves of it were already derived -- the armour total
-       * and the encumbrance tier -- so this is a line rather than a mechanism, which is what makes
-       * it the cheapest of Way of Strength's twelve to build.
+       * `whileOverloaded` is the Ironclad's Signature and the only thing in the game that
+       * WANTS you over the carry limit: armour added while you are Overloaded. Both halves of it
+       * were already derived -- the armour total and the encumbrance tier -- so this is a line
+       * rather than a mechanism. [RULED 2026-12-29] A number added, where it used to double.
        */
       armor: new fields.SchemaField({
-        doubleWhenOverloaded: new fields.BooleanField({ initial: false })
+        whileOverloaded: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 })
       }),
 
       /**
@@ -1327,7 +1327,7 @@ export class FeatureSlateData extends SlateData {
         spellSlots: new fields.NumberField({ required: true, integer: true, initial: 0 }),
         /*
          * **Flat armour, which had no home anywhere.** A worn item's `armor` is a number and this
-         * `armor` schema above is `doubleWhenOverloaded` and nothing else -- so a feature or a
+         * `armor` schema above is `whileOverloaded` and nothing else -- so a feature or a
          * formula that simply makes you harder to hurt had nowhere to say so, and three of the
          * Graven line said it in prose. It is a grant and not a bonus because it changes a
          * standing number rather than one action (core-rules 4, 5).

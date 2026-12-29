@@ -966,6 +966,7 @@
    "label": "CARDRPG.Condition.Graven",
    "icon": "aura",
    "noDuration": true,
+   "bonusGroup": "body",
    "permanent": true
   },
   "imbued": {

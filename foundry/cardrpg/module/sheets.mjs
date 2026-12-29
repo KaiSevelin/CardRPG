@@ -418,7 +418,7 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
        */
       /*
        * Three derived values existed and nothing read them, which an audit of the whole model
-       * turned up: `waysOwned`, `frontier` and `armorDoubled`. A derived value nobody reads is
+       * turned up: `waysOwned`, `frontier` and `overloadedArmor`. A derived value nobody reads is
        * work the sheet does on every render and throws away, and -- worse -- a claim nothing
        * tests. All three are information a player needs, so they are shown rather than deleted.
        */

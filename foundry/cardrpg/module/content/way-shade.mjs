@@ -477,9 +477,10 @@ export const TACTICS = {
     "In a fight's first round you act before every enemy. If the fight opens with a surprise round, "
     + "you act first in that round instead, whichever side was caught.",
   "One at a Time":
-    "While exactly one enemy is adjacent to you, it has disadvantage against you and you have "
-    + "advantage against it.",
-  "From Behind": "You have advantage against any enemy that is adjacent to one of your allies.",
+"While exactly one enemy is adjacent to you, you have advantage against it.",
+  "From Behind":
+    "You have advantage against an enemy while one of your allies stands adjacent to it, on its "
+    + "far side from you.",
   "Through the Window":
     "You ignore difficult ground, and no enemy blocks your movement in a square that holds an "
     + "obstacle.",

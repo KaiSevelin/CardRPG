@@ -16,7 +16,7 @@
     "wildsStay": true,
     "description": "<p>Not in a shadow: in all of them. You can reach anything standing in the dark.</p>",
     "effect": {
-      "text": "until the fight ends you are in every shadow at once: Strike from any shadowed square, and nothing can target you"
+      "text": "for three rounds you are in every shadow at once: Strike from any shadowed square, and nothing can target you"
     },
     "kind": "formula",
     "prepared": false

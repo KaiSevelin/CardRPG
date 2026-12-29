@@ -54,8 +54,8 @@ export const TITLE_PLAY = [
       + "of its own: the title holds a corridor and leaves the killing to the deck you brought "
       + "into it." },
   { title: "Ironclad",
-    text: "**A build that wants to be over the limit.** *Nothing Gets Through* counts your armour "
-      + "double while you are Overloaded and *Immovable* ignores forced movement, so a state other characters avoid is your best one. It spends **weight**: "
+    text: "**A build that wants to be over the limit.** *Nothing Gets Through* adds to your armour "
+      + "while you are Overloaded and *Immovable* ignores forced movement, so a state other characters avoid is your best one. It spends **weight**: "
       + "Overloaded is Burdened, which is Slowed, and it charges you for the load every round "
       + "it is on your back." },
   { title: "Artillerist",
@@ -108,15 +108,15 @@ export const TITLE_PLAY = [
       + "enemy in a fight's first round. It spends **being alone**: the moment an ally gets "
       + "ahead of you, the extra type switches off." },
   { title: "Duellist",
-    text: "**One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against "
-      + "the enemy you Marked, and *One at a Time* gives you advantage and them disadvantage "
+    text: "**One enemy at a time.** *Named* makes your Parry hit back against "
+      + "the enemy you Marked, and *One at a Time* gives you advantage against it "
       + "while a single enemy is adjacent. It spends **halves**, and a second enemy stepping in "
       + "turns the Tactic off: this is a build that loses to numbers rather than to strength. "
       + "And **no shield, ever**: the free hand is what *Off-Hand Blow* swings with." },
   { title: "Assassin",
     text: "**One blow, and then it is gone.** Doubled damage against a target that is unaware or "
       + "carrying an opening is a burst few builds can match, and *From Behind* gives you "
-      + "advantage against any enemy standing next to one of your allies. It spends **Spent**: "
+      + "advantage against an enemy an ally is flanking with you, from its far side. It spends **Spent**: "
       + "the card leaves your hand for the rest of the fight, so the whole build is one turn." },
   { title: "Cutpurse",
     text: "**Takes things, and keeps them.** *Up the Sleeve* takes an item the target carries "
@@ -184,8 +184,8 @@ export const TITLE_PLAY = [
   { title: "Asceticism",
     text: "**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your "
       + "last point of Health while your hand is empty, and *The Still Point* makes a stretch in "
-      + "which you have not moved since your turn began one where forced movement never moves you and attacks against you have "
-      + "disadvantage. It spends **an empty hand**: no cards is no actions, so the build is "
+      + "which you have not moved since your turn began one where forced movement never moves you and melee attacks against "
+      + "you have disadvantage. It spends **an empty hand**: no cards is no actions, so the build is "
       + "strongest when it can do least." },
   { title: "Demonology",
     text: "**Takes an enemy off the board and points it the other way.** *The True Name* Compels "

@@ -143,8 +143,8 @@
             limit, and it was computed and never shown: a player who cannot see it fire cannot
             decide to go heavy on purpose.
           --}}
-          {{#if system.armorDoubled}}
-            <span class="cr-stat__flag" data-tooltip="Doubled: you are carrying more than you can, and your armour likes it">&times;2</span>
+          {{#if system.overloadedArmor}}
+            <span class="cr-stat__flag" data-tooltip="Overloaded: you are carrying more than you can, and your armour likes it">+{{system.overloadedArmor}}</span>
           {{/if}}
         </div>
 

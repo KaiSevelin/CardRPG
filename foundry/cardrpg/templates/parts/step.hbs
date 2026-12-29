@@ -194,6 +194,14 @@
         {{/each}}
       </select>
     </label>
+    <label>Never with
+      <select name="{{path}}.bonus.prohibitedTag">
+        <option value="">no item refused</option>
+        {{#each config.itemTags}}
+          <option value="{{this}}" {{#if (crEq this ../step.bonus.prohibitedTag)}}selected{{/if}}>{{this}}</option>
+        {{/each}}
+      </select>
+    </label>
   </div>
 
   {{!-- A state of the player's own that the step waits on. Whole builds rest on these. --}}

@@ -86,9 +86,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A door, in one square.** *The Wall* keeps every Block your actions raise up until your next turn, so a Defend secondary holds as long as a stance and two defensive halves hold their sum through a whole enemy turn, and *The Door* stops an adjacent enemy sliding past you. It spends **a slot kept free** and prints no damage of its own: the title holds a corridor and leaves the killing to the deck you brought into it.
 
-**Ironclad** -- ***Nothing Gets Through*** (feature): While you are Overloaded, your armour counts double.
+**Ironclad** -- ***Nothing Gets Through*** (feature): While you are Overloaded, your armour counts 2 more.
 
-**A build that wants to be over the limit.** *Nothing Gets Through* counts your armour double while you are Overloaded and *Immovable* ignores forced movement, so a state other characters avoid is your best one. It spends **weight**: Overloaded is Burdened, which is Slowed, and it charges you for the load every round it is on your back.
+**A build that wants to be over the limit.** *Nothing Gets Through* adds to your armour while you are Overloaded and *Immovable* ignores forced movement, so a state other characters avoid is your best one. It spends **weight**: Overloaded is Burdened, which is Slowed, and it charges you for the load every round it is on your back.
 
 **Artillerist** -- ***Ranging Shot*** (card): Strike in Blast 1 (needs a Ranged item) (Aimed instead if you have not Moved this turn) · Ready · ⚡ Overwatch
 
@@ -148,8 +148,8 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 |---|---|---|---|---|
 | **Thief** | Control | a slot kept free | The Opening | **Never Where You Looked.** When an enemy's attack on you draws a Miss or deals you no damage, that enemy is Off-Balance until the end of your next turn. |
 | **Scout** | Support | being alone | Point Man | **Furthest Forward.** In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side was caught. |
-| **Duellist** | Reactions | halves | Named | **One at a Time.** While exactly one enemy is adjacent to you, it has disadvantage against you and you have advantage against it. |
-| **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against any enemy that is adjacent to one of your allies. |
+| **Duellist** | Reactions | halves | Named | **One at a Time.** While exactly one enemy is adjacent to you, you have advantage against it. |
+| **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. |
 | **Cutpurse** | Position | a slot kept free | Up the Sleeve | No Tactic |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
@@ -171,11 +171,11 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Duellist** -- ***Named*** (card): Strike · Applies Marked (1) · ⚡ Parry. Against a Marked enemy, your Parry also Strikes for 1.
 
-**One enemy at a time, and favoured twice.** *Named* makes your Parry hit back against the enemy you Marked, and *One at a Time* gives you advantage and them disadvantage while a single enemy is adjacent. It spends **halves**, and a second enemy stepping in turns the Tactic off: this is a build that loses to numbers rather than to strength. And **no shield, ever**: the free hand is what *Off-Hand Blow* swings with.
+**One enemy at a time.** *Named* makes your Parry hit back against the enemy you Marked, and *One at a Time* gives you advantage against it while a single enemy is adjacent. It spends **halves**, and a second enemy stepping in turns the Tactic off: this is a build that loses to numbers rather than to strength. And **no shield, ever**: the free hand is what *Off-Hand Blow* swings with.
 
 **Assassin** -- ***One Opening*** (card): Strike (double damage against a target with an opening or that has not acted yet). Spent · Move 1 · ⚡ Overwatch. Against a target that carries an opening or has not acted yet this fight, the damage is doubled.
 
-**One blow, and then it is gone.** Doubled damage against a target that is unaware or carrying an opening is a burst few builds can match, and *From Behind* gives you advantage against any enemy standing next to one of your allies. It spends **Spent**: the card leaves your hand for the rest of the fight, so the whole build is one turn.
+**One blow, and then it is gone.** Doubled damage against a target that is unaware or carrying an opening is a burst few builds can match, and *From Behind* gives you advantage against an enemy an ally is flanking with you, from its far side. It spends **Spent**: the card leaves your hand for the rest of the fight, so the whole build is one turn.
 
 **Cutpurse** -- ***Up the Sleeve*** (card): Strike (on a hit, take one item the target carries and is not wearing) · Move 1 · ⚡ Use. On a hit, take one item the target carries and is not wearing. It is yours now.
 
@@ -246,7 +246,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Elemental Magic** | Position | reagents | Wall of the Sphere | **The Sphere Holds.** Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | Preparation | a pact | The Bargain | **Something Is Always Listening.** An enemy within 6 of you is never Invisible to you. |
 | **Necromancy** | Preparation | a bound Taint | Call the Unquiet | No Tactic |
-| **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you have not Moved since your last turn began, forced movement never moves you and attacks against you have disadvantage. |
+| **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you have not Moved since your last turn began, forced movement never moves you and melee attacks against you have disadvantage. |
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Poison** | Control | Focus | Wither | No Tactic |
 | **Shadow Magic** | Position | a Wild until you sleep | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
@@ -280,7 +280,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Asceticism** -- ***Nothing Left to Take*** (spell): strength 1 · (while your hand is empty) · you cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first.
 
-**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your last point of Health while your hand is empty, and *The Still Point* makes a stretch in which you have not moved since your turn began one where forced movement never moves you and attacks against you have disadvantage. It spends **an empty hand**: no cards is no actions, so the build is strongest when it can do least.
+**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your last point of Health while your hand is empty, and *The Still Point* makes a stretch in which you have not moved since your turn began one where forced movement never moves you and melee attacks against you have disadvantage. It spends **an empty hand**: no cards is no actions, so the build is strongest when it can do least.
 
 **Demonology** -- ***The True Name*** (spell): strength 3 · (ignores cover) at range 4 applies Compelled (3) (save with Wits 6 or Presence 5). The name it carried before it was ever on the Third Side. The creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles.
 

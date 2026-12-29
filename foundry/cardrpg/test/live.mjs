@@ -4412,18 +4412,36 @@ async function probes(page) {
      * The budget is a turn's and a turn is a thing a fight has, so the fight is set up here and
      * taken down at the end.
      */
+    /* [FIXED 2026-12-29] A spent half is read against `game.combat`'s turn, so a fight left over
+     * from an earlier probe, or a start still landing, booked the turn on the wrong fight and no
+     * card became a switch. This fight is the only one, made current, and waited for. */
     await page.evaluate(async () => {
       const { hero } = LIVE;
+      for (const c of [...(game.combats ?? [])]) await c.delete();
       const token = (await hero.getTokenDocument({ x: 1500, y: 1500, actorLink: true }))
         .toObject();
       const [placed] = await canvas.scene.createEmbeddedDocuments("Token", [token]);
       globalThis.LIVE.spentToken = placed.id;
-      const combat = await Combat.create({ scene: canvas.scene.id });
+      const combat = await Combat.create({ scene: canvas.scene.id, active: true });
       await combat.createEmbeddedDocuments("Combatant",
         [{ tokenId: placed.id, sceneId: canvas.scene.id, actorId: hero.id }]);
       await combat.startCombat();
+      await LIVE.until(() => game.combat?.id === combat.id && game.combat.started, { tries: 100 });
       await new Promise(r => setTimeout(r, 1200));
     });
+    /* The fight comes down whatever happens in between: a throw here once left the token on
+     * the scene, and every distance measured after it counted from the wrong hero. */
+    const takeDown = () => page.evaluate(async () => {
+      for (const c of [...(game.combats ?? [])]) await c.delete();
+      await new Promise(r => setTimeout(r, 1200));
+      await LIVE.afterCombat(LIVE.hero);
+      await LIVE.refill(LIVE.hero);
+      const token = canvas.scene.tokens.get(globalThis.LIVE.spentToken);
+      if (token) await token.delete();
+    });
+    const playable = () => page.locator(".cr-hud__hand [data-action=stage]").count();
+    const switches = () => page.locator(".cr-hud__hand .cr-card--toggles").count();
+    const seen = await (async () => {
     await page.evaluate(async () => {
       const tray = game.cardrpg.openTray(LIVE.hero);
       tray.side = "action";
@@ -4433,8 +4451,6 @@ async function probes(page) {
     });
     await page.waitForSelector(".cr-card .cr-half--reaction", { timeout: 20000 });
 
-    const playable = () => page.locator(".cr-hud__hand [data-action=stage]").count();
-    const switches = () => page.locator(".cr-hud__hand .cr-card--toggles").count();
     const openHalves = await playable();
     const openSwitches = await switches();
 
@@ -4464,6 +4480,9 @@ async function probes(page) {
     await page.waitForFunction(n => LIVE.uprightCards(LIVE.hero).length === n - 1, upBefore,
       { timeout: 10000 }).catch(() => {});
     const upAfter = await page.evaluate(() => LIVE.uprightCards(LIVE.hero).length);
+    return { openHalves, openSwitches, spentHalves, spentSwitches, tips, upBefore, upAfter };
+    })().finally(takeDown);
+    const { openHalves, openSwitches, spentHalves, spentSwitches, tips, upBefore, upAfter } = seen;
 
     /*
      * **And the fight comes down, with the hand put back by hand.**  [2026-11-23]
@@ -4477,18 +4496,14 @@ async function probes(page) {
      * Both halves awaited in the same breath as the delete, so there is nothing left in flight to
      * land afterwards: this is the same pair `settle` runs, run where the fight ends.
      */
-    await page.evaluate(async () => {
-      for (const c of [...(game.combats ?? [])]) await c.delete();
-      await new Promise(r => setTimeout(r, 1200));
-      await LIVE.afterCombat(LIVE.hero);
-      await LIVE.refill(LIVE.hero);
-      const token = canvas.scene.tokens.get(globalThis.LIVE.spentToken);
-      if (token) await token.delete();
-    });
     await settle(page);
     await page.evaluate(async () => {
-      /* settle restores state; the screen still shows what the spent turn drew. */
-      await game.cardrpg.openTray(LIVE.hero).render();
+      /* settle restores state; the screen still shows what the spent turn drew. A settled tray
+       * follows the mode, which out of a fight is the skill side, so the count asks for the
+       * action side by name: it once counted the skill hand an earlier probe had left. */
+      const tray = game.cardrpg.openTray(LIVE.hero);
+      tray.side = "action";
+      await tray.render();
     });
     await page.waitForFunction(
       () => document.querySelectorAll(".cr-hud__hand [data-action=stage]").length > 0,
@@ -7889,10 +7904,11 @@ async function probes(page) {
         return { owner, kept, paid: deckOf(actor, "actionDiscard").cards.has(card.id),
           cost: stamina - actor.system.stamina.value };
       }, fixture);
-      const healed = await page.evaluate(f => {
+      // Either GM tab may write the shake; wait for it to arrive here rather than read once.
+      const healed = await page.evaluate(f => LIVE.until(() => {
         const ally = game.actors.get(f.faith.actorId);
         return !ally.system.noSecondary && ally.system.activeConditions.some(condition => condition.key === "burning");
-      }, fixture);
+      }), fixture);
       await page.evaluate(f => game.combats.get(f.combatId).nextTurn(), fixture);
       await faithPage.waitForFunction(f => game.combat?.combatant?.tokenId === f.faith.tokenId, fixture);
       const jammed = await faithPage.evaluate(async f => {
@@ -8771,6 +8787,28 @@ async function probes(page) {
    */
   await probe("a stack is an action, and the stack is what counts", async () => {
     const rows = [];
+    /*
+     * **[RULED 2026-12-29] Graven is in the Body group, beside Strong**, and the +2 a hero's tattoo
+     * carries is the better of the two -- so with it on, Strong adds nothing and the cross moves
+     * nothing. The tattoo is set aside for this probe and put back after: what is measured here is
+     * the stack's wiring, and Strong has to be the one that counts for its cross to show it.
+     */
+    const inked = await page.evaluate(async () => {
+      const { hero } = LIVE;
+      const conditions = (hero.system.conditions ?? []).filter(c => c.key === "graven").map(c => ({ ...c }));
+      if (conditions.length) {
+        await hero.update({ "system.conditions": hero.system.conditions.filter(c => c.key !== "graven") });
+      }
+      const features = hero.items.filter(i => i.type === "feature" && i.system.effect?.condition === "graven")
+        .map(i => i.toObject());
+      if (features.length) await hero.deleteEmbeddedDocuments("Item", features.map(f => f._id));
+      return { conditions, features };
+    });
+    const putBackInk = () => page.evaluate(async ({ conditions, features }) => {
+      const { hero } = LIVE;
+      if (conditions.length) await hero.update({ "system.conditions": [...(hero.system.conditions ?? []), ...conditions] });
+      if (features.length) await hero.createEmbeddedDocuments("Item", features, { keepId: true });
+    }, inked);
 
     /* Its own preconditions: later probes unequip weapons, and this one is about what is in hand. */
     const ready = await page.evaluate(async () => {
@@ -8840,8 +8878,8 @@ async function probes(page) {
      * 3. **The number, with the feature in the stack and then waved out of it.**
      *
      * Read as a DIFFERENCE and not as a figure. The first version of this wanted *Strike 4* --
-     * sword 3 plus Strong 1 -- and got *Strike 6*, because the live hero is carrying a Graven
-     * tattoo worth +2 that an earlier probe put on. The absolute number is a fact about whatever
+     * sword 3 plus Strong 1 -- and got *Strike 6*, because the live hero was carrying a Graven
+     * tattoo worth +2 (set aside above since it joined Strong's group). The absolute number is a fact about whatever
      * state the run has reached by here; Strong's own +1 is the claim, and it is the difference
      * the cross makes.
      */
@@ -8909,6 +8947,7 @@ async function probes(page) {
     if (twoStrikes.fail) {
       rows.push(["a hand to stage two Strikes from", twoStrikes.fail, "two cards"]);
       await page.evaluate(() => LIVE.unstage());
+      await putBackInk();
       return rows;
     }
     rows.push(["a hand holding a Strike on each side", !!twoStrikes.secondId, true]);
@@ -9179,6 +9218,7 @@ async function probes(page) {
     rows.push(["and the fist collects no heavy feature", empty.fistStrong, 0]);
 
     await page.evaluate(() => LIVE.unstage());
+    await putBackInk();
     return rows;
   });
 
@@ -11615,8 +11655,8 @@ async function probes(page) {
         const stopped = draw(plain, g[6], { ranged: true });
         return [
           ["the Duellist has advantage on the one enemy beside them", `${duel.mode} ${said(duel, "One at a Time")}`, "1 true"],
-          ["and that enemy has disadvantage against them", `${back.mode} ${said(back, "One at a Time")}`, "-1 true"],
-          ["the Assassin has advantage on an enemy beside an ally", `${behind.mode} ${said(behind, "From Behind")}`, "1 true"],
+          ["and that enemy has no disadvantage against them", `${back.mode} ${said(back, "One at a Time")}`, "0 false"],
+          ["the Assassin has advantage on an enemy an ally flanks", `${behind.mode} ${said(behind, "From Behind")}`, "1 true"],
           ["the Gambler has advantage with two enemies beside them", `${odds.mode} ${said(odds, "The Long Odds")}`, "1 true"],
           ["a Bard within 3 takes an attacker's advantage away", `${heckled.mode} ${said(heckled, "The Running Commentary")}`, "0 true"],
           ["a long shot at the Glamour mage has disadvantage", `${far.mode} ${said(far, "Never Quite There")}`, "-1 true"],
@@ -11958,12 +11998,12 @@ async function probes(page) {
         const tok = who => scene.tokens.find(t => t.actorId === who.id);
 
         /* A friendly hound beside the Duellist is no second enemy; a hostile one is. */
-        const alone = rules.attackTactics(foe, duellist, {}).disadvantage.some(r => r.startsWith("One at a Time"));
+        const alone = rules.attackTactics(duellist, foe, {}).advantage.some(r => r.startsWith("One at a Time"));
         const houndSide = sideOf(tok(hound));
         await tok(hound).update({ disposition: -1 });
-        const crowded = rules.attackTactics(foe, duellist, {}).disadvantage.some(r => r.startsWith("One at a Time"));
+        const crowded = rules.attackTactics(duellist, foe, {}).advantage.some(r => r.startsWith("One at a Time"));
         await tok(hound).update({ disposition: 0 });
-        const bystander = rules.attackTactics(foe, duellist, {}).disadvantage.some(r => r.startsWith("One at a Time"));
+        const bystander = rules.attackTactics(duellist, foe, {}).advantage.some(r => r.startsWith("One at a Time"));
 
         /* The Door: past the Guardian, the walk ends at the first square beside them. */
         await tok(raider).update({ x: 8 * size, y: 2 * size });

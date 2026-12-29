@@ -143,8 +143,9 @@ test("a condition refresh replaces its typed bonus without shortening its durati
   const bonus = { verb: "strike", value: 1, requiresTag: "heavy" };
   await resolveCondition(source, { target, step: { condition: "imbued", duration: 1, bonus } });
 
+  /* The bonus arrives whole, the tag it refuses included (2026-12-29). */
   assert.deepEqual(target.system.conditions, [
-    { key: "imbued", duration: 3, bonus, creatorId: "caster", round: 8 }
+    { key: "imbued", duration: 3, bonus: { ...bonus, prohibitedTag: "" }, creatorId: "caster", round: 8 }
   ]);
 });
 

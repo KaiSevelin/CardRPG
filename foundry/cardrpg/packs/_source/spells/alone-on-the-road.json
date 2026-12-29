@@ -15,7 +15,7 @@
     "description": "<p>The road heals you while you walk it alone. No ally may heal a priest of hers; this is healing that needs nobody.</p>",
     "effect": {
       "verb": "heal",
-      "param": 2,
+      "param": 1,
       "whileState": "noAllyNear",
       "repeats": "turnStart"
     },

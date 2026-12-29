@@ -234,8 +234,9 @@ export const FEATURES = [
   },
   {
     name: "Strong", group: "body",
-    text: "+1 damage on Strike with Heavy items.",
-    bonus: { verb: "strike", value: 1, requiresTag: "heavy" }
+    /* [RULED 2026-12-29] Muscle does not add to a bullet. */
+    text: "+1 damage on Strike with Heavy items, but not with a firearm.",
+    bonus: { verb: "strike", value: 1, requiresTag: "heavy", prohibitedTag: "firearm" }
   },
   /*
    * **The fist that counts for something** (rules review B15). Bare hands Strike 0 for everybody

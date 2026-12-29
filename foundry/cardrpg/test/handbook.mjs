@@ -75,13 +75,17 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /** A table cell may not contain the character that ends a table cell. */
 const cell = s => plain(s).replace(/\|/g, "/");
 const cap = word => word.charAt(0).toUpperCase() + word.slice(1);
+/* [RULED 2026-12-29] Which weapons a bonus works with: the tag it needs, and the one it refuses. */
+const tagWords = b => b.requiresTag && b.prohibitedTag ? ` with a ${b.requiresTag} weapon that is not a ${b.prohibitedTag}`
+  : b.requiresTag ? ` with a ${b.requiresTag} weapon`
+    : b.prohibitedTag ? ` with any weapon but a ${b.prohibitedTag}` : "";
 /* [BUILT 2026-12-27] A feature's numbers, read off what it grants, so the reference says what a
  * tattoo does and cannot drift from it. */
 const featureRules = s => [
   ...Object.entries(s.grants ?? {}).filter(([k, v]) => GRANT_WORDS[k] && typeof v === "number" && v)
     .map(([k, v]) => `${say(GRANT_WORDS[k])} ${v > 0 ? "+" : ""}${v}`),
   ...(s.effect?.bonus?.verb ? [`${cap(s.effect.bonus.verb)} ${s.effect.bonus.value > 0 ? "+" : ""}`
-    + `${s.effect.bonus.value}${s.effect.bonus.requiresTag ? ` with a ${s.effect.bonus.requiresTag} weapon` : ""}`] : [])
+    + `${s.effect.bonus.value}${tagWords(s.effect.bonus)}`] : [])
 ].join(", ");
 const triggerLabel = trigger => say(CARDRPG.reactionTriggers[trigger]);
 

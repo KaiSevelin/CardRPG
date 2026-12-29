@@ -55,7 +55,7 @@ import {
   liftCondition, resolveForesee, collectBonuses, lineExtra, paysWithAnyCard,
   resolveConjure, resolveShape,
   BARE_HANDS,
-  itemMeets, requireText, heldHeavy, payToCast, answerCast, grantBlock, raiseOwnBlock,
+  itemMeets, bonusFits, requireText, heldHeavy, payToCast, answerCast, grantBlock, raiseOwnBlock,
   refusesAction, refusesTiming, refusesState, stateHolds, stateWords, resolveRead, compellerOf, disarmedOf,
   planTradePlaces, resolveTradePlaces,
   effectMagnitude, meetsTargetRequirement, targetRequirementText,
@@ -1388,7 +1388,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       if (this.waved.has(f.id)) return false;
       const bonus = f.system.bonus;
       if (!bonus?.value || bonus.verb !== verb) return false;
-      return !bonus.requiresTag || itemMeets(item, { tag: bonus.requiresTag });
+      return bonusFits(bonus, item);
     });
   }
 

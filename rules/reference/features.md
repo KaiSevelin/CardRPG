@@ -19,7 +19,7 @@ Features that share a group do not add together, and nor does a feature with an 
 | **Loose Joints** | Body | +1 on Agility checks and saves. You bend where other people brace. |
 | **Sharp Ears** | Body | +1 on Wits checks and saves. You heard it through a door, and you were not listening. |
 | **Small Hands** | Body | +1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed. |
-| **Strong** | Body | +1 damage on Strike with Heavy items. |
+| **Strong** | Body | +1 damage on Strike with Heavy items, but not with a firearm. |
 | **Bare-Knuckle** | – | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. |
 | **Good Aim** | Training | +2 range on Ranged and Thrown items. |
 | **Quick** | – | Action hand size +1, max Stamina -1. |

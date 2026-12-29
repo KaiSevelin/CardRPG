@@ -500,7 +500,7 @@ beside a sword.
 
 | Item | Slot | kg | Value | What it does |
 |---|---|---|---|---|
-| **Company Standard** | 1 hand | 4 | 40 g | Every **ally within 2** is **Rallied**: 🛡 Defend +1 |
+| **Company Standard** | 1 hand | 4 | 120 g | Every **ally within 2** is **Rallied**: 🛡 Defend +1 |
 | **Marshal's Field Colours** | 1 hand | 4 | 120 g | While held you have **The Marshal's Line**: **you and every ally within 1** are **Rallied**: 🛡 Defend +1 |
 
 **One of these two puts a feature on your sheet and the other does not, and the difference is

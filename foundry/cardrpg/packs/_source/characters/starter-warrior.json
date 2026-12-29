@@ -209,9 +209,10 @@
         "bonus": {
           "verb": "strike",
           "value": 1,
-          "requiresTag": "heavy"
+          "requiresTag": "heavy",
+          "prohibitedTag": "firearm"
         },
-        "text": "+1 damage on Strike with Heavy items."
+        "text": "+1 damage on Strike with Heavy items, but not with a firearm."
       }
     }
   ],

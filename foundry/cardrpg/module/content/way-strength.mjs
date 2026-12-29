@@ -378,12 +378,15 @@ export const STRENGTH_SIGNATURES = [
     /*
      * Built, and it is the node that earned Way of Strength its new resource: the Way root pays in
      * weight now, and this is the build that wants to be over the limit. Armour and encumbrance are
-     * both already derived, so doubling one when the other says Overloaded is a line in
+     * both already derived, so raising one when the other says Overloaded is a line in
      * prepareDerivedData rather than a mechanism.
+     *
+     * [RULED 2026-12-29] Added, not doubled: plate and a helm doubled to 10, past every Strike a
+     * creature has, and the build is about the many small hits rather than the one big one.
      */
     name: "Nothing Gets Through", kind: "feature", node: "strength.ironclad", needs: [],
-    text: "While you are Overloaded, your armour counts double.",
-    armor: { doubleWhenOverloaded: true }
+    text: "While you are Overloaded, your armour counts 2 more.",
+    armor: { whileOverloaded: 2 }
   },
   {
     /*
