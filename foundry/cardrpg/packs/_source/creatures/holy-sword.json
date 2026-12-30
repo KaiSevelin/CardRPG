@@ -15,7 +15,7 @@
       "base": 18
     },
     "kind": "holy-sword",
-    "armorBase": 4,
+    "armorBase": 1,
     "speed": 4,
     "capabilities": [
       "legs",

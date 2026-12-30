@@ -10,6 +10,7 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/baal-fagor.webp",
   "system": {
+    "boss": true,
     "health": {
       "value": 68,
       "base": 68

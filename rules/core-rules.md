@@ -3566,7 +3566,7 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 
 ## 9. NPC decks
 
-NPCs don't have hands. Each NPC **type** has a deck of 7 to 17 cards (*A common intent pool*, below), and each card is a full turn:
+NPCs don't have hands. Each NPC **type** has a deck of 8 to 18 cards (*A common intent pool*, below), and each card is a full turn:
 
 ```
 ┌──────────────────────────┐
@@ -3583,7 +3583,9 @@ NPCs don't have hands. Each NPC **type** has a deck of 7 to 17 cards (*A common 
   *Set and Wait* holds one more back once it is revealed. It reacts with its gear, by the same rules
   a player's card follows — a **Parry** off anything that defends, a **Block** off a shield, a
   **Counter** off a reach weapon — and under the same doctrine: a serious hit, or an arrival. The
-  budget refreshes at the start of every round.
+  budget refreshes at the start of every round. **[BUILT 2026-12-30]** A **boss** is marked on
+  the sheet, and the legends (the eight minor gods and the Queen) come marked. Elite is the GM's
+  tick and changes the numbers; boss changes none. A creature that is both still has one more.
 - NPCs still use items for their Strike and Cast values, so the same goblin deck works for a spear goblin and a bow goblin.
 
 #### A deck of its own  **[BUILT 2026-12-01]**
@@ -3830,7 +3832,7 @@ claimed: the table below is **ratios**, and the rule it obeys is the one in the 
 | Horde infantry | 5 | 3 | 1 |
 | a lieutenant | 15 | 5 | 2 |
 | a general | 25 | 5 | 3 |
-| the Queen | 60 | 4 | 4 |
+| the Queen | 65 | 4 | 4 |
 
 **What a starter world holds:** the goblin line, five creatures from one base. Forty-seven creatures
 in a new world is a world nobody can find anything in, so the rest arrive one at a time through
@@ -3857,6 +3859,11 @@ Tune it with this rule:
 > **Keep a weak enemy's Strike value at least 2 above the heroes' armor.**
 
 Armor is subtracted flat from every hit, so against many small attacks it doesn't reduce damage, it *cancels* it. At Strike 2 against armor 1, half of every hit is gone before fate is drawn, and a swarm of enemies is no threat at all. At Strike 3 the same swarm is dangerous. Simulation of the starter Warrior (armor 1) against goblins showed this clearly: at Strike 2 the warrior won every fight losing 2 of 12 Health, and raising goblins to Strike 3 was what made groups of four a real fight.
+
+**[RULED 2026-12-30] A creature's armour is its base plus what it wears**, the way a hero's is,
+so a human's written armour is split: the kit's share is its armour, and the base is the rest. A
+Holy Shield meets you with 4 -- Plate 2 and a Great Helm 2 over a base of 0 -- and the knight you
+strip of its plate is softer by what you took.
 
 The rule cuts the other way too: a hero who stacks armor turns whole enemy types off. Heavy armor's cost is its weight (equipment.md §3), not the Sidestep it blocks (*Blocked icons*, section 10), and don't let armor climb much past 2 or 3.
 
@@ -3908,6 +3915,9 @@ are about where a creature goes are played the same way:
 Every one of those steps is a real walk, so arrivals, traps, ground and held shots answer it.
 
 Target priorities: **Nearest**, **Weakest** (lowest Health), **Caster** (anyone who Cast last round), **Last attacker**, **Leader** (GM's choice).
+**[BUILT 2026-12-30]** At the start of a creature's turn Foundry aims it for the GM and chat says
+who and why. Ties go to the nearest, and so does a Caster with nobody casting or a Last attacker
+nobody has struck yet. Leader is still the GM's, and the GM may always aim elsewhere.
 
 **A target priority is a rule, and that is why the GM may not see a hand.** Hand *contents* are
 private from the GM as well as from the other players
@@ -4165,7 +4175,7 @@ Blast is the default and the cheaper one: a Fire Wand doesn't care who it burns.
 - **Big figures:** a figure covers every square its token covers.  **[RULED 2026-12-12]** Distance,
   adjacency and reach count from its **nearest** square, so a 2×2 troll is adjacent to everything
   around its whole edge. The legends (Baal Fagor, Mother Longhand, The Land Jelly, The Queen, The
-  Cat God) are **3×3**; the Dragon, Sea Serpent, Mountain Troll and Div are **2×2**; everything
+  Cat God, The Troll King) are **3×3**; the Dragon, Sea Serpent, Mountain Troll and Div are **2×2**; everything
   else is one square.
 
 ### Sidestep

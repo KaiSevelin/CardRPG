@@ -895,7 +895,10 @@ export async function buildMonster(name) {
     type: "npc",
     system: { ...creature.system, decks },
     items: embedded,
-    prototypeToken: { actorLink: false, name: creature.name },
+    /* [FIXED 2026-12-30] Its size, which the pack had and this did not: a built Dragon was one
+     * square, and so was everything else the roster makes larger (core-rules 11). */
+    prototypeToken: { actorLink: false, name: creature.name,
+      ...((creature.size ?? 1) > 1 ? { width: creature.size, height: creature.size } : {}) },
     flags: { cardrpg: { [FLAG]: `actor.${creature.name}` } }
   });
   ui.notifications?.info(`${creature.name}: ${intents} intents, `

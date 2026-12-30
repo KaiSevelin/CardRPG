@@ -15,7 +15,7 @@
       "base": 12
     },
     "kind": "mercenary",
-    "armorBase": 3,
+    "armorBase": 1,
     "speed": 4,
     "capabilities": [
       "legs",

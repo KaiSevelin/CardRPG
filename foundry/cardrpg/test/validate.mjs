@@ -160,7 +160,8 @@ check("modules using CARDRPG without importing it",
  * 42 the same day: `steps.mjs` reads `conditions`, `liftable` and `shakeable` for the hand-free steps.
  * 43 the same day: `can-act.mjs` reads `conditions` to name what took the turn.
  * 42 the same day: `checks.mjs` no longer does, its call and challenge tracks having gone. */
-check("modules that use it at all", importers, 42);
+/* 43 since 2026-12-30: `priority.mjs` reads `targetPriorities` to name the one it aims by. */
+check("modules that use it at all", importers, 43);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -6613,7 +6614,7 @@ const CONTENT_MODULES = fs.readdirSync(path.join(MODULE_DIR, "content"))
  * every one of them inside a function. Nothing runs at module scope, so it loads anywhere. And
  * `board` for the same reason: it is nothing but geometry over `canvas.grid`, asked inside
  * functions, which is what lets the reach walk be exercised here against a stubbed grid. */
-const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extended-group", "creature-tactics", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "challenges/obstacle", "challenges/twists", "conditions", "config", "content", "data/fields", "rule-slates",
+const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extended-group", "creature-tactics", "priority", "thread", "advancement", "advancement-lock", "ally-support", "art", "board", "catalogue", "charges", "challenges/obstacle", "challenges/twists", "conditions", "config", "content", "data/fields", "rule-slates",
   "decks", "dying", "enrichers", "equipment", "fateshow", "grants", "graph", "ground", "harm", "hazards", "health", "lights", "monsters", "mount-link", "mounts", "obediences", "afflictions", "opening-item", "pacts", "resolve",
   "relay", "character-links", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
@@ -15727,8 +15728,9 @@ check("starter decks with fewer than 11 cards that Move",
 check("creatures larger than one square",
   monsters.expandRoster(content.ROSTER, content.VARIANTS).filter(c => (c.size ?? 1) > 1)
     .map(c => `${c.name} ${c.size}`).sort().join(", "),
+  /* The Troll King since 2026-12-30: a moving ridge with pines on its back is not one square. */
   "Baal Fagor 3, Div 2, Dragon 2, Mother Longhand 3, Mountain Troll 2, Riding Horse 2, Sea Serpent 2, "
-  + "The Cat God 3, The Land Jelly 3, The Queen 3, Warhorse 2");
+  + "The Cat God 3, The Land Jelly 3, The Queen 3, The Troll King 3, Warhorse 2");
 {
   const boardSource = fs.readFileSync(path.join(root, "module/board.mjs"), "utf8");
   check("distance is measured footprint to footprint",
@@ -19117,7 +19119,7 @@ section("fortieth sweep: every creature tactic is played, and a Disarm leaves th
     [/export async function skirmishStep/.test(tactics40), /export async function commanderOrders/.test(tactics40),
       /export async function checkMorale/.test(tactics40), /export async function flee/.test(tactics40),
       /tactics\.includes\("skirmisher"\)\) await skirmishStep\(actor\);/.test(traySource),
-      /if \(fleeing\(actor\)\) await flee\(actor\);\s*else await commanderOrders\(actor\);/.test(combatSource),
+      /if \(fleeing\(actor\)\) await flee\(actor\);\s*else \{\s*await commanderOrders\(actor\);/.test(combatSource),
       /await checkMorale\(actor\);/.test(combatSource)].join(","), "true,true,true,true,true,true,true");
   check("and no tactic is left to the GM in the rules",
     [/so the GM plays them/.test(coreRules), coreRules.includes("Foundry applies every tactic")].join(","), "false,true");
@@ -29746,10 +29748,10 @@ check("the largest",
  * the derivation does anything. Without her, `needs: ["move"]` and `needs: []` are the same card. */
 const legless = everyCreature.filter(c => !monsters.capsOf(c.system.capabilities).has("move"));
 check("creatures that cannot move at all", legless.map(c => c.name).join(", "), "The Queen");
-/* core-rules 9 states the pool's real range, 7 to 17, since 2026-12-25: a deck that repeats
+/* core-rules 9 states the pool's real range, 8 to 18 since 2026-12-30: a deck that repeats
  * inside one fight is a deck the players have read by round three. */
 check("core-rules still says what a deck is for",
-  /a deck of 7 to 17 cards \(\*A common intent pool\*, below\), and each card is a full turn/.test(coreRules) ? "yes" : "no",
+  /a deck of 8 to 18 cards \(\*A common intent pool\*, below\), and each card is a full turn/.test(coreRules) ? "yes" : "no",
   "yes");
 
 /* No card is unreachable, counting the whole roster: the tagged creatures are the ones that earn
@@ -29913,16 +29915,51 @@ check("and the ones that fight by casting",
   "Elf, Gnome, Goblin Shaman, Little Folk, Mole Man Priest, Nature Spirit, Shade, Tempter, "
   + "Watcher");
 /* core-rules 9's tuning rule: a weak enemy's Strike stays at least 2 above the heroes' armour, and
- * the starter Warrior wears 1 -- so nothing in the roster strikes for less than 3 except the two
- * the world calls harmless. */
+ * the starter Warrior wears 1 -- so what strikes for less than 3 is what is not there to fight:
+ * workers, carriers, watchers, familiars, the townsfolk, and the few whose venom or spell is the
+ * threat. [RULED 2026-12-30] The Unseen and the Mob left the list with a real weapon. */
 check("creatures that strike for less than three",
   everyCreature.filter(c => strikeOf(c) > 0 && strikeOf(c) < 3)
     .map(c => c.name).sort().join(", "),
-  "Changeling, Cultist, Doomfly, Familiar, Illusory Servant, Imp, Mob, Mummer, Processor, Scrip, Scrip Watcher, "
-  + "Skaah, Stinger, Sweeper Carrier, The Unseen, Townsfolk, Wanderer");
+  "Changeling, Cultist, Doomfly, Familiar, Illusory Servant, Imp, Mummer, Processor, Scrip, Scrip Watcher, "
+  + "Skaah, Stinger, Sweeper Carrier, Townsfolk, Wanderer");
 check("and the rule they are the exception to",
   /Keep a weak enemy's Strike value at least 2 above the heroes' armor/.test(coreRules)
     ? "yes" : "no", "yes");
+/*
+ * **[RULED 2026-12-30] The monster sweep.** A creature's armour is its base plus what it wears,
+ * so the written number is split between them; a boss reacts once more and is otherwise itself;
+ * a creature is aimed by its target priority; the Watch Sergeant holds no Shield Wall it has no
+ * shield for.
+ */
+{
+  const wornSlots = new Set(["body", "cloak", "head", "neck", "fingers", "feet"]);
+  const gearByName = new Map([...content.NATURAL_WEAPONS, ...content.NPC_GEAR, ...content.ITEMS].map(i => [i.name, i]));
+  const inPlay = c => c.system.armorBase + (c.equipped ?? []).map(n => gearByName.get(n))
+    .filter(i => i && wornSlots.has(i.slot)).reduce((n, i) => n + (i.armor ?? 0), 0);
+  const kitted = everyCreature.filter(c => inPlay(c) !== c.system.armorBase);
+  check("the armour a creature in kit meets you with, kit included",
+    kitted.map(c => `${c.name} ${inPlay(c)}`).sort().join(", "),
+    "Artillerist 3, Bandit 1, Black Circle 2, God's Spirit 2, Guild Engineer 2, Highwayman 2, Holy Shield 4, "
+    + "Holy Sword 4, Mercenary 3, Mercenary Captain 4, Smuggler 1, The Unseen 2, Town Guard 2, Watch Sergeant 3");
+  check("and nothing in the roster meets you with more than the Strike a player can buy",
+    Math.max(...everyCreature.map(inPlay)), 6);
+  check("the bosses", everyCreature.filter(c => c.system.boss).map(c => c.name).sort().join(", "),
+    "Baal Fagor, Fahlas, Mother Longhand, Queen of the Dark, The Cat God, The Land Jelly, The Queen, "
+    + "The Troll King, The Winter Lady");
+  check("and a boss reacts once more, never twice more",
+    /const more = actor\?\.system\?\.elite \|\| actor\?\.system\?\.boss;/.test(resolveSource), true);
+  check("the Queen is the largest Horde creature, past her own drop ships",
+    [...everyCreature].sort((a, b) => b.system.health.base - a.system.health.base)
+      .filter(c => !content.MINOR_GODS.some(g => g.name === c.name))
+      .slice(0, 2).map(c => `${c.name} ${c.system.health.base}`).join(", "), "The Queen 65, Skaah Bloated 60");
+  check("a creature is aimed by its priority at the start of its turn",
+    [/await aimByPriority\(actor, token\?\.object \?\? null\);/.test(combatSource),
+      /await noteStruck\(actor, targets\);/.test(resolveSource),
+      (resolveSource.match(/await noteCast\(actor\);/g) ?? []).length].join(","), "true,true,3");
+  check("the Watch Sergeant holds no Shield Wall",
+    everyCreature.find(c => c.name === "Watch Sergeant").system.tactics.includes("shieldWall"), false);
+}
 /*
  * Health is ordered by rank, which is the one thing a ratio can be checked on -- and the gods sit
  * outside that ordering rather than at the top of it. **The Queen is still the largest MORTAL**,

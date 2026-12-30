@@ -1358,11 +1358,11 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Animated Object** | Health 8 · armour 1 · speed 3 · Claws — a carved oak stool with four crooked feet, caught in mid-stride | `tokens/animated-object.webp` |
 | ✓ | **Armored Slug** | Health 16 · armour 4 · speed 1 · Acid Spray — slow, armoured, and it does not need to reach you | `tokens/armored-slug.webp` |
 | ✓ | **Armored Slug Spitter** | Health 12 · armour 3 · speed 2 · Acid Spray — A Armored Slug: slow, armoured, and it does not need to reach you This one thinner shell, longer reac... | `tokens/armored-slug-spitter.webp` |
-| ✓ | **Artillerist** | Health 14 · armour 3 · speed 2 · Matchlock Musket, Brigandine — A Guild Engineer: an engineer caught at the work rather than at the gun: sleeves ro... | `tokens/artillerist.webp` |
+| ✓ | **Artillerist** | Health 14 · armour 1 · speed 2 · Matchlock Musket, Brigandine — A Guild Engineer: an engineer caught at the work rather than at the gun: sleeves ro... | `tokens/artillerist.webp` |
 | ✓ | **Baal Fagor** | Health 68 · armour 5 · speed 5 · Burning Grasp, Fire Spray, Demon's Sigil — a demon that became a god: enormous, horned, cracked black hide with fi... | `tokens/baal-fagor.webp` |
-| ✓ | **Bandit** | Health 8 · armour 1 · speed 4 · Arming Sword, Leather Armor — one roadside robber in mismatched gear: a good sword, a bad coat, a hood or a scarf a... | `tokens/bandit.webp` |
+| ✓ | **Bandit** | Health 8 · speed 4 · Arming Sword, Leather Armor — one roadside robber in mismatched gear: a good sword, a bad coat, a hood or a scarf across the f... | `tokens/bandit.webp` |
 | ✓ | **Berserker** | Health 14 · speed 5 · Great Axe — bare-armed and unarmoured, a great axe in both hands, hair matted and the pupils wrong. Pelts at the shoulder rat... | `tokens/berserker.webp` |
-| ✓ | **Black Circle** | Health 14 · armour 2 · speed 3 · Arming Sword, Mail Shirt — a plain dark coat over mail, gloves, a flat wide hat, a sheaf of papers in one hand. Re... | `tokens/black-circle.webp` |
+| ✓ | **Black Circle** | Health 14 · armour 1 · speed 3 · Arming Sword, Mail Shirt — a plain dark coat over mail, gloves, a flat wide hat, a sheaf of papers in one hand. Re... | `tokens/black-circle.webp` |
 | ✓ | **Blind Worm** | Health 14 · armour 2 · speed 3 · Heavy Mandibles — a thick blind tube of segmented muscle, heavy mandibles at the head end and no eyes anywhere on ... | `tokens/blind-worm.webp` |
 | ✓ | **Blind Worm Elder** | Health 24 · armour 3 · speed 3 · Heavy Mandibles — A Blind Worm: a thick blind tube of segmented muscle, heavy mandibles at the head end and no eye... | `tokens/blind-worm-elder.webp` |
 | ✓ | **Burrower** | Health 18 · armour 2 · speed 5 · Mandibles — one great pale ringed worm, as thick as a barrel, blind, with a ring of rasping plates where a face wo... | `tokens/burrower.webp` |
@@ -1397,12 +1397,12 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Goblin Chief** | Health 11 · armour 1 · speed 3 · Goblin Spear, Goblin Shield — A Goblin:  This one kill it and the Cower comes back to everybody else | `tokens/goblin-chief.webp` |
 | ✓ | **Goblin Shaman** | Health 6 · speed 2 · Goblin Fetish — A Goblin:  This one the elves taught it enough glamour to be dangerous and not enough to be free | `tokens/goblin-shaman.webp` |
 | ✓ | **Goblin Warrior** | Health 8 · armour 1 · speed 3 · Goblin Spear, Goblin Shield — A Goblin:  This one the one that does not run: a shield, a shell of discipline, and n... | `tokens/goblin-warrior.webp` |
-| ✓ | **God's Spirit** | Health 14 · armour 2 · speed 4 · Balanced Dagger, Leather Armor — A Black Circle: a plain dark coat over mail, gloves, a flat wide hat, a sheaf of ... | `tokens/gods-spirit.webp` |
+| ✓ | **God's Spirit** | Health 14 · armour 1 · speed 4 · Balanced Dagger, Leather Armor — A Black Circle: a plain dark coat over mail, gloves, a flat wide hat, a sheaf of ... | `tokens/gods-spirit.webp` |
 | ✓ | **Grey Assassin** | Health 10 · armour 1 · speed 6 · Balanced Dagger, Blade Venom — a city killer in plain western dress: dark wool coat to the knee, close hood, glove... | `tokens/grey-assassin.webp` |
-| ✓ | **Guild Engineer** | Health 12 · armour 2 · speed 3 · Arquebus, Brigandine — an engineer caught at the work rather than at the gun: sleeves rolled over a leather apron,... | `tokens/guild-engineer.webp` |
-| ✓ | **Highwayman** | Health 10 · armour 2 · speed 6 · Matchlock Pistol, Arming Sword, Brigandine — A Bandit: one roadside robber in mismatched gear: a good sword, a bad... | `tokens/highwayman.webp` |
-| ✓ | **Holy Shield** | Health 18 · armour 4 · speed 3 · Longsword, Kite Shield, Plate, Great Helm — a knight of the order in full plate and a great helm, kite shield up, ... | `tokens/holy-shield.webp` |
-| ✓ | **Holy Sword** | Health 18 · armour 4 · speed 4 · Longsword, Mail Shirt, Great Helm — A Holy Shield: a knight of the order in full plate and a great helm, kite shie... | `tokens/holy-sword.webp` |
+| ✓ | **Guild Engineer** | Health 12 · speed 3 · Arquebus, Brigandine — an engineer caught at the work rather than at the gun: sleeves rolled over a leather apron, a cloth ca... | `tokens/guild-engineer.webp` |
+| ✓ | **Highwayman** | Health 10 · speed 6 · Matchlock Pistol, Arming Sword, Brigandine — A Bandit: one roadside robber in mismatched gear: a good sword, a bad coat, a ho... | `tokens/highwayman.webp` |
+| ✓ | **Holy Shield** | Health 18 · speed 3 · Longsword, Kite Shield, Plate, Great Helm — a knight of the order in full plate and a great helm, kite shield up, the faith's... | `tokens/holy-shield.webp` |
+| ✓ | **Holy Sword** | Health 18 · armour 1 · speed 4 · Longsword, Mail Shirt, Great Helm — A Holy Shield: a knight of the order in full plate and a great helm, kite shie... | `tokens/holy-sword.webp` |
 | ✓ | **Illusory Servant** | Health 1 · speed 4 · Nip — a translucent figure in a long cloak with a second offset outline and empty hood | `tokens/illusory-servant.webp` |
 | ✓ | **Imp** | Health 6 · speed 7 · Nip — cat-sized, leathery, bat-winged, all elbows and grin, perched on something it has no business perching on. Drawn small i... | `tokens/imp.webp` |
 | ✓ | **Incubus** | Health 18 · armour 1 · speed 5 · Demon's Sigil, Draining Bite — beautiful and subtly over-designed -- the proportions a shade too even, the hair to... | `tokens/incubus.webp` |
@@ -1413,9 +1413,9 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Mantiss** | Health 12 · armour 2 · speed 4 · Grasping Claws — EIGHT legs, the front pair long and folded like a mantis's and the other six walking. Upright ove... | `tokens/mantiss.webp` |
 | ✓ | **Mantiss Veteran** | Health 18 · armour 3 · speed 4 · Grasping Claws — A Mantiss: EIGHT legs, the front pair long and folded like a mantis's and the other six walking. ... | `tokens/mantiss-veteran.webp` |
 | ✓ | **Mega Beetle** | Health 30 · armour 4 · speed 2 · Heavy Mandibles — a wall that walks: the Scrips under its wings are the point of it | `tokens/mega-beetle.webp` |
-| ✓ | **Mercenary** | Health 12 · armour 3 · speed 4 · Halberd, Brigandine — a hardened soldier out of the eastern forests: brigandine over travelling clothes, a halberd... | `tokens/mercenary.webp` |
-| ✓ | **Mercenary Captain** | Health 18 · armour 4 · speed 4 · Greatsword, Brigandine, Great Helm — A Mercenary: a hardened soldier out of the eastern forests: brigandine over t... | `tokens/mercenary-captain.webp` |
-| ✓ | **Mob** | Health 8 · speed 4 · Dagger — A Townsfolk, and this one the same working people, no longer leaving: faces front, hands full of whatever was to hand... | `tokens/mob.webp` |
+| ✓ | **Mercenary** | Health 12 · armour 1 · speed 4 · Halberd, Brigandine — a hardened soldier out of the eastern forests: brigandine over travelling clothes, a halberd... | `tokens/mercenary.webp` |
+| ✓ | **Mercenary Captain** | Health 18 · speed 4 · Greatsword, Brigandine, Great Helm — A Mercenary: a hardened soldier out of the eastern forests: brigandine over travelling c... | `tokens/mercenary-captain.webp` |
+| ✓ | **Mob** | Health 8 · speed 4 · Spear — A Townsfolk, and this one the same working people, no longer leaving: faces front, hands full of whatever was to hand ... | `tokens/mob.webp` |
 | ✓ | **Mole Beast** | Health 22 · armour 2 · speed 3 · Tusks — a true mole, enlarged: a barrel of muscle with a pink snout, tiny buried eyes and huge outward-turned digg... | `tokens/mole-beast.webp` |
 | ✓ | **Mole Beast Tusker** | Health 30 · armour 3 · speed 3 · Tusks — A Mole Beast: a true mole, enlarged: a barrel of muscle with a pink snout, tiny buried eyes and huge outwa... | `tokens/mole-beast-tusker.webp` |
 | ✓ | **Mole Man** | Health 8 · armour 1 · speed 3 · Mole Pick — followers of the Queen of the Dark, and the only burrower that carries a tool | `tokens/mole-man.webp` |
@@ -1448,7 +1448,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Slitherer Brood** | Health 4 · armour 1 · speed 5 · Mandibles — A Slitherer: a long low body dragging between EIGHT short legs set wide along its sides -- it slithers ... | `tokens/slitherer-brood.webp` |
 | ✓ | **Smash Beetle** | Health 20 · armour 3 · speed 2 · Tail Club — it is here for the wall, and you are in the way of the wall | `tokens/smash-beetle.webp` |
 | ✓ | **Smash Beetle Breaker** | Health 28 · armour 4 · speed 1 · Tail Club — A Smash Beetle: it is here for the wall, and you are in the way of the wall This one bred bigger for t... | `tokens/smash-beetle-breaker.webp` |
-| ✓ | **Smuggler** | Health 10 · armour 1 · speed 4 · Crossbow, Leather Armor — a north-coast sailor turned quiet trader: oilskin, a knitted cap, salt-stained boots, a ... | `tokens/smuggler.webp` |
+| ✓ | **Smuggler** | Health 10 · speed 4 · Crossbow, Leather Armor — a north-coast sailor turned quiet trader: oilskin, a knitted cap, salt-stained boots, a crossbow he... | `tokens/smuggler.webp` |
 | ✓ | **Stinger** | Health 6 · speed 6 · Sting — it goes for whoever is concentrating | `tokens/stinger.webp` |
 | ✓ | **Stinger Drone** | Health 10 · speed 6 · Acid Spray — A Stinger: it goes for whoever is concentrating This one the sting became a nozzle somewhere in the hive's history | `tokens/stinger-drone.webp` |
 | ✓ | **Strigoi** | Health 28 · armour 2 · speed 4 · Draining Bite — the troubled dead of the Romanian stories: gaunt and upright and almost presentable, dressed as a ... | `tokens/strigoi.webp` |
@@ -1461,16 +1461,16 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **The Cat God** | Health 55 · armour 4 · speed 9 · Grasping Claws — a cat the size of a cart horse and in no way a lion: the exact proportions and indifference of a ... | `tokens/the-cat-god.webp` |
 | ✓ | **The Land Jelly** | Health 90 · armour 3 · speed 1 · Crushing Coils — a vast translucent mass filling the whole frame, with things suspended inside it that are clearly... | `tokens/the-land-jelly.webp` |
 | ✓ | **The Purple** | Health 12 · armour 1 · speed 5 · Crossbow, Blade Venom, Serpent's Milk — A Grey Assassin: a city killer in plain western dress: dark wool coat to t... | `tokens/the-purple.webp` |
-| ✓ | **The Queen** | Health 60 · armour 4 · speed 0 · Heavy Mandibles — enormous and rooted to the floor, armoured in overlapping plate like a siege engine, heavy jaws ... | `tokens/the-queen.webp` |
+| ✓ | **The Queen** | Health 65 · armour 4 · speed 0 · Heavy Mandibles — enormous and rooted to the floor, armoured in overlapping plate like a siege engine, heavy jaws ... | `tokens/the-queen.webp` |
 | ✓ | **The Troll King** | Health 85 · armour 6 · speed 4 · Troll Fists, Thrown Stone — a bergtroll grown past any scale a troll should reach -- a moving ridge of stone-hide ... | `tokens/the-troll-king.webp` |
-| ✓ | **The Unseen** | Health 12 · armour 2 · speed 6 · Dagger, Leather Armor — A Grey Assassin: a city killer in plain western dress: dark wool coat to the knee, close h... | `tokens/the-unseen.webp` |
+| ✓ | **The Unseen** | Health 12 · armour 1 · speed 6 · Balanced Dagger, Leather Armor — A Grey Assassin: a city killer in plain western dress: dark wool coat to the knee... | `tokens/the-unseen.webp` |
 | ✓ | **The Winter Lady** | Health 65 · armour 4 · speed 5 · Killing Frost, Elf-Bolt — a tall elven woman made of winter: skin the white of old ice with the grey of it underne... | `tokens/the-winter-lady.webp` |
-| ✓ | **Town Guard** | Health 10 · armour 2 · speed 3 · Spear, Wooden Shield, Leather Armor, Light Helm — a watchman in a padded coat and an open kettle helm with a spear... | `tokens/town-guard.webp` |
+| ✓ | **Town Guard** | Health 10 · speed 3 · Spear, Wooden Shield, Leather Armor, Light Helm — a watchman in a padded coat and an open kettle helm with a spear and a roun... | `tokens/town-guard.webp` |
 | ✓ | **Townsfolk** | Health 4 · speed 3 · Dagger — one ordinary working person of no particular century: apron, patched wool, boots worn down on one side, a basket or a... | `tokens/townsfolk.webp` |
 | ✓ | **Trollkin** | Health 10 · armour 1 · speed 4 · Troll Club — knee-high to a person and broad, grey-brown and leathery, with a troll's nose and a troll's ears on a... | `tokens/trollkin.webp` |
 | ✓ | **Wanderer** | Health 18 · armour 1 · speed 7 · Dagger — a traveller that does not resolve: layered road clothes, a staff, a pack -- and the parts of it furthest ... | `tokens/wanderer.webp` |
 | ✓ | **Warhorse** | Health 24 · armour 1 · speed 6 — a heavy grey destrier in a quilted caparison, feathered hooves planted, head high | `tokens/warhorse.webp` |
-| ✓ | **Watch Sergeant** | Health 14 · armour 3 · speed 3 · Halberd, Mail Shirt, Light Helm — A Town Guard: a watchman in a padded coat and an open kettle helm with a spear a... | `tokens/watch-sergeant.webp` |
+| ✓ | **Watch Sergeant** | Health 14 · armour 1 · speed 3 · Halberd, Mail Shirt, Light Helm — A Town Guard: a watchman in a padded coat and an open kettle helm with a spear a... | `tokens/watch-sergeant.webp` |
 | ✓ | **Watcher** | Health 26 · armour 2 · speed 5 · Demon's Sigil — tall, still and frontal, with far too many eyes -- down the arms, across the chest, open in the wi... | `tokens/watcher.webp` |
 | ✓ | **Wyvern** | Health 22 · armour 2 · speed 8 · Claws — a two-legged winged worm, hawk-sized rather than dragon-sized: wings and hind legs and nothing else, built... | `tokens/wyvern.webp` |
 

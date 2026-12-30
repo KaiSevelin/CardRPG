@@ -15,7 +15,7 @@
       "base": 10
     },
     "kind": "highwayman",
-    "armorBase": 2,
+    "armorBase": 0,
     "speed": 6,
     "capabilities": [
       "legs",

@@ -30,36 +30,35 @@
   },
   "items": [
     {
-      "_id": "kzZcodp5i43J4wM0",
-      "_key": "!actors.items!NoRUJK1oWmiP4FQi.kzZcodp5i43J4wM0",
+      "_id": "K5EQ0i9OUnBLkU2q",
+      "_key": "!actors.items!NoRUJK1oWmiP4FQi.K5EQ0i9OUnBLkU2q",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "name": "Dagger",
+      "name": "Spear",
       "type": "item",
-      "img": "systems/cardrpg/art/items/dagger.webp",
+      "img": "systems/cardrpg/art/items/spear.webp",
       "system": {
         "ammo": "blade",
         "slot": "hands",
         "fits": [
-          "belt"
+          "back"
         ],
         "hands": 1,
         "tags": [
-          "light",
           "melee",
           "thrown",
-          "brace"
+          "medium"
         ],
-        "weight": 0,
-        "value": 2,
+        "weight": 2,
+        "value": 8,
         "kind": "Weapon",
-        "blurb": "Short, quick, and easy to hide.",
+        "blurb": "The cheapest thing that keeps a man at arm's length.",
         "verbs": {
           "strike": {
-            "value": 2,
+            "value": 3,
             "range": 3,
             "text": "adjacent, or range 3 thrown"
           }

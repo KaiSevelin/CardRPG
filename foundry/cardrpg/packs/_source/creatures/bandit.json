@@ -15,7 +15,7 @@
       "base": 8
     },
     "kind": "bandit",
-    "armorBase": 1,
+    "armorBase": 0,
     "speed": 4,
     "capabilities": [
       "legs",

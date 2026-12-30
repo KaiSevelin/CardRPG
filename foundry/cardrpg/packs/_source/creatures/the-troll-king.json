@@ -10,6 +10,7 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/the-troll-king.webp",
   "system": {
+    "boss": true,
     "rest": {
       "tokens": 2,
       "max": 2
@@ -104,8 +105,8 @@
   "prototypeToken": {
     "actorLink": false,
     "name": "The Troll King",
-    "width": 1,
-    "height": 1,
+    "width": 3,
+    "height": 3,
     "depth": 1,
     "texture": {
       "src": "systems/cardrpg/art/tokens/the-troll-king.webp"

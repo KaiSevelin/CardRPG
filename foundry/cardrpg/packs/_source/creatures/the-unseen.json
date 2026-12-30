@@ -15,7 +15,7 @@
       "base": 12
     },
     "kind": "unseen",
-    "armorBase": 2,
+    "armorBase": 1,
     "speed": 6,
     "capabilities": [
       "legs",
@@ -31,18 +31,17 @@
   },
   "items": [
     {
-      "_id": "mhqP6pHQkC0WfzvP",
-      "_key": "!actors.items!P3zkUi9dSayXJFGf.mhqP6pHQkC0WfzvP",
+      "_id": "R85YvmAv03E8N1uc",
+      "_key": "!actors.items!P3zkUi9dSayXJFGf.R85YvmAv03E8N1uc",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "name": "Dagger",
+      "name": "Balanced Dagger",
       "type": "item",
-      "img": "systems/cardrpg/art/items/dagger.webp",
+      "img": "systems/cardrpg/art/items/balanced-dagger.webp",
       "system": {
-        "ammo": "blade",
         "slot": "hands",
         "fits": [
           "belt"
@@ -55,16 +54,17 @@
           "brace"
         ],
         "weight": 0,
-        "value": 2,
-        "kind": "Weapon",
-        "blurb": "Short, quick, and easy to hide.",
+        "value": 70,
+        "kind": "Make",
+        "blurb": "Weighted at the tang. It goes where you looked.",
         "verbs": {
           "strike": {
-            "value": 2,
-            "range": 3,
-            "text": "adjacent, or range 3 thrown"
+            "value": 3,
+            "range": 5,
+            "text": "adjacent, or range 5 thrown"
           }
         },
+        "group": "make",
         "equipped": true
       }
     },

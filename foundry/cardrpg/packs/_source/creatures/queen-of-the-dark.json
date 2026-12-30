@@ -10,6 +10,7 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/queen-of-the-dark.webp",
   "system": {
+    "boss": true,
     "rest": {
       "tokens": 3,
       "max": 3

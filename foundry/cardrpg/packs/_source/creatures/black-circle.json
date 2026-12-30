@@ -15,7 +15,7 @@
       "base": 14
     },
     "kind": "black-circle",
-    "armorBase": 2,
+    "armorBase": 1,
     "speed": 3,
     "capabilities": [
       "legs",

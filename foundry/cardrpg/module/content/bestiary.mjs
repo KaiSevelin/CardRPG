@@ -27,7 +27,7 @@ import { applyVariant } from "../monsters.mjs";
  * | Horde infantry | 5 | 3 | 1 |
  * | a lieutenant | 15 | 5 | 2 |
  * | a general | 25 | 5 | 3 |
- * | the Queen | 60 | 4 | 4 |
+ * | the Queen | 65 | 4 | 4 |
  *
  * **Capabilities, not decks.** Each creature declares what it can do and its intent deck is the
  * subset of the pool it qualifies for, which is why `capabilities` is the longest line on most of
@@ -230,8 +230,11 @@ export const MONSTERS = [
   {
     name: "The Queen", type: "npc", size: 3,
     system: {
+      /* [RULED 2026-12-30] A boss: one more reaction a round (core-rules 9), and nothing
+       * else. Elite is the GM's tick and changes the numbers; this changes none. */
+      boss: true,
       rest: { tokens: 3, max: 3 }, approachBenefit: "steadfast",
-      health: { value: 60, base: 60 }, kind: "queen", armorBase: 4, speed: 0,
+      health: { value: 65, base: 65 }, kind: "queen", armorBase: 4, speed: 0,
       capabilities: ["commander", "summon", "drilled"],
       tactics: ["commander"], targetPriority: "nearest"
     },
@@ -739,7 +742,7 @@ export const MONSTERS = [
   {
     name: "Town Guard", type: "npc",
     system: {
-      health: { value: 10, base: 10 }, kind: "town-guard", armorBase: 2, speed: 3,
+      health: { value: 10, base: 10 }, kind: "town-guard", armorBase: 0, speed: 3,
       /* `reach` because the thing it actually holds is a spear -- and because without it this
        * fought exactly like a Flat Bug Shieldline, down to the tactic pair. */
       capabilities: ["legs", "pack", "reach", "shelter", "drilled"],
@@ -753,7 +756,7 @@ export const MONSTERS = [
   {
     name: "Bandit", type: "npc",
     system: {
-      health: { value: 8, base: 8 }, kind: "bandit", armorBase: 1, speed: 4,
+      health: { value: 8, base: 8 }, kind: "bandit", armorBase: 0, speed: 4,
       capabilities: ["legs", "pack", "stealth", "wits"],
       tactics: ["ambusher", "packTactics"], targetPriority: "weakest"
     },
@@ -778,7 +781,7 @@ export const MONSTERS = [
   {
     name: "Mercenary", type: "npc",
     system: {
-      health: { value: 12, base: 12 }, kind: "mercenary", armorBase: 3, speed: 4,
+      health: { value: 12, base: 12 }, kind: "mercenary", armorBase: 1, speed: 4,
       capabilities: ["legs", "brute", "reach", "drilled"],
       tactics: ["bodyguard", "brute"], targetPriority: "nearest"
     },
@@ -808,7 +811,7 @@ export const MONSTERS = [
   {
     name: "Holy Shield", type: "npc",
     system: {
-      health: { value: 18, base: 18 }, kind: "holy-shield", armorBase: 4, speed: 3,
+      health: { value: 18, base: 18 }, kind: "holy-shield", armorBase: 0, speed: 3,
       capabilities: ["legs", "brute", "shelter", "drilled", "zealot"],
       tactics: ["shieldWall", "bodyguard"], targetPriority: "nearest"
     },
@@ -821,7 +824,7 @@ export const MONSTERS = [
   {
     name: "Black Circle", type: "npc",
     system: {
-      health: { value: 14, base: 14 }, kind: "black-circle", armorBase: 2, speed: 3,
+      health: { value: 14, base: 14 }, kind: "black-circle", armorBase: 1, speed: 3,
       capabilities: ["legs", "stealth", "commander", "wits"],
       tactics: ["ambusher"], targetPriority: "caster"
     },
@@ -878,7 +881,7 @@ export const MONSTERS = [
   {
     name: "Smuggler", type: "npc",
     system: {
-      health: { value: 10, base: 10 }, kind: "smuggler", armorBase: 1, speed: 4,
+      health: { value: 10, base: 10 }, kind: "smuggler", armorBase: 0, speed: 4,
       capabilities: ["legs", "ranged", "stealth", "wits"],
       tactics: ["sniper", "ambusher"], targetPriority: "caster"
     },
@@ -892,7 +895,7 @@ export const MONSTERS = [
   {
     name: "Guild Engineer", type: "npc",
     system: {
-      health: { value: 12, base: 12 }, kind: "guild-engineer", armorBase: 2, speed: 3,
+      health: { value: 12, base: 12 }, kind: "guild-engineer", armorBase: 0, speed: 3,
       capabilities: ["legs", "ranged", "siege", "wits"],
       tactics: ["sniper"], targetPriority: "nearest"
     },
@@ -1108,6 +1111,7 @@ export const MONSTERS = [
   {
     name: "The Winter Lady", type: "npc",
     system: {
+      boss: true,
       health: { value: 65, base: 65 }, kind: "winter-lady", armorBase: 4, speed: 5,
       capabilities: ["legs", "spray", "caster", "commander", "stealth", "wits"],
       signature: { condition: "frozen", intensity: 2, duration: 2 },
@@ -1122,6 +1126,7 @@ export const MONSTERS = [
   {
     name: "Queen of the Dark", type: "npc",
     system: {
+      boss: true,
       rest: { tokens: 3, max: 3 }, approachBenefit: "decisive",
       health: { value: 70, base: 70 }, kind: "dark-queen", armorBase: 5, speed: 3,
       capabilities: ["burrow", "caster", "summon", "commander", "shelter", "wits"],
@@ -1135,8 +1140,9 @@ export const MONSTERS = [
       + "one light in the picture is the shuttered lantern in her hand"
   },
   {
-    name: "The Troll King", type: "npc",
+    name: "The Troll King", type: "npc", size: 3,
     system: {
+      boss: true,
       rest: { tokens: 2, max: 2 }, approachBenefit: "steadfast",
       health: { value: 85, base: 85 }, kind: "troll-king", armorBase: 6, speed: 4,
       capabilities: ["legs", "brute", "siege", "dormant", "commander", "feral"],
@@ -1151,6 +1157,7 @@ export const MONSTERS = [
   {
     name: "Baal Fagor", type: "npc", size: 3,
     system: {
+      boss: true,
       health: { value: 68, base: 68 }, kind: "baal-fagor", armorBase: 5, speed: 5,
       capabilities: ["flight", "spray", "brute", "caster", "summon", "feral"],
       signature: { condition: "burning", intensity: 3, duration: 2 },
@@ -1165,6 +1172,7 @@ export const MONSTERS = [
   {
     name: "The Land Jelly", type: "npc", size: 3,
     system: {
+      boss: true,
       health: { value: 90, base: 90 }, kind: "land-jelly", armorBase: 3, speed: 1,
       capabilities: ["swim", "grapple", "drain", "shelter", "transport", "dormant", "feral"],
       tactics: ["grappler"], targetPriority: "nearest"
@@ -1178,6 +1186,7 @@ export const MONSTERS = [
   {
     name: "The Cat God", type: "npc", size: 3,
     system: {
+      boss: true,
       health: { value: 55, base: 55 }, kind: "cat-god", armorBase: 4, speed: 9,
       capabilities: ["legs", "fast", "stealth", "venom", "reach", "wits"],
       signature: { condition: "poisoned", intensity: 2, duration: 2 },
@@ -1192,6 +1201,7 @@ export const MONSTERS = [
   {
     name: "Fahlas", type: "npc",
     system: {
+      boss: true,
       health: { value: 60, base: 60 }, kind: "fahlas", armorBase: 4, speed: 4,
       capabilities: ["legs", "caster", "summon", "commander", "drain", "wits"],
       tactics: ["ambusher"], targetPriority: "caster"
@@ -1207,6 +1217,7 @@ export const MONSTERS = [
   {
     name: "Mother Longhand", type: "npc", size: 3,
     system: {
+      boss: true,
       health: { value: 72, base: 72 }, kind: "mother-longhand", armorBase: 4, speed: 5,
       capabilities: ["legs", "reach", "grapple", "caster", "stealth", "feral"],
       tactics: ["grappler", "ambusher"], targetPriority: "weakest"
@@ -1473,7 +1484,8 @@ export const VARIANTS = {
     {
       name: "Mob", kind: "mob",
       health: 4, speed: 1, caps: ["+brute"], tactics: ["+packTactics", "-cowardly"],
-      priority: "nearest",
+      /* [RULED 2026-12-30] A hayfork, which strikes as a Spear: a Dagger was under the floor. */
+      gear: ["Spear"], priority: "nearest",
       note: "the moment townsfolk stop running is the moment they become a different problem",
       look: "the same working people, no longer leaving: faces front, hands full of whatever was "
         + "to hand -- a hayfork, a cobble, a bottle. Drawn as a press of bodies with no space "
@@ -1485,7 +1497,8 @@ export const VARIANTS = {
   "town-guard": [
     {
       name: "Watch Sergeant", kind: "watch-sergeant",
-      health: 4, armour: 1, caps: ["+commander"], tactics: ["+commander"],
+      /* [RULED 2026-12-30] No shield, so no Shield Wall: the halberd takes both hands. */
+      health: 4, armour: 1, caps: ["+commander"], tactics: ["+commander", "-shieldWall"],
       gear: ["Halberd", "Mail Shirt", "Light Helm"], priority: "leader",
       note: "twenty years on the same four streets, and it knows which door you came out of",
       look: "an older watchman with a halberd and a mail shirt instead of a spear and a coat, a "
@@ -1495,7 +1508,7 @@ export const VARIANTS = {
   bandit: [
     {
       name: "Highwayman", kind: "highwayman",
-      health: 2, armour: 1, speed: 2, caps: ["+ranged", "+fast", "-pack"],
+      health: 2, speed: 2, caps: ["+ranged", "+fast", "-pack"],
       tactics: ["+skirmisher", "-packTactics"],
       gear: ["Matchlock Pistol", "Arming Sword", "Brigandine"], priority: "caster",
       note: "it works a road rather than a camp, and it owns a horse and a pistol and a good coat",
@@ -1519,7 +1532,7 @@ export const VARIANTS = {
   mercenary: [
     {
       name: "Mercenary Captain", kind: "mercenary-captain",
-      health: 6, armour: 1, caps: ["+commander"], tactics: ["+commander", "-bodyguard"],
+      health: 6, armour: -1, caps: ["+commander"], tactics: ["+commander", "-bodyguard"],
       gear: ["Greatsword", "Brigandine", "Great Helm"], priority: "leader",
       note: "it is paid for the squadron and not for itself, and it fights like somebody counting",
       look: "the same hard soldier with a greatsword and a closed helm under one arm, a captain's "
@@ -1549,7 +1562,7 @@ export const VARIANTS = {
        * `reach` goes with the pike, and what separates the two knights is now what it should
        * have been: the Shield has a shield and holds a line, the Sword has neither and gives
        * the orders. */
-      speed: 1, caps: ["-shelter", "+commander"],
+      armour: 1, speed: 1, caps: ["-shelter", "+commander"],
       tactics: ["-shieldWall", "+commander"],
       gear: ["Longsword", "Mail Shirt", "Great Helm"], priority: "leader",
       note: "the Eternal Spirit's order of knights, and the Holy Shield's oldest argument",
@@ -1587,10 +1600,12 @@ export const VARIANTS = {
     {
       name: "The Unseen", kind: "unseen",
       /* No `bodyguard`: that is a drilled tactic and this is `wits`. It waits; it does not hold. */
-      health: 2, armour: 1, caps: ["-venom"], tactics: ["-skirmisher"],
+      health: 2, caps: ["-venom"], tactics: ["-skirmisher"],
       /* And the poison goes with the venom: the base Grey Assassin carries one now. */
       signature: null,
-      gear: ["Dagger", "Leather Armor"], priority: "caster",
+      /* [RULED 2026-12-30] Leather is its armour now, so the base it adds to drops by one; and
+       * the blade is the Grey's own, since a Dagger struck under the floor every enemy keeps. */
+      gear: ["Balanced Dagger", "Leather Armor"], priority: "caster",
       note: "an order of assassins that walks the church's path, which it considers a distinction",
       look: "a western monastic at a glance -- plain habit, cord belt, hood up, hands inside the "
         + "sleeves -- and nothing about the stance belongs to a monk. The dagger is not visible "
@@ -1600,7 +1615,8 @@ export const VARIANTS = {
   smuggler: [
     {
       name: "Salt Baron", kind: "salt-baron",
-      health: 6, armour: 1, caps: ["+commander", "+pack"], tactics: ["+packTactics"],
+      /* +2 since 2026-12-30: the Smuggler's base gave up the point its leather now carries. */
+      health: 6, armour: 2, caps: ["+commander", "+pack"], tactics: ["+packTactics"],
       gear: ["Matchlock Pistol", "Arming Sword", "Fine Clothes"], priority: "leader",
       note: "the association is a hundred years dead and the title is still worth killing over",
       look: "a north-coast magnate gone slightly to seed: a good coat over sea-weathered skin, "

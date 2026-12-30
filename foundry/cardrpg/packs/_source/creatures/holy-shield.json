@@ -15,7 +15,7 @@
       "base": 18
     },
     "kind": "holy-shield",
-    "armorBase": 4,
+    "armorBase": 0,
     "speed": 3,
     "capabilities": [
       "legs",

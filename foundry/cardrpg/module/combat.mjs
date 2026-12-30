@@ -44,6 +44,7 @@ import { loadEverything, returnToQuiver, usableEquipment } from "./equipment.mjs
 import { expireGround, clearGround, groundFor, imposeGround } from "./ground.mjs";
 import { finishSceneUseRunner, sceneUseTurn } from "./scene-use.mjs";
 import { checkMorale, commanderOrders, flee, fleeing } from "./creature-tactics.mjs";
+import { aimByPriority } from "./priority.mjs";
 
 /* -------------------------------------------- */
 /*  Initiative                                  */
@@ -668,7 +669,15 @@ export async function onTurnStart(combat, updateData = null) {
   /* [BUILT 2026-12-27] A broken Cowardly creature runs; a Commander sends one ally forward. */
   if (actor.type === "npc" && (actor.system.health?.value ?? 0) > 0) {
     if (fleeing(actor)) await flee(actor);
-    else await commanderOrders(actor);
+    else {
+      await commanderOrders(actor);
+      /* [RULED 2026-12-30] And it is aimed by its target priority, unless its intent does
+       * nothing this round or it is a mount, which never attacks. */
+      const intent = deckOf(actor, "intent")?.cards.contents[0];
+      if (!(intent && isDeadCard(intent)) && !(actor.system.capabilities ?? []).includes("mount")) {
+        await aimByPriority(actor, token?.object ?? null);
+      }
+    }
   }
 }
 

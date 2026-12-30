@@ -10,6 +10,7 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/the-winter-lady.webp",
   "system": {
+    "boss": true,
     "health": {
       "value": 65,
       "base": 65

@@ -10042,6 +10042,112 @@ async function probes(page) {
     });
   });
 
+  /*
+   * **[RULED 2026-12-30] The monster sweep.** A creature's armour is its base plus its kit, and the
+   * written number is the total; the legends are bosses with one more reaction; the Troll King is
+   * three squares a side; and a creature is aimed by its target priority when its turn starts.
+   */
+  await probe("the monster sweep: armour in kit, bosses, the Troll King's size, and a creature aimed by its priority", async () => {
+    return page.evaluate(async () => {
+      const { buildMonster } = await import("/systems/cardrpg/module/setup.mjs");
+      const resolve = await import("/systems/cardrpg/module/resolve.mjs");
+      const priority = await import("/systems/cardrpg/module/priority.mjs");
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature", false, true]];
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const { sceneX, sceneY } = scene.dimensions;
+      const madeActors = [];
+      const named = [];
+      let combat = null;
+      const built = async name => {
+        const existed = !!game.actors.getName(name);
+        const beast = await buildMonster(name);
+        if (!existed && beast) madeActors.push(beast.id);
+        return beast;
+      };
+      const place = async (actor, i, j, extra = {}) => {
+        const data = (await actor.getTokenDocument({ x: sceneX + i * size, y: sceneY + j * size, ...extra })).toObject();
+        const [doc] = await scene.createEmbeddedDocuments("Token", [data]);
+        named.push(doc.id);
+        for (let k = 0; k < 40 && !canvas.tokens.get(doc.id); k++) await new Promise(r => setTimeout(r, 100));
+        return canvas.tokens.get(doc.id);
+      };
+      const since = new Set(game.messages.map(m => m.id));
+      const said = () => game.messages.filter(m => !since.has(m.id))
+        .map(m => String(m.content).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")).join(" ");
+      const aimed = () => [...game.user.targets].map(t => t.name).join(",");
+      try {
+        const shield = await built("Holy Shield");
+        const queen = await built("The Queen");
+        const king = await built("The Troll King");
+        const sergeant = await built("Watch Sergeant");
+
+        const weak = await LIVE.copyActor(LIVE.hero, "Priority Weak");
+        const strong = await LIVE.copyActor(LIVE.hero, "Priority Strong");
+        madeActors.push(weak.id, strong.id);
+        await weak.update({ "system.health.value": 3 });
+        const near = await place(strong, 6, 15, { actorLink: true });
+        const far = await place(weak, 10, 15, { actorLink: true });
+        const goblin = await place(npc, 5, 15, { actorLink: false, disposition: -1 });
+        const gob = goblin.actor;
+        /* Its own turn first, through the combat: the goblin leads the order, so starting the
+         * fight starts its turn, and it is aimed and said. */
+        await gob.update({ "system.targetPriority": "weakest" });
+        for (const t of [...game.user.targets]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: true });
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: scene.id, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [[goblin, 30], [near, 10], [far, 5]]
+          .map(([t, initiative]) => ({ tokenId: t.id, sceneId: scene.id, actorId: t.actor.id, initiative })));
+        await combat.startCombat();
+        await LIVE.until(() => /goes for/.test(said()), { tries: 100 });
+        const onTurn = aimed();
+        const onTurnSaid = /goes for Priority Weak \(\s*Weakest\s*\)/.test(said());
+        const pickFor = async key => {
+          await gob.update({ "system.targetPriority": key });
+          return priority.priorityPick(gob, goblin);
+        };
+        const nearest = await pickFor("nearest");
+        const weakest = await pickFor("weakest");
+        const lonely = await pickFor("caster");
+        await priority.noteCast(weak);
+        const caster = await pickFor("caster");
+        const unstruck = await pickFor("lastAttacker");
+        await priority.noteStruck(weak, [gob]);
+        const struck = await pickFor("lastAttacker");
+        const leader = await pickFor("leader");
+
+
+        return [
+          /* Against its own kit, because the seed world's Plate is an older Plate (it predates
+           * migrations): what is pinned is that the base adds nothing to what it wears. */
+          ["a Holy Shield meets you with its kit's armour and no more",
+            `${shield.system.armorBase} ${shield.system.armor === shield.items.filter(i => i.system.equipped
+              && CONFIG.CARDRPG.slots[i.system.equippedSlot]?.worn).reduce((n, i) => n + (i.system.armor ?? 0), 0)}`, "0 true"],
+          ["the Watch Sergeant holds no Shield Wall", sergeant.system.tactics.includes("shieldWall"), false],
+          ["the Queen is a boss, and reacts twice a round",
+            `${queen.system.boss} ${resolve.creatureReactionBudget(queen)} ${queen.system.health.max}`, "true 2 65"],
+          ["the Troll King is three squares a side", `${king.prototypeToken.width}x${king.prototypeToken.height}`, "3x3"],
+          ["Nearest picks the nearest", nearest.target?.name, "Priority Strong"],
+          ["Weakest picks the lowest Health", weakest.target?.name, "Priority Weak"],
+          ["Caster with nobody casting falls back to the nearest, and says so",
+            `${lonely.target?.name} | ${lonely.why}`, "Priority Strong | nobody Cast last round, so the nearest"],
+          ["and picks whoever Cast", caster.target?.name, "Priority Weak"],
+          ["Last attacker with nobody yet is the nearest", unstruck.target?.name, "Priority Strong"],
+          ["and then whoever struck it", struck.target?.name, "Priority Weak"],
+          ["Leader is the GM's", `${leader.target} ${leader.why}`, "null the GM chooses"],
+          ["its turn aims it for the GM", onTurn, "Priority Weak"],
+          ["and chat says who and why", onTurnSaid, true]
+        ];
+      } finally {
+        if (combat && game.combats.has(combat.id)) await combat.delete();
+        for (const t of [...game.user.targets]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: true });
+        await scene.deleteEmbeddedDocuments("Token", named.filter(id => scene.tokens.get(id)));
+        for (const id of madeActors) if (game.actors.get(id)) await game.actors.get(id).delete();
+      }
+    });
+  });
+
   await probe("the creation guide asks three questions and every name explains itself", async () => {
     return page.evaluate(async () => {
       const out = [];

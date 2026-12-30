@@ -10,6 +10,7 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/mother-longhand.webp",
   "system": {
+    "boss": true,
     "health": {
       "value": 72,
       "base": 72

@@ -15,7 +15,7 @@
       "base": 14
     },
     "kind": "gods-spirit",
-    "armorBase": 2,
+    "armorBase": 1,
     "speed": 4,
     "capabilities": [
       "legs",

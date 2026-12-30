@@ -1381,6 +1381,9 @@ export class NpcData extends foundry.abstract.TypeDataModel {
       revealedTactics: new fields.ArrayField(new fields.StringField()),
 
       elite: new fields.BooleanField({ initial: false }),
+      /* [RULED 2026-12-30] A boss reacts once more a round (core-rules 9) and is otherwise the
+       * creature it is: the roster marks the legends, and the GM can tick any other. */
+      boss: new fields.BooleanField({ initial: false }),
       conditions: conditionField(),
       notes: new fields.HTMLField()
     };

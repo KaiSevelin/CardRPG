@@ -10,6 +10,7 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/fahlas.webp",
   "system": {
+    "boss": true,
     "health": {
       "value": 60,
       "base": 60

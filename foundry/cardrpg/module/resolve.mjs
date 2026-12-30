@@ -61,6 +61,7 @@ import { noteHelp, noteRecast } from "./obediences.mjs";
 import { ruleSlate } from "./rule-slates.mjs";
 import { extensionFor, extraFor, inHand } from "./extended-group.mjs";
 import { isMounted } from "./mount-link.mjs";
+import { noteCast, noteStruck } from "./priority.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
 import {
   attackTactics, castsInMelee, cannotTarget, sparedByOwnBlast, noteAttacked, conditionSaveTactics,
@@ -855,6 +856,8 @@ export async function payToCast(actor, slate, { targets = [] } = {}) {
     await runMoment(actor, "cast", { targets: [actor] });
     await purpleTaste(actor, slate);
     await noteRecast(actor, slate);
+    /* [RULED 2026-12-30] What a creature with the Caster priority reads (priority.mjs). */
+    await noteCast(actor);
   };
 
   const price = spellPrice(actor, slate);
@@ -2811,7 +2814,9 @@ export function creatureReactionBudget(actor) {
   const intent = id ? game.cards?.get(id) : null;
   const held = intent?.getFlag?.("cardrpg", "revealed")
     ? intent.cards.contents[0]?.system?.holdsReaction ?? 0 : 0;
-  return (d.npcReactions ?? 1) + (actor?.system?.elite ? d.eliteReactions ?? 1 : 0) + held;
+  /* [RULED 2026-12-30] An Elite or a boss: one more, not one each. */
+  const more = actor?.system?.elite || actor?.system?.boss;
+  return (d.npcReactions ?? 1) + (more ? d.eliteReactions ?? 1 : 0) + held;
 }
 export function creatureReactionsUsed(actor) {
   const mark = actor?.getFlag?.("cardrpg", "reacted");
@@ -4959,6 +4964,9 @@ export async function resolveAttack(actor, {
     { why: item ? `${verb} with ${item.name}` : verb });
   /* Nobody Remembers Your Face: the first enemy to attack is spent the moment it draws. */
   await noteAttacked(actor, targets);
+  /* [RULED 2026-12-30] Who struck last and who Cast, for a creature's target priority. */
+  await noteStruck(actor, targets);
+  if (verb === "cast") await noteCast(actor);
   /* The shot is gone the moment it is drawn for, hit or miss. */
   if (verb === "strike") await spendShot(actor, item);
   /* [RULED 2026-12-27] And so is a thrown weapon that is not one of a brace, hit or miss. */
@@ -6380,6 +6388,8 @@ export async function resolveCondition(actor, {
       });
     /* Fagar's first attacker can be the one who cast at them. */
     if (hostile) await noteAttacked(actor, [target]);
+    if (hostile) await noteStruck(actor, [target]);
+    if (hostile && cast) await noteCast(actor);
     let answered = "";
     const lessen = () => step.lesser
       ? {

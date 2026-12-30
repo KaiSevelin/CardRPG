@@ -55,7 +55,11 @@
           Every point of it is derived, so unticking takes all of it back. --}}
     <label class="cr-stat cr-stat--check"
            data-tooltip="Health x1.5 rounded up, +1 armour, +1 on saves. What it deals is unchanged. Unticking reverses it.">
-      <input type="checkbox" name="system.elite" {{#if system.elite}}checked{{/if}}> Elite or boss
+      <input type="checkbox" name="system.elite" {{#if system.elite}}checked{{/if}}> Elite
+    </label>
+    <label class="cr-stat cr-stat--check"
+           data-tooltip="One more reaction a round. Nothing else changes. An Elite boss still has only the one extra.">
+      <input type="checkbox" name="system.boss" {{#if system.boss}}checked{{/if}}> Boss
     </label>
     {{#if system.elite}}
       <div class="cr-stat cr-stat--wide cr-note">Elite: Health &times;1.5, +1 armour, +1 on saves. What it deals is unchanged.</div>

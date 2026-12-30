@@ -10,6 +10,7 @@
   "type": "npc",
   "img": "systems/cardrpg/art/tokens/the-land-jelly.webp",
   "system": {
+    "boss": true,
     "health": {
       "value": 90,
       "base": 90

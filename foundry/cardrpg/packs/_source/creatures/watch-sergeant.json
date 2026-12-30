@@ -15,7 +15,7 @@
       "base": 14
     },
     "kind": "watch-sergeant",
-    "armorBase": 3,
+    "armorBase": 1,
     "speed": 3,
     "capabilities": [
       "legs",
@@ -26,7 +26,6 @@
       "commander"
     ],
     "tactics": [
-      "shieldWall",
       "packTactics",
       "commander"
     ],
