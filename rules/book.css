@@ -415,7 +415,8 @@ dialog.mapview::backdrop { background: rgb(0 0 0 / .72); }
 /* [2026-12-30] The figure floats now, so the name can sit under the picture. */
 main figure.plate-side {
   float: right;
-  width: min(28%, 10rem);
+  clear: right;
+  width: min(30%, 11rem);
   margin: .4rem 0 1.2rem 1.6rem;
 }
 main .plate {
@@ -500,8 +501,9 @@ figure.plate-tall img {
 }
 figure.plate-tall {
   float: right;
-  width: min(34%, 12rem);
-  margin: .3rem 0 1rem 1.6rem;
+  clear: right;
+  width: min(30%, 11rem);
+  margin: .4rem 0 1.2rem 1.6rem;
 }
 figure.plate-wide figcaption,
 figure.plate-tall figcaption,
@@ -518,7 +520,9 @@ figure.plate-side figcaption,
 figure.plate-wide figcaption strong,
 figure.plate-tall figcaption strong { color: var(--ink-soft); font-weight: 600; }
 figure.plate-wide figcaption { font-family: Spectral, serif; font-size: .85rem; letter-spacing: 0; }
-figure.plate-tall figcaption { font-family: Spectral, serif; font-size: .8rem; letter-spacing: 0; }
+figure.plate-tall figcaption,
+main figure.plate-side figcaption { font-family: Spectral, serif; font-size: .8rem; letter-spacing: 0; }
+main figure.plate-side figcaption { color: var(--ink-soft); font-weight: 600; }
 @media (max-width: 46rem) {
   figure.plate-tall { float: none; width: 60%; margin: 1rem auto; }
 }
