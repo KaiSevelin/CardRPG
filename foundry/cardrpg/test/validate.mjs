@@ -13618,6 +13618,43 @@ check("pictures a row links that are not on the disk",
   check("the stylesheet dresses the plates, the diagrams and the screenshots",
     ["figure.plate-wide", "figure.plate-tall", "figure.plate-side", ".strip", "figure.dg", ".dg-watch", ".screen__pin"]
       .filter(sel => !plateCss.includes(sel)).join(", ") || "all", "all");
+
+  /*
+   * **Display copies.**  [BUILT 2026-12-30] The pages show the art through copies made at the
+   * width it is shown (`shown.mjs`); before them the spell catalogue downloaded forty-odd
+   * megabytes for a column of 54-pixel squares. An original loaded in place brings that back, a
+   * copy older than its art shows a picture since redrawn, and one no page uses is dead weight in
+   * the repository. The map's dialog is the one `img` that loads an original, on purpose: it is the
+   * full-size view, and it loads only when opened.
+   */
+  const { SHOWN_DIR, readManifest, sourceHash, shownFiles } = await import("./shown.mjs");
+  const pages = [path.join(root, "../../index.html"), path.join(refDir, "players-handbook.html"),
+    ...fs.readdirSync(path.join(refDir, "reference")).filter(f => f.endsWith(".html"))
+      .map(f => path.join(refDir, "reference", f))];
+  const inPlace = [], pointedAt = new Set(), notThere = [];
+  for (const page of pages) {
+    const html = fs.readFileSync(page, "utf8").replace(/<div class="mapview__scroll"><img [^>]*>/g, "");
+    for (const [, src] of [...html.matchAll(/<img [^>]*?src="([^"]+)"|<image href="([^"]+)"/g)]
+      .map(m => [m[0], m[1] ?? m[2]])) {
+      const name = path.relative(path.join(root, "../.."), page).replaceAll("\\", "/");
+      if (/foundry\/cardrpg\/art\//.test(src)) inPlace.push(`${name}: ${src}`);
+      const file = path.resolve(path.dirname(page), src);
+      if (!file.startsWith(SHOWN_DIR)) continue;
+      const key = path.relative(SHOWN_DIR, file).replaceAll("\\", "/");
+      pointedAt.add(key);
+      if (!fs.existsSync(file)) notThere.push(`${name}: ${key}`);
+    }
+  }
+  check("pictures a page loads at full size (node test/book.mjs)", inPlace.slice(0, 5).join("; ") || "none", "none");
+  check("display copies a page points at and nobody made", notThere.slice(0, 5).join("; ") || "none", "none");
+  const made = readManifest();
+  check("display copies older than their art (node test/book.mjs)",
+    [...pointedAt].filter(key => made[key] !== sourceHash(key.split("/").slice(1).join("/")))
+      .slice(0, 5).join(", ") || "none", "none");
+  check("display copies no page uses",
+    shownFiles().filter(key => !pointedAt.has(key)).slice(0, 5).join(", ") || "none", "none");
+  check("and the record of what each was made from covers exactly the copies",
+    Object.keys(made).sort().join("\n") === shownFiles().sort().join("\n") ? "yes" : "no", "yes");
 }
 
 /* The stylesheet is the one hand-written file in this pipeline, so the page must actually ask

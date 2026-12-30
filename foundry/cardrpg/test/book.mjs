@@ -32,6 +32,7 @@ import { SHELVES, MAPS, slug, DELIVERY } from "../module/art.mjs";
 import { PLATES, plateNamed } from "./plates.mjs";
 import { renderDiagram } from "./diagrams.mjs";
 import { SCREENS, screenNamed } from "./screens.mjs";
+import { shown, refreshShown } from "./shown.mjs";
 
 const HERE = import.meta.dirname;
 const REPO = path.join(HERE, "..", "..", "..");
@@ -204,11 +205,12 @@ const PLACED = { plates: [], awaiting: [], diagrams: [], screens: [], screensAwa
  * The name in the marker is looked up in `MAPS`, which means a map that is not declared cannot be
  * put on the page, and a map renamed in one place is a build error rather than a broken image.
  *
- * **Why the full file twice.** The continent is 3504 pixels across and unreadable at the width of
- * a column, so the page shows it small and opens it at its own size in a dialog you scroll. Both
- * `img` elements point at the same file: one downscaled by the browser, one not. A separate
- * thumbnail would be a second file to keep in step with the first, and the saving is a download
- * the reader has already made by the time they click.
+ * **Why two files.** The continent is 3504 pixels across and unreadable at the width of a column,
+ * so the page shows it small and opens it at its own size in a dialog you scroll. The page's `img`
+ * is a display copy (`shown.mjs`) and the dialog's is the original. [2026-12-30] Both used to be
+ * the original, on the reasoning that the reader has made the download by the time they click; but
+ * most readers never click, and paid three megabytes for a picture shown at a column's width. The
+ * copy is kept in step by the build, which is what made a second file affordable.
  *
  * Without script the figure is still a link straight to the image, which is the whole of what the
  * dialog does, more slowly.
@@ -220,7 +222,7 @@ function mapFigure(name) {
   const id = `map-${slug(name)}`;
   return `<figure class="map">
 <a class="map__open" href="${href}" data-map="${id}" aria-label="Open ${escape(name)} at full size">`
-    + `<img src="${href}" alt="" loading="lazy" decoding="async"></a>
+    + `<img src="${shown(`maps/${slug(name)}.${DELIVERY.format}`, "map")}" alt="" loading="lazy" decoding="async"></a>
 <figcaption>${inline(name)}. Open it to read the names.</figcaption>
 <dialog id="${id}" class="mapview" aria-label="${escape(name)}">
 <form method="dialog"><button class="mapview__close" aria-label="Close the map">&times;</button></form>
@@ -244,7 +246,7 @@ function sidePlate(rel, name) {
   const url = `${ART_HREF}/${rel}`;
   PLACED.art++;
   return `<figure class="plate-side"><a class="art__open plate" data-name="${escape(name)}" href="${url}" aria-label="View ${escape(name)}">`
-    + `<img width="160" height="240" loading="lazy" src="${url}" alt="${escape(name)}"></a>`
+    + `<img width="160" height="240" loading="lazy" src="${shown(rel, "small")}" alt="${escape(name)}"></a>`
     + `<figcaption>${inline(name)}</figcaption></figure>`;
 }
 
@@ -253,6 +255,9 @@ function sidePlate(rel, name) {
  * under them; tall ones float beside the paragraph. Not drawn yet, a plate shows the borrowed
  * picture it `stand`s on if it has one, and otherwise nothing at all.
  */
+/* How wide a wide plate is shown: the column's measure, or the screen on a narrow one. */
+const PLATE_SIZES = "(min-width: 40rem) 38rem, 100vw";
+
 function plateFigure(name) {
   const plate = plateNamed(name);
   if (!plate) throw new Error(`a page asks for a plate named "${name}", which PLATES has not got`);
@@ -263,8 +268,12 @@ function plateFigure(name) {
   }
   const url = `${ART_HREF}/${plate.file}`;
   const [w, h] = plate.size.split("x");
+  /* A wide plate fills the column, so a high-density screen is offered the original. */
+  const src = plate.shape === "wide"
+    ? `src="${shown(plate.file, "wide")}" srcset="${shown(plate.file, "wide")} 800w, ${url} ${w}w" sizes="${PLATE_SIZES}"`
+    : `src="${shown(plate.file, "small")}"`;
   return `<figure class="plate-${plate.shape}"><a class="art__open" href="${url}" data-name="${escape(name)}"`
-    + ` aria-label="Open the picture: ${escape(name)}"><img src="${url}" width="${w}" height="${h}" alt=""`
+    + ` aria-label="Open the picture: ${escape(name)}"><img ${src} width="${w}" height="${h}" alt=""`
     + ` loading="lazy" decoding="async"></a><figcaption><strong>${inline(name)}</strong>`
     + `${plate.caption ? `, ${inline(plate.caption)}` : ""}</figcaption></figure>`;
 }
@@ -290,7 +299,7 @@ function artMarker(spec) {
   PLACED.art += picks.length;
   return `<div class="strip${shelf.kind === "token" ? " strip--tokens" : ""}">` + picks.map(([rel, n]) =>
     `<figure><a class="art__open" href="${ART_HREF}/${rel}" data-name="${escape(n)}" aria-label="Open the picture for ${escape(n)}">`
-    + `<img src="${ART_HREF}/${rel}" alt="" loading="lazy" decoding="async"></a><figcaption>${inline(n)}</figcaption></figure>`)
+    + `<img src="${shown(rel, "thumb")}" alt="" loading="lazy" decoding="async"></a><figcaption>${inline(n)}</figcaption></figure>`)
     .join("") + "</div>";
 }
 
@@ -331,7 +340,7 @@ function leadArt(text, chapter) {
   if (!art) return null;
   const name = lead[1];
   return `<p class="led"><a class="art__open" href="${ART_HREF}/${art}" data-name="${escape(name)}"`
-    + ` aria-label="Open the picture for ${escape(name)}"><img src="${ART_HREF}/${art}" alt="" loading="lazy" decoding="async"></a>`
+    + ` aria-label="Open the picture for ${escape(name)}"><img src="${shown(art, "thumb")}" alt="" loading="lazy" decoding="async"></a>`
     + `${inline(text)}</p>`;
 }
 
@@ -362,7 +371,7 @@ function table(rows, chapter) {
     const first = art
       ? `<th scope="row" class="named"><a class="art__open" href="${ART_HREF}/${art}"`
         + ` data-name="${escape(name)}" aria-label="Open the picture for ${escape(name)}">`
-        + `<img src="${ART_HREF}/${art}" alt="" loading="lazy" decoding="async"></a>`
+        + `<img src="${shown(art, "thumb")}" alt="" loading="lazy" decoding="async"></a>`
         + `<span>${inline(row[0])}</span></th>`
       : `<th scope="row">${inline(row[0])}</th>`;
     out.push("<tr>" + first
@@ -412,7 +421,7 @@ function render(md) {
       if (kind === "art") out.push(artMarker(what));
       if (kind === "diagram") {
         PLACED.diagrams.push(what);
-        out.push(renderDiagram(what, { artHref: ART_HREF, artDir: ART_DIR, inline }));
+        out.push(renderDiagram(what, { artDir: ART_DIR, inline, href: rel => shown(rel, "thumb") }));
       }
       if (kind === "screen") out.push(screenFigure(what));
       continue;
@@ -633,7 +642,8 @@ if (artview && typeof artview.showModal === "function") {
 export function buildFront({ chapters, tables, art }) {
   /* The cover plate, once it is drawn. From the root, so the path is the art's own. */
   const cover = PLATES.find(p => p.front);
-  const coverUrl = cover && exists(cover.file) ? `foundry/cardrpg/art/${cover.file}` : null;
+  const coverUrl = cover && exists(cover.file) ? `rules/${shown(cover.file, "wide")}` : null;
+  const coverFull = cover ? `foundry/cardrpg/art/${cover.file}` : null;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -658,7 +668,7 @@ export function buildFront({ chapters, tables, art }) {
 </head>
 <body>
 <main class="front">
-${coverUrl ? `  <img class="front__cover" src="${coverUrl}" alt="" width="1536" height="1024">\n` : ""}  <h1>Card RPG</h1>
+${coverUrl ? `  <img class="front__cover" src="${coverUrl}" srcset="${coverUrl} 800w, ${coverFull} 1536w" sizes="(min-width: 39rem) 36rem, 100vw" alt="" width="1536" height="1024">\n` : ""}  <h1>Card RPG</h1>
   <p class="front__sub">A tabletop role-playing game played with cards instead of dice.</p>
 
   <p>Begin with a broken bridge, a ferry rope and a choice. Learn to play in Foundry VTT, then explore the four Ways and the Way of Oblivion.</p>
@@ -717,6 +727,8 @@ export function buildReference(md) {
     .replace('href="book.css"','href="../book.css"')
     .replaceAll("../foundry/","../../foundry/")
     .replaceAll(`src="${SCREEN_HREF}/`, `src="../${SCREEN_HREF}/`)
+    /* src, srcset and a diagram's token all start a display copy's path the same way. */
+    .replaceAll('="img/', '="../img/')
     .replace('<summary class="toc__title">Contents</summary>','<summary class="toc__title">Reference</summary><a href="../players-handbook.html#reference-library">Player’s Handbook</a>')
     .replace('<main id="main">','<main id="main"><p><a href="../players-handbook.html#reference-library">← Player’s Handbook</a></p>');
 }
@@ -744,6 +756,9 @@ if (process.argv[1] && process.argv[1].endsWith("book.mjs")) {
   console.log(`  ${placed.length} plates placed, ${placed.length - waiting.length} drawn and `
     + `${waiting.length} waiting for their picture; ${built.diagrams.length} diagrams; `
     + `${built.screens.length - built.screensAwaiting.length} of ${built.screens.length} screenshots taken`);
+  const copies = refreshShown();
+  console.log(`  ${copies.total} display copies of the art: ${copies.made} made, ${copies.kept} kept, `
+    + `${copies.removed} removed`);
   if (built.missed.length) {
     console.log(`  ${built.missed.length} rows went without a picture:`);
     for (const m of built.missed) console.log(`    ${m}`);

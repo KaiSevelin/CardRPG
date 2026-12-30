@@ -295,7 +295,8 @@ function figure(f, artHref, artDir, clip) {
   const cx = x + S / 2, cy = y + S / 2, r = 16.5;
   let body;
   if (f.token) {
-    const href = `${artHref}/${tokenFile(f.token, artDir)}`;
+    const rel = tokenFile(f.token, artDir);
+    const href = typeof artHref === "function" ? artHref(rel) : `${artHref}/${rel}`;
     body = `<circle class="dg-disc" cx="${cx}" cy="${cy}" r="${r}"/>`
       + `<image href="${esc(href)}" x="${cx - r}" y="${cy - r}" width="${2 * r}" height="${2 * r}" clip-path="url(#${clip})" preserveAspectRatio="xMidYMid slice"><title>${esc(f.token)}</title></image>`;
   } else {
@@ -367,7 +368,9 @@ function panel(p, artHref, artDir, id) {
  * A diagram as the page shows it: a figure with one board or several side by side, and the
  * caption under them. `inline` renders the caption, so emphasis in it works as in the prose.
  */
-export function renderDiagram(name, { artHref, artDir, inline }) {
+export function renderDiagram(name, { artHref, artDir, inline, href }) {
+  /* `href` maps a token's path under art/ to what the page links; `artHref` is a plain prefix. */
+  if (href) artHref = href;
   const d = DIAGRAMS[name];
   if (!d) throw new Error(`a page asks for a diagram named "${name}", which DIAGRAMS has not got`);
   const id = `dg-${slug(name)}`;
