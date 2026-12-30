@@ -111,20 +111,6 @@ this page after that is in the new count, and the year is now **1034**.
 | Recent years | Three good-for-nothing emperors of the **House of Cinder**. Then **Artebus XII**, the first ambitious one in a long while, who starts winning back imperial power from the nobles, the Church and the Academy. |
 | **1034** | Now. Five districts and some twenty enclaves hold out. Rumour this year says the Horde is close to getting through a ring that still holds. |
 
-#### Dates with no year yet
-
-Some events above happen at a known point with no year attached. They can be placed once they
-are given one:
-
-- when the West, South, East, Coast, Steel and Cracked Roads were each finished (the West Road
-  before 147);
-- when Regensburg was cut off from Geistburg, which happened with the invasion;
-- when the **White Witch** took Solemn, said to be at the invasion or before it;
-- when the **Salt Barons** lost the Fiord;
-- when Karmat began selling the **Tithe**;
-- when the Weasels formed, and when **the Worm** took them over;
-- when the Horde dried out **Lost Lake** to plant **Chguuth**.
-
 ### The shape of it
 
 One continent, and you can hold the whole of it in your head.
