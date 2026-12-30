@@ -8079,11 +8079,11 @@ Draw the shape forming between the hands, landing 2 squares from the one who thr
 File: `spells/mind/the-quick-dose.webp`
 
 ```text
-SUBJECT. "The Quick Dose" — strength 3 · Cast Poisoned 2 (2)
+SUBJECT. "The Quick Dose" — strength 3 · Cast range 1 Poisoned 2 (2)
 
 Adjacent, because it has to go in them. It hurts every round it lasts, and armour is no part of the conversation.
 
-Draw a shape held in the air between the hands, half-finished and still forming; colour draining out.
+Draw the shape forming between the hands, landing 1 square from the one who threw it; colour draining out.
 ```
 
 ### The Quiet Ground

@@ -17,6 +17,7 @@
       "verb": "lift",
       "range": 3,
       "condition": "blessed",
+      "alsoLifts": "cursed",
       "text": "or Cursed"
     },
     "kind": "miracle",

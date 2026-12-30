@@ -165,7 +165,7 @@ export async function resolveHandFreeStep(actor, step, {
       const who = targets[0] ?? actor;
       const options = (who.system.activeConditions ?? [])
         .filter(c => CARDRPG.liftable(c.key) || CARDRPG.shakeable(c.key))
-        .filter(c => !step.condition || c.key === step.condition);
+        .filter(c => !step.condition || c.key === step.condition || c.key === step.alsoLifts);
       if (!options.length) {
         ui.notifications.info(`${who.name} has nothing to lift.`);
         return [];

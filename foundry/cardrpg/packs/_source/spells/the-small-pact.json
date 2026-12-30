@@ -14,6 +14,7 @@
     "source": "Spiritualism",
     "description": "<p>Name the god you are pacted with, and it does the thing written on the pact. The same thing, every time &mdash; which is what makes this a spell and not a wish.</p>",
     "effect": {
+      "favours": "one",
       "text": "the god grants the favour written on your pact"
     },
     "kind": "formula",

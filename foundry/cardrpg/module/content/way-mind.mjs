@@ -205,7 +205,8 @@ export const MIND_POOL = [
     needs: [],
     description: "<p>Name the god you are pacted with, and it does the thing written on the pact. "
       + "The same thing, every time &mdash; which is what makes this a spell and not a wish.</p>",
-    effect: { text: "the god grants the favour written on your pact" }
+    /* [BUILT 2026-12-30] The pact is written under Pacts on the sheet, and casting reads it out. */
+    effect: { favours: "one", text: "the god grants the favour written on your pact" }
   },
   {
     name: "Hold to the Bargain", strength: 2, pool: "mind", source: "Spiritualism",
@@ -272,7 +273,7 @@ export const MIND_POOL = [
     needs: [],
     description: "<p>Every pact at once, called in on the same turn. Each god does exactly what it "
       + "promised and no more.</p>",
-    effect: { text: "every god you are pacted with grants its written favour, this turn" }
+    effect: { favours: "all", text: "every god you are pacted with grants its written favour, this turn" }
   },
 
   /*
@@ -592,8 +593,9 @@ export const MIND_POOL = [
     needs: [],
     description: "<p>Adjacent, because it has to go in them. It hurts every round it lasts, and "
       + "armour is no part of the conversation.</p>",
+    /* [FIXED 2026-12-30] Adjacent, as it says: without a range it reached as far as the wand. */
     effect: {
-      verb: "cast", condition: "poisoned", intensity: 2, duration: 2, saves: { might: 5, agility: 6 }
+      verb: "cast", range: 1, condition: "poisoned", intensity: 2, duration: 2, saves: { might: 5, agility: 6 }
     }
   },
   {
@@ -887,16 +889,15 @@ export const MIND_POOL = [
   {
     name: "Nothing to Carry", strength: 1, pool: "mind", source: "Asceticism",
     /* The state is read, and so is the immunity it switches on (Immune, while the spell is
-     * prepared and both hands are empty). The bonus is deliberately NOT written as a `bonus`
-     * field: a spell's bonus was made a condition on purpose (the Graven line, resolve.mjs), and
-     * a bonus a state turns on and off again is a third shape that neither a standing slate bonus
-     * nor a condition with a duration holds. */
-    needs: ["a standing bonus a state of your own switches on and off"],
+     * prepared and both hands are empty). [BUILT 2026-12-30] And so is the bonus: a prepared
+     * spell's step bonus counts while its state holds (resolve.mjs `collectBonuses`), capped by
+     * its own name so two copies do not stack. */
+    needs: [],
     immune: ["disarmed"],
     description: "<p>Nothing in either hand, and nothing anybody can take out of them. The bonus "
       + "to Casts is incidental; the point is that Disarm stops being a word.</p>",
     effect: {
-      whileState: "handsEmpty",
+      whileState: "handsEmpty", bonus: { verb: "cast", value: 2 },
       text: "+2 to all Casts"
     }
   },
@@ -908,12 +909,13 @@ export const MIND_POOL = [
      * a repeatable Sift is a dig through your own deck and the deck stops having a bottom.
      */
     name: "One Less Thing", strength: 1, pool: "mind", source: "Asceticism",
-    needs: ["Sift -- looking at cards of your own draw pile and discarding what you saw",
-      "a once-a-fight limit on a prepared spell"],
+    /* [BUILT 2026-12-30] Sift is built, and a cast spends the preparation until a long rest; the
+     * limit is for a second prepared copy (`oncePerFight`). */
+    needs: [],
     description: "<p>You look at what is coming and decide you do not want it. The card is not "
       + "lost -- it is in the discard with everything else, and a breath brings it back -- but the "
       + "draw pile is one shorter, which is the direction this school always walks.</p>",
-    effect: { verb: "sift", param: 1, text: "once a fight" }
+    effect: { verb: "sift", param: 1, oncePerFight: true, text: "once a fight" }
   },
   {
     name: "The Last Card", strength: 2, pool: "mind", source: "Asceticism",
@@ -1590,11 +1592,12 @@ export const MIND_SIGNATURES = [
     source: "Asceticism",
     /* The same string *Stand Where I Stand* carries, because it is the same rule pointed at
      * yourself rather than at the man beside you. [2026-11-22] */
-    needs: ["a floor under a figure's Health"],
+    /* [BUILT 2026-12-30] Standing while prepared and the hand is empty (health.mjs `healthFloor`). */
+    needs: [],
     description: "<p>There is nothing in your hand and nothing left to lose, and the second "
       + "follows from the first.</p>",
     effect: {
-      whileState: "handEmpty", text: "you cannot be reduced below 1 Health"
+      whileState: "handEmpty", floorsHealth: 1, text: "you cannot be reduced below 1 Health"
     }
   },
   {

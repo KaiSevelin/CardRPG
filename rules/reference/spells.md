@@ -100,7 +100,7 @@
 | **The Long Dose** | 1 | 1 Focus per copy prepared | **Cast at range 2 → Poisoned 0 (3) (save with Might 3 or Agility 4).** No damage at all. Rounds of a man who cannot use his off hand, which in a fight is worse than a wound and lasts longer. |
 | **The Grey Sickness** | 2 | 2 Focus per copy prepared | **Tainting 1 (save with Might 5 or Agility 6).** Slow: a disease, not a poison. The difference between a bad afternoon and something still with them next week. |
 | **Wither** | 2 | 2 Focus per copy prepared | **Cast → Poisoned 1 (2) (save with Might 3 or Agility 4).** Dazed while it lasts, and one damage a turn that armour does not stop. |
-| **The Quick Dose** | 3 | 3 Focus per copy prepared | **Cast → Poisoned 2 (2) (save with Might 5 or Agility 6).** Adjacent, because it has to go in them. It hurts every round it lasts, and armour is no part of the conversation. |
+| **The Quick Dose** | 3 | 3 Focus per copy prepared | **Cast at range 1 → Poisoned 2 (2) (save with Might 5 or Agility 6).** Adjacent, because it has to go in them. It hurts every round it lasts, and armour is no part of the conversation. |
 | **The Shared Cup** | 4 | 4 Focus per copy prepared | **Cast in Aimed 3 → Poisoned 1 (3) (save with Might 5 or Agility 6).** Everyone who drank, for as long as it lasts, and the save is the only mercy in the formula. |
 | **The Kingmaker's Draught** | 5 | 5 Focus per copy prepared | **Applies Poisoned 3 (3) (save with Might 7 or Agility 8).** Recover up to 5 Focus once if the victim dies while this casting lasts. You can recover that Focus even if an ally deals the killing blow. |
 

@@ -467,6 +467,21 @@ export function stepField() {
      *   will come (*The Whole Thread*, thread.mjs).
      */
     accuses: new fields.BooleanField({ required: false, initial: false }),
+    /*
+     * **[BUILT 2026-12-30] Four more that were prose.**
+     *
+     * - `alsoLifts`: a Lift that names its condition may take this one instead (*A Word Withdrawn*:
+     *   Blessed or Cursed).
+     * - `favours`: the caster's written pacts speak -- `one` asks which, `all` reads every one
+     *   (*The Small Pact*, *The Gathered Pact*; pacts.mjs `callPacts`).
+     * - `oncePerFight`: a second prepared copy cannot cast it again in the same fight (once.mjs).
+     * - `floorsHealth`: while this prepared spell's state holds, Health cannot fall below it
+     *   (*Nothing Left to Take*; health.mjs `healthFloor`).
+     */
+    alsoLifts: pick(CARDRPG.conditions),
+    favours: pick(["one", "all"]),
+    oncePerFight: new fields.BooleanField({ required: false, initial: false }),
+    floorsHealth: new fields.NumberField({ required: false, integer: true, min: 0, nullable: true, initial: null }),
     foretells: new fields.BooleanField({ required: false, initial: false }),
 
     /*

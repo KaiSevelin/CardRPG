@@ -18,6 +18,7 @@
     "description": "<p>Adjacent, because it has to go in them. It hurts every round it lasts, and armour is no part of the conversation.</p>",
     "effect": {
       "verb": "cast",
+      "range": 1,
       "condition": "poisoned",
       "intensity": 2,
       "duration": 2,

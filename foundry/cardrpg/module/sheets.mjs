@@ -224,6 +224,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       onGear: this.tab === "gear",
       onFeatures: this.tab === "features",
       onNotes: this.tab === "notes",
+      /* [BUILT 2026-12-30] Pacts show once a spell reads them, or once one is written. */
+      showPacts: (system.pacts?.length ?? 0) > 0
+        || actor.items.some(i => i.type === "spell" && i.system.effect?.favours),
 
       // Index comes from the stored list, not the displayed one: the displayed list has the two
       // derived conditions appended, and removing by display index would delete the wrong entry.

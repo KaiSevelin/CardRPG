@@ -655,7 +655,8 @@ export const FAITH_POOL = [
     description: "<p>The marker and the card both: a blessing withdrawn is a Critical taken back "
       + "out of the deck, and a curse withdrawn is a Miss. It works on anybody, including the "
       + "enemy you blessed by mistake.</p>",
-    effect: { verb: "lift", range: 3, condition: "blessed", text: "or Cursed" }
+    /* [FIXED 2026-12-30] The Lift took Blessed alone: `alsoLifts` is what lets it reach a Cursed. */
+    effect: { verb: "lift", range: 3, condition: "blessed", alsoLifts: "cursed", text: "or Cursed" }
   },
   {
     name: "The Air Between", strength: 4, pool: "faith", source: "The Eternal Spirit",

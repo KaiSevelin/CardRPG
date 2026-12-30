@@ -117,6 +117,28 @@ export function previewHarm(before, amount, floor = 0) {
  * is the point: a floor that lived on one card would be a rule only that card obeyed.
  */
 export function healthFloor(target) {
-  return (target?.system?.activeConditions ?? [])
+  const fromConditions = (target?.system?.activeConditions ?? [])
     .reduce((n, c) => Math.max(n, CARDRPG.conditions[c.key]?.floorsHealth ?? 0), 0);
+  return Math.max(fromConditions, standingFloor(target));
+}
+
+/*
+ * **[BUILT 2026-12-30] And a prepared spell whose state holds** (*Nothing Left to Take*: an empty
+ * hand). Read off the hand here rather than through `stateHolds`, which lives in resolve.mjs and
+ * imports this file; only the hand's states can hold a floor, and a figure with no hand has none.
+ */
+const HAND_FLOORS = { "": () => true, handEmpty: n => n === 0, oneCard: n => n === 1 };
+function standingFloor(target) {
+  let floor = 0;
+  for (const slate of target?.items ?? []) {
+    const step = slate.type === "spell" && slate.system?.prepared && !slate.system.drained
+      ? slate.system.effect : null;
+    if (!step?.floorsHealth) continue;
+    const ask = HAND_FLOORS[step.whileState ?? ""];
+    const id = target.system?.decks?.actionHand;
+    const hand = id ? globalThis.game?.cards?.get(id) : null;
+    if (!ask || (step.whileState && (!hand || !ask(hand.cards.size)))) continue;
+    floor = Math.max(floor, step.floorsHealth);
+  }
+  return floor;
 }

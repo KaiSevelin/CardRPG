@@ -18,6 +18,10 @@
     "description": "<p>Nothing in either hand, and nothing anybody can take out of them. The bonus to Casts is incidental; the point is that Disarm stops being a word.</p>",
     "effect": {
       "whileState": "handsEmpty",
+      "bonus": {
+        "verb": "cast",
+        "value": 2
+      },
       "text": "+2 to all Casts"
     },
     "kind": "formula",

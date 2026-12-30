@@ -302,6 +302,20 @@ export function collectBonuses(actor, verb, item, { using = null } = {}) {
     });
   }
   /*
+   * **[BUILT 2026-12-30] A prepared spell that stands while its state holds** lends its step's
+   * bonus (*Nothing to Carry*: +2 Cast while both hands are empty). Only a step that does nothing
+   * else -- no verb, no condition -- so a cast spell's bonus still rides on its condition. Capped by
+   * the spell's own name, so two prepared copies are one bonus.
+   */
+  for (const slate of actor.items) {
+    if (slate.type !== "spell" || !slate.system.prepared || slate.system.drained) continue;
+    const step = slate.system.effect;
+    if (!step?.whileState || step.verb || step.condition) continue;
+    if (!step.bonus?.value || step.bonus.verb !== verb || !bonusFits(step.bonus, item)) continue;
+    if (stateHolds(actor, step.whileState) !== true) continue;
+    candidates.push({ name: slate.name, value: step.bonus.value, group: "spell:" + slate.name, source: slate });
+  }
+  /*
    * **[RULED 2026-12-25] Loaded Before the Bell**: the Musketeer's first Strike of a fight with a
    * reload weapon is +2, in the training group. `spendShot` records the fight a shot was spent in.
    */

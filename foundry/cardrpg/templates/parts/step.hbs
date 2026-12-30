@@ -417,6 +417,30 @@
       <input type="checkbox" name="{{path}}.foretells" {{#if step.foretells}}checked{{/if}}
              data-tooltip="When the next fight starts, the enemy's intent cards are shown to the caster, in the order they will come.">
     </label>
+    {{!-- [BUILT 2026-12-30] Four that were prose: A Word Withdrawn, the pacts, One Less Thing, Nothing Left to Take. --}}
+    <label>Also lifts
+      <select name="{{path}}.alsoLifts" data-tooltip="A Lift that names a condition may take this one instead.">
+        <option value="">&mdash;</option>
+        {{#each config.conditions}}
+          <option value="{{@key}}" {{#if (crEq @key ../step.alsoLifts)}}selected{{/if}}>{{localize this.label}}</option>
+        {{/each}}
+      </select>
+    </label>
+    <label>Reads pacts
+      <select name="{{path}}.favours" data-tooltip="Reads the pacts written on the caster's sheet: the one named, or every one.">
+        <option value="">&mdash;</option>
+        <option value="one" {{#if (crEq "one" step.favours)}}selected{{/if}}>the one named</option>
+        <option value="all" {{#if (crEq "all" step.favours)}}selected{{/if}}>every one</option>
+      </select>
+    </label>
+    <label>Once a fight
+      <input type="checkbox" name="{{path}}.oncePerFight" {{#if step.oncePerFight}}checked{{/if}}
+             data-tooltip="A second prepared copy cannot cast it again in the same fight.">
+    </label>
+    <label>Health floor while its state holds
+      <input type="number" name="{{path}}.floorsHealth" value="{{step.floorsHealth}}" min="0"
+             data-tooltip="While this spell is prepared and its state holds, Health cannot fall below this.">
+    </label>
     <label>Secondary Strike requires any of these target conditions
       <select name="{{path}}.requiresTarget" multiple size="3">
         {{selectOptions config.conditions selected=step.requiresTarget labelAttr="label" localize=true}}

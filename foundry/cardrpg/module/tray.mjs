@@ -77,7 +77,7 @@ import {
   stealItem
 } from "./resolve.mjs";
 /* The Great Bargain names its god before it is paid for. */
-import { pickGod, pactStep } from "./pacts.mjs";
+import { pickGod, pactStep, callPacts } from "./pacts.mjs";
 import { isMounted } from "./mount-link.mjs";
 /* The GM plays a monster from this window now, and the moment one acts its type's intent card is
  * public knowledge anyway -- so the HUD flips it through the same function the turn hook does. */
@@ -91,7 +91,7 @@ import { pickSquare, showReach, clearReach, squaresBetween } from "./board.mjs";
 import { equipmentOptions, loadWeapons, previewEquipment, reloads, unloaded, unloadedInHand,
   usableEquipment } from "./equipment.mjs";
 import { commitEquipment } from "./triggers.mjs";
-import { burnRelief, takeBurnRelief } from "./once.mjs";
+import { burnRelief, takeBurnRelief, onceReady, takeOnce } from "./once.mjs";
 import { movedThisTurn, noteMoved } from "./moved.mjs";
 import { sparedByOwnBlast, reachesAnyAlly, cannotTarget } from "./tactic-rules.mjs";
 import { bookRepeat } from "./repeats.mjs";
@@ -2358,6 +2358,9 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
     if (step.steals) notes.push("On a hit, take one item the target carries and is not wearing.");
     if (step.drawUp) notes.push("Then draw back up to your action hand size.");
     if (step.accuses) notes.push("Whoever put it there is Judged.");
+    if (step.oncePerFight) notes.push("Once a fight.");
+    if (step.favours) notes.push(step.favours === "all" ? "Reads every pact written on your sheet."
+      : "Reads the pact you name, as written on your sheet.");
     if (step.foretells) notes.push("When the next fight starts, the enemy's intent cards are shown to you, in the order they will come.");
     if (step.lookOnly) notes.push("Seeing only: you look at the cards and bin none.");
 
@@ -4041,7 +4044,14 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       catch (e) { ui.notifications.warn(e.message); return false; }
       if (!control) return false;
     }
+    /* [BUILT 2026-12-30] Once a fight (*One Less Thing*), asked before the price like the rest. */
+    const onceKey = "spell_" + slate.name.replace(/\W+/g, "_");
+    if (effect?.oncePerFight && !onceReady(this.actor, onceKey)) {
+      ui.notifications.info(`${slate.name} has been cast this fight already.`);
+      return false;
+    }
     if (!await payToCast(this.actor, slate, { targets })) return false;
+    if (effect?.oncePerFight) await takeOnce(this.actor, onceKey);
     /*
      * The price is paid before the ward fires, and that is deliberate: *Unmake* stops the spell
      * from RESOLVING, not from being attempted, so the Health and the slot are gone either way.
@@ -4188,6 +4198,12 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
      * which cards are on top of it.
      */
     if (step.read) await resolveRead(actor, { step, targets });
+
+    /* [BUILT 2026-12-30] A pact's favour, read off the sheet (pacts.mjs). */
+    if (step.favours) {
+      await callPacts(actor, step.favours);
+      return;
+    }
 
     /* [BUILT 2026-12-27] *The Whole Thread*: the next fight's intent cards, in order (thread.mjs). */
     if (step.foretells) {

@@ -310,6 +310,13 @@
         <p class="cr-note">What you grew up with. What you studied is below, from your nodes.</p>
         {{> "systems/cardrpg/templates/parts/entries.hbs" list=system.languages field="languages" hint="Imperial"}}
 
+        {{#if showPacts}}
+          <h3>Pacts</h3>
+          {{!-- [BUILT 2026-12-30] Written once and read out by The Small Pact and The Gathered Pact. --}}
+          <p class="cr-note">One per pact: the god, and the favour it grants.</p>
+          {{> "systems/cardrpg/templates/parts/entries.hbs" list=system.pacts field="pacts" hint="The Winter Lady: the next camp is warm"}}
+        {{/if}}
+
         {{!--
           What the graph has added, which is NOT editable here: it is derived from the nodes you own
           (leveling 9), so correcting it means correcting the node. The field above holds what a

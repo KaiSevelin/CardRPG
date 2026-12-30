@@ -10,7 +10,7 @@
 import { applyHarm, resolveWound } from "./harm.mjs";
 import { godsByName, resolveCondition, resolveTaint } from "./resolve.mjs";
 import { MINOR_GODS } from "./content.mjs";
-import { say as sayLine } from "./chat-result.mjs";
+import { say as sayLine, esc } from "./chat-result.mjs";
 
 /**
  * **A pact's step: the god's bonus in place of the card's, and the god's name on the loan.**
@@ -19,6 +19,38 @@ import { say as sayLine } from "./chat-result.mjs";
 export function pactStep(step, god) {
   if (!step?.pact || !god) return step;
   return { ...step, bonus: { ...god.lends }, pactGod: god.name };
+}
+
+/**
+ * **The favour written on the pact.**  **[BUILT 2026-12-30]**
+ *
+ * *The Small Pact* and *The Gathered Pact* grant what the pact says, and the pact is the player's
+ * own writing (way-cards 3.4): `system.pacts` on the sheet, one *God: favour* per line. `one` asks
+ * which pact is called on; `all` reads every one. What the favour does stays the GM's to rule --
+ * this is the part that was nowhere: the words, said at the table when the spell is cast.
+ */
+export async function callPacts(actor, which = "one") {
+  const pacts = (actor?.system?.pacts ?? []).filter(Boolean);
+  if (!pacts.length) {
+    await sayLine(actor, "calls on a pact, but none is written down. Write the god and its favour "
+      + "under <strong>Pacts</strong> on the sheet.");
+    return null;
+  }
+  let called = pacts;
+  if (which === "one" && pacts.length > 1) {
+    const chosen = await foundry.applications.api.DialogV2.wait({
+      window: { title: "Which pact?" },
+      content: `<div class="cardrpg"><p>Name the god, and it does what the pact says.</p></div>`,
+      buttons: pacts.map((p, i) => ({ action: String(i), label: p })),
+      rejectClose: false
+    });
+    if (chosen === null || chosen === undefined) return null;
+    called = [pacts[Number(chosen)]];
+  } else if (which === "one") called = [pacts[0]];
+  await sayLine(actor, called.length === 1
+    ? `calls on a pact: <strong>${esc(called[0])}</strong>.`
+    : `calls on every pact at once: ${called.map(p => `<strong>${esc(p)}</strong>`).join("; ")}.`);
+  return called;
 }
 
 /** **Which god?** Asked before the cast is paid for; null if the caster names nobody. */

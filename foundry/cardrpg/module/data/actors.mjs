@@ -601,6 +601,8 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
        * (rules/backgrounds.md) and the graph gives what you studied.
        */
       languages: new fields.ArrayField(new fields.StringField()),
+      /* [BUILT 2026-12-30] Pacts, written once: *God: favour*, one each (pacts.mjs `callPacts`). */
+      pacts: new fields.ArrayField(new fields.StringField()),
 
       biography: new fields.HTMLField(),
       appearance: new fields.HTMLField(),

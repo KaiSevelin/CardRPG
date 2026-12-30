@@ -14,6 +14,7 @@
     "source": "Spiritualism",
     "description": "<p>Every pact at once, called in on the same turn. Each god does exactly what it promised and no more.</p>",
     "effect": {
+      "favours": "all",
       "text": "every god you are pacted with grants its written favour, this turn"
     },
     "kind": "formula",

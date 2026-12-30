@@ -1263,7 +1263,8 @@ const stepKeys = new Set(
 /* 42 to 43 on 2026-12-26: `perAdjacentAlly`, Swarm's count of allies beside the target. */
 /* 50 on 2026-12-27: the seven fields of the twenty-third sweep (lookOnly, aimedIfStill,
  * advantageAfterMove, onlyIfStill, doubleOnOpening, steals, drawUp). */
-check("stepField keys read from source", stepKeys.size, 51); /* 51 on 2026-12-28: `resist` and `dc`, read only from older worlds, are gone. */ /* +2 on 2026-12-27: `accuses` and `foretells`, the forty-first sweep. */ /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+/* 55 on 2026-12-30: alsoLifts, favours, oncePerFight, floorsHealth. */
+check("stepField keys read from source", stepKeys.size, 55); /* 51 on 2026-12-28: `resist` and `dc`, read only from older worlds, are gone. */ /* +2 on 2026-12-27: `accuses` and `foretells`, the forty-first sweep. */ /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -7206,7 +7207,7 @@ check("Signatures the engine does everything for", built.join(", "),
   /* 2026-12-27: One Opening, Up the Sleeve, Ranging Shot, The Lance, Red Mist and The Long
    * Silence, each read off a step field of the twenty-third sweep. */
   "The Opening, One Opening, Up the Sleeve, The Kit, Loose and Step, Set, Needle, One Trick, Shoulder to Shoulder, The Wall, "
-  + "Nothing Gets Through, Ranging Shot, Cleave to the Bone, The Lance, Red Mist, Loaded Before the Bell, Play to the Crowd, Interpose, Blood Price, Call the Unquiet, The True Name, Wall of the Sphere, Wither, "
+  + "Nothing Gets Through, Ranging Shot, Cleave to the Bone, The Lance, Red Mist, Loaded Before the Bell, Play to the Crowd, Interpose, Blood Price, Call the Unquiet, The True Name, Wall of the Sphere, Wither, Nothing Left to Take, "
   + "The Bargain, Hearth and Home, Unmake, The Reading, "
   + "Breath of the Spirit, The Outcast's Due, Out of Barren Ground, The Silent Hour, "
   /* 2026-12-27: The True Name (the debt is the GM's ledger) and The Long Night (the gift is built). */
@@ -7221,7 +7222,8 @@ const gaps = sigs.filter(sg => sg.needs?.length).map(sg => `${sg.name}: ${sg.nee
 /* 24 on 2026-12-27: Play to the Crowd, a Block that Compels the attacker when it fires. */
 /* 18 on 2026-12-27: the six above. */
 /* 16 on 2026-12-27: The True Name and The Long Night. */
-check("Signatures with a named gap", gaps.length, 16);
+/* 15 on 2026-12-30: Nothing Left to Take stands on its floor. */
+check("Signatures with a named gap", gaps.length, 15);
 /*
  * `needs` is a LIST, and that is the lesson of the Health cost. It was the largest gap in the game
  * at six pieces of content; building it finished exactly ONE, because every other one wanted a
@@ -10051,8 +10053,9 @@ const workingCards = audited.filter(c => !c.needs.length).length;
 /* 170 on 2026-12-29: Alone on the Road repeats its heal, so its gap is closed. */
 /* 183 and 81 on 2026-12-27: the forty-first sweep cleared thirteen stale gaps and built three. */
 /* 184 and 80 on 2026-12-29: The Hand Given is built. 185 and 79: Nothing At All, rewritten. */
-check("content the engine does everything for", workingCards, 185);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 79);
+/* 188 and 76 on 2026-12-30: Nothing Left to Take, One Less Thing, Nothing to Carry. */
+check("content the engine does everything for", workingCards, 188);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 76);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -10080,8 +10083,8 @@ for (const card of audited) {
 /* 75 on 2026-12-27: six gaps no content names any more. */
 /* 74 on 2026-12-29: Graven Eye reads a field, so *you are never surprised* is closed. */
 /* 73 the same day: *a bare Strike that counts as a weapon* went with it. 71: Nothing At All's
- * two, the hand given up and the deck below the floor. */
-check("distinct gaps across all content", gapCounts.size, 71);
+ * two, the hand given up and the deck below the floor. 67 on 2026-12-30: the Asceticism three. */
+check("distinct gaps across all content", gapCounts.size, 67);
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10490,7 +10493,8 @@ check("gaps that would finish exactly one piece of content",
   /* 49 on 2026-12-27. 48 the same day: Taste of the Rot's conditional price is gone. */
   /* 47 on 2026-12-29: the repeating heal is built. */
   /* 44 on 2026-12-27: the forty-first sweep. */
-  [...finishes.values()].filter(n => n === 1).length, 44);
+  /* 42 on 2026-12-30: the three Asceticism spells. */
+  [...finishes.values()].filter(n => n === 1).length, 42);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -10856,7 +10860,8 @@ check("and the steps that would break under the other order",
   everything.flatMap(c => [...(c.primary ?? []), ...(c.secondary ?? []),
     /* 17 on 2026-12-27: Roar's every enemy within 1. 18 the same day: The Line Holds. 19: The Silent Knife. */
     /* 17 on 2026-12-27: The Order's Shield's two Blocks read `area` now, as every Block given away does. */
-    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 17);
+    /* 18 on 2026-12-30: The Quick Dose, which says adjacent and now is. */
+    ...(c.effect ? [c.effect] : [])]).filter(st => st.range === 1).length, 18);
 /*
  * **2. Three of the six verbs reach somebody else.** `defend`, `move` and `ready` are things you
  * do to yourself, so a distance to a target means nothing for them. Pinned against config rather
@@ -16337,7 +16342,7 @@ check("and that it leaves Health and conditions alone",
  */
 check("and steps that carry prose and nothing else",
   proseLeft.filter(s => Object.keys(s.st).filter(k => k !== "text" && s.st[k] !== null
-    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 31); /* 33 on 2026-12-27: The Line Holds. 32: The Silent Knife has a range. 31 on 2026-12-30: the Mask of the Captain has one. */
+    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 29); /* 29 on 2026-12-30: the two pacts read the sheet. */ /* 33 on 2026-12-27: The Line Holds. 32: The Silent Knife has a range. 31 on 2026-12-30: the Mask of the Captain has one. */
 
 /* ---- the compendium packs ship the content, and ship today's ---- */
 
@@ -23160,7 +23165,9 @@ const spellSchema = classBlock("SpellSlateData");
  * already gone, a sweep that looks everywhere and a sweep that looks nowhere answer alike, and a
  * break test emptied this one without a single check noticing.
  */
-const escapes = st => !!st?.bonus?.value && !st.condition;
+/* [RULED 2026-12-30] Or stands while its state holds and does nothing else (*Nothing to Carry*):
+ * a standing spell is the state's own clock, which is what the condition was there to give. */
+const escapes = st => !!st?.bonus?.value && !st.condition && !(st.whileState && !st.verb);
 check("the rule finds a bonus that escapes a condition",
   escapes({ bonus: { verb: "strike", value: 2 } }) ? "yes" : "no", "yes");
 check("and passes one that rides on it",
@@ -23176,7 +23183,7 @@ check("and passes one that rides on it",
  */
 const bonusSteps = everyStep.filter(s => !!s.st?.bonus?.value);
 check("steps that grant a bonus at all",
-  bonusSteps.map(s => s.card).sort().join(", "), "Graven Strength, The Great Bargain, The Whole Skin");
+  bonusSteps.map(s => s.card).sort().join(", "), "Graven Strength, Nothing to Carry, The Great Bargain, The Whole Skin");
 /* Named for the same reason as `strayIn` below: the planted list and the game go through one
  * expression, so switching the sweep off fails the planted case. */
 const escapesIn = steps => steps.filter(s => escapes(s.st)).map(s => s.card);

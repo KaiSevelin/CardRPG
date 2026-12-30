@@ -1967,6 +1967,10 @@ nothing to prepare once you have given the hand. The other six are formulas.
 > on your pact*, which stays the GM's to write: those are standing arrangements, and this table is
 > what a god will lend in a hurry.
 >
+> **[BUILT 2026-12-30] Written on the sheet.** A character's pacts are listed under **Pacts** (*God:
+> favour*, one each), and casting *The Small Pact* asks which god and says its favour at the table;
+> *The Gathered Pact* says every one. What the favour does is still the GM's ruling.
+>
 > **And there is no Faith node for them**, ruled the same day: they *grant no miracles*, so a cult
 > of the Winter Lady is reached through Spiritualism or not at all.
 

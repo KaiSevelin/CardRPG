@@ -16,6 +16,7 @@
     "effect": {
       "verb": "sift",
       "param": 1,
+      "oncePerFight": true,
       "text": "once a fight"
     },
     "kind": "formula",

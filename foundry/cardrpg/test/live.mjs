@@ -9850,6 +9850,52 @@ async function probes(page) {
     }
   }));
 
+  /* [BUILT 2026-12-30] The spell sweep: a Lift that reaches Cursed, the pacts, and Asceticism's three. */
+  await probe("the spell sweep: Cursed lifts, pacts read the sheet, and an empty hand floors Health and lends a Cast", async () => page.evaluate(async () => {
+    const { resolveHandFreeStep } = await import("/systems/cardrpg/module/steps.mjs");
+    const { callPacts } = await import("/systems/cardrpg/module/pacts.mjs");
+    const { healthFloor } = await import("/systems/cardrpg/module/health.mjs");
+    const { collectBonuses } = await import("/systems/cardrpg/module/resolve.mjs");
+    const { move } = await import("/systems/cardrpg/module/decks.mjs");
+    const actor = await LIVE.copyActor(LIVE.hero, "Sweep Probe");
+    try {
+      const spells = [...await game.packs.get("cardrpg.spells").getDocuments(),
+        ...await game.packs.get("cardrpg.signatures").getDocuments()];
+      const take = name => { const d = spells.find(i => i.name === name).toObject(); delete d._id; d.system.prepared = true; return d; };
+      /* A Word Withdrawn reaches a Cursed. */
+      await actor.update({ "system.conditions": [{ key: "cursed", duration: null, creatorId: "" }] });
+      const word = spells.find(i => i.name === "A Word Withdrawn").system.effect;
+      await resolveHandFreeStep(actor, word.toObject?.() ?? word, { targets: [actor] });
+      const cursed = actor.system.conditions.some(c => c.key === "cursed");
+      /* The pacts. */
+      await actor.update({ "system.pacts": ["The Winter Lady: the next camp is warm", "The Cat God: a door left open"] });
+      const all = await callPacts(actor, "all");
+      /* Asceticism: an empty hand, both hands empty. */
+      await actor.createEmbeddedDocuments("Item", [take("Nothing Left to Take"), take("Nothing to Carry")]);
+      const held = actor.items.filter(i => i.type === "item" && i.system.equipped && i.system.equippedTo === "hands");
+      if (held.length) await actor.updateEmbeddedDocuments("Item", held.map(i => ({ _id: i.id, "system.equipped": false })));
+      const hand = LIVE.deckOf(actor, "actionHand");
+      if (hand.cards.size) await move(hand, LIVE.deckOf(actor, "actionDiscard"), hand.cards.map(c => c.id));
+      await LIVE.until(() => hand.cards.size === 0 && actor.system.handsUsed === 0);
+      const emptyFloor = healthFloor(actor);
+      const cast = collectBonuses(actor, "cast", null).applied.find(b => b.name === "Nothing to Carry")?.value ?? 0;
+      const strike = LIVE.content.WARRIOR_DECK.find(card => card.name === "Strike");
+      await hand.createEmbeddedDocuments("Card", [LIVE.actionCardData(strike)]);
+      await LIVE.until(() => hand.cards.size === 1);
+      const heldFloor = healthFloor(actor);
+      return [
+        ["A Word Withdrawn lifts a Cursed", cursed, false],
+        ["The Gathered Pact reads every pact", all?.length, 2],
+        ["an empty hand floors Health at 1", emptyFloor, 1],
+        ["and a card in it does not", heldFloor, 0],
+        ["empty hands lend +2 to a Cast", cast, 2]
+      ];
+    } finally {
+      for (const stack of LIVE.allStacks(actor)) await stack.delete();
+      await actor.delete();
+    }
+  }));
+
   await probe("the creation guide asks three questions and every name explains itself", async () => {
     return page.evaluate(async () => {
       const out = [];
