@@ -1,5 +1,7 @@
 # Conditions
 
+<!-- generated: conditions -->
+
 | Condition | Effect |
 |---|---|
 | **Anchored** | **Forced movement never moves you**, and you are **Immune to Prone and Compelled** while it lasts. |
@@ -35,3 +37,5 @@
 | **Unbowed** | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |
 | **Unconscious** | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws. |
 | **Wet** | Nothing by itself. **Cancels with Burning**. |
+
+<!-- /generated: conditions -->

@@ -1341,8 +1341,11 @@ export function references() {
   const conditions=doc.split("\n").filter(line=>line.startsWith("| **") && line.includes("| "+String.fromCharCode(96)))
     .map(line=>line.split("|").map(s=>s.trim())).filter(row=>row[2]?.startsWith(String.fromCharCode(96))
       && Object.hasOwn(CARDRPG.conditions,row[2].slice(1,-1))).sort((a,b)=>a[1].localeCompare(b[1],"en"));
-  files["reference/conditions.md"]="# Conditions\n\n| Condition | Effect |\n|---|---|\n"
-    +conditions.map(row=>"| "+row[1]+" | "+row[4].replaceAll("&mdash;","—").split(" See [rituals]")[0].replace(/ \(§[\d.]+\)/g,"")+" |").join("\n")+"\n";
+  /* Between markers like every other chapter, so the page can put each condition's picture on
+   * its row [2026-12-30]: a page with no marker is a page the builder cannot tell the rows of. */
+  files["reference/conditions.md"]="# Conditions\n\n<!-- generated: conditions -->\n\n| Condition | Effect |\n|---|---|\n"
+    +conditions.map(row=>"| "+row[1]+" | "+row[4].replaceAll("&mdash;","—").split(" See [rituals]")[0].replace(/ \(§[\d.]+\)/g,"")+" |").join("\n")
+    +"\n\n<!-- /generated: conditions -->\n";
   return files;
 }
 

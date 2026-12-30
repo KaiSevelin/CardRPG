@@ -41,6 +41,8 @@ world, or a land across the sea. What came out of them is called the **Horde**: 
 shared mind, specialised into roles the way ants are. Everyone in it always knew what everyone else
 was doing. Humanity was divided and did not.
 
+<!-- plate: The Airships Come -->
+
 The war has lasted a thousand years. Humans won battles and lost cities, and the direction never
 changed. The Strigoi princes made their own pact with the Horde and kept their neutrality.
 
@@ -48,6 +50,8 @@ changed. The Strigoi princes made their own pact with the Horde and kept their n
 Six great territories, the **districts**, were ringed with a protective ritual powered by thousands
 of human sacrifices. The isolated **enclaves** were each given blood mages of their own to renew
 smaller barriers every year. The Horde had the world, but what was inside the rings was safe.
+
+<!-- plate: The Ring Is Lit -->
 
 What followed was attrition. The Horde strangles the roads between the enclaves and hunts the
 caravans that leave the barriers; humanity raids the **hives**. Tunnels were dug so that one safe
@@ -188,9 +192,13 @@ neighbours, and two a day apart overland can be unreachable.
 
 ### The five districts that are left
 
+<!-- art: nodes/origin: The Core -->
+
 **The Core.**
 
 Inland, on the fertile damp plain inside the Spear Mountains. The climate is mild and the winters are short and heavy with snow, and meandering rivers cross the farmland on their way to the **Silver Lake**, which is thick with fish. There is an island in the middle of that lake, the **Isle of Spirits**, and it is the only wild ground left inside the ring: ordinary people avoid it and the priests will tell you it is a blasphemous place. The only mountain country in the district is in the north-east around the mine town of **Steinbrëk**. The district protects **Geistburg**, Athor's old capital, five satellite cities and the farmland between them, and the realm is still called Denaria.
+
+<!-- plate: A Weasel -->
 
 **Nobody is in charge of the Core, which is not the same as saying nobody rules it.** The Church of the Eternal God is
 the strongest power and the mages' academy the second. The emperor and his court, more or less supported by the noble families, hold the formal
@@ -225,17 +233,29 @@ influence produces; and **Steinbrëk** holds the Core's only mines, shafts bored
 the Spears, and has kept itself apart for so long that the politics of the plain barely reach it.
 One quarter of Steinbrëk belongs to an engineering guild of Furnace refugees.
 
+<!-- plate: Geistburg on Its Mesa -->
+
+<!-- plate: Artebus XII -->
+
 The emperor Artebus XII of the House of Cinder is the first ambitious emperor after a streak of three good-for-nothings before him. He strives to reclaim his imperial power and constantly schemes to gain power by forming alliances with the noble houses that have grown more independent over the years of misrule. The imperial guard, recognisable by their flamboyant hats and masks, has grown stronger under his rule. His harem of concubines and his circle of courtiers have grown smaller allowing the emperor to focus on power instead of diversion.
 
 The noble houses range from grand to petty along a scale from Prince to Duke to Count to Lord, except for the courtiers and the imperial guard, each run by a marquis. The four major houses, Wiesen, Hertz, Salmaca and Denier are all run by princes, ready to take over power if the emperors line should be broken. Dukes and counts rule the villages and cities outside of Geistburg, while the lords mostly hold castles in Lower Geistburg and in remote areas each ruling over their allotted citizens. The courtier nobility, run by a marquis of House Dirkwald, has a special scheming, supportive role to the imperial house, while the imperial guard, run by the House of Streif, has another marquis. All noble houses have jurisdiction of a district, a prince rules over a number of duchies, a duke over a number of counties, a count over a number of lordships and a lord over the common people. Each house makes their own laws and follows them at a whim.
+
+<!-- plate: The Patriarch -->
 
 The Church of the Eternal God, led by the nameless Patriarch, follows only the Law of the Eternal God. Its theological sibling, the Church of the Eternal Spirit, is weaker and politically navigates between being an ally and being accused of blasphemy. To set itself apart from its big brother, it is led by a nameless Matriarch.
 
 The Academy has its stronghold in a massive tower a hundred feet high. The magical power of the Core is run by a council of seven wizards and is a counterforce to the regulations pushed by the Church. The village surrounding it doubles as a campus for the students, who are handpicked by the Academy each winter.
 
+<!-- plate: The Academy and the Cathedral -->
+
 The Guild is the organised power for the middle class, craftsmen and farmers. It is divided into guildhouses each run by a guild master and organised in a hierarchy from master to apprentice for the different crafts, ranging from the powerful Farmers' Guild to more marginal ones such as the Ropemakers' Guild or the Cable Car Handlers' Guild. Each guild has its own signs and marks to tell it from the others, but as they share a common interest they are all part of the Guild. All the guilds' interests are represented by the Guild Grandmaster Maximus Fell who plays power games at the very political top from the Hall in Upper Geistburg. It is especially entwined with noble power struggles and the Weasels while trying to stay clear of The Church and The Academy. The major agenda for the Guild is, however, money and not idealism.
 
+<!-- plate: The Worm -->
+
 The Weasels are the underground rebellious force that strives against the lords, the Church and the Academy, while at the same time associating with many of the lawless organisations in the Core. Its core is the poor people, serfs, beggars and peddlers. The enigmatic Worm is the leader of the Weasels.
+
+<!-- art: nodes/origin: The Fiord -->
 
 **The Fiord.** The westernmost of the three great fiords of the northern coast, where the sea cuts
 deep inland, with a few islands lying close enough in to belong to the district and six enormous
@@ -249,7 +269,11 @@ in which even the manor houses look shabby. The old faith of the Five is strong 
 of the Eternal God is considered blasphemy. It lands most of the continent's fish. The **West
 Road**, a broad tunnel with underground cities along it, ties it to the Core.
 
+<!-- plate: Black Harbour -->
+
 The Fiord was independent and a thorn in the emperor's side even before the invasion. After the West Road was built, the Core under Emperor Eigel I attempted an invasion of the Fiord through the tunnel in year 147, which led to the massacre at Black Harbour, when a thousand imperial soldiers were trapped inside the tunnel and burned alive. The Core has not tried again since, but the tone between the districts is seldom cordial.
+
+<!-- plate: A Fiord Clansman -->
 
 **It is a clan society of twelve families**, each of them working to grow its own power at the
 others' expense. The three major families, the Wittels, the Bramblethorns and the Cliffs, live in castles of stone, the rest in large, damp, dark-wooded manors. The law is a council of family representatives that sits once a year, or sooner if
@@ -258,12 +282,18 @@ another family has to go up to the council. **Blood feud is an accepted principl
 breakdown of it. The poor are parcelled out under the clans and have no common voice at all, and the
 priests here put the family first, before the faith and before individual needs.
 
+<!-- art: nodes/origin: The Ruby -->
+
 **The Ruby.** Rolling hills in the south-east, warm, famous for wine and fruit, where the rich once
 built winter palaces. Sun and salt easterly winds made it the holiday country of the continent
 before the invasion, and the vineyards run down to a shallow bay of sandbars and big tides. The
 coast feeds it fish and the farmland the rest, but wine is what it is known for. The **South Road**
 runs to the Core District, and the underground city of **Sol** is where the rich of the Core and the
 Ruby go to enjoy themselves, with a reputation that everything is permitted there.
+
+<!-- plate: The Ruby's Palaces -->
+
+<!-- plate: The Ruby Council -->
 
 **Religion and politics are relaxed, and money is not.** The district is three regions with one city
 each, and each region holds one seat on the council. The three council members are Madame Balaga, a pink-haired elegant, the grey financier Samuel Bockinghaus and the moustached wine magnate Vergilius Brontanelli. Violent crime, disappearances aside, is rare and open conflict rarer. The
@@ -277,6 +307,8 @@ one, with an opera house, a theatre gilded in every detail and a seafront promen
 **Damza** lies on a muddy shore and has made that into spas, a grand casino and beach life; the food there is held
 to be the best on Firma, and rich visitors come to take mud baths, eat, play and drink.
 
+<!-- art: nodes/origin: The Iron -->
+
 **The Iron.** Two great oases of the Hyena Desert, where underground cisterns reach the surface, and
 the mineral-rich Mouse Mountains above them, which the ring covers in the north and the east. Iron
 gave the district its name and is the least of what comes out of the ground here. The days are dry
@@ -285,6 +317,10 @@ nearly matches Geistburg; out at the western oasis stands **Lempak**, a holy tow
 holding a necropolis of pyramids, crypts and whole parks of sarcophagi for rulers long dead. The
 rest of the desert is desolate but for a couple of caravan camps where there is water. **The Grey**
 and his siblings are worshipped here.
+
+<!-- plate: The Necropolis at Lempak -->
+
+<!-- plate: Sarnak III -->
 
 **It is a theocracy, and it does not tell you who runs it.** The Grey rule centrally and have handed
 the local power down to emirs, who are puppets and are not pretending otherwise. The current emir, Sarnak III, is a tyrant with little power. The law is
@@ -298,6 +334,10 @@ connects it to the Core and is the least safe of the roads, because the mining l
 Horde break in constantly. The **Night Express** runs it anyway, hauling freight and passengers
 through tunnels black with its own coal smoke.
 
+<!-- plate: The Ziggurat of Sammel -->
+
+<!-- art: nodes/origin: The Amber -->
+
 **The Amber.** The far east, the second largest district and the one that was never entirely tamed.
 Dragons turn up. Trolls live in the forests and the mountains. The land comes up sharply out of the
 sea; the tides are as strong as the Ruby's, but the water just offshore is deep and cold, so instead
@@ -307,6 +347,8 @@ small settlements, forts and villages scattered through it. Timber was the expor
 fell and took the routes with it, and now the inland capital **Karmat**, two small coastal towns and
 a scatter of villages are all there is of it.
 
+<!-- plate: Archibald Hohenheim -->
+
 **Nobody leads the Amber.** People take the law into their own hands, and the local mayors, those
 forest barons who still have a name worth holding, and the local warlords all work to keep and
 extend what they have. Since the invasion every town runs itself and the mayor's chair changes hands bloodily and often, and
@@ -314,7 +356,19 @@ in **Lenden**, in the lawless south, the mayors tend not to last more than a yea
 exception that holds: a larger city under one noble family, the Hohenheims, beset constantly by warlords and forest
 barons, and hard to take because it stands on a hill on the coast. Baron Archibald Hohenheim, a ten-year-old baron, runs the town under the supervision of members of two scheming noble families.
 
+<!-- plate: Farsee on Its Hill -->
+
+<!-- plate: Stanislav Smythe -->
+
+<!-- plate: A Tithe Soldier -->
+
 Karmat is in decline, ruled by Lord Stanislav Smythe, and sells the one thing it still can. It is neutral, so everyone uses it: it takes in young people from across the district, equips and trains them as fighters at its military academy, and feeds its own smelter to arm them. At the end of the training a lot is drawn, and **a tenth of each intake**, the **Tithe**, is formed into squadrons and auctioned to the companies in the city for onward sale to the rest of Firma through the Iron District. A squadron of hard soldiers fights its way through the wilderness to the Iron once a year. The arrangement pays Karmat's bills, and the steady supply of trained soldiers is also what keeps the Amber's wars running. The city council manages the rest with bribes, corruption and cunning, and tries very hard not to be in conflict with anyone. **The Amber is the one district with no tunnel of its own**, so everything that comes or goes crosses Horde ground, quietly. The war god **Vax** has the most followers, and nobody minds what you believe.
+
+<!-- plate: The Tithe at Karmat -->
+
+<!-- art: nodes/origin: Furnace Stock -->
+
+<!-- plate: A Furnace Engineer -->
 
 **The Furnace is gone.** It lay in the north-east in tidy conifer forest broken up with farmland,
 with the windless **Everfog** coast taking the edge off the northern weather. Steam trains ran on
@@ -336,12 +390,18 @@ as self-governing units, usually with a mage or two among them. They kept their 
 skills are wanted badly enough that authorities and churches look the other way about how well a
 guild squares with local law.
 
+<!-- plate: Weder in the Grey Bog -->
+
 Rumour has it that people still live in caves in the Furnace, hidden from the Horde.
 
 ### The enclaves
 
 Some twenty of them hold out on small territories with the Horde all around. These are the ones
 everybody has heard of.
+
+<!-- art: nodes/origin: Hyrlock -->
+
+<!-- plate: The Red Lady -->
 
 **Hyrlock.** The island of the blood mages, feared or revered depending on who you ask, a week's
 sailing from the abandoned ports west of the Core District. It is a granite plateau standing out of
@@ -354,7 +414,13 @@ from the **Red Tower**, fifty metres of it at the cliff's summit. The faith is o
 **Parfebe**. Every other district and enclave pays Hyrlock an annual tribute in goods and thralls to
 keep the wards up, and everyone calls it the **blood tax**. The Red Lady rules Mander Cliff and the blood mages, and when a Red Lady dies a new one is found on the island, a child the omens point to.
 
+<!-- plate: The Red Tower -->
+
+<!-- plate: A Blood Mage on the Road -->
+
 The blood mages were forbidden before the invasion and only survived due to the inaccessibility of the island. In the ten years after the invasion their influence grew and even the Church of the Eternal God acknowledges them, as they hold the only protection against the Horde: the blood ritual. In the first ten years after the invasion rituals were created to protect all districts and enclaves that do not have other means of protection. Yearly blood sacrifices, once unthinkable, became a normal part of life.
+
+<!-- art: nodes/origin: Kelp Bay -->
 
 **Kelp Bay.** It was a nothing port before year 0 and is now the only one left on the west coast,
 which makes it the single way in to Hyrlock and the blood tax. The freight traffic has used up every
@@ -363,9 +429,17 @@ warehouses, shops and bars, and the houses on the thin strip of beach have been 
 until several of them stand five storeys. It is stressed, raw, and almost always in the cliffs'
 shadow.
 
+<!-- plate: Kelp Bay -->
+
 Three shipping companies, Westwind, the Storm Brokers and the Trading Company, run the voyages in an unstable cartel, each dressed in a specific uniform, and the pay for surviving one draws adventurers. The harbour is governed by a captain voted in each year who may not hold the office two years running; the three companies take it in turn to put a captain up, and the other two abstain when it is not their turn. Fog moves through cobbled alleys lit blue for bars, red for brothels and green for business best not described. The smell is rotting bodies, spilt beer and cheap perfume, under the fermenting kelp. The **Coast Road** runs from here to Farsight, which is the only way out that is not a ship.
 
+<!-- plate: Samuel Longhorn -->
+
 Kelp Bay was the first place to receive the blood ritual, in year 87, and became a stepping stone for the blood mages' influence on Firma. The ruling captain is a well-liked veteran by the name of Samuel Longhorn.
+
+<!-- art: nodes/origin: Solemn -->
+
+<!-- plate: The White Witch -->
 
 **Solemn.** A white limestone island out in the wild Troubled Sea south-east of the Ruby District,
 home of the witches, a sisterhood with a magic they keep to themselves. It has the same shape as
@@ -377,6 +451,12 @@ knows how. It is guessed to have something to do with how thin the island's bord
 Second and Third Sides, and the island is said to have better contact with them than anywhere else.
 Their city **Sonebra** sits walled at the top, all towers and spires, and its architecture is more
 elvish than human. A legendary creature or person, the White Witch, rules the island, and it is said that she has been in power since the invasion and maybe even before it.
+
+<!-- plate: Sonebra -->
+
+<!-- art: nodes/origin: Regensburg -->
+
+<!-- plate: Erich Hoffstadt -->
 
 **Regensburg.** The militaristic realm in the Spear Mountains, north-east of the Core District, and
 the most important inland enclave. Geistburg's whole military power used to be gathered here; the
@@ -393,6 +473,12 @@ further for the training, the equipment and the horses raised in the enclave. Th
 reaches the Core District through cave-riddled limestone and is not safe; halfway along it a large
 underground lake, **The Deep**, has two harbour villages on it, named From and To. As Regensburg has no produce of its own, it is crucially dependent on trade from the Core and constantly vigilant for any subterranean threat to the Cracked Road.
 
+<!-- plate: Regensburg over Spear Pass -->
+
+<!-- art: nodes/origin: Wolf Peak -->
+
+<!-- plate: Zarabar -->
+
 **Wolf Peak.** A religious centre of the faith of **the Fire**, built into the side of a live
 volcano north of the Amber District, never once taken. The stairs to the summit are easy to hold and
 the volcano's plumes of smoke keep the Horde from coming at it out of the air. **It has never used
@@ -405,6 +491,14 @@ the enclave. Fire is holy here: the ground is warm underfoot and beacons burn al
 of the monastery, never out. The priesthood rules, people of the wrong faith are not usually allowed
 to stay, and it has its own language, **Perga**, its own dress, and tattoos over every inch. They
 are rarely seen outside. The high priest Zarabar, an old man known for his wisdom as well as his hard hand against foreigners, rules the monastery.
+
+<!-- plate: Wolf Peak -->
+
+<!-- art: nodes/origin: Echterhof-born -->
+
+<!-- plate: Bartholomew Fern -->
+
+<!-- plate: A Strigoi Prince -->
 
 **Echterhof.** A large neutral city in the middle of Horde territory, ruled by Strigoi princes, with
 farmland around it the Horde has left alone, because the Strigoi made an agreement with the Horde in year 101 that
@@ -426,6 +520,10 @@ households hold further Strigoi and a quantity of human and half-human handlers.
 First**, the first vampire, who is a minor god, and who sleeps in a crypt deep under the city: when
 the princes cannot agree, or when what they want drifts from what he wants, his is the last word.
 
+<!-- plate: Echterhof under Smoke -->
+
+<!-- plate: Finn Chaem -->
+
 **Velderon.** The elves' embassy on Firma, east of the Fiord District, and the one place on the
 continent where you are guaranteed to meet an elf. It is a chalk-white palace standing in the ruins
 of the elves' own capital here, from before Athor beat them: an ancient ruin with one restored
@@ -437,6 +535,12 @@ the ambassador in the manner he expects. The embassy was constructed in year 241
 never starts looking upward to the Second Side. You do not go in without an invitation. The ruins around it are holy
 ground to the elves, which does not stop adventurers trying them for artefacts from the elves' time,
 danger and all. The ambassador, the shining Finn Chaem, is a prominent elf and the one the kings and rulers of Firma seek audience with. The Horde has never tried to attack the elves, some say because it is confined to the First Side and avoid battle with beings they cannot reach, some say that they cannot penetrate the wards around the embassy.
+
+<!-- plate: Velderon -->
+
+<!-- art: nodes/origin: Saag et Haar -->
+
+<!-- plate: Fahlas -->
 
 **Saag et Haar.** What is left of Seetch, the realm of the necromancer kings. Athor beat nearly
 everything and never managed to beat them. The enclave runs along the south coast below the Hyena
@@ -453,6 +557,14 @@ number of sacrifices lower. The government is a tyranny, the religion is the dea
 at both ends and a demon-permitted road between them, paid for in human sacrifice. The city buys
 slaves in Sammel and pays in silver, gold and gemstones out of its own mines.
 
+<!-- plate: The Skull Road -->
+
+<!-- art: nodes/origin: The Triple Enclave -->
+
+<!-- plate: Cardinaless Verbona -->
+
+<!-- plate: Guilo Vermetti -->
+
 **The Triple Enclave.** Three frontier towns north of the Iron District and halfway to Kelp Bay, on
 the western slopes of the Spear Mountains and all of them in mountainous country, each walled around
 a castle and a duke, sharing one group of blood mages and one safe tunnel to Gradenbosch in the
@@ -467,6 +579,10 @@ are rumoured to have a safe-passage treaty with the Horde. **Highfall** is built
 with a waterfall coming over its walls, and tries to run things the old way under the old weak duke Simon Massamer: it lends the Dream
 Guild troops, and takes money and sacrificial slaves from the Iron District in exchange.
 
+<!-- plate: Highfall -->
+
+<!-- plate: Samora -->
+
 **Desert Stream.** The third oasis of the Hyena Desert, outside the Iron District's ward and holding
 a small one of its own that covers the water and nothing else. When the rings went up and the oasis
 found itself outside them, its people managed at the last moment to attract a group of blood mages
@@ -478,6 +594,8 @@ to. They take in local members only where it keeps the bloodline strong. In exch
 so the villagers hand over their children and their relatives for the sacrifices without complaint,
 the alternative being what it is. The isolation has told on everybody and the enclave's reputation
 is poor, but the oasis feeds everyone who reaches it.
+
+<!-- plate: Desert Stream -->
 
 ### The roads under the ground
 
@@ -493,6 +611,10 @@ to anything. Fish is most of what moves along it. Three towns have grown up to s
 **Underswamp**, **Drowntown** and **The Pillars**, damp, loud places of bars, bonded warehouses and
 inns, with a handful of smaller inns on the stretches between them.
 
+<!-- plate: The Pillars -->
+
+<!-- plate: Frank Wester -->
+
 **The South Road** runs from Tanto in the Ruby to Fynch in the Core. From the Core as far as **Sol**
 you can take the **Velvet Line**, which is a luxury train created in year 212 by engineers from the Furnace; from Sol onward to the Ruby the tunnel
 will not take rail and you go by stagecoach, or on your own feet. It is mostly safe. The exceptions
@@ -501,10 +623,14 @@ posts that will escort you for a fee. Sol itself is a gaudy, lavishly-appointed 
 filling one enormous cavern, dominated by the baths, a pleasure temple fuelled by hot springs, and the rumour that everything is permitted there is not much of an
 exaggeration. Sol is ruled by Frank Wester, a man who lost both his legs and makes up for it with a sharp mind and an immense amount of gold jewellery.
 
+<!-- plate: Sol -->
+
 **The East Road**, Sammel to Gradenbosch, is the least safe of the roads. Thousands of years of
 mining have left whole stretches perforated like a cheese. The **Night Express** from year 178 runs it and is
 rarely troubled; ordinary travellers walking it disappear into the dark all the time. Four small
 forts along the way serve as fortified inns and depots.
+
+<!-- plate: The Night Express -->
 
 **The North-East Road** tied Weder to Erleng and was a wonder of engineering: twin rail lines, and
 three towns between the Furnace and the Core. **Goldenburg** assembled freight and sold it to
@@ -513,10 +639,16 @@ Core, farmed mushrooms across the floor of the great chamber it sat in. It close
 fell. The Erleng end is bricked up behind a vault door carrying protective rituals, and what is on
 the other side of it is a matter of opinion.
 
+<!-- plate: The Vault Door at Erleng -->
+
+<!-- plate: A Coast Road Porter -->
+
 **The Coast Road**, Kelp Bay to Farsight, is a walking tunnel and nothing more, two abreast at its
 widest. Porter caravans hauling the blood tax and everything else jam it regularly. Midway along it
 somebody blasted out **The Lost Inn**, which reliably has the strangest collection of people on the
 continent under one roof.
+
+<!-- plate: The Lost Inn -->
 
 **The Steel Road**, Highfall to Gradenbosch, is a little wider: two riders abreast. It is safe from
 monsters, having few side tunnels, though the road itself forks here and there and comes back
@@ -534,10 +666,16 @@ boat; the walled harbour towns of **From** (Core side) and **To** (Regensburg si
 people over. There are no inns between them, so travellers pitch tents in the chambers along the
 way.
 
+<!-- plate: The Deep -->
+
 ### The hives
 
 Mostly they look like gigantic anthills of earth and organic matter, winding inside into tunnels and
 chambers for larvae and for each of the Horde's roles. **Twelve are known.**
+
+<!-- art: nodes/origin: Xtchaargh -->
+
+<!-- plate: Bo Yort -->
 
 **Xtchaargh** stands west of the Core and can be seen from the western edge of the district: a thing
 the size of a small mountain, bored through with winding tunnels, sitting there to remind everyone
@@ -550,12 +688,16 @@ hive: white corner boards on the houses, gardens planted with mushrooms where th
 tidy paths of woodchip and shavings, and bioluminescent lamps along them. It is said that a
 delegation from the Furnace District went there shortly before its blood mages were killed.
 
+<!-- plate: The Summer Village -->
+
 **Chguuth** is the main hive, in the south-east, standing in the brutal heat haze at the middle of
 the dried-out bed of Lost Lake, which the Horde dried out to put it there. It is more than twice
 the size of Xtchaargh, eight hundred metres of anthill reinforced with the chitin of the dead, and
 you can smell it sour on the air for miles out. The enormous flying **Skaah** that were mistaken for
 airships all set out from here, and moor at its summit when they are not out over the continent. The
 Queen sits here.
+
+<!-- plate: Chguuth -->
 
 **The underworld** is not empty either. Demons, minor gods and monsters pushed off the surface have
 strongholds down there. **The Queen of the Dark** and **the Troll King** have always been there and
@@ -588,10 +730,14 @@ god of strength and battle. **Fagar** the mask of fish scales, their child, the 
 out of ugly things. Its **Mummers** walk about in animal masks singing and pressing drink on people;
 its **Berserkers** work themselves up with drums and dancing before a battle.
 
+<!-- plate: The Mummers of the Five -->
+
 **The Grey.** Three siblings and three books. **The Grey** embodies assassination, and the Grey Book
 is on avoiding discovery and killing quietly. **The Purple** brews poison, and the Purple Book is
 recipes. **The Yellow** stands for lies, deceit and betrayal, and the Yellow Book is misinformation
 and disguise. The three sects match the three books.
+
+<!-- plate: The Three Books -->
 
 **Local gods.** **Vax**, war, in the Amber District. **Parfebe**, blood, on Hyrlock. **The Primal
 Mother**, fertility, on Solemn. **The Fire**, fire, at Wolf Peak. **The First**, vampirism, in
@@ -604,6 +750,8 @@ Queen of the Dark**, **the Troll King**, **Baal Fagor**, **the Land Jelly**, **t
 **Fahlas** and **Mother Longhand**. Cults gather round them: **the Silent** follow **the Winter
 Lady**, **the Soot Club** try to summon **Baal Fagor**, and **the Dancers** use drugs to speak with
 **the Land Jelly**.
+
+<!-- art: tokens: The Winter Lady, Queen of the Dark, The Troll King, Baal Fagor, The Land Jelly, The Cat God, Fahlas, Mother Longhand -->
 
 **What each of them will lend.** A spiritualist who casts *The Great Bargain* names one of the eight.
 That god lends its own strength for three rounds, and when the loan ends, whether on the clock or

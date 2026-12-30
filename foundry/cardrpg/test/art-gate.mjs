@@ -365,8 +365,10 @@ if (process.argv[1]?.endsWith("art-gate.mjs")) {
         /* The same ladder as `kindOf` in art-shoot.mjs, which is the one that runs during a
          * shoot. Scored here as a card instead, a pane picture fails a rule about a name
          * panel it does not have -- and a second copy of a fact is a fact that can drift. */
-        : /(^|\/)nodes\//.test(f) ? "panel" : "card";
-    const s = score(f, { kind, size: kind === "token" ? "1024x1024" : "1024x1536" });
+        : /(^|\/)(nodes|scenes)\//.test(f) ? "panel" : "card";
+    /* A document plate of a place is landscape; one of a person is portrait. */
+    const wide = /(^|\/)scenes\/(handbook|world)\//.test(f);
+    const s = score(f, { kind, size: kind === "token" ? "1024x1024" : wide ? "1536x1024" : "1024x1536" });
     if (!s.ok) bad++;
     console.log(report(s));
   }

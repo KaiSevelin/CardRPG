@@ -12,6 +12,8 @@ action deck is 16 cards and the hand is 5.
 Goblin Archer** is six squares back down the tunnel: 5 Health, no armour, a shortbow that Strikes
 for 3 out to range 6.
 
+<!-- diagram: passage -->
+
 **Initiative.** Everyone draws one fate card, once for the whole fight. The Archer draws **+2**,
 the Goblin **+1**, the Warrior **−1**. The order is **Archer, Goblin, Warrior**, and it holds for
 the rest of the fight. Acting last is a bad draw and it is going to cost him.

@@ -29,6 +29,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { CARDRPG } from "../module/config.mjs";
 import { SHELVES, MAPS, slug, DELIVERY } from "../module/art.mjs";
+import { PLATES, plateNamed } from "./plates.mjs";
+import { renderDiagram } from "./diagrams.mjs";
+import { SCREENS, screenNamed } from "./screens.mjs";
 
 const HERE = import.meta.dirname;
 const REPO = path.join(HERE, "..", "..", "..");
@@ -47,6 +50,9 @@ const ART_DIR = path.join(HERE, "..", "art");
 const ICON_DIR = path.join(HERE, "..", "icons");
 /* How the page reaches the art from where it is written. */
 const ART_HREF = "../foundry/cardrpg/art";
+/* The handbook's screenshots, taken by the live suite (`--shotset=handbook`) and kept beside it. */
+const SCREEN_DIR = path.join(REPO, "rules", "screens");
+const SCREEN_HREF = "screens";
 
 /* -------------------------------------------- */
 /*  The game's own icons                        */
@@ -107,8 +113,21 @@ const SHELVES_FOR = {
   /* Both decks now, since the general twists were commissioned on 2026-11-09 and this still
    * only looked at the ritual shelf. */
   twists: ["cards/twist", "cards/ritual"],
-  creeds: []
+  creeds: [],
+  /* [2026-12-30] Four pages whose every picture was already drawn and never shown: the origins and
+   * the trades are graph nodes, the titles are graph nodes, and the conditions are their own shelf. */
+  origins: ["nodes/origin"],
+  occupations: ["nodes/background"],
+  titles: ["nodes/title"],
+  conditions: ["conditions"]
 };
+
+/*
+ * **A chapter whose tables are not all about its pictures.** The titles page opens on the seven
+ * axes and the four first-step names, and neither is a title with a picture, so a blank row there
+ * is not a missing piece. Its pictures go on the paragraphs instead, one per title (`leadArt`).
+ */
+const LOOSE = new Set(["titles"]);
 
 function artIndex(prefixes) {
   const index = new Map();
@@ -163,6 +182,14 @@ const anchor = s => slug(s.replace(/\*\*/g, ""));
  */
 const MISSED = [];
 
+/*
+ * **What the pages asked for and could not show yet**, which is the commission rather than a
+ * fault: a plate or a screenshot is placed by its marker before it is drawn, and fills in when the
+ * file arrives. Collected so the build can say how many are waiting, and so the suite can tell a
+ * marker that names something real from one that names nothing (that one throws).
+ */
+const PLACED = { plates: [], awaiting: [], diagrams: [], screens: [], screensAwaiting: [], art: 0 };
+
 /* -------------------------------------------- */
 /*  The map                                     */
 /* -------------------------------------------- */
@@ -202,6 +229,112 @@ function mapFigure(name) {
 </figure>`;
 }
 
+/* -------------------------------------------- */
+/*  Plates, borrowed art, diagrams, screens     */
+/* -------------------------------------------- */
+
+const exists = rel => fs.existsSync(path.join(ART_DIR, rel));
+
+/**
+ * A small picture floated beside the text, which is what every borrowed card plate is, with its
+ * name under it [2026-12-30]: a card's picture beside a paragraph about somewhere else is a
+ * puzzle without one.
+ */
+function sidePlate(rel, name) {
+  const url = `${ART_HREF}/${rel}`;
+  PLACED.art++;
+  return `<figure class="plate-side"><a class="art__open plate" data-name="${escape(name)}" href="${url}" aria-label="View ${escape(name)}">`
+    + `<img width="160" height="240" loading="lazy" src="${url}" alt="${escape(name)}"></a>`
+    + `<figcaption>${inline(name)}</figcaption></figure>`;
+}
+
+/**
+ * **A plate, from `<!-- plate: Name -->`.** Wide plates run the width of the column with their name
+ * under them; tall ones float beside the paragraph. Not drawn yet, a plate shows the borrowed
+ * picture it `stand`s on if it has one, and otherwise nothing at all.
+ */
+function plateFigure(name) {
+  const plate = plateNamed(name);
+  if (!plate) throw new Error(`a page asks for a plate named "${name}", which PLATES has not got`);
+  PLACED.plates.push(name);
+  if (!exists(plate.file)) {
+    PLACED.awaiting.push(name);
+    return plate.stand ? sidePlate(`${plate.stand[0]}.${DELIVERY.format}`, plate.stand[1]) : "";
+  }
+  const url = `${ART_HREF}/${plate.file}`;
+  const [w, h] = plate.size.split("x");
+  return `<figure class="plate-${plate.shape}"><a class="art__open" href="${url}" data-name="${escape(name)}"`
+    + ` aria-label="Open the picture: ${escape(name)}"><img src="${url}" width="${w}" height="${h}" alt=""`
+    + ` loading="lazy" decoding="async"></a><figcaption><strong>${inline(name)}</strong>`
+    + `${plate.caption ? `, ${inline(plate.caption)}` : ""}</figcaption></figure>`;
+}
+
+/**
+ * **A picture the game already has, from `<!-- art: shelf: Name -->`.** One name is a plate beside
+ * the text; several are a strip of them in a row, each with its name, which is how the fate deck
+ * and the eight minor gods are shown. A name the shelf has not got throws, and so does a picture
+ * that is not drawn: this marker is for art that exists.
+ */
+function artMarker(spec) {
+  const [, key, names] = /^([^:]+):\s*(.+)$/.exec(spec) ?? [];
+  const shelf = SHELVES.find(s => s.key === key?.trim());
+  if (!shelf) throw new Error(`a page asks for art from a shelf "${key}", which SHELVES has not got`);
+  const picks = names.split(",").map(n => n.trim()).map(n => {
+    const entry = shelf.list.find(e => e.name === n);
+    if (!entry) throw new Error(`a page asks for "${n}" from ${shelf.key}, which is not on it`);
+    const rel = `${shelf.dir}/${slug(n)}.${DELIVERY.format}`;
+    if (!exists(rel)) throw new Error(`a page asks for "${n}" from ${shelf.key}, and ${rel} is not drawn`);
+    return [rel, n];
+  });
+  if (picks.length === 1) return sidePlate(...picks[0]);
+  PLACED.art += picks.length;
+  return `<div class="strip${shelf.kind === "token" ? " strip--tokens" : ""}">` + picks.map(([rel, n]) =>
+    `<figure><a class="art__open" href="${ART_HREF}/${rel}" data-name="${escape(n)}" aria-label="Open the picture for ${escape(n)}">`
+    + `<img src="${ART_HREF}/${rel}" alt="" loading="lazy" decoding="async"></a><figcaption>${inline(n)}</figcaption></figure>`)
+    .join("") + "</div>";
+}
+
+/**
+ * **A screenshot of the game, from `<!-- screen: name -->`**, with numbered callouts over it.
+ *
+ * The live suite takes the picture and measures where each callout's element sits in it, and
+ * writes both into `rules/screens/`; `test/screens.mjs` holds what each number says. So the
+ * markers are placed by the browser that took the shot rather than by an eye, and a reworded tray
+ * moves them by itself the next time the set is taken.
+ */
+function screenFigure(name) {
+  const screen = screenNamed(name);
+  if (!screen) throw new Error(`a page asks for a screen named "${name}", which SCREENS has not got`);
+  PLACED.screens.push(name);
+  const index = path.join(SCREEN_DIR, "screens.json");
+  const taken = fs.existsSync(index) ? JSON.parse(fs.readFileSync(index, "utf8"))[name] : null;
+  if (!taken || !fs.existsSync(path.join(SCREEN_DIR, taken.file))) {
+    PLACED.screensAwaiting.push(name);
+    return "";
+  }
+  const pins = taken.callouts.map(c => `<span class="screen__pin" style="left:${c.x}%;top:${c.y}%">${c.n}</span>`).join("");
+  const keys = screen.callouts.map(c => `<li>${inline(c.label)}</li>`).join("");
+  return `<figure class="screen"><div class="screen__shot">`
+    + `<img src="${SCREEN_HREF}/${taken.file}" width="${taken.width}" height="${taken.height}" alt="${escape(screen.alt)}" loading="lazy" decoding="async">`
+    + `${pins}</div><figcaption>${inline(screen.caption)}${keys ? `<ol>${keys}</ol>` : ""}</figcaption></figure>`;
+}
+
+/**
+ * **The picture beside a title's own paragraph.** The titles page is prose, one paragraph a
+ * title, and each opens `**Name** -- ***Signature***`. The name is the art's name, so the
+ * paragraph carries its picture the way a row does.
+ */
+function leadArt(text, chapter) {
+  if (!chapter || !ART[chapter]?.size) return null;
+  const lead = /^\*\*([^*]+)\*\* -- /.exec(text);
+  const art = lead && ART[chapter].get(lead[1]);
+  if (!art) return null;
+  const name = lead[1];
+  return `<p class="led"><a class="art__open" href="${ART_HREF}/${art}" data-name="${escape(name)}"`
+    + ` aria-label="Open the picture for ${escape(name)}"><img src="${ART_HREF}/${art}" alt="" loading="lazy" decoding="async"></a>`
+    + `${inline(text)}</p>`;
+}
+
 function table(rows, chapter) {
   const cells = row => row.replace(/^\||\|$/g, "").split("|").map(c => c.trim());
   const head = cells(rows[0]);
@@ -214,7 +347,7 @@ function table(rows, chapter) {
   for (const row of body) {
     const name = row[0]?.replace(/\*\*/g, "");
     const art = chapter && ART[chapter]?.get(name);
-    if (chapter && !art && ART[chapter]?.size) MISSED.push(`${chapter}/${name}`);
+    if (chapter && !art && ART[chapter]?.size && !LOOSE.has(chapter)) MISSED.push(`${chapter}/${name}`);
     /*
      * **The thumbnail opens the picture.**  **[BUILT 2026-11-12]**
      *
@@ -249,7 +382,10 @@ function render(md) {
   let chapter = null;
 
   const flush = () => {
-    if (para.length) out.push(`<p>${inline(para.join(" "))}</p>`);
+    if (para.length) {
+      const text = para.join(" ");
+      out.push(leadArt(text, chapter) ?? `<p>${inline(text)}</p>`);
+    }
     para = [];
   };
 
@@ -268,6 +404,19 @@ function render(md) {
     if (close) { flush(); chapter = null; out.push("</div>"); continue; }
     const map = /^<!-- map: (.+) -->$/.exec(line.trim());
     if (map) { flush(); out.push(mapFigure(map[1])); continue; }
+    const marker = /^<!-- (plate|art|diagram|screen): (.+) -->$/.exec(line.trim());
+    if (marker) {
+      flush();
+      const [, kind, what] = marker;
+      if (kind === "plate") out.push(plateFigure(what));
+      if (kind === "art") out.push(artMarker(what));
+      if (kind === "diagram") {
+        PLACED.diagrams.push(what);
+        out.push(renderDiagram(what, { artHref: ART_HREF, artDir: ART_DIR, inline }));
+      }
+      if (kind === "screen") out.push(screenFigure(what));
+      continue;
+    }
     if (line.trim().startsWith("<!--")) continue;
 
     const heading = /^(#{1,4}) (.+)$/.exec(line);
@@ -285,21 +434,6 @@ function render(md) {
         parents.push(entry);
       }
       out.push(`<h${level} id="${id}">${inline(heading[2])}</h${level}>`);
-      const plate = {
-        "1-start-playing":["items/climbing-rope","Climbing Rope"],
-        "2-make-a-character":["nodes/background/guild-apprentice","Guild Apprentice"],
-        "read-an-approach-card":["cards/skill/sharp-eyes","Sharp Eyes"],
-        "read-fate-and-decide":["cards/fate/plus-one","Fate +1"],
-        "health-wounds-and-taint":["conditions/signs-of-corruption","Signs of Corruption"],
-        "way-of-strength":["nodes/title/bodyguard","Bodyguard"],
-        "way-of-shade":["nodes/title/acrobat","Acrobat"],
-        "way-of-mind":["nodes/title/blood-magic","Blood Magic"],
-        "way-of-faith":["nodes/title/anchorite","Anchorite"]
-      }[id];
-      if (plate && md.includes("## 1. Start playing")) {
-        const [file,name]=plate, url=ART_HREF+"/"+file+".webp";
-        out.push(`<a class="art__open plate" data-name="${name}" href="${url}" aria-label="View ${name}"><img width="160" height="240" loading="lazy" src="${url}" alt="${name}"></a>`);
-      }
       continue;
     }
 
@@ -497,6 +631,9 @@ if (artview && typeof artview.showModal === "function") {
  * two pages of one project is how they stop looking like one project.
  */
 export function buildFront({ chapters, tables, art }) {
+  /* The cover plate, once it is drawn. From the root, so the path is the art's own. */
+  const cover = PLATES.find(p => p.front);
+  const coverUrl = cover && exists(cover.file) ? `foundry/cardrpg/art/${cover.file}` : null;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -516,11 +653,12 @@ export function buildFront({ chapters, tables, art }) {
   }
   .front__count { opacity: 0.75; font-size: 0.95em; margin-top: 0.3em; }
   .front__rest { margin-top: 2.5rem; font-size: 0.95em; opacity: 0.85; }
+  .front__cover { display: block; width: 100%; height: auto; border-radius: 4px; margin-bottom: 1.5rem; }
 </style>
 </head>
 <body>
 <main class="front">
-  <h1>Card RPG</h1>
+${coverUrl ? `  <img class="front__cover" src="${coverUrl}" alt="" width="1536" height="1024">\n` : ""}  <h1>Card RPG</h1>
   <p class="front__sub">A tabletop role-playing game played with cards instead of dice.</p>
 
   <p>Begin with a broken bridge, a ferry rope and a choice. Learn to play in Foundry VTT, then explore the four Ways and the Way of Oblivion.</p>
@@ -548,6 +686,8 @@ export function buildFront({ chapters, tables, art }) {
  */
 export function buildPage(md) {
   MISSED.length = 0;
+  for (const list of [PLACED.plates, PLACED.awaiting, PLACED.diagrams, PLACED.screens, PLACED.screensAwaiting]) list.length = 0;
+  PLACED.art = 0;
   const rendered = render(md);
   const { html: body, swapped } = useRealIcons(rendered.body);
   return {
@@ -560,7 +700,12 @@ export function buildPage(md) {
     art: (body.match(/<a class="art__open(?: plate)?"/g) ?? []).length,
     maps: (body.match(/<figure class="map">/g) ?? []).length,
     icons: swapped,
-    missed: [...MISSED]
+    missed: [...MISSED],
+    plates: [...PLACED.plates],
+    awaiting: [...PLACED.awaiting],
+    diagrams: [...PLACED.diagrams],
+    screens: [...PLACED.screens],
+    screensAwaiting: [...PLACED.screensAwaiting]
   };
 }
 
@@ -571,16 +716,20 @@ export function buildReference(md) {
   return buildPage(md).html.replace("CardRPG Player's Handbook",escape(title)+" · Card RPG")
     .replace('href="book.css"','href="../book.css"')
     .replaceAll("../foundry/","../../foundry/")
+    .replaceAll(`src="${SCREEN_HREF}/`, `src="../${SCREEN_HREF}/`)
     .replace('<summary class="toc__title">Contents</summary>','<summary class="toc__title">Reference</summary><a href="../players-handbook.html#reference-library">Player’s Handbook</a>')
     .replace('<main id="main">','<main id="main"><p><a href="../players-handbook.html#reference-library">← Player’s Handbook</a></p>');
 }
 
 if (process.argv[1] && process.argv[1].endsWith("book.mjs")) {
   const dir=path.join(path.dirname(MD),"reference");
+  const waiting = [], placed = [];
   for (const file of fs.readdirSync(dir).filter(f=>f.endsWith(".md"))) {
     const text=fs.readFileSync(path.join(dir,file),"utf8");
     const dest=path.join(dir,file.replace(/\.md$/,".html"));
     const html=buildReference(text);
+    placed.push(...PLACED.plates);
+    waiting.push(...PLACED.awaiting);
     if (!fs.existsSync(dest) || fs.readFileSync(dest,"utf8")!==html) fs.writeFileSync(dest,html,"utf8");
   }
   const built = buildPage(fs.readFileSync(MD, "utf8"));
@@ -590,6 +739,11 @@ if (process.argv[1] && process.argv[1].endsWith("book.mjs")) {
     + `${built.tables} tables, ${built.art} pieces of art placed, ${built.maps} map, `
     + `${built.icons} emoji replaced by the game's own icons`);
   console.log("wrote index.html: the front door, with that page's own numbers on it");
+  placed.push(...built.plates);
+  waiting.push(...built.awaiting);
+  console.log(`  ${placed.length} plates placed, ${placed.length - waiting.length} drawn and `
+    + `${waiting.length} waiting for their picture; ${built.diagrams.length} diagrams; `
+    + `${built.screens.length - built.screensAwaiting.length} of ${built.screens.length} screenshots taken`);
   if (built.missed.length) {
     console.log(`  ${built.missed.length} rows went without a picture:`);
     for (const m of built.missed) console.log(`    ${m}`);

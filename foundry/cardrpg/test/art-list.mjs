@@ -890,6 +890,30 @@ for (const group of GROUPS) {
 
 
 /*
+ * **The documents' plates**  [BUILT 2026-12-30], after the game's own pieces and outside their
+ * count: a plate belongs to a page, not to anything a player holds. Declared in `plates.mjs`.
+ */
+{
+  const { PLATE_GROUPS, PLATES } = await import("./plates.mjs");
+  const drawnPlates = PLATES.filter(p => fs.existsSync(path.join(ART_DIR, p.file))).length;
+  push("## Document plates", "",
+    `**${PLATES.length} plates**, ${drawnPlates} drawn, for the player's handbook and the world `
+    + "guide. Each is placed by a marker in its page and shows there once its file exists.", "");
+  for (const group of PLATE_GROUPS) {
+    const plates = PLATES.filter(p => p.group === group.key);
+    push(`### ${group.title}`, "", group.why, "",
+      `**${plates.length} plates**. ${group.shape === "wide" ? "**3:2, 1536 × 1024.**" : "**2:3, 1024 × 1536.**"} `
+      + `Path: \`cardrpg/art/${group.key}/\``, "",
+      "| | Name | What it is | File |", "|---|---|---|---|");
+    for (const plate of plates) {
+      const mark = fs.existsSync(path.join(ART_DIR, plate.file)) ? "✓" : " ";
+      push(`| ${mark} | **${plate.name}** | ${cell(plate.subject)} | \`${plate.file}\` |`);
+    }
+    push("");
+  }
+}
+
+/*
  * **The refusals, last, with the reason in the brief itself.**
  *
  * In the brief rather than only in `art.mjs` because the brief is what somebody has open when they

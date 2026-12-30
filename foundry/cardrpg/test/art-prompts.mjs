@@ -27,6 +27,7 @@ import * as content from "../module/content.mjs";
 import {
   CREATURES, DELIVERY, GROUPS, backs, brief, castLine, conditionName, creatureBrief, slug
 } from "./art-list.mjs";
+import { PLATE_GROUPS, PLATES } from "./plates.mjs";
 
 const root = path.join(import.meta.dirname, "..");
 const OUT = path.join(root, "..", "art-prompts.md");
@@ -3227,6 +3228,75 @@ push("## Directions that match no piece", "",
  * seam` was shot from a subject line reading *Draw [GAP]* while this section was correctly
  * naming the missing motif -- in a file nobody had to open.
  */
+/* -------------------------------------------- */
+/*  The documents' plates                       */
+/* -------------------------------------------- */
+
+/*
+ * **A plate is not a card, and its capsule says so.**  [BUILT 2026-12-30]
+ *
+ * The house hand is the same -- the wash, the near-black contour, the bare paper and the one warm
+ * accent are what make a page and a hand of cards look like one game -- and everything a card
+ * capsule says about a CARD is wrong here: there is no name panel to keep clear, no halves printed
+ * over the lower half, and a plate is seen at the width of a column rather than at 128 pixels. So
+ * the format and the composition are their own, and the palette and the style are the same
+ * constants every other capsule prints.
+ */
+const PLATE_CAPSULE = shape => `An illustration for the rulebook of a tabletop fantasy RPG. The world is
+one where an insect-like Horde of one shared mind rules the land, and people live behind warded
+walls and travel through tunnels; it is old-world and handmade, never modern.
+
+FORMAT.
+- ${shape === "wide" ? "Landscape, aspect ratio exactly 3:2, 1536 x 1024." : "Portrait, aspect ratio exactly 2:3, 1024 x 1536."}
+- Full bleed, edge to edge. No border, no frame, no mat, no margin, no rounded corners, no drop
+  shadow.
+- ABSOLUTELY NO TEXT of any kind: no letters, numerals, runes, glyphs, signature, watermark, or
+  anything that reads as writing. Not on a sign, not on a banner, not on the spine of a book.
+
+COMPOSITION.
+- **No safe area.** Nothing is printed over a plate, so the whole frame is yours.
+${shape === "wide"
+    ? `- **A whole scene**, seen from where somebody standing there would see it. People may be small in
+  it; the place and the moment are the subject. One clear focal point, with room round it.`
+    : `- **One person** (or the few the subject names), from the waist or the knees up, filling the
+  height, with enough of where they stand behind them to say who they are. A portrait, not a
+  character sheet: no turnaround, no pose against a blank ground.`}
+- It sits in a page of text and is read at the width of a column, so it needs one strong shape:
+  the darkest mass against bare paper, not an even texture edge to edge.
+
+PALETTE.
+${PALETTE_BASE}
+- One chromatic accent only: **${WAY.strength.edge}**, a warm brick red, used sparingly -- a cloak, a
+  banner, a lamp, a wound, a ward-light.
+- Warm, desaturated, earthy. **No cyan, no teal, no blue, no green, no purple, no magenta, no
+  neon.** Every hue in the picture is between red and amber, sky and water included. There are no
+  exceptions to this.
+
+STYLE.
+${WASH}`;
+
+push("## Document plates", "",
+  `**${PLATES.length} plates** for the player's handbook and the world guide, outside the count `
+  + "above because they belong to a page rather than to a piece of the game. Each is placed by a "
+  + "marker in the page's markdown and appears there as soon as its file exists. Declared in "
+  + "`cardrpg/test/plates.mjs`.", "");
+for (const group of PLATE_GROUPS) {
+  const plates = PLATES.filter(p => p.group === group.key);
+  const shape = group.shape;
+  const capsule = PLATE_CAPSULE(shape);
+  push(`### ${group.title}`, "", group.why, "",
+    `**${plates.length} plate${plates.length === 1 ? "" : "s"}**, `
+    + `${shape === "wide" ? "**3:2, 1536 × 1024**" : "**2:3, 1024 × 1536**"}.`, "",
+    "#### The capsule — paste this once", "", "```text", capsule, "```", "");
+  for (const plate of plates) {
+    const subject = `SUBJECT. ${plate.subject}`;
+    ledger.push({ key: plate.file.replace(/\.[a-z]+$/, ""), name: plate.name, group: group.title,
+      direction: "", flavour: false, prose: true, overridden: false, token: false, back: false,
+      plate: true, capsule, subject, file: plate.file, size: plate.size });
+    push(`#### ${plate.name}`, "", `File: \`${plate.file}\``, "", "```text", subject, "```", "");
+  }
+}
+
 const seenGaps = [...new Set(gaps)].sort();
 push("## Gaps", "",
   seenGaps.length

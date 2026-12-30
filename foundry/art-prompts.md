@@ -15397,6 +15397,753 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 **None.** Every row in `DIRECTION` is keyed to a piece that exists. A key typed by hand is the one thing in this file that can be wrong without anything failing, so it is counted here rather than trusted.
 
 
+## Document plates
+
+**71 plates** for the player's handbook and the world guide, outside the count above because they belong to a page rather than to a piece of the game. Each is placed by a marker in the page's markdown and appears there as soon as its file exists. Declared in `cardrpg/test/plates.mjs`.
+
+### Handbook scenes
+
+One scene, followed all the way through the player's handbook: a caravan comes out of the tunnels at a river whose bridge has fallen, and a girl is stranded on the far bank as the alarm bell rings. Each chapter opens on the next moment of it. The cover goes on the front page as well.
+
+**13 plates**, **3:2, 1536 × 1024**.
+
+#### The capsule — paste this once
+
+```text
+An illustration for the rulebook of a tabletop fantasy RPG. The world is
+one where an insect-like Horde of one shared mind rules the land, and people live behind warded
+walls and travel through tunnels; it is old-world and handmade, never modern.
+
+FORMAT.
+- Landscape, aspect ratio exactly 3:2, 1536 x 1024.
+- Full bleed, edge to edge. No border, no frame, no mat, no margin, no rounded corners, no drop
+  shadow.
+- ABSOLUTELY NO TEXT of any kind: no letters, numerals, runes, glyphs, signature, watermark, or
+  anything that reads as writing. Not on a sign, not on a banner, not on the spine of a book.
+
+COMPOSITION.
+- **No safe area.** Nothing is printed over a plate, so the whole frame is yours.
+- **A whole scene**, seen from where somebody standing there would see it. People may be small in
+  it; the place and the moment are the subject. One clear focal point, with room round it.
+- It sits in a page of text and is read at the width of a column, so it needs one strong shape:
+  the darkest mass against bare paper, not an even texture edge to edge.
+
+PALETTE.
+- Line and darks: **#1b1714**
+- Paper and lights: **#f4efe6**
+- Mid tone: **#c9bda8**
+- One chromatic accent only: **#a3655d**, a warm brick red, used sparingly -- a cloak, a
+  banner, a lamp, a wound, a ward-light.
+- Warm, desaturated, earthy. **No cyan, no teal, no blue, no green, no purple, no magenta, no
+  neon.** Every hue in the picture is between red and amber, sky and water included. There are no
+  exceptions to this.
+
+STYLE.
+Brush and ink wash on rough rag paper. A confident, almost-black contour laid in
+with a loaded brush; then large soft washes for the mass; then generous untouched paper where the
+light falls. Loose and economical -- a few strokes doing the work of many. Visible bleed and
+granulation where a wash pools, dry-brush where it runs out.
+
+Three things this style does wrong at card size, and must not do here:
+- **Never neutral grey.** Every wash is warm: sepia, bistre, burnt earth. If a passage reads as
+  grey it is wrong.
+- **Never soft all over.** The contour is near-black #1b1714 and holds a hard edge. Only the
+  washes are soft. A picture with no true black in it has failed.
+- **Never evenly toned.** The darkest mass must sit directly against untouched paper, so the
+  subject separates from the ground in one glance at thumbnail size.
+
+Use the full range, both ends of it:
+- The lightest passage is **bare #f4efe6 paper, near white**, and there is a lot of it.
+- The darkest line is **near-black #1b1714**, and the two touch each other somewhere.
+- A picture whose every value sits between those ends is the failure above, however warm and
+  however well drawn. Mid tone is the background, not the picture.
+```
+
+#### The Broken Bridge
+
+File: `scenes/handbook/the-broken-bridge.webp`
+
+```text
+SUBJECT. A river gorge at the moment a caravan comes out of a tunnel mouth in the near cliff: four small travellers and a laden mule against the light. Across the gorge a stone bridge has lost its middle span. On the far bank stand an old ferry winch and a bell tower, and one small girl beside the winch. A high, wide view, the people small in it.
+```
+
+#### Out of the Dark
+
+File: `scenes/handbook/out-of-the-dark.webp`
+
+```text
+SUBJECT. Looking out from inside a tunnel mouth into daylight: the dark shapes of travellers shading their eyes, one still holding up a lit lantern, and beyond them, bright and far, the river and the bridge with its middle gone.
+```
+
+#### The Last Night in the Workshop
+
+File: `scenes/handbook/the-last-night-in-the-workshop.webp`
+
+```text
+SUBJECT. A young apprentice with a broad nose, tired eyes and a smudge of soot packs lockpicks into a satchel by lantern light. Gears, files and half-mended locks crowd the bench. The door opens onto darkness.
+```
+
+#### The Rope Across
+
+File: `scenes/handbook/the-rope-across.webp`
+
+```text
+SUBJECT. From beside the thrower on the near bank: a figure braced on wet rocks swings a weighted line out over the gap where the bridge has fallen, and on the far bank the girl stretches up to catch it beside the ferry winch. Spray, and the two broken ends of the bridge framing the throw.
+```
+
+#### The Bell Tower Falls
+
+File: `scenes/handbook/the-bell-tower-falls.webp`
+
+```text
+SUBJECT. On the far bank the old bell tower comes down: beams and stones in mid-fall, the bell swinging loose, dust rising, and in the foreground one traveller diving clear with an arm over their head.
+```
+
+#### The Guard at the Landing
+
+File: `scenes/handbook/the-guard-at-the-landing.webp`
+
+```text
+SUBJECT. Two people on the wet stone steps of a ferry landing. A hired guard charges down with a spear and a traveller raises a sword to parry him at the water's edge.
+```
+
+#### Turned Aside
+
+File: `scenes/handbook/turned-aside.webp`
+
+```text
+SUBJECT. Close on the instant a spear thrust meets a raised wooden shield: splinters flying, the defender's boots skidding on wet stone, and a second attacker just arriving at the edge of the frame.
+```
+
+#### Mending by Lantern
+
+File: `scenes/handbook/mending-by-lantern.webp`
+
+```text
+SUBJECT. A shallow cave under a cliff at night, a small fire: one traveller stitching a gash on a companion's forearm by lantern light, a healer's kit open on a blanket, and a dented breastplate and a notched sword laid out beside them to be mended.
+```
+
+#### The Ritual at the Ferry House
+
+File: `scenes/handbook/the-ritual-at-the-ferry-house.webp`
+
+```text
+SUBJECT. The ruined ferry house by night: a chalk circle on its floor, candles round it, a carved wooden mask on a stool, three figures kneeling at the edge, and something taking shape in the smoke above the circle that is not quite a face.
+```
+
+#### Four Ways
+
+File: `scenes/handbook/four-ways.webp`
+
+```text
+SUBJECT. Four travellers on the riverbank at dawn, each told apart by how they stand: a big one leaning on a long sword, a slight one in a hood half in shadow, a scholar with a book under one arm and ink on the fingers, and one with a holy symbol on a cord, eyes closed.
+```
+
+#### Holding the Landing
+
+File: `scenes/handbook/holding-the-landing.webp`
+
+```text
+SUBJECT. A high view of the ferry landing. An archer kneels on a rock above a shield-bearer and the girl crouched behind him. Across the river three insectoid attackers close in, one creeping, one rearing and one leaping.
+```
+
+#### The Ferryman
+
+File: `scenes/handbook/the-ferryman.webp`
+
+```text
+SUBJECT. A flat ferry raft on the wide river, a weathered ferryman poling it, the travellers aboard with their packs, and the girl at the front pointing at a gap between two hills on the horizon.
+```
+
+#### The Road Through the Gap
+
+File: `scenes/handbook/the-road-through-the-gap.webp`
+
+```text
+SUBJECT. The company seen from behind, walking up a track into a narrow gap between two hills at evening, the girl leading, the river far below them and a long road ahead.
+```
+
+### World plates — places and buildings
+
+The world guide's places, drawn as somebody arriving would see them. Where a district or an enclave already has its origin picture, the plate is of a particular building or road in it rather than the place again.
+
+**31 plates**, **3:2, 1536 × 1024**.
+
+#### The capsule — paste this once
+
+```text
+An illustration for the rulebook of a tabletop fantasy RPG. The world is
+one where an insect-like Horde of one shared mind rules the land, and people live behind warded
+walls and travel through tunnels; it is old-world and handmade, never modern.
+
+FORMAT.
+- Landscape, aspect ratio exactly 3:2, 1536 x 1024.
+- Full bleed, edge to edge. No border, no frame, no mat, no margin, no rounded corners, no drop
+  shadow.
+- ABSOLUTELY NO TEXT of any kind: no letters, numerals, runes, glyphs, signature, watermark, or
+  anything that reads as writing. Not on a sign, not on a banner, not on the spine of a book.
+
+COMPOSITION.
+- **No safe area.** Nothing is printed over a plate, so the whole frame is yours.
+- **A whole scene**, seen from where somebody standing there would see it. People may be small in
+  it; the place and the moment are the subject. One clear focal point, with room round it.
+- It sits in a page of text and is read at the width of a column, so it needs one strong shape:
+  the darkest mass against bare paper, not an even texture edge to edge.
+
+PALETTE.
+- Line and darks: **#1b1714**
+- Paper and lights: **#f4efe6**
+- Mid tone: **#c9bda8**
+- One chromatic accent only: **#a3655d**, a warm brick red, used sparingly -- a cloak, a
+  banner, a lamp, a wound, a ward-light.
+- Warm, desaturated, earthy. **No cyan, no teal, no blue, no green, no purple, no magenta, no
+  neon.** Every hue in the picture is between red and amber, sky and water included. There are no
+  exceptions to this.
+
+STYLE.
+Brush and ink wash on rough rag paper. A confident, almost-black contour laid in
+with a loaded brush; then large soft washes for the mass; then generous untouched paper where the
+light falls. Loose and economical -- a few strokes doing the work of many. Visible bleed and
+granulation where a wash pools, dry-brush where it runs out.
+
+Three things this style does wrong at card size, and must not do here:
+- **Never neutral grey.** Every wash is warm: sepia, bistre, burnt earth. If a passage reads as
+  grey it is wrong.
+- **Never soft all over.** The contour is near-black #1b1714 and holds a hard edge. Only the
+  washes are soft. A picture with no true black in it has failed.
+- **Never evenly toned.** The darkest mass must sit directly against untouched paper, so the
+  subject separates from the ground in one glance at thumbnail size.
+
+Use the full range, both ends of it:
+- The lightest passage is **bare #f4efe6 paper, near white**, and there is a lot of it.
+- The darkest line is **near-black #1b1714**, and the two touch each other somewhere.
+- A picture whose every value sits between those ends is the failure above, however warm and
+  however well drawn. Mid tone is the background, not the picture.
+```
+
+#### The Airships Come
+
+File: `scenes/world/the-airships-come.webp`
+
+```text
+SUBJECT. Year zero: enormous living airships, ribbed and segmented like the bodies of insects, coming down through cloud over a walled city at dusk, and from their undersides ropes of small insect-like figures pouring down onto the roofs. The people on the walls are tiny.
+```
+
+#### The Ring Is Lit
+
+File: `scenes/world/the-ring-is-lit.webp`
+
+```text
+SUBJECT. Red-robed blood mages raise their arms by standing stones on a rocky hillside. A vast dome of light rises over the fields and city. The ground outside the ring is empty.
+```
+
+#### Geistburg on Its Mesa
+
+File: `scenes/world/geistburg-on-its-mesa.webp`
+
+```text
+SUBJECT. A huge flat-topped mesa rising out of a farmed plain, a decayed palace city crowded along its rim, slums spilling down its flanks, cable cars hanging on long cables from the top to the plain, and a stair cut into the rock face.
+```
+
+#### The Academy and the Cathedral
+
+File: `scenes/world/the-academy-and-the-cathedral.webp`
+
+```text
+SUBJECT. A broad, tall academy tower rises above a village on the left. Across the fields a single cathedral dominates the skyline on the right. A farmer gathers grain in the foreground.
+```
+
+#### Black Harbour
+
+File: `scenes/world/black-harbour.webp`
+
+```text
+SUBJECT. A harbour town of near-black, tarred timber houses with narrow alleys climbing the slope of a deep fiord. Fishing boats lie at the quays below a great lighthouse on the headland.
+```
+
+#### The Ruby's Palaces
+
+File: `scenes/world/the-rubys-palaces.webp`
+
+```text
+SUBJECT. Neglected white marble winter palaces with crumbling parapets, peeling ornament and broken arches overlook vineyard terraces and a shallow bay at low tide. An opera house dome rises beyond the sandbars.
+```
+
+#### The Ziggurat of Sammel
+
+File: `scenes/world/the-ziggurat-of-sammel.webp`
+
+```text
+SUBJECT. A desert city of separately walled quarters with canals of oasis water drawn through them, and in the central quarter a great stepped pyramid, the tallest thing in the region, with dry mountains behind.
+```
+
+#### The Necropolis at Lempak
+
+File: `scenes/world/the-necropolis-at-lempak.webp`
+
+```text
+SUBJECT. A small desert oasis surrounded by a city of the dead. Rows of plain rectangular stone tombs with blank flat lids stand under palms. Pyramids and crypt doors rise beyond the pool.
+```
+
+#### The Tithe at Karmat
+
+File: `scenes/world/the-tithe-at-karmat.webp`
+
+```text
+SUBJECT. An officer draws lots from an iron pot in a forest academy yard. Grimy young recruits in stained padded jackets shrink back, visibly anxious and unwilling. A smelter smokes behind them.
+```
+
+#### Farsee on Its Hill
+
+File: `scenes/world/farsee-on-its-hill.webp`
+
+```text
+SUBJECT. Farsee stands on a steep coastal hill in driving rain. Storm waves break against the cliffs below its pale walls and tiny harbour. Wind bends the conifers and blows the smoke of warlords' campfires through the forest.
+```
+
+#### Weder in the Grey Bog
+
+File: `scenes/world/weder-in-the-grey-bog.webp`
+
+```text
+SUBJECT. A grey bog where a forest stood, burnt bare trunks still upright in it, and in the distance the broken towers and sunken levels of a vast ruined labyrinth city, a rusted rail line running out into the mire.
+```
+
+#### The Red Tower
+
+File: `scenes/world/the-red-tower.webp`
+
+```text
+SUBJECT. A menacing dark red keep looms above a cliff fortress under heavy storm clouds. A single stair climbs the granite face from a tiny harbour in the stormy sea.
+```
+
+#### Kelp Bay
+
+File: `scenes/world/kelp-bay.webp`
+
+```text
+SUBJECT. A thin strip of beach under towering cliffs, its houses stacked five storeys high on one another, the cliff face honeycombed with lit caves of warehouses and bars, ships crammed into the harbour, fog in the alleys.
+```
+
+#### Sonebra
+
+File: `scenes/world/sonebra.webp`
+
+```text
+SUBJECT. A white limestone island plateau in a rough sea, crowned by a walled city of slender towers and spires, more elvish than human, warm and sunlit.
+```
+
+#### Regensburg over Spear Pass
+
+File: `scenes/world/regensburg-over-spear-pass.webp`
+
+```text
+SUBJECT. A huge fortress city wedged onto a cliff above a mountain pass, three concentric high walls dividing it into rings, and cavalry riding out through a gate in the outermost.
+```
+
+#### Wolf Peak
+
+File: `scenes/world/wolf-peak.webp`
+
+```text
+SUBJECT. On a smoking volcano, fire beacons mark the long stairs of a monastery. A tattooed monk watches as one monk kneels, another climbs with a staff and a third tends a flame.
+```
+
+#### Echterhof under Smoke
+
+File: `scenes/world/echterhof-under-smoke.webp`
+
+```text
+SUBJECT. A single low bank of dark smoke hangs over tiered marble palaces, its source unseen. The rooftops are free of chimneys. Field hands work in bright sunshine outside the walls.
+```
+
+#### Velderon
+
+File: `scenes/world/velderon.webp`
+
+```text
+SUBJECT. A chalk-white palace with one restored corner, standing among the vast overgrown ruins of an ancient elven city, and in its heart a tall arch holding the shimmer of another, lovelier landscape.
+```
+
+#### The Skull Road
+
+File: `scenes/world/the-skull-road.webp`
+
+```text
+SUBJECT. A dusty track across a hellish desert under a burning sky, its edges marked by tall poles topped with skulls, a small caravan keeping carefully between them, and a wall of sandstorm on the horizon.
+```
+
+#### Highfall
+
+File: `scenes/world/highfall.webp`
+
+```text
+SUBJECT. A walled mountain town built into a cliff, a waterfall pouring over its walls, a castle at its top and high bogs in the valley below.
+```
+
+#### Desert Stream
+
+File: `scenes/world/desert-stream.webp`
+
+```text
+SUBJECT. A small oasis with open water and palms among dunes. Mud houses cluster around the pool under open sky. The red-robed blood mages live apart in a walled compound.
+```
+
+#### The Pillars
+
+File: `scenes/world/the-pillars.webp`
+
+```text
+SUBJECT. An underground road town inside a vast tunnel held up by carved stone pillars, inns and bonded warehouses built between them, lanterns everywhere, carts of fish and a loud crowd.
+```
+
+#### Sol
+
+File: `scenes/world/sol.webp`
+
+```text
+SUBJECT. A medieval luxury steam train of carved oak and gilded iron, with pointed arches, spoked wheels and a lantern set into its prow, draws in beneath a cavern city's terraced hot baths and domed temple.
+```
+
+#### The Night Express
+
+File: `scenes/world/the-night-express.webp`
+
+```text
+SUBJECT. An armoured steam train built like a medieval siege tower thunders down rails in a black tunnel. Iron straps bind its oak hull, a great lamp lights the track and pale eyes watch from a side passage.
+```
+
+#### The Lost Inn
+
+File: `scenes/world/the-lost-inn.webp`
+
+```text
+SUBJECT. A rough inn blasted out of the rock midway along a narrow walking tunnel, porters with huge back-loads crammed at the tables beside strange travellers, a fire and a low ceiling.
+```
+
+#### The Deep
+
+File: `scenes/world/the-deep.webp`
+
+```text
+SUBJECT. A great underground lake in a cavern, a rowing boat with lanterns crossing it, and the walled harbour village on the far shore lit like a few sparks.
+```
+
+#### The Vault Door at Erleng
+
+File: `scenes/world/the-vault-door-at-erleng.webp`
+
+```text
+SUBJECT. The end of a twin-railed tunnel, bricked up behind a massive round vault door carved with protective patterns, two guards with lanterns before it and frost on the bricks.
+```
+
+#### The Summer Village
+
+File: `scenes/world/the-summer-village.webp`
+
+```text
+SUBJECT. An unnervingly quiet village of white-trimmed houses and giant mushrooms in an earthen cavern. A shaft of light falls across two travellers. Long dark shadows reach across the path from the silent houses.
+```
+
+#### Chguuth
+
+File: `scenes/world/chguuth.webp`
+
+```text
+SUBJECT. A colossal deserted-looking anthill of earth and chitin rises from the dry salt bed of Lost Lake. Bare eroded spires stand against an empty sky in the heat haze.
+```
+
+#### The Mummers of the Five
+
+File: `scenes/world/the-mummers-of-the-five.webp`
+
+```text
+SUBJECT. A procession through a fishing village street: people in animal masks -- a fish, a shark, a conch shell -- singing and pressing drink on the onlookers, with drums behind.
+```
+
+#### The Three Books
+
+File: `scenes/world/the-three-books.webp`
+
+```text
+SUBJECT. Three books on a dark table, one bound in grey, one stained wine-dark, one yellowed, with a thin knife, a stoppered vial and a carnival half-mask beside them and one candle.
+```
+
+### World plates — people and rulers
+
+The rulers the world guide names, one portrait each, beside the paragraph that introduces them, and a few of the ordinary people a character will meet on the roads.
+
+**27 plates**, **2:3, 1024 × 1536**.
+
+#### The capsule — paste this once
+
+```text
+An illustration for the rulebook of a tabletop fantasy RPG. The world is
+one where an insect-like Horde of one shared mind rules the land, and people live behind warded
+walls and travel through tunnels; it is old-world and handmade, never modern.
+
+FORMAT.
+- Portrait, aspect ratio exactly 2:3, 1024 x 1536.
+- Full bleed, edge to edge. No border, no frame, no mat, no margin, no rounded corners, no drop
+  shadow.
+- ABSOLUTELY NO TEXT of any kind: no letters, numerals, runes, glyphs, signature, watermark, or
+  anything that reads as writing. Not on a sign, not on a banner, not on the spine of a book.
+
+COMPOSITION.
+- **No safe area.** Nothing is printed over a plate, so the whole frame is yours.
+- **One person** (or the few the subject names), from the waist or the knees up, filling the
+  height, with enough of where they stand behind them to say who they are. A portrait, not a
+  character sheet: no turnaround, no pose against a blank ground.
+- It sits in a page of text and is read at the width of a column, so it needs one strong shape:
+  the darkest mass against bare paper, not an even texture edge to edge.
+
+PALETTE.
+- Line and darks: **#1b1714**
+- Paper and lights: **#f4efe6**
+- Mid tone: **#c9bda8**
+- One chromatic accent only: **#a3655d**, a warm brick red, used sparingly -- a cloak, a
+  banner, a lamp, a wound, a ward-light.
+- Warm, desaturated, earthy. **No cyan, no teal, no blue, no green, no purple, no magenta, no
+  neon.** Every hue in the picture is between red and amber, sky and water included. There are no
+  exceptions to this.
+
+STYLE.
+Brush and ink wash on rough rag paper. A confident, almost-black contour laid in
+with a loaded brush; then large soft washes for the mass; then generous untouched paper where the
+light falls. Loose and economical -- a few strokes doing the work of many. Visible bleed and
+granulation where a wash pools, dry-brush where it runs out.
+
+Three things this style does wrong at card size, and must not do here:
+- **Never neutral grey.** Every wash is warm: sepia, bistre, burnt earth. If a passage reads as
+  grey it is wrong.
+- **Never soft all over.** The contour is near-black #1b1714 and holds a hard edge. Only the
+  washes are soft. A picture with no true black in it has failed.
+- **Never evenly toned.** The darkest mass must sit directly against untouched paper, so the
+  subject separates from the ground in one glance at thumbnail size.
+
+Use the full range, both ends of it:
+- The lightest passage is **bare #f4efe6 paper, near white**, and there is a lot of it.
+- The darkest line is **near-black #1b1714**, and the two touch each other somewhere.
+- A picture whose every value sits between those ends is the failure above, however warm and
+  however well drawn. Mid tone is the background, not the picture.
+```
+
+#### Artebus XII
+
+File: `scenes/people/artebus-xii.webp`
+
+```text
+SUBJECT. The emperor of the Core: a sharp-eyed man in his forties in a heavy embroidered coat and a thin crown, one hand flat on a map, and behind him two imperial guards in flamboyant plumed hats and lacquered masks.
+```
+
+#### The Patriarch
+
+File: `scenes/people/the-patriarch.webp`
+
+```text
+SUBJECT. The nameless head of the Church of the Eternal God: an old man whose face is hidden by a plain veil under a tall mitre, in white and gold vestments, holding a heavy book.
+```
+
+#### The Worm
+
+File: `scenes/people/the-worm.webp`
+
+```text
+SUBJECT. The leader of the Weasels, never seen clearly: a figure in beggar's rags sitting in a cellar's shadow so that only a pale hand and a chin show, a ring of listeners at the edge of the lamplight.
+```
+
+#### The Ruby Council
+
+File: `scenes/people/the-ruby-council.webp`
+
+```text
+SUBJECT. Three councillors side by side: an elegant woman with piled pink-dyed hair and a fan, a lean grey financier with ledgers under his arm, and a heavy man with a magnificent moustache holding a glass of wine.
+```
+
+#### Sarnak III
+
+File: `scenes/people/sarnak-iii.webp`
+
+```text
+SUBJECT. The emir of Sammel: a heavy-lidded tyrant on a cushioned throne in silk, wearing too much jewellery, and in the shadow of the pillar behind him a grey-hooded figure watching.
+```
+
+#### Stanislav Smythe
+
+File: `scenes/people/stanislav-smythe.webp`
+
+```text
+SUBJECT. The lord of Karmat: a gaunt man in a worn, fur-collared officer's coat at a window over a training yard, a ledger of names in his hand.
+```
+
+#### Archibald Hohenheim
+
+File: `scenes/people/archibald-hohenheim.webp`
+
+```text
+SUBJECT. A ten-year-old baron on a chair too big for him in a stone hall, solemn and small in a velvet coat, two adults in rich dark clothes leaning in from either side to whisper.
+```
+
+#### The Red Lady
+
+File: `scenes/people/the-red-lady.webp`
+
+```text
+SUBJECT. The elderly ruler of Hyrlock's blood mages, stern and silver-haired, sits on a granite throne in deep red robes. A thin scar crosses each open palm. A storm rages at sea through the window.
+```
+
+#### Samuel Longhorn
+
+File: `scenes/people/samuel-longhorn.webp`
+
+```text
+SUBJECT. The harbour captain of Kelp Bay: a weathered old sea veteran with a grey beard and a captain's coat, laughing, a mug in his hand, fog and cliff behind him.
+```
+
+#### The White Witch
+
+File: `scenes/people/the-white-witch.webp`
+
+```text
+SUBJECT. The legendary ruler of Solemn: a tall woman in white whose age cannot be told, pale hair loose, at a balustrade among white spires, her shadow falling the wrong way.
+```
+
+#### Erich Hoffstadt
+
+File: `scenes/people/erich-hoffstadt.webp`
+
+```text
+SUBJECT. Erich Hoffstadt, the grey-haired Marshal of Regensburg, stands straight in plain armour and a heavy cloak. His son Hans, young and eager with a broad crooked nose and uneven skin, wears matching armour at his shoulder.
+```
+
+#### Zarabar
+
+File: `scenes/people/zarabar.webp`
+
+```text
+SUBJECT. The high priest of Wolf Peak: an old man tattooed over every inch of skin, head shaven, lit by firelight from below, a hard and wise face, a beacon burning behind him.
+```
+
+#### Bartholomew Fern
+
+File: `scenes/people/bartholomew-fern.webp`
+
+```text
+SUBJECT. The thin human mayor of Echterhof in a clerk's coat clutches a list. A low brow, direct stare and barely perceptible smile suggest a threat. Smoke hangs over a marble palace behind him.
+```
+
+#### A Strigoi Prince
+
+File: `scenes/people/a-strigoi-prince.webp`
+
+```text
+SUBJECT. A vampire prince of Echterhof with pale, deeply lined skin, dark hair and firmly closed lips turns in his high-collared coat. A crypt door opens behind him in the marble hall.
+```
+
+#### Finn Chaem
+
+File: `scenes/people/finn-chaem.webp`
+
+```text
+SUBJECT. The elven ambassador at Velderon holds a sealed scroll. He raises his chin and looks down his nose with haughty disdain. Pale robes catch the light from the ruined arches.
+```
+
+#### Fahlas
+
+File: `scenes/people/fahlas.webp`
+
+```text
+SUBJECT. The god-king of Saag et Haar: an impossibly old necromancer king, skin like parchment over a strong skull, on a throne of bone and gold under a crown of dark metal, his attendants not alive.
+```
+
+#### Cardinaless Verbona
+
+File: `scenes/people/cardinaless-verbona.webp`
+
+```text
+SUBJECT. The duchess of Farsight, who is also a cardinal: a stern woman in cardinal's robes over ducal finery, holding a sceptre that is also a holy symbol, a mountain town behind.
+```
+
+#### Guilo Vermetti
+
+File: `scenes/people/guilo-vermetti.webp`
+
+```text
+SUBJECT. The head of the Dream Guild, an old diagonal scar on one cheek, rests his chin on his hand and smiles faintly. Seed pods hang above him and a bodyguard waits in the doorway.
+```
+
+#### Samora
+
+File: `scenes/people/samora.webp`
+
+```text
+SUBJECT. The elderly matriarch of Desert Stream's blood mages stands alone in a red veil and a necklace of gold discs. Palms shade the desert behind her.
+```
+
+#### Frank Wester
+
+File: `scenes/people/frank-wester.webp`
+
+```text
+SUBJECT. The ruler of Sol, who has lost both legs, sits in an extravagantly gilded wheeled chair, smiling beneath great heaps of gold chains, bracelets, rings and medallions. Steam rises from the baths behind him.
+```
+
+#### Bo Yort
+
+File: `scenes/people/bo-yort.webp`
+
+```text
+SUBJECT. The mayor of the Summer Village, his dark hair wildly tousled and his expression serious, spreads his arms in a formal old-fashioned suit. White-trimmed houses stand in the cavern behind him.
+```
+
+#### A Furnace Engineer
+
+File: `scenes/people/a-furnace-engineer.webp`
+
+```text
+SUBJECT. An older refugee engineer of the Furnace adjusts a brass mechanism. Soot streaks her lined face, hands and rolled sleeves. Goggles sit on her greying curls and a charm hangs above her tool apron.
+```
+
+#### A Fiord Clansman
+
+File: `scenes/people/a-fiord-clansman.webp`
+
+```text
+SUBJECT. An ageing Fiord clansman hunches against the freezing wind on a timber quay. He grips his heavy cloak at the family brooch. Frost rims the fur collar and his breath clouds the air.
+```
+
+#### A Tithe Soldier
+
+File: `scenes/people/a-tithe-soldier.webp`
+
+```text
+SUBJECT. A newly sold young woman of the Tithe from Karmat looks nervously over her shoulder. She has a blunt nose, wind-chapped cheeks and untidy hair. She clutches her lot-token as the line files through the gate.
+```
+
+#### A Coast Road Porter
+
+File: `scenes/people/a-coast-road-porter.webp`
+
+```text
+SUBJECT. A porter on the Coast Road, bent under a huge back-frame load lashed with rope, a lantern hung from a pole, sweating in a narrow tunnel.
+```
+
+#### A Weasel
+
+File: `scenes/people/a-weasel.webp`
+
+```text
+SUBJECT. A street informant of the Core: a ragged beggar with sharp eyes in a doorway, a small weasel pin hidden under the collar, passing a folded note to a child.
+```
+
+#### A Blood Mage on the Road
+
+File: `scenes/people/a-blood-mage-on-the-road.webp`
+
+```text
+SUBJECT. A blood mage of Hyrlock sent to renew an enclave's ward: a young woman in travelling red robes, a ritual knife at her belt, bandaged hands, escorted by two guards.
+```
+
 ## Gaps
 
 **None.** Every verb, effect, condition and bonus group a prompt reaches for has a motif written, so no prompt goes out with a hole in it. A `[GAP]` is loud by design and was still shot once, so it is counted here rather than trusted.

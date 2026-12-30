@@ -412,10 +412,13 @@ dialog.mapview::backdrop { background: rgb(0 0 0 / .72); }
   border-radius: 3px;
   cursor: zoom-in;
 }
-main .plate {
+/* [2026-12-30] The figure floats now, so the name can sit under the picture. */
+main figure.plate-side {
   float: right;
   width: min(28%, 10rem);
   margin: .4rem 0 1.2rem 1.6rem;
+}
+main .plate {
   border-radius: .25rem;
   box-shadow: 0 .22rem .7rem #130f0a36;
   overflow: hidden;
@@ -423,7 +426,7 @@ main .plate {
 main .plate img { width: 100%; height: auto; display: block; }
 main h2, main h3 { clear: both; }
 @media (max-width: 46rem) {
-  main .plate { display: none; }
+  main figure.plate-side { display: none; }
 }
 .art__open:hover img { box-shadow: 0 0 0 1px var(--accent); }
 .art__open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -475,6 +478,168 @@ dialog.artview::backdrop { background: rgb(0 0 0 / .72); }
 @media (max-width: 34rem) {
   .art__open { display: none; }
 }
+
+/* --- the documents' own plates ------------------------------------------ */
+
+/*
+ * [2026-12-30] A wide plate is a place and runs the width of the column; a tall one is a person
+ * and floats beside the paragraph that names them, the way the borrowed card plates do. Both open
+ * at full size through the one picture dialog, and both carry their name under them.
+ */
+figure.plate-wide {
+  clear: both;
+  margin: 1.6rem 0 2rem;
+}
+figure.plate-wide img,
+figure.plate-tall img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 .22rem .7rem #130f0a36;
+}
+figure.plate-tall {
+  float: right;
+  width: min(34%, 12rem);
+  margin: .3rem 0 1rem 1.6rem;
+}
+figure.plate-wide figcaption,
+figure.plate-tall figcaption,
+figure.plate-side figcaption,
+.strip figcaption {
+  margin-top: .4rem;
+  font-family: Cinzel, serif;
+  font-size: .72rem;
+  letter-spacing: .02em;
+  color: var(--ink-faint);
+  text-align: center;
+}
+/* A plate's caption is a sentence, so it is set in the text face rather than the heading one. */
+figure.plate-wide figcaption strong,
+figure.plate-tall figcaption strong { color: var(--ink-soft); font-weight: 600; }
+figure.plate-wide figcaption { font-family: Spectral, serif; font-size: .85rem; letter-spacing: 0; }
+figure.plate-tall figcaption { font-family: Spectral, serif; font-size: .8rem; letter-spacing: 0; }
+@media (max-width: 46rem) {
+  figure.plate-tall { float: none; width: 60%; margin: 1rem auto; }
+}
+
+/* A row of the game's own pictures: the fate deck, the minor gods. */
+.strip {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.9rem, 1fr));
+  gap: .7rem;
+  margin: 1.2rem 0 1.6rem;
+}
+.strip figure { margin: 0; }
+.strip img {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.strip--tokens img { aspect-ratio: 1; object-fit: contain; box-shadow: none; }
+
+/* A title's picture, beside its own paragraph on the titles page. */
+p.led::after { content: ""; display: table; clear: both; }
+p.led > .art__open {
+  float: left;
+  width: 3.4rem;
+  margin: .2rem .9rem .3rem 0;
+}
+p.led > .art__open img {
+  width: 3.4rem;
+  height: 3.4rem;
+  object-fit: cover;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px var(--rule);
+}
+
+/* --- board diagrams ------------------------------------------------------ */
+
+/*
+ * Drawn as SVG by test/diagrams.mjs, in the page's own colours, so the same diagram reads in the
+ * light theme and the dark one. Tokens are the game's own token art inside a ring: ink for you and
+ * your friends, the accent for an enemy.
+ */
+figure.dg {
+  clear: both;
+  margin: 1.4rem 0 1.8rem;
+}
+.dg-panels { display: flex; gap: 1rem; flex-wrap: wrap; }
+.dg-panel { flex: 1 1 15rem; min-width: 0; }
+.dg-board { width: 100%; height: auto; display: block; }
+.dg-title { margin: .3rem 0 0; font-size: .8rem; color: var(--ink-soft); text-align: center; }
+figure.dg figcaption { margin-top: .6rem; font-size: .9rem; color: var(--ink-soft); }
+.dg-paper { fill: var(--panel); }
+.dg-sq { fill: var(--page); stroke: var(--rule); stroke-width: 1; }
+.dg-watch { fill: var(--accent); fill-opacity: .16; }
+.dg-area { fill: var(--accent); fill-opacity: .2; }
+.dg-ground--cover { fill: var(--ink-faint); fill-opacity: .45; }
+.dg-ground--high { fill: var(--ink-faint); fill-opacity: .25; }
+.dg-ground--difficult { fill: none; stroke: var(--ink-faint); stroke-width: 2; stroke-dasharray: 2 4; }
+.dg-high { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+.dg-wall { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.dg-ghost { fill: none; stroke: var(--ink-faint); stroke-width: 1.4; stroke-dasharray: 3 3; }
+.dg-disc { fill: var(--panel); }
+.dg-disc--plain { fill: var(--ink); }
+.dg-letter { fill: var(--page); font: 600 15px Spectral, serif; text-anchor: middle; }
+.dg-ring { fill: none; stroke-width: 2.4; }
+.dg-ring--you, .dg-ring--ally { stroke: var(--ink); }
+.dg-ring--foe { stroke: var(--accent); }
+.dg-facing { fill: var(--accent); }
+.dg-mark { fill: none; stroke-width: 2.2; }
+.dg-mark--move, .dg-mark--step { stroke: var(--ink); stroke-dasharray: 5 4; }
+.dg-mark--push { stroke: var(--ink); stroke-width: 3.4; }
+.dg-mark--shot { stroke: var(--accent); }
+.dg-mark--clear { stroke: var(--ink); }
+.dg-head--move { fill: var(--ink); }
+.dg-head--shot { fill: var(--accent); }
+.dg-label {
+  fill: var(--ink);
+  font: 600 9.5px Spectral, serif;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--page);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.dg-label--mark { font-size: 10.5px; }
+
+/* --- screenshots of the game --------------------------------------------- */
+
+/*
+ * Taken by the live suite with the callouts measured off the page that was photographed, so the
+ * numbers sit on what they name. The pins are placed in percent of the picture and scale with it.
+ */
+figure.screen {
+  clear: both;
+  margin: 1.4rem 0 1.8rem;
+}
+.screen__shot {
+  position: relative;
+  line-height: 0;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.screen__shot img { width: 100%; height: auto; display: block; }
+.screen__pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font: 700 .8rem/1.5rem Spectral, serif;
+  text-align: center;
+  box-shadow: 0 0 0 2px #fff, 0 .1rem .4rem #0007;
+}
+figure.screen figcaption { margin-top: .6rem; font-size: .9rem; color: var(--ink-soft); }
+figure.screen figcaption ol { margin: .4rem 0 0; padding-left: 1.4rem; }
 
 /* --- the game's own icons ------------------------------------------------ */
 

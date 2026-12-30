@@ -11063,6 +11063,12 @@ check("applications whose wiring was compared", APPS.length, 4);
  * somebody draws the wrong things from.
  */
 const artList = fs.readFileSync(path.join(root, "../art-list.md"), "utf8");
+/*
+ * **The game's pieces, without the documents' plates.**  [2026-12-30] The plates have a section of
+ * their own at the end of the list, in the same table shape, and every count below is a count of
+ * things a player holds. They are checked on their own further down ("The documents' pictures").
+ */
+const artPieces = artList.split("\n## Document plates")[0];
 /* The card and slate schema document, which is where the step grammar is explained. */
 const cardSchemaDoc = fs.readFileSync(path.join(root, "../card-slate-schema.md"), "utf8");
 /*
@@ -11745,10 +11751,10 @@ const { ART_REFUSED } = await import("../module/art.mjs");
  *   node test/art-shoot.mjs --group cards/shade-starter
  *   node test/art-shoot.mjs --group cards/twist
  */
-const toShoot = new Set([...artList.matchAll(/^\|\s{2,}\| \*\*([^*]+)\*\* \|/gm)]
+const toShoot = new Set([...artPieces.matchAll(/^\|\s{2,}\| \*\*([^*]+)\*\* \|/gm)]
   .map(m => m[1]));
 check("the brief knows what is still to shoot",
-  toShoot.size === Number(/\*\*(\d+)\*\* still to shoot/.exec(artList)?.[1] ?? -1)
+  toShoot.size === Number(/\*\*(\d+)\*\* still to shoot/.exec(artPieces)?.[1] ?? -1)
     ? "yes" : `${toShoot.size} rows against its own total`, "yes");
 check("files missing with no refusal recorded",
   pathless.map(([name]) => name)
@@ -12042,7 +12048,7 @@ check("and it counts them off the content rather than in prose",
  * note rather than a brief and its path is the slug of a key rather than of a label, so every rule
  * below would be the wrong rule for it.
  */
-const faceRows = [...artList.matchAll(
+const faceRows = [...artPieces.matchAll(
   /^\| [ ✓✗↻] \| \*\*(.+?)\*\* \|([^|]*)\| `([^`]+)` \|/gm)]
   .map(m => ({ name: m[1], brief: m[2], path: m[3] }))
   .filter(r => !r.path.startsWith("backs/"));
@@ -13536,6 +13542,84 @@ const bookArtMissing = bookArtPaths
 check("pictures a row links that are not on the disk",
   bookArtMissing.length ? `${bookArtMissing.length}: ${bookArtMissing[0]}` : "none", "none");
 
+/*
+ * **The documents' pictures: plates, diagrams and screenshots.**  [BUILT 2026-12-30]
+ *
+ * Three kinds, each placed by a marker in the markdown and each declared beside the builder:
+ * `plates.mjs` for the commissioned plates, `diagrams.mjs` for the boards the page draws, and
+ * `screens.mjs` for the screenshots the live suite takes. A marker that names nothing throws at
+ * build time, so what is held here is the other direction: everything declared is placed, once.
+ */
+{
+  const { PLATES, PLATE_GROUPS } = await import("./plates.mjs");
+  const { DIAGRAMS, watchedSquares } = await import("./diagrams.mjs");
+  const { SCREENS } = await import("./screens.mjs");
+  const { ledger: plateLedger } = await import("./art-prompts.mjs");
+  const plateCss = fs.readFileSync(path.join(root, "../../rules/book.css"), "utf8");
+  const docs = [handbook, ...Object.keys(catalogues).filter(f => f.startsWith("reference/")).map(f => catalogues[f]),
+    ...fs.readdirSync(path.join(refDir, "reference")).filter(f => f.endsWith(".md"))
+      .filter(f => !catalogues["reference/" + f])
+      .map(f => fs.readFileSync(path.join(refDir, "reference", f), "utf8"))].join("\n");
+  const marked = kind => [...docs.matchAll(new RegExp(`<!-- ${kind}: (.+?) -->`, "g"))].map(m => m[1]);
+  const placedPlates = marked("plate");
+  check("plates declared and placed nowhere",
+    PLATES.filter(p => !placedPlates.includes(p.name)).map(p => p.name).join(", ") || "none", "none");
+  check("plates placed twice",
+    placedPlates.filter((n, i) => placedPlates.indexOf(n) !== i).join(", ") || "none", "none");
+  check("plates whose name gives two files",
+    new Set(PLATES.map(p => p.file)).size, PLATES.length);
+  /* The handbook's scenes go in the handbook and the world's in the world guide. */
+  check("handbook scenes placed outside the handbook",
+    PLATES.filter(p => p.group === "scenes/handbook" && !handbook.includes(`<!-- plate: ${p.name} -->`))
+      .map(p => p.name).join(", ") || "none", "none");
+  check("world plates without a caption",
+    PLATES.filter(p => p.group !== "scenes/handbook" && !p.caption).map(p => p.name).join(", ") || "none", "none");
+  check("a plate shape for every group", PLATE_GROUPS.every(g => ["wide", "tall"].includes(g.shape)), true);
+  /* The prompt book prints a subject and a capsule for every plate, and the shooter can reach them. */
+  const prompts = fs.readFileSync(path.join(root, "../art-prompts.md"), "utf8");
+  check("plates with no prompt in the prompt book",
+    PLATES.filter(p => !prompts.includes("File: `" + p.file + "`")).map(p => p.name).join(", ") || "none", "none");
+  check("and on the shooter's ledger",
+    PLATES.filter(p => !plateLedger.some(l => l.file === p.file && l.plate)).map(p => p.name).join(", ") || "none", "none");
+  check("and in the art list's own section",
+    PLATES.filter(p => !artList.split("\n## Document plates")[1]?.includes("`" + p.file + "`"))
+      .map(p => p.name).join(", ") || "none", "none");
+
+  const placedDiagrams = marked("diagram");
+  check("diagrams declared and placed nowhere",
+    Object.keys(DIAGRAMS).filter(n => !placedDiagrams.includes(n)).join(", ") || "none", "none");
+  /* The overwatch board draws a goblin walking into the watched ground and the shot landing where
+   * it does. Computed with the engine's arc, so the drawing is held to the rule: the shot lands on
+   * the first square of the walk that the wedge covers, and nowhere earlier. */
+  const ow = DIAGRAMS.overwatch.panels[0];
+  const lit = watchedSquares(ow.watch, ow.cols, ow.rows, ow.walls).map(String);
+  const open = watchedSquares(ow.watch, ow.cols, ow.rows, []).map(String);
+  const entered = ow.path.find(sq => lit.includes(String(sq)));
+  const shot = ow.marks.find(m => m.kind === "shot");
+  check("the overwatch diagram's shot lands where the goblin first enters the watched ground",
+    String(entered) === String(shot.to) ? "yes" : `enters at ${entered}, shot drawn at ${shot.to}`, "yes");
+  /* And the arc is the engine's, on the board with its wall taken away: one square at one pace,
+   * three from two out, five from four. */
+  const lane = d => open.filter(sq => Number(sq.split(",")[0]) - ow.watch.from[0] === d).length;
+  check("and its wedge is the engine's width at one, two and four squares", [1, 2, 4].map(lane).join("/"), "1/3/5");
+
+  const placedScreens = marked("screen");
+  check("screenshots declared and placed nowhere",
+    SCREENS.filter(s => !placedScreens.includes(s.name)).map(s => s.name).join(", ") || "none", "none");
+  const screenDir = path.join(root, "../../rules/screens");
+  const taken = fs.existsSync(path.join(screenDir, "screens.json"))
+    ? JSON.parse(fs.readFileSync(path.join(screenDir, "screens.json"), "utf8")) : {};
+  check("screenshots not taken (node test/live.mjs --only=\"the system itself\" --screens)",
+    SCREENS.filter(s => !taken[s.name] || !fs.existsSync(path.join(screenDir, taken[s.name].file)))
+      .map(s => s.name).join(", ") || "none", "none");
+  check("and every callout measured",
+    SCREENS.filter(s => (taken[s.name]?.callouts ?? []).filter(c => c.x !== undefined).length !== s.callouts.length)
+      .map(s => s.name).join(", ") || "none", "none");
+  check("the stylesheet dresses the plates, the diagrams and the screenshots",
+    ["figure.plate-wide", "figure.plate-tall", "figure.plate-side", ".strip", "figure.dg", ".dg-watch", ".screen__pin"]
+      .filter(sel => !plateCss.includes(sel)).join(", ") || "all", "all");
+}
+
 /* The stylesheet is the one hand-written file in this pipeline, so the page must actually ask
  * for it: a generated page linking a stylesheet that is not there is a page nobody styled. */
 /* And it styles what the page now generates: a dialog with no rules is a picture at its natural
@@ -14511,10 +14595,13 @@ if (artFiles.length) {
    * The exception is the list, not the directory: a file in `art/maps/` that no map names still
    * fails here, which is the case this was written for.
    */
+  // The book declares its plates individually. Unlisted files under art/scenes still fail.
+  const { PLATES } = await import("./plates.mjs");
   const wanted = new Set(ART_GROUPS
     .flatMap(g => g.list.map(e => `${g.dir}/${slug(e.name)}.${DELIVERY.format}`))
     .concat(backs.map(([key]) => `backs/${slug(key.replace(/\./g, "-"))}.${DELIVERY.format}`))
-    .concat(content_MAPS.map(m => `maps/${slug(m.name)}.${DELIVERY.format}`)));
+    .concat(content_MAPS.map(m => `maps/${slug(m.name)}.${DELIVERY.format}`))
+    .concat(PLATES.map(p => p.file)));
   check("and those that are not a piece in the brief",
     artFiles.filter(f => !wanted.has(f)).slice(0, 5).join(", ") || "none", "none");
   check("and those not in the one delivery format",

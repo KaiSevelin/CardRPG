@@ -50,6 +50,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
+import { SCREENS } from "./screens.mjs";
 
 /** The system folder this file lives in, which is what gets linked into the scratch data dir. */
 const SYSTEM_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -25683,6 +25684,173 @@ async function shots(page, dir) {
   await save("monster", ".cr-hud__play");
 }
 
+/**
+ * **The handbook's screenshots**, taken when `--screens` is given.  [BUILT 2026-12-30]
+ *
+ * Each of `SCREENS` (test/screens.mjs) is set up the way a player meets it, photographed, and its
+ * callouts measured off the page that was photographed: the centre of each callout's element, in
+ * percent of the picture. The pictures and the positions go to `rules/screens/`, which the book
+ * reads, so a redesigned tray moves the numbers by itself at the next run.
+ *
+ * A callout that finds nothing is a failed row, not a number left off. The set is taken on request
+ * rather than on every run, because every run would otherwise rewrite the pictures for nothing but
+ * the clock in a chat card.
+ */
+async function handbookShots(page) {
+  const dir = path.resolve(SYSTEM_DIR, "..", "..", "rules", "screens");
+  fs.mkdirSync(dir, { recursive: true });
+  const index = path.join(dir, "screens.json");
+  const taken = fs.existsSync(index) ? JSON.parse(fs.readFileSync(index, "utf8")) : {};
+  /* The smoke world's hero carries whatever the probes left on it; a handbook picture of a fresh
+   * character should not show a condition nobody in the text has. */
+  await page.evaluate(() => LIVE.hero.update({ "system.conditions": [] }));
+  /* And none of the harness's own furniture: it runs paused, and a chat message pops up over the
+   * tray's corner as it is said. Neither is something a player looks at while doing this. */
+  await page.addStyleTag({ content: "#pause, #hotbar, #chat-notifications { display: none !important; }" });
+  const tray = side => page.evaluate(async side => {
+    const tray = game.cardrpg.openTray(LIVE.hero);
+    tray.side = side;
+    await tray.render();
+  }, side);
+  const quiet = () => page.evaluate(() => {
+    try { ui.notifications.clear?.(); } catch { /* shots only */ }
+    document.querySelectorAll("#notifications .notification, #tooltip").forEach(n => n.remove());
+  });
+  const closeAll = () => page.evaluate(async () => {
+    for (const app of [...foundry.applications.instances.values()]) {
+      if (app.constructor.name === "LevelUpPane" || app.document === LIVE.hero) await app.close?.();
+    }
+  });
+
+  const setup = {
+    sheet: async () => {
+      await page.evaluate(() => LIVE.hero.sheet.render(true));
+      await page.waitForSelector(".cardrpg.sheet [data-action=openTray]", { timeout: 20000 });
+      await page.waitForTimeout(400);
+    },
+    levelup: async () => {
+      await page.evaluate(() => game.cardrpg.levelUp(LIVE.hero));
+      await page.waitForSelector(".cr-levelup__side", { timeout: 20000 });
+      await page.waitForTimeout(1200);
+    },
+    challenge: async () => {
+      await page.evaluate(async () => {
+        const api = game.cardrpg.challenges;
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        const def = (await game.packs.get("cardrpg.challenges").getDocuments())
+          .find(d => d.name === "Pick a Mechanical Lock").toObject().system;
+        await api.startStaged(def, [LIVE.hero.id]);
+        const { ALL_SKILLS: printed } = await import("/systems/cardrpg/module/content/cards.mjs");
+        const hand = LIVE.deckOf(LIVE.hero, "skillHand");
+        await hand.updateEmbeddedDocuments("Card", hand.cards.filter(c => c.type === "skill" && !c.system.support)
+          .map(c => ({ _id: c.id, "system.support": printed.find(p => p.name === c.name)?.support ?? null }))
+          .filter(u => u["system.support"]));
+      });
+      await tray("skill");
+      await page.waitForSelector(".cr-challenge", { timeout: 20000 });
+      await page.locator(".cr-scene__hand [data-action=skillStage][data-side='0']").first().click();
+      await page.locator(".cr-scene__hand .cr-card--skill:nth-child(2) [data-action=skillStage][data-side='1']").click()
+        .catch(() => {});
+      await page.waitForTimeout(600);
+    },
+    save: async () => {
+      await page.evaluate(async () => {
+        const api = game.cardrpg.challenges;
+        if (api.staged()) await api.stageAction(api.staged(), "close");
+        window.manualSave = true;
+        const { makeSave } = await import("/systems/cardrpg/module/challenges/saves.mjs");
+        window.shotSave = makeSave(LIVE.hero, { agility: 3, might: 4 }, "Falling rocks",
+          { failure: "Take 2 damage", partial: "Take 1 damage" });
+        await LIVE.until(() => LIVE.hero.getFlag("cardrpg", "pendingSave")?.phase === "play");
+      });
+      await tray("skill");
+      await page.waitForSelector(".cr-challenge[data-kind='save']", { timeout: 20000 });
+      await page.waitForTimeout(400);
+    },
+    tray: async () => {
+      await page.evaluate(async () => {
+        const { waiveSave } = await import("/systems/cardrpg/module/challenges/saves.mjs");
+        await waiveSave(LIVE.hero).catch(() => {});
+        await window.shotSave?.catch(() => {});
+        window.manualSave = false;
+        await LIVE.refill(LIVE.hero);
+      });
+      await tray("action");
+      await page.waitForSelector(".cr-hud__hand [data-action=stage]", { timeout: 20000 });
+      await page.locator(".cr-hud__hand .cr-card:nth-child(1) [data-action=stage][data-half=primary]").click();
+      await page.waitForTimeout(300);
+      await page.locator(".cr-hud__hand .cr-card:nth-child(2) [data-action=stage][data-half=secondary]").click()
+        .catch(() => {});
+      await page.waitForTimeout(600);
+    },
+    result: async () => {
+      await page.evaluate(() => {
+        try { ui.sidebar?.expand?.(); ui.sidebar?.changeTab?.("chat", "primary"); } catch { /* shots only */ }
+      });
+      const said = await page.evaluate(() => game.messages.size);
+      await page.evaluate(async () => {
+        const { resolveAttack } = await import("/systems/cardrpg/module/resolve.mjs");
+        const item = LIVE.hero.items.find(i => i.system.verbs?.strike?.value != null);
+        await resolveAttack(LIVE.hero, { verb: "strike", item, targets: [], step: {} });
+      });
+      await page.waitForFunction(n => game.messages.size > n, said, { timeout: 20000 }).catch(() => {});
+      await page.waitForTimeout(800);
+    }
+  };
+
+  for (const screen of SCREENS) {
+    let missing = "not set up";
+    try {
+      await setup[screen.name]();
+      await quiet();
+      const roots = [].concat(screen.root);
+      /* The box round every root's last visible match, in page pixels. */
+      const clip = await page.evaluate(roots => {
+        const rects = roots.map(sel => [...document.querySelectorAll(sel)]
+          .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height).at(-1));
+        if (rects.some(r => !r)) return null;
+        const left = Math.min(...rects.map(r => r.left)), top = Math.min(...rects.map(r => r.top));
+        return { x: left, y: top, width: Math.max(...rects.map(r => r.right)) - left,
+          height: Math.max(...rects.map(r => r.bottom)) - top };
+      }, roots);
+      if (!clip) throw new Error(`nothing visible matched ${roots.join(" + ")}`);
+      const file = `${screen.name}.jpg`;
+      /* The page, clipped to the box, rather than an element shot: the tray is never "stable" to
+       * Playwright, because something in it is always animating, and an element shot waits for
+       * stability until it times out. */
+      await page.screenshot({ path: path.join(dir, file), type: "jpeg", quality: 84, clip });
+      const measured = await page.evaluate(({ clip, callouts }) => {
+        const box = { left: clip.x, top: clip.y, right: clip.x + clip.width, bottom: clip.y + clip.height,
+          width: clip.width, height: clip.height };
+        return callouts.map((c, i) => {
+          const el = [...document.querySelectorAll(c.sel)].find(e => {
+            const r = e.getBoundingClientRect();
+            return r.width && r.height && r.left >= box.left - 1 && r.top >= box.top - 1
+              && r.right <= box.right + 1 && r.bottom <= box.bottom + 1;
+          });
+          if (!el) return { n: i + 1, missing: c.sel };
+          const r = el.getBoundingClientRect();
+          const pc = v => Math.round(v * 1000) / 10;
+          return { n: i + 1, x: pc((r.left + r.width / 2 - box.left) / box.width),
+            y: pc((r.top + Math.min(r.height / 2, 14) - box.top) / box.height) };
+        }).concat([{ w: Math.round(box.width), h: Math.round(box.height) }]);
+      }, { clip, callouts: screen.callouts });
+      const size = measured.pop();
+      const lost = measured.filter(m => m.missing).map(m => m.missing);
+      missing = lost.join(" | ") || "none";
+      if (!lost.length) {
+        taken[screen.name] = { file, width: size.w, height: size.h, callouts: measured };
+        console.log(`screen  : ${path.join(dir, file)}`);
+      }
+    } catch (err) {
+      missing = `could not take it: ${err.message.split("\n")[0]}`;
+    }
+    check(`handbook screenshot ${screen.name}: callouts with nothing under them`, missing, "none");
+    await closeAll().catch(() => {});
+  }
+  fs.writeFileSync(index, JSON.stringify(taken, null, 2) + "\n", "utf8");
+}
+
 /* -------------------------------------------- */
 /*  Run                                         */
 /* -------------------------------------------- */
@@ -25774,6 +25942,7 @@ try {
 
   await probes(page);
   if (arg("shot")) await shots(page, arg("shot"));
+  if (flag("screens")) await handbookShots(page);
 
   const width = Math.max(...results.map(r => r.name.length));
   for (const { name, got, want, errors } of results) {

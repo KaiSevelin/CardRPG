@@ -1484,3 +1484,105 @@ The pregenerated character a first session plays. One token, same shape as a cre
 |---|---|---|---|
 | ✓ | **Starter Warrior** | Health 12 · Longsword, Wooden Shield, Leather Armor, Healing Potion | `tokens/starter-warrior.webp` |
 
+## Document plates
+
+**71 plates**, 71 drawn, for the player's handbook and the world guide. Each is placed by a marker in its page and shows there once its file exists.
+
+### Handbook scenes
+
+One scene, followed all the way through the player's handbook: a caravan comes out of the tunnels at a river whose bridge has fallen, and a girl is stranded on the far bank as the alarm bell rings. Each chapter opens on the next moment of it. The cover goes on the front page as well.
+
+**13 plates**. **3:2, 1536 × 1024.** Path: `cardrpg/art/scenes/handbook/`
+
+| | Name | What it is | File |
+|---|---|---|---|
+| ✓ | **The Broken Bridge** | A river gorge at the moment a caravan comes out of a tunnel mouth in the near cliff: four small travellers and a laden mule against the light. Acro... | `scenes/handbook/the-broken-bridge.webp` |
+| ✓ | **Out of the Dark** | Looking out from inside a tunnel mouth into daylight: the dark shapes of travellers shading their eyes, one still holding up a lit lantern, and bey... | `scenes/handbook/out-of-the-dark.webp` |
+| ✓ | **The Last Night in the Workshop** | A young apprentice with a broad nose, tired eyes and a smudge of soot packs lockpicks into a satchel by lantern light. Gears, files and half-mended... | `scenes/handbook/the-last-night-in-the-workshop.webp` |
+| ✓ | **The Rope Across** | From beside the thrower on the near bank: a figure braced on wet rocks swings a weighted line out over the gap where the bridge has fallen, and on ... | `scenes/handbook/the-rope-across.webp` |
+| ✓ | **The Bell Tower Falls** | On the far bank the old bell tower comes down: beams and stones in mid-fall, the bell swinging loose, dust rising, and in the foreground one travel... | `scenes/handbook/the-bell-tower-falls.webp` |
+| ✓ | **The Guard at the Landing** | Two people on the wet stone steps of a ferry landing. A hired guard charges down with a spear and a traveller raises a sword to parry him at the wa... | `scenes/handbook/the-guard-at-the-landing.webp` |
+| ✓ | **Turned Aside** | Close on the instant a spear thrust meets a raised wooden shield: splinters flying, the defender's boots skidding on wet stone, and a second attack... | `scenes/handbook/turned-aside.webp` |
+| ✓ | **Mending by Lantern** | A shallow cave under a cliff at night, a small fire: one traveller stitching a gash on a companion's forearm by lantern light, a healer's kit open ... | `scenes/handbook/mending-by-lantern.webp` |
+| ✓ | **The Ritual at the Ferry House** | The ruined ferry house by night: a chalk circle on its floor, candles round it, a carved wooden mask on a stool, three figures kneeling at the edge... | `scenes/handbook/the-ritual-at-the-ferry-house.webp` |
+| ✓ | **Four Ways** | Four travellers on the riverbank at dawn, each told apart by how they stand: a big one leaning on a long sword, a slight one in a hood half in shad... | `scenes/handbook/four-ways.webp` |
+| ✓ | **Holding the Landing** | A high view of the ferry landing. An archer kneels on a rock above a shield-bearer and the girl crouched behind him. Across the river three insecto... | `scenes/handbook/holding-the-landing.webp` |
+| ✓ | **The Ferryman** | A flat ferry raft on the wide river, a weathered ferryman poling it, the travellers aboard with their packs, and the girl at the front pointing at ... | `scenes/handbook/the-ferryman.webp` |
+| ✓ | **The Road Through the Gap** | The company seen from behind, walking up a track into a narrow gap between two hills at evening, the girl leading, the river far below them and a l... | `scenes/handbook/the-road-through-the-gap.webp` |
+
+### World plates — places and buildings
+
+The world guide's places, drawn as somebody arriving would see them. Where a district or an enclave already has its origin picture, the plate is of a particular building or road in it rather than the place again.
+
+**31 plates**. **3:2, 1536 × 1024.** Path: `cardrpg/art/scenes/world/`
+
+| | Name | What it is | File |
+|---|---|---|---|
+| ✓ | **The Airships Come** | Year zero: enormous living airships, ribbed and segmented like the bodies of insects, coming down through cloud over a walled city at dusk, and fro... | `scenes/world/the-airships-come.webp` |
+| ✓ | **The Ring Is Lit** | Red-robed blood mages raise their arms by standing stones on a rocky hillside. A vast dome of light rises over the fields and city. The ground outs... | `scenes/world/the-ring-is-lit.webp` |
+| ✓ | **Geistburg on Its Mesa** | A huge flat-topped mesa rising out of a farmed plain, a decayed palace city crowded along its rim, slums spilling down its flanks, cable cars hangi... | `scenes/world/geistburg-on-its-mesa.webp` |
+| ✓ | **The Academy and the Cathedral** | A broad, tall academy tower rises above a village on the left. Across the fields a single cathedral dominates the skyline on the right. A farmer ga... | `scenes/world/the-academy-and-the-cathedral.webp` |
+| ✓ | **Black Harbour** | A harbour town of near-black, tarred timber houses with narrow alleys climbing the slope of a deep fiord. Fishing boats lie at the quays below a gr... | `scenes/world/black-harbour.webp` |
+| ✓ | **The Ruby's Palaces** | Neglected white marble winter palaces with crumbling parapets, peeling ornament and broken arches overlook vineyard terraces and a shallow bay at l... | `scenes/world/the-rubys-palaces.webp` |
+| ✓ | **The Ziggurat of Sammel** | A desert city of separately walled quarters with canals of oasis water drawn through them, and in the central quarter a great stepped pyramid, the ... | `scenes/world/the-ziggurat-of-sammel.webp` |
+| ✓ | **The Necropolis at Lempak** | A small desert oasis surrounded by a city of the dead. Rows of plain rectangular stone tombs with blank flat lids stand under palms. Pyramids and c... | `scenes/world/the-necropolis-at-lempak.webp` |
+| ✓ | **The Tithe at Karmat** | An officer draws lots from an iron pot in a forest academy yard. Grimy young recruits in stained padded jackets shrink back, visibly anxious and un... | `scenes/world/the-tithe-at-karmat.webp` |
+| ✓ | **Farsee on Its Hill** | Farsee stands on a steep coastal hill in driving rain. Storm waves break against the cliffs below its pale walls and tiny harbour. Wind bends the c... | `scenes/world/farsee-on-its-hill.webp` |
+| ✓ | **Weder in the Grey Bog** | A grey bog where a forest stood, burnt bare trunks still upright in it, and in the distance the broken towers and sunken levels of a vast ruined la... | `scenes/world/weder-in-the-grey-bog.webp` |
+| ✓ | **The Red Tower** | A menacing dark red keep looms above a cliff fortress under heavy storm clouds. A single stair climbs the granite face from a tiny harbour in the s... | `scenes/world/the-red-tower.webp` |
+| ✓ | **Kelp Bay** | A thin strip of beach under towering cliffs, its houses stacked five storeys high on one another, the cliff face honeycombed with lit caves of ware... | `scenes/world/kelp-bay.webp` |
+| ✓ | **Sonebra** | A white limestone island plateau in a rough sea, crowned by a walled city of slender towers and spires, more elvish than human, warm and sunlit. | `scenes/world/sonebra.webp` |
+| ✓ | **Regensburg over Spear Pass** | A huge fortress city wedged onto a cliff above a mountain pass, three concentric high walls dividing it into rings, and cavalry riding out through ... | `scenes/world/regensburg-over-spear-pass.webp` |
+| ✓ | **Wolf Peak** | On a smoking volcano, fire beacons mark the long stairs of a monastery. A tattooed monk watches as one monk kneels, another climbs with a staff and... | `scenes/world/wolf-peak.webp` |
+| ✓ | **Echterhof under Smoke** | A single low bank of dark smoke hangs over tiered marble palaces, its source unseen. The rooftops are free of chimneys. Field hands work in bright ... | `scenes/world/echterhof-under-smoke.webp` |
+| ✓ | **Velderon** | A chalk-white palace with one restored corner, standing among the vast overgrown ruins of an ancient elven city, and in its heart a tall arch holdi... | `scenes/world/velderon.webp` |
+| ✓ | **The Skull Road** | A dusty track across a hellish desert under a burning sky, its edges marked by tall poles topped with skulls, a small caravan keeping carefully bet... | `scenes/world/the-skull-road.webp` |
+| ✓ | **Highfall** | A walled mountain town built into a cliff, a waterfall pouring over its walls, a castle at its top and high bogs in the valley below. | `scenes/world/highfall.webp` |
+| ✓ | **Desert Stream** | A small oasis with open water and palms among dunes. Mud houses cluster around the pool under open sky. The red-robed blood mages live apart in a w... | `scenes/world/desert-stream.webp` |
+| ✓ | **The Pillars** | An underground road town inside a vast tunnel held up by carved stone pillars, inns and bonded warehouses built between them, lanterns everywhere, ... | `scenes/world/the-pillars.webp` |
+| ✓ | **Sol** | A medieval luxury steam train of carved oak and gilded iron, with pointed arches, spoked wheels and a lantern set into its prow, draws in beneath a... | `scenes/world/sol.webp` |
+| ✓ | **The Night Express** | An armoured steam train built like a medieval siege tower thunders down rails in a black tunnel. Iron straps bind its oak hull, a great lamp lights... | `scenes/world/the-night-express.webp` |
+| ✓ | **The Lost Inn** | A rough inn blasted out of the rock midway along a narrow walking tunnel, porters with huge back-loads crammed at the tables beside strange travell... | `scenes/world/the-lost-inn.webp` |
+| ✓ | **The Deep** | A great underground lake in a cavern, a rowing boat with lanterns crossing it, and the walled harbour village on the far shore lit like a few sparks. | `scenes/world/the-deep.webp` |
+| ✓ | **The Vault Door at Erleng** | The end of a twin-railed tunnel, bricked up behind a massive round vault door carved with protective patterns, two guards with lanterns before it a... | `scenes/world/the-vault-door-at-erleng.webp` |
+| ✓ | **The Summer Village** | An unnervingly quiet village of white-trimmed houses and giant mushrooms in an earthen cavern. A shaft of light falls across two travellers. Long d... | `scenes/world/the-summer-village.webp` |
+| ✓ | **Chguuth** | A colossal deserted-looking anthill of earth and chitin rises from the dry salt bed of Lost Lake. Bare eroded spires stand against an empty sky in ... | `scenes/world/chguuth.webp` |
+| ✓ | **The Mummers of the Five** | A procession through a fishing village street: people in animal masks -- a fish, a shark, a conch shell -- singing and pressing drink on the onlook... | `scenes/world/the-mummers-of-the-five.webp` |
+| ✓ | **The Three Books** | Three books on a dark table, one bound in grey, one stained wine-dark, one yellowed, with a thin knife, a stoppered vial and a carnival half-mask b... | `scenes/world/the-three-books.webp` |
+
+### World plates — people and rulers
+
+The rulers the world guide names, one portrait each, beside the paragraph that introduces them, and a few of the ordinary people a character will meet on the roads.
+
+**27 plates**. **2:3, 1024 × 1536.** Path: `cardrpg/art/scenes/people/`
+
+| | Name | What it is | File |
+|---|---|---|---|
+| ✓ | **Artebus XII** | The emperor of the Core: a sharp-eyed man in his forties in a heavy embroidered coat and a thin crown, one hand flat on a map, and behind him two i... | `scenes/people/artebus-xii.webp` |
+| ✓ | **The Patriarch** | The nameless head of the Church of the Eternal God: an old man whose face is hidden by a plain veil under a tall mitre, in white and gold vestments... | `scenes/people/the-patriarch.webp` |
+| ✓ | **The Worm** | The leader of the Weasels, never seen clearly: a figure in beggar's rags sitting in a cellar's shadow so that only a pale hand and a chin show, a r... | `scenes/people/the-worm.webp` |
+| ✓ | **The Ruby Council** | Three councillors side by side: an elegant woman with piled pink-dyed hair and a fan, a lean grey financier with ledgers under his arm, and a heavy... | `scenes/people/the-ruby-council.webp` |
+| ✓ | **Sarnak III** | The emir of Sammel: a heavy-lidded tyrant on a cushioned throne in silk, wearing too much jewellery, and in the shadow of the pillar behind him a g... | `scenes/people/sarnak-iii.webp` |
+| ✓ | **Stanislav Smythe** | The lord of Karmat: a gaunt man in a worn, fur-collared officer's coat at a window over a training yard, a ledger of names in his hand. | `scenes/people/stanislav-smythe.webp` |
+| ✓ | **Archibald Hohenheim** | A ten-year-old baron on a chair too big for him in a stone hall, solemn and small in a velvet coat, two adults in rich dark clothes leaning in from... | `scenes/people/archibald-hohenheim.webp` |
+| ✓ | **The Red Lady** | The elderly ruler of Hyrlock's blood mages, stern and silver-haired, sits on a granite throne in deep red robes. A thin scar crosses each open palm... | `scenes/people/the-red-lady.webp` |
+| ✓ | **Samuel Longhorn** | The harbour captain of Kelp Bay: a weathered old sea veteran with a grey beard and a captain's coat, laughing, a mug in his hand, fog and cliff beh... | `scenes/people/samuel-longhorn.webp` |
+| ✓ | **The White Witch** | The legendary ruler of Solemn: a tall woman in white whose age cannot be told, pale hair loose, at a balustrade among white spires, her shadow fall... | `scenes/people/the-white-witch.webp` |
+| ✓ | **Erich Hoffstadt** | Erich Hoffstadt, the grey-haired Marshal of Regensburg, stands straight in plain armour and a heavy cloak. His son Hans, young and eager with a bro... | `scenes/people/erich-hoffstadt.webp` |
+| ✓ | **Zarabar** | The high priest of Wolf Peak: an old man tattooed over every inch of skin, head shaven, lit by firelight from below, a hard and wise face, a beacon... | `scenes/people/zarabar.webp` |
+| ✓ | **Bartholomew Fern** | The thin human mayor of Echterhof in a clerk's coat clutches a list. A low brow, direct stare and barely perceptible smile suggest a threat. Smoke ... | `scenes/people/bartholomew-fern.webp` |
+| ✓ | **A Strigoi Prince** | A vampire prince of Echterhof with pale, deeply lined skin, dark hair and firmly closed lips turns in his high-collared coat. A crypt door opens be... | `scenes/people/a-strigoi-prince.webp` |
+| ✓ | **Finn Chaem** | The elven ambassador at Velderon holds a sealed scroll. He raises his chin and looks down his nose with haughty disdain. Pale robes catch the light... | `scenes/people/finn-chaem.webp` |
+| ✓ | **Fahlas** | The god-king of Saag et Haar: an impossibly old necromancer king, skin like parchment over a strong skull, on a throne of bone and gold under a cro... | `scenes/people/fahlas.webp` |
+| ✓ | **Cardinaless Verbona** | The duchess of Farsight, who is also a cardinal: a stern woman in cardinal's robes over ducal finery, holding a sceptre that is also a holy symbol,... | `scenes/people/cardinaless-verbona.webp` |
+| ✓ | **Guilo Vermetti** | The head of the Dream Guild, an old diagonal scar on one cheek, rests his chin on his hand and smiles faintly. Seed pods hang above him and a bodyg... | `scenes/people/guilo-vermetti.webp` |
+| ✓ | **Samora** | The elderly matriarch of Desert Stream's blood mages stands alone in a red veil and a necklace of gold discs. Palms shade the desert behind her. | `scenes/people/samora.webp` |
+| ✓ | **Frank Wester** | The ruler of Sol, who has lost both legs, sits in an extravagantly gilded wheeled chair, smiling beneath great heaps of gold chains, bracelets, rin... | `scenes/people/frank-wester.webp` |
+| ✓ | **Bo Yort** | The mayor of the Summer Village, his dark hair wildly tousled and his expression serious, spreads his arms in a formal old-fashioned suit. White-tr... | `scenes/people/bo-yort.webp` |
+| ✓ | **A Furnace Engineer** | An older refugee engineer of the Furnace adjusts a brass mechanism. Soot streaks her lined face, hands and rolled sleeves. Goggles sit on her greyi... | `scenes/people/a-furnace-engineer.webp` |
+| ✓ | **A Fiord Clansman** | An ageing Fiord clansman hunches against the freezing wind on a timber quay. He grips his heavy cloak at the family brooch. Frost rims the fur coll... | `scenes/people/a-fiord-clansman.webp` |
+| ✓ | **A Tithe Soldier** | A newly sold young woman of the Tithe from Karmat looks nervously over her shoulder. She has a blunt nose, wind-chapped cheeks and untidy hair. She... | `scenes/people/a-tithe-soldier.webp` |
+| ✓ | **A Coast Road Porter** | A porter on the Coast Road, bent under a huge back-frame load lashed with rope, a lantern hung from a pole, sweating in a narrow tunnel. | `scenes/people/a-coast-road-porter.webp` |
+| ✓ | **A Weasel** | A street informant of the Core: a ragged beggar with sharp eyes in a doorway, a small weasel pin hidden under the collar, passing a folded note to ... | `scenes/people/a-weasel.webp` |
+| ✓ | **A Blood Mage on the Road** | A blood mage of Hyrlock sent to renew an enclave's ward: a young woman in travelling red robes, a ritual knife at her belt, bandaged hands, escorte... | `scenes/people/a-blood-mage-on-the-road.webp` |
+

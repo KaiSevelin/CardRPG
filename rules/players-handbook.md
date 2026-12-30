@@ -2,7 +2,11 @@
 
 A guide to playing Card RPG in Foundry VTT
 
+<!-- plate: The Broken Bridge -->
+
 ## 1. Start playing
+
+<!-- plate: Out of the Dark -->
 
 The year is 1034. On **Firma**, the insectoid **Horde** rules the land. Its countless bodies share one mind. If a single scout spots your caravan, the whole Horde knows where you are.
 
@@ -21,6 +25,8 @@ Do you throw her a line, shout instructions or look for a safer crossing? **Tell
 3. Outside combat, use the scene side of the tray. A challenge appears there when the GM invites you. In combat, use the action hand. A save opens its own prompt.
 4. Read the result in chat, then tell the table what your character does next.
 
+<!-- screen: sheet -->
+
 ### What you spend
 
 | Resource | What it lets you do | When it returns |
@@ -35,12 +41,16 @@ These tokens are counters on your sheet. When Foundry asks you to select a token
 
 ## 2. Make a character
 
+<!-- plate: The Last Night in the Workshop -->
+
 Start with a question. Who taught you to earn a living, and what made you leave?
 
 1. Open the advancement graph from the **Level up** button on your sheet. Pick an **origin**. It tells you where you grew up and gives you a little money, equipment and knowledge.
 2. Choose an **occupation** connected to your origin. It adds a second copy of two shared approach cards, a skill tag and the tools of your trade. Both choices are free.
 3. Spend your first level on one of the [four Ways](#9-the-four-ways-and-the-way-of-oblivion). Any occupation can lead into any Way. Strength gives the Warrior starter deck, Shade the Shade deck, and Mind and Faith the Caster deck.
 4. Check your sheet for your decks and equipment. Put the items you want to use in their equipment slots. What stays in your pack counts towards your load. If you know magic, [prepare a spell](#8-magic-and-rituals).
+
+<!-- screen: levelup -->
 
 A **Furnace Stock Guild Apprentice** starts with a lantern, lockpicks and a reason to know every workshop in the district. You speak Valgar. *Break It* and *The Mender’s Hand* join your approach deck. Your Crafting tag can help you explain how you spot a fault. Wits Mastery adds one when you play Wits. What did you see in the workshop on your last night there?
 
@@ -65,6 +75,8 @@ Your hand is the set of cards you can use now. Played cards usually go into a di
 
 ## 3. Checks and challenges
 
+<!-- plate: The Rope Across -->
+
 ### Get the rope across
 
 The girl cannot hear you over the river. You tell the GM, “I tie my belt to the rope and swing the weight across.” The GM calls for a check. You could get it there by strength or by timing the throw.
@@ -73,9 +85,13 @@ The girl cannot hear you over the river. You tell the GM, “I tie my belt to th
 2. Tell the table how you go about it. The GM describes what you notice. Listen for clues about which approaches might work.
 3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, your conditions and any item whose line names no situation join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit, unless the task is a set procedure such as treating a Wound, which publishes its numbers. Foundry then reveals them and draws Fate once for the attempt.
 
+<!-- screen: challenge -->
+
 With nothing called, you can still play your cards. Put one or two halves in the stacks and click **Check**. No difficulty is set: Foundry draws Fate as usual, chat shows your totals, and the GM says what they achieve.
 
 ### Read an approach card
+
+<!-- art: cards/skill: Sharp Eyes -->
 
 There are six approaches: **Might**, **Agility**, **Shadow**, **Wits**, **Lore** and **Presence**. Each card has a **primary** and a **secondary**, and each half shows one approach and a number. Play either half alone. To play two cards, choose a primary from one and a secondary from the other. You can use two different copies of the same title.
 
@@ -93,6 +109,8 @@ Any item with an approach line can help, through its **item group** (Tool, Make,
 To help, play one half and click **Assist** with the leader’s name. It waits in their stack until they take it.
 
 ### Read Fate and decide
+
+<!-- art: cards/fate: Miss, Minus Two, Minus One, Zero, Plus One, Plus Two, Critical -->
 
 For checks and saves, double the number on Fate. A +1 adds two to your score. A −1 takes two away. **Advantage** draws twice and keeps the better result. **Disadvantage** keeps the worse. Having both cancels them out.
 
@@ -121,17 +139,23 @@ At zero Focus or with no playable cards, let someone else lead. If nobody can, y
 
 ## 4. Saves
 
+<!-- plate: The Bell Tower Falls -->
+
 The bell tower collapses. This time the danger comes to you. The GM can call for a save, and an attack that needs a save turns your tray to it automatically.
 
 1. Read the danger and the choices. A falling beam might allow **Might 3 or Agility 4**. A magical snare might allow **Lore 3 or Wits 2**.
 2. Play one or two halves from your own hand into the stacks and click **Save**. The save’s card shows the difficulties before you choose. Saves cost Focus as usual and never cost your turn. Nobody can help. You can also **Accept full effect** to keep your cards and Focus and waive token relief.
 3. On success you escape the effect. On an ordinary failure, a token adds two to your score. If that reaches a difficulty, **you decide** on the save’s card whether to take the failure or spend one token for the relief shown. You might avoid being caught, take half damage or suffer a shorter condition. With **Decisive**, the token avoids the effect entirely. If even two more falls short, the failure stands.
 
+<!-- screen: save -->
+
 Use **Resume save** if you close your tray. Finish your save before using Refresh or drinking Borrowed Dawn.
 
 **No playable card or Focus left?** You still draw Fate. With no card on the table nothing can meet a difficulty, so only a kept Critical saves you and no token can help.
 
 ## 5. Your turn in combat
+
+<!-- plate: The Guard at the Landing -->
 
 Your action hand refills to your action hand size twice a round: at the start of the round and as your own turn begins. Every card in it stands upright again. Levelling can raise your action hand size. If you need a breather, use **Catch Breath** on your turn before you play anything. It takes your whole turn, and you regain **2 stamina**, never above your maximum.
 
@@ -146,6 +170,8 @@ Your friend has the rope. A guard rushes the landing. You can reach the girl thi
 3. Choose a **primary** from one card and a **secondary** from another. You can use either one alone. Stage them in the order you want them to happen.
 4. Check the target, distance, costs and order, then click **Play**. Follow any prompts for a destination or item. Chat shows the outcome.
 
+<!-- screen: tray -->
+
 Try **Move** to reach the landing followed by **Defend** to gain Block. Each card normally costs one Stamina. If one half depends on where the other leaves you, order matters.
 
 | Verb | What to look for |
@@ -157,15 +183,21 @@ Try **Move** to reach the landing followed by **Defend** to gain Block. Each car
 | **Use** 🧪 | Choose an accessible item, such as a potion on your belt. |
 | **Ready** ⇄ | Equip or swap an item. |
 
+<!-- screen: result -->
+
 **Burn** asks you to discard extra cards from your hand. In combat the cards go to the discard pile, your hand refills as usual and they come back when the deck reshuffles. That differs from burning an approach card in a challenge, which leaves its slot empty until the scene ends or you rest. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
 
 ## 6. When someone else acts
+
+<!-- plate: Turned Aside -->
 
 When your turn ends, the rest of your hand turns sideways on its own. A sideways card won't react. Stand up the card you mean to use. At the start of each round your whole hand stands up again; turn sideways what you want to keep before the first enemy acts.
 
 A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions in the tray. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
 
 A defensive reaction (Parry, Block or Use) fires on its own, and only on a **serious hit**: one that would Wound you or drop you to 0 Health. When a hit is serious, every upright card that can answer it fires, and their reductions add up; a Use fires after them if the blow would still Wound or drop you. A smaller hit leaves your cards where they are. **Sidestep**, **Counter** and **Heckle** fire whenever an enemy ends its move next to you, serious hit or not, and **Overwatch** when an enemy walks into the ground you watch. **Bodyguard** and **Mend** answer for an ally, and only a blow that would drop that ally to 0 Health.
+
+<!-- diagram: arrival -->
 
 **Block** is protection you build with a play. **Armour** comes from what you wear. Check the damage line in chat to see how much protection helped and how much Health you lost.
 
@@ -177,7 +209,11 @@ A **condition** is a marker on you that describes something currently true about
 
 ## 7. Harm and recovery
 
+<!-- plate: Mending by Lantern -->
+
 ### Health, wounds and Taint
+
+<!-- art: conditions: Signs of Corruption -->
 
 You normally start with 12 Health. Dropping to zero takes a Wound and an injury draw, which can leave a lasting injury, and you fall unconscious and start **dying**. At the start of each of your turns, draw one Fate card: a **Miss** means death, a **Critical** wakes you with 1 Health, and anything else leaves you down. An adjacent companion stabilises you by playing the primary half of any action card on you; then you stop drawing. Outside a fight there are no dying draws: dropping to zero leaves you stabilised at once, and a fight that ends while you are still dying stabilises you too. A stabilised character wakes with 1 Health when the fight ends or the GM ends the scene. Healing wakes you sooner. Damage while dying kills you, and damage while stabilised starts the dying again.
 
@@ -203,6 +239,8 @@ After a fight you recover Stamina. Your approach hand and remaining Focus carry 
 Acid can leave armour **Corroded** and a hard blow can leave a weapon **Blunted**. A mishap in a challenge can break a tool, and a broken tool adds nothing until it is mended. Click **Repair** beside the damaged item on your sheet. You lead a Lore 4 or Wits 4 check, and a Repair Kit adds one. A success mends one point of damage or a broken tool, and a Critical mends two.
 
 ## 8. Magic and rituals
+
+<!-- plate: The Ritual at the Ferry House -->
 
 ### Prepare a spell
 
@@ -234,6 +272,8 @@ Watch **Controlling** on your own sheet. Damage can call for a concentration sav
 
 ## 9. The four Ways and the Way of Oblivion
 
+<!-- plate: Four Ways -->
+
 ### Spend a level
 
 When the GM awards a level, open the graph on your sheet. The available choices connected to what you already own are your **frontier**. Select a node to preview its rewards and any branches it closes. Confirm one choice and finish the prompts for cards, spells or equipment.
@@ -245,6 +285,8 @@ You can own **many specializations**, including ones from different Ways. You ho
 Look for nodes that increase **Focus** or **tokens**, grow a hand, teach a skill or grant a feature. Features stack unless they share a named group. Only one bonus in a group applies, and that holds between a feature and an item too: Good Name and a Signet Ring are both Station, so only the better counts. Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery have no group. Each copy adds one to that approach.
 
 ### Way of Strength
+
+<!-- art: nodes/title: Bodyguard -->
 
 Start as a **Warrior**. Where you stand can decide who gets home. Which person on the bridge would you put behind you?
 
@@ -263,6 +305,8 @@ Start as a **Warrior**. Where you stand can decide who gets home. Which person o
 
 ### Way of Shade
 
+<!-- art: nodes/title: Acrobat -->
+
 Start as a **Shade**. A snapped rope, a moment of distraction and an open window can be worth a dozen allies.
 
 - **Thief** leaves an enemy who misses off balance and open to a blow.
@@ -279,6 +323,8 @@ Start as a **Shade**. A snapped rope, a moment of distraction and an open window
 - **Half-mage** mixes spellcasting with fighting while both hands are busy.
 
 ### Way of Mind
+
+<!-- art: nodes/title: Blood Magic -->
 
 Start as a **Scholar**. A workshop, a pact or a line of ink on the skin can be the beginning of a magical education.
 
@@ -298,6 +344,8 @@ Start as a **Scholar**. A workshop, a pact or a line of ink on the skin can be t
 - **Divination** sees the moment to trade places in the order of play.
 
 ### Way of Faith
+
+<!-- art: nodes/title: Anchorite -->
 
 Start as **Sworn**. Read the obligations of a creed or order before you promise anything. Swearing to a god closes every god of every other religion for good. Your own pantheon's gods stay open. Who will expect you to keep your word when it hurts?
 
@@ -326,11 +374,15 @@ After entering Oblivion, **Forgetting** removes an eligible action or approach c
 
 ## 10. Advanced tactics
 
+<!-- plate: Holding the Landing -->
+
 ### Set up the next player
 
 Ask what a friend needs before choosing your secondary half. A Scout might need a clear route to the front. A Duellist wants just one adjacent foe. By stepping into a gap now, you can leave your friend both halves for their plan.
 
 For Overwatch, turn your figure to face the ground you want to cover. You watch a wedge ahead of you, out to your weapon's range. A wall stops it.
+
+<!-- diagram: overwatch -->
 
 ### Keep a reaction in hand
 
@@ -340,7 +392,33 @@ Suppose you can play a second card now or hold it upright to protect the girl on
 
 You have a useful card for the rope and one token left. If you play both halves on the rope, you may leave yourself without a card for the falling stones. If you save your token, you can still soften a failed save or take a short rest later. Tell the others what you are saving. A companion may have just the card to help.
 
+### Use the ground
+
+Where you stand changes what a blow or a shot can do. Foundry works out most of it, and the chat card says what applied.
+
+<!-- diagram: cover -->
+
+A ranged attack at a target in **cover** has disadvantage. Cover is something low in the way, such as a crate, a cart or a parapet, or other **figures** standing in the line, friend or foe. Shoot down from **high ground** and figures stop covering your target, though the crate still does. Close in instead: a melee Strike at an adjacent target ignores cover. A wall is not cover. You cannot shoot through it, and chat says so if you try.
+
+<!-- diagram: shield-wall -->
+
+Some enemies fight in formation. A **Shield Wall** covers the figures beside it only from the shield's side, so send somebody round to the far side, or use an area attack, which comes over the shields.
+
+<!-- diagram: through-allies -->
+
+You can move through your allies but not through your enemies. A friend in a narrow passage does not stop you; you just cannot end your move in their square.
+
+<!-- diagram: forced-movement -->
+
+A **push** or a **pull** moves a figure in a straight line without spending its Move. It goes straight over difficult ground and stops short of a wall or another figure.
+
+<!-- diagram: blast-aimed -->
+
+An area attack hits everyone in its area. A **Blast** catches your friends, and you, if you stand in it; an **Aimed** area catches only enemies. You can aim at an empty square, so put the area where it misses your own people.
+
 ## 11. A glimpse of Firma
+
+<!-- plate: The Ferryman -->
 
 The ferryman finally pulls you aboard. The girl points to a gap in the hills. Her grandmother remembers a road through it. Your map shows only water.
 
@@ -351,6 +429,8 @@ Firma is the First Side. Other worlds share its mountains and lakes. The elves w
 Pick a place on the map. Who would welcome you there? Who would pay to know you were coming?
 
 ## 12. At the table
+
+<!-- plate: The Road Through the Gap -->
 
 | If you need to… | Start here |
 |---|---|

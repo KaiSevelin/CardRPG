@@ -89,8 +89,9 @@ const dryRun = flag("dry-run");
 /* A graph node's picture is scored as a `panel`: same palette and same hand, but the level-up
  * pane prints its heading under the picture rather than over it, so the card's two layout
  * rules are measuring a name panel that is not there. See `score` in art-gate.mjs. */
+/* A document plate [2026-12-30] is scored as a panel too: nothing is printed over it either. */
 const kindOf = piece => piece.back ? "back" : piece.token ? "token"
-  : piece.key.startsWith("nodes/") ? "panel" : "card";
+  : piece.key.startsWith("nodes/") || piece.plate ? "panel" : "card";
 
 /*
  * **`--failed` narrows a selection to the pieces the gate rejects, and implies `--force`.**
