@@ -15738,7 +15738,7 @@ SUBJECT. A huge fortress city wedged onto a cliff above a mountain pass, three c
 File: `scenes/world/wolf-peak.webp`
 
 ```text
-SUBJECT. On a smoking volcano, fire beacons mark the long stairs of a monastery. A tattooed monk watches as one monk kneels, another climbs with a staff and a third tends a flame.
+SUBJECT. A lone tattooed monk stands in the left foreground beside a monastery on a smoking volcano. Fire beacons line the empty stone stairs all the way to the summit.
 ```
 
 #### Echterhof under Smoke

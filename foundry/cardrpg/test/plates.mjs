@@ -153,9 +153,8 @@ const WORLD = [
     subject: "A huge fortress city wedged onto a cliff above a mountain pass, three concentric "
       + "high walls dividing it into rings, and cavalry riding out through a gate in the outermost." },
   { name: "Wolf Peak",
-    subject: "On a smoking volcano, fire beacons mark the long stairs of a monastery. A tattooed "
-      + "monk watches as one monk kneels, another climbs with a staff and a third tends a "
-      + "flame." },
+    subject: "A lone tattooed monk stands in the left foreground beside a monastery on a smoking "
+      + "volcano. Fire beacons line the empty stone stairs all the way to the summit." },
   { name: "Echterhof under Smoke",
     subject: "A single low bank of dark smoke hangs over tiered marble palaces, its source "
       + "unseen. The rooftops are free of chimneys. Field hands work in bright sunshine "
