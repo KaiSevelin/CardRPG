@@ -13048,7 +13048,8 @@ check("and the times it survives as history, in core-rules",
 check("core-rules states the live rule",
   /\*\*Your stamina is how many cards you can play in a fight, and it has nothing to do with the size\s+of your deck\.\*\*/
     .test(coreRules) ? "yes" : "no", "yes");
-check("the guide explains Stamina",handbook.includes("Play action cards, including reactions"), true);
+/* [2026-12-30] Reworded by the author: Stamina is how many action cards you can play. */
+check("the guide explains Stamina",handbook.includes("How many action cards you can play, including reactions"), true);
 
 
 /* The document's number and the engine's are one fact, which is the whole point of this pair. */
@@ -18389,9 +18390,10 @@ section("thirtieth sweep: one bonus a group, and three Tactics the engine plays"
   check("the Shieldsworn's second half is a guard the engine can see",
     content.FAITH_TACTICS["Nobody Falls Beside You"],
     "Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally.");
+  /* [2026-12-30] The step-by-step in Make a character was cut by the author; the line that
+   * explains the copies is the one in the approach-card section. */
   check("an occupation's cards are second copies of shared ones",
-    [handbook.includes("It adds a second copy of two shared approach cards"),
-      handbook.includes("Your occupation adds a second copy of two of them")].join(","), "true,true");
+    handbook.includes("Your occupation adds a second copy of two of them"), true);
 }
 
 /*

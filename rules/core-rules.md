@@ -4684,6 +4684,14 @@ again would be a second trap in the same square.
   refilling to hand size **is** the economy, and a half that draws competes with it directly — but
   it has never been decided, only left unbuilt. Decide it before a Way graph wants it, not after.
 
+- **[RULED 2026-12-30] Reactions stay out of checks, challenges and saves, for now.** A failed
+  check is answered by a pact (*Hold to the Bargain*) and a failed save by an Endure ward, both
+  prepared spells; no card reaction answers either, which is the B16 ruling of the December review
+  (*answering a save is the casters' part of the party*). Kept as it is, though one reaction system
+  for actions and challenges alike would have a benefit of its own: the same cards, the same
+  triggers and the same sideways control in a fight and out of one. Reopen it as a whole, not
+  one reaction at a time.
+
 Settled since draft 0.1:
 
 | Was open | Decision |

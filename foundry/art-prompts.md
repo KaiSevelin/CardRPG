@@ -15399,13 +15399,13 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 
 ## Document plates
 
-**71 plates** for the player's handbook and the world guide, outside the count above because they belong to a page rather than to a piece of the game. Each is placed by a marker in the page's markdown and appears there as soon as its file exists. Declared in `cardrpg/test/plates.mjs`.
+**70 plates** for the player's handbook and the world guide, outside the count above because they belong to a page rather than to a piece of the game. Each is placed by a marker in the page's markdown and appears there as soon as its file exists. Declared in `cardrpg/test/plates.mjs`.
 
 ### Handbook scenes
 
-One scene, followed all the way through the player's handbook: a caravan comes out of the tunnels at a river whose bridge has fallen, and a girl is stranded on the far bank as the alarm bell rings. Each chapter opens on the next moment of it. The cover goes on the front page as well.
+One scene, followed all the way through the player's handbook: a caravan comes out of the tunnels at a river whose bridge has fallen, and a girl is stranded on the far bank as the alarm bell rings. Each chapter opens on the next moment of it.
 
-**13 plates**, **3:2, 1536 × 1024**.
+**12 plates**, **3:2, 1536 × 1024**.
 
 #### The capsule — paste this once
 
@@ -15457,14 +15457,6 @@ Use the full range, both ends of it:
 - The darkest line is **near-black #1b1714**, and the two touch each other somewhere.
 - A picture whose every value sits between those ends is the failure above, however warm and
   however well drawn. Mid tone is the background, not the picture.
-```
-
-#### The Broken Bridge
-
-File: `scenes/handbook/the-broken-bridge.webp`
-
-```text
-SUBJECT. A river gorge at the moment a caravan comes out of a tunnel mouth in the near cliff: four small travellers and a laden mule against the light. Across the gorge a stone bridge has lost its middle span. On the far bank stand an old ferry winch and a bell tower, and one small girl beside the winch. A high, wide view, the people small in it.
 ```
 
 #### Out of the Dark

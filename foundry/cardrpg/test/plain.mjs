@@ -30,9 +30,12 @@ const RULES = path.join(import.meta.dirname, "..", "..", "..", "rules");
 const MD = path.join(RULES, "players-handbook.md");
 const OUT = path.join(RULES, "players-handbook-no-html.md");
 
-/** The handbook without the lines that are HTML rather than prose. */
+/**
+ * The handbook without the lines that are HTML rather than prose. A marker stands between two
+ * blank lines, so taking it out leaves two together; they close up to one [2026-12-30].
+ */
 export const plainHandbook = md =>
-  md.split("\n").filter(l => !l.startsWith("<!--")).join("\n");
+  md.split("\n").filter(l => !l.startsWith("<!--")).join("\n").replace(/\n{3,}/g, "\n\n");
 
 /**
  * Prose lines the copy has and the handbook has not, which is the only loss worth guarding: a

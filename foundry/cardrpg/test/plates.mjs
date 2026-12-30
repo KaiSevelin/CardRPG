@@ -26,8 +26,7 @@ export const PLATE_GROUPS = [
   { key: "scenes/handbook", title: "Handbook scenes", shape: "wide",
     why: "One scene, followed all the way through the player's handbook: a caravan comes out of "
       + "the tunnels at a river whose bridge has fallen, and a girl is stranded on the far bank as "
-      + "the alarm bell rings. Each chapter opens on the next moment of it. The cover goes on the "
-      + "front page as well." },
+      + "the alarm bell rings. Each chapter opens on the next moment of it." },
   { key: "scenes/world", title: "World plates — places and buildings", shape: "wide",
     why: "The world guide's places, drawn as somebody arriving would see them. Where a district "
       + "or an enclave already has its origin picture, the plate is of a particular building or "
@@ -45,11 +44,6 @@ const SIZE = { wide: "1536x1024", tall: "1024x1536" };
  * a detail here that the page does not say is a detail a reader will look for and not find.
  */
 const HANDBOOK = [
-  { name: "The Broken Bridge", front: true,
-    subject: "A river gorge at the moment a caravan comes out of a tunnel mouth in the near "
-      + "cliff: four small travellers and a laden mule against the light. Across the gorge a stone "
-      + "bridge has lost its middle span. On the far bank stand an old ferry winch and a bell "
-      + "tower, and one small girl beside the winch. A high, wide view, the people small in it." },
   { name: "Out of the Dark", stand: ["items/climbing-rope", "Climbing Rope"],
     subject: "Looking out from inside a tunnel mouth into daylight: the dark shapes of travellers "
       + "shading their eyes, one still holding up a lit lantern, and beyond them, bright and far, "

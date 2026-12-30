@@ -1486,17 +1486,16 @@ The pregenerated character a first session plays. One token, same shape as a cre
 
 ## Document plates
 
-**71 plates**, 71 drawn, for the player's handbook and the world guide. Each is placed by a marker in its page and shows there once its file exists.
+**70 plates**, 70 drawn, for the player's handbook and the world guide. Each is placed by a marker in its page and shows there once its file exists.
 
 ### Handbook scenes
 
-One scene, followed all the way through the player's handbook: a caravan comes out of the tunnels at a river whose bridge has fallen, and a girl is stranded on the far bank as the alarm bell rings. Each chapter opens on the next moment of it. The cover goes on the front page as well.
+One scene, followed all the way through the player's handbook: a caravan comes out of the tunnels at a river whose bridge has fallen, and a girl is stranded on the far bank as the alarm bell rings. Each chapter opens on the next moment of it.
 
-**13 plates**. **3:2, 1536 × 1024.** Path: `cardrpg/art/scenes/handbook/`
+**12 plates**. **3:2, 1536 × 1024.** Path: `cardrpg/art/scenes/handbook/`
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **The Broken Bridge** | A river gorge at the moment a caravan comes out of a tunnel mouth in the near cliff: four small travellers and a laden mule against the light. Acro... | `scenes/handbook/the-broken-bridge.webp` |
 | ✓ | **Out of the Dark** | Looking out from inside a tunnel mouth into daylight: the dark shapes of travellers shading their eyes, one still holding up a lit lantern, and bey... | `scenes/handbook/out-of-the-dark.webp` |
 | ✓ | **The Last Night in the Workshop** | A young apprentice with a broad nose, tired eyes and a smudge of soot packs lockpicks into a satchel by lantern light. Gears, files and half-mended... | `scenes/handbook/the-last-night-in-the-workshop.webp` |
 | ✓ | **The Rope Across** | From beside the thrower on the near bank: a figure braced on wet rocks swings a weighted line out over the gap where the bridge has fallen, and on ... | `scenes/handbook/the-rope-across.webp` |
