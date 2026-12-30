@@ -14343,7 +14343,8 @@ check("Sammel's quarters are still called Rote",
  * what Core.md says and the reason the Iron District is called a theocracy at all. */
 check("and who sits in the Ziggurat",
   [["the world's file", /seat of an emir who is the Grey's puppet/.test(geoWorld)],
-    ["the handbook", /seat of an\s+emir who is their puppet/.test(geoBook)]]
+    /* "the emir" since 2026-12-30: the guide names the current one, Sarnak III. */
+    ["the handbook", /seat of (?:an|the)\s+emir who is their puppet/.test(geoBook)]]
     .filter(([, hit]) => !hit).map(([n]) => n).join(", ") || "a puppet in both", "a puppet in both");
 check("and the road out of the desert is still the East Road",
   /\*\*East Road\*\*/.test(geoWorld) ? "yes" : "no", "yes");
