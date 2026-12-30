@@ -825,12 +825,11 @@ export const NODES = [
     id: "shade.burglar", name: "Burglar", after: ["shade.thief.night"], title: "Burglar",
     axis: "Preparation", resource: "weight",
     signature: "The Kit", tactic: "Through the Window",
-    /* *You ignore difficult ground* -- the half of this Tactic the engine can hold. The other
-     * half, that no enemy blocks your movement in a square with an obstacle, is the table's: a
-     * figure blocking a square is not a rule this game has. */
+    /* [RULED 2026-12-30] Both halves: difficult ground is free, and the reach walk lets the
+     * Burglar through an enemy whose square holds an obstacle (cover ground). */
     grants: { item: "The Kit" },
     /* The Tactic's own rule, which goes when a deeper title replaces the Tactic (graph.mjs). */
-    tacticGrants: { ignoresGround: ["difficult"] },
+    tacticGrants: { ignoresGround: ["difficult"], rules: ["throughWindow"] },
     lore:
       "Doors, locks, windows, roofs and the half-hour before any of it that nobody sees. A "
       + "burglar's skill is logistics; the climbing is the easy part.\n\nYou spend **weight**, "

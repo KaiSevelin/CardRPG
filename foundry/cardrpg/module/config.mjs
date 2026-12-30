@@ -1412,10 +1412,9 @@ CARDRPG.groundEffects = {
    * high ground or difficult ground* -- a list of three, of which this set held two. (Ruled
    * 2026-12-27: the GM marks all three for everyone to see, so that Tactic finds the Invisible now.)
    *
-   * Nothing enforces it and nothing should yet: what high ground does to an attack is a rules
-   * question this project has not answered. What it buys today is that a GM can mark the hill and
-   * everybody standing on it can see they are on it, which is the whole of what those two Tactics
-   * needed and could not have.
+   * **[RULED 2026-12-30] And what it does to an attack**, core-rules 11: a ranged attack from it at
+   * a target off it ignores cover from figures (`advantageFor`, resolve.mjs). Cover from obstacles
+   * stands. A GM can mark the hill and everybody standing on it can see they are on it.
    */
   high: "CARDRPG.Ground.High",
   impassable: "CARDRPG.Ground.Impassable",
@@ -1556,6 +1555,8 @@ CARDRPG.tacticRules = {
   secondThought: "No Second Thought",
   theDoor: "The Door",
   theAlley: "The Alley",
+  /* [RULED 2026-12-30] Read by the reach walk (board.mjs `reachFrom`). */
+  throughWindow: "Through the Window",
   /* [BUILT 2026-12-31] The six that are a choice, asked of their holder (tactic-asks.mjs). */
   neverCornered: "Never Cornered",
   neverLeave: "Never Leave Them",

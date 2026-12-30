@@ -54,7 +54,7 @@ import { slateCounts, steeledAgainst } from "./grants.mjs";
  * body**, long after both modules have finished evaluating, which is the case ES modules handle.
  */
 import { runMoment, runTriggers } from "./triggers.mjs";
-import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing, freeStep } from "./board.mjs";
+import { squaresBetween, isAdjacent, stepBlocked, swapPositions, displacing, freeStep, onFarSide } from "./board.mjs";
 import { caughtNow } from "./surprise.mjs";
 import { askOwner } from "./tactic-asks.mjs";
 import { noteHelp, noteRecast } from "./obediences.mjs";
@@ -417,14 +417,19 @@ export function alliesBeside(actor, target) {
 /**
  * **Who covers this figure with a Shield Wall**: the name of a creature on its side, beside it,
  * that carries the tactic, or null. [RULED 2026-12-26] Never the figure itself.
+ *
+ * **[RULED 2026-12-30] And flanked by coming round it.** The counter-play the tactics table has
+ * always printed is *flank around*, so a shield on the target's far side from the attacker covers
+ * nothing: the shot comes from the side the shield is not. Beside the target, square to the line,
+ * it still covers. With no attacker to measure from it covers, as it always did.
  */
-export function shieldWalled(target) {
+export function shieldWalled(target, attacker = null) {
   if (!target || !globalThis.canvas?.ready) return null;
   const wall = canvas.tokens.placeables.find(t => {
     const who = t.actor;
     return who && who.uuid !== target.uuid && allied(t, target)
       && (who.system.tactics ?? []).includes("shieldWall") && (who.system.health?.value ?? 1) > 0
-      && isAdjacent(t, target);
+      && isAdjacent(t, target) && !(attacker && onFarSide(attacker, target, t) === true);
   });
   return wall?.actor?.name ?? null;
 }
@@ -1171,16 +1176,32 @@ export function advantageFor(actor, target, {
    * kind of result a table stops trusting.
    */
   const covered = groundFor(target).effects.has("cover");
-  /* [RULED 2026-12-26] Shield Wall: a creature with the tactic covers the allies beside it. */
-  const walled = !covered && !target?.system?.cover && shieldWalled(target);
-  const inCover = !!target?.system?.cover || covered || walled || !!tactics.cover;
+  /*
+   * **[RULED 2026-12-30] Cover from figures and cover from obstacles** (core-rules 11). The two
+   * were one disadvantage and still are; they are told apart because high ground and a Sniper see
+   * over the figures and not over the crate. The token's checkbox and a cover zone are obstacles:
+   * somebody put a thing there. Shield Wall and a Tactic's formation are figures.
+   *
+   * [RULED 2026-12-26] Shield Wall: a creature with the tactic covers the allies beside it -- from
+   * a ranged attack only, since an area comes over the shields (its counter-play), and not once
+   * the attacker has come round it (`shieldWalled`).
+   */
+  const walled = !covered && !target?.system?.cover && ranged && !area && shieldWalled(target, actor);
+  const onHigh = who => groundFor(who).effects.has("high");
+  const overFigures = (actor?.system?.tactics ?? []).includes("sniper") ? "Sniper"
+    : ranged && target && onHigh(actor) && !onHigh(target) ? "shooting down from high ground" : "";
+  const obstacle = !!target?.system?.cover || covered;
+  const byFigures = !!walled || !!tactics.cover;
+  const inCover = obstacle || (byFigures && !overFigures);
   if ((ranged || area) && inCover && !ignoresCover) {
     disadvantage = true;
-    reasons.push(walled ? `target is behind ${walled}'s Shield Wall`
-      : tactics.cover && !covered && !target?.system?.cover ? `target is in cover: ${tactics.cover}`
-      : covered && !target?.system?.cover ? "target is standing in cover" : "target is in cover");
+    reasons.push(obstacle ? (covered && !target?.system?.cover ? "target is standing in cover" : "target is in cover")
+      : walled ? `target is behind ${walled}'s Shield Wall` : `target is in cover: ${tactics.cover}`);
   }
   if (inCover && ignoresCover) reasons.push(tactics.ignoresCover ? `cover ignored: ${tactics.ignoresCover}` : "cover ignored");
+  if ((ranged || area) && byFigures && overFigures && !obstacle) {
+    reasons.push(`cover from figures ignored: ${overFigures}`);
+  }
 
   /*
    * **[RULED 2026-12-26] A creature's tactics that are a draw**, core-rules 9: Pack Tactics on a
@@ -5181,6 +5202,11 @@ export async function resolveAttack(actor, {
      */
     const away = squaresBetween(actor, taker);
     const reach = step.range ?? actor.system.rangeOnLine?.(line, item, verb) ?? 1;
+    /* [RULED 2026-12-30] A wall in the line is told the way a reach is: the player is looking at
+     * the wall, and the GM reading the log afterwards is not (core-rules 11). */
+    const placedAt = who => who?.token ?? who?.getActiveTokens?.(false, true)?.[0] ?? null;
+    const throughWall = ranged && !area && !!placedAt(actor) && !!placedAt(taker)
+      && placedAt(actor) !== placedAt(taker) && tokenLineBlocked(placedAt(actor), placedAt(taker));
 
     rows.push({
       name: taker.name, armor, block, combo, dealt,
@@ -5188,6 +5214,7 @@ export async function resolveAttack(actor, {
        * guess would be worse than the silence this replaces. */
       away, reach,
       beyond: away !== null && reach !== null && away > reach,
+      throughWall,
       /* What was gone through, and how much of it: a defence that silently did not apply looks
        * exactly like a defence the target never had. */
       pierced: pierced ? hadArmor : 0,
@@ -5518,6 +5545,11 @@ async function attackCard(actor, info) {
         + `${row.away} ${row.away === 1 ? "square" : "squares"} away and this ${verb} reaches `
         + `${row.reach}. It resolved anyway &mdash; nothing stops you playing it, and the engine `
         + "does not know about the rope.</p>");
+    }
+    if (row.throughWall) {
+      parts.push(`<p class="cr-note">Through a wall: a wall stands between you and `
+        + `<strong>${row.name}</strong>. It resolved anyway &mdash; the table decides whether the `
+        + "shot was there to take.</p>");
     }
   }
 

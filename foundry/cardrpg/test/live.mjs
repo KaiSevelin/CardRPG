@@ -9896,6 +9896,152 @@ async function probes(page) {
     }
   }));
 
+  /*
+   * **[RULED 2026-12-30] The positioning sweep.** Cover from figures and from obstacles are told
+   * apart: high ground and a Sniper see over the figures and not over the crate. Shield Wall covers
+   * from a shot, not from an area, and not once the attacker has come round it. A walk goes through
+   * an ally and never stops there. A shot across a wall resolves, and chat says so.
+   */
+  await probe("the positioning sweep: high ground and a Sniper see over figures, a Shield Wall is flanked, a walk goes through allies, and chat names a wall", async () => {
+    return page.evaluate(async () => {
+      const npc = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+      if (!npc) return [["the world has a creature", false, true]];
+      const g = await import("/systems/cardrpg/module/ground.mjs");
+      const board = await import("/systems/cardrpg/module/board.mjs");
+      const { CardRPGTray } = await import("/systems/cardrpg/module/tray.mjs");
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const { sceneX, sceneY } = scene.dimensions;
+      const named = [];
+      const place = async (actor, i, j, extra = {}) => {
+        const data = (await actor.getTokenDocument({ x: sceneX + i * size, y: sceneY + j * size,
+          actorLink: false, ...extra })).toObject();
+        const [doc] = await scene.createEmbeddedDocuments("Token", [data]);
+        named.push(doc.id);
+        for (let k = 0; k < 40 && !canvas.tokens.get(doc.id); k++) await new Promise(r => setTimeout(r, 100));
+        return canvas.tokens.get(doc.id);
+      };
+      const slide = async (token, i) => {
+        await token.document.update({ x: sceneX + i * size }, { animate: false });
+        await LIVE.until(() => token.document.x === sceneX + i * size);
+      };
+      const why = out => out.reasons.join("; ");
+      const keyAt = (i, j) => {
+        const { i: row, j: col } = canvas.grid.getOffset({ x: sceneX + i * size + 1, y: sceneY + j * size + 1 });
+        return `${row},${col}`;
+      };
+      const since = new Set(game.messages.map(m => m.id));
+      const said = () => game.messages.filter(m => !since.has(m.id))
+        .map(m => String(m.content).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ")).join(" ");
+      const untarget = () => {
+        for (const t of [...game.user.targets]) t.setTarget(false, { user: game.user, releaseOthers: false, groupSelection: true });
+      };
+      let wallDoc = null;
+      let me;
+      for (const tray of [...CardRPGTray.openTrays]) await tray.close();
+      /* The reach walk answers nothing on a gridless scene, so the probe squares it and puts it back. */
+      const wasGrid = scene.grid.type;
+      if (wasGrid === CONST.GRID_TYPES.GRIDLESS) {
+        await scene.update({ "grid.type": CONST.GRID_TYPES.SQUARE });
+        await new Promise(done => Hooks.once("canvasReady", done));
+      }
+      try {
+        await g.clearGround(scene);
+        const hero = await place(LIVE.hero, 4, 6);
+        const target = await place(npc, 11, 6, { disposition: -1 });
+        const shield = await place(npc, 10, 6, { disposition: -1 });
+        await target.actor.update({ "system.tactics": [], "system.cover": false });
+        await shield.actor.update({ "system.tactics": ["shieldWall"] });
+        const shot = () => LIVE.advantageFor(hero.actor, target.actor, { ranged: true });
+
+        const front = shot();
+        const area = LIVE.advantageFor(hero.actor, target.actor, { ranged: true, area: true });
+        await slide(shield, 12);
+        const flanked = shot();
+        await slide(shield, 10);
+
+        await g.layGround(scene, { shape: "adjacent", effects: ["high"], origin: hero.center, radius: 0, until: null });
+        const above = shot();
+        await g.layGround(scene, { shape: "adjacent", effects: ["high"], origin: target.center, radius: 0, until: null });
+        const level = shot();
+        await g.clearGround(scene);
+        await g.layGround(scene, { shape: "adjacent", effects: ["high"], origin: hero.center, radius: 0, until: null });
+        await target.actor.update({ "system.cover": true });
+        const crate = shot();
+        await target.actor.update({ "system.cover": false });
+        await g.clearGround(scene);
+
+        const sniper = await place(npc, 4, 9, { disposition: 1 });
+        await sniper.actor.update({ "system.tactics": ["sniper"] });
+        const sniped = LIVE.advantageFor(sniper.actor, target.actor, { ranged: true });
+
+        /* Three allies in a column beside the hero: two squares on, only through them. */
+        const column = [await place(npc, 5, 5, { disposition: 1 }), await place(npc, 5, 6, { disposition: 1 }),
+          await place(npc, 5, 7, { disposition: 1 })];
+        const through = board.reachFrom(hero.actor, 2, hero);
+        for (const t of column) await t.document.update({ disposition: -1 });
+        const walled = board.reachFrom(hero.actor, 2, hero);
+
+        /* A real shot, open and then across a wall. */
+        me = await LIVE.copyActor(LIVE.hero, "Probe Marksman");
+        await place(me, 4, 13, { actorLink: true });
+        const mark = await place(npc, 10, 13, { disposition: -1 });
+        const strike = LIVE.content.WARRIOR_DECK.find(c => c.name === "Strike");
+        await LIVE.deckOf(me, "actionHand").createEmbeddedDocuments("Card",
+          [LIVE.actionCardData(strike), LIVE.actionCardData(strike)]);
+        await LIVE.until(() => LIVE.deckOf(me, "actionHand")?.cards.size > 1, { tries: 100 });
+        const cards = LIVE.deckOf(me, "actionHand").cards.filter(c => c.type === "action");
+        const fire = async card => {
+          untarget();
+          mark.setTarget(true, { user: game.user, releaseOthers: false, groupSelection: true });
+          await card.update({ "system.primary": [{ verb: "strike", range: 8 }], "system.secondary": [] });
+          const tray = game.cardrpg.openTray(me);
+          tray.side = "action";
+          tray.staged = [{ cardId: card.id, half: "primary" }];
+          await tray.render();
+          await tray.options.actions.play.call(tray);
+        };
+        await fire(cards[0]);
+        await LIVE.until(() => /\b(Hit|Miss|Critical)\b/.test(said()), { tries: 100 });
+        const open = /Through a wall/.test(said());
+        const x = sceneX + 7 * size;
+        [wallDoc] = await scene.createEmbeddedDocuments("Wall", [{ c: [x, sceneY + 11 * size, x, sceneY + 16 * size] }]);
+        await new Promise(r => setTimeout(r, 300));
+        await fire(cards[1]);
+        await LIVE.until(() => /Through a wall/.test(said()), { tries: 100 });
+        const across = /Through a wall: a wall stands between you and \S+.*resolved anyway/.test(said());
+
+        return [
+          ["a Shield Wall in front of the target covers it from a shot",
+            why(front).includes("Shield Wall") && front.mode === -1, true],
+          ["an area comes over the shields", why(area).includes("Shield Wall"), false],
+          ["and from the target's far side the shield covers nothing", why(flanked).includes("Shield Wall"), false],
+          ["shooting down from high ground sees over the shields",
+            [above.mode, why(above).includes("cover from figures ignored: shooting down from high ground")].join(","), "0,true"],
+          ["but not when the target stands as high", level.mode, -1],
+          ["and a crate still covers from the hill", why(crate).includes("target is in cover") && crate.mode === -1, true],
+          ["a Sniper sees over the shields",
+            [sniped.mode, why(sniped).includes("cover from figures ignored: Sniper")].join(","), "0,true"],
+          ["a walk goes through allies and never stops among them",
+            `${through.has(keyAt(6, 6))} ${through.has(keyAt(5, 6))}`, "true false"],
+          ["but not through enemies", walled.has(keyAt(6, 6)), false],
+          ["an open shot says nothing of walls", open, false],
+          ["a shot across a wall resolves, and chat names the wall", across, true]
+        ];
+      } finally {
+        for (const tray of [...CardRPGTray.openTrays]) await tray.close();
+        untarget();
+        await g.clearGround(scene);
+        if (wallDoc && scene.walls.get(wallDoc.id)) await wallDoc.delete();
+        await scene.deleteEmbeddedDocuments("Token", named.filter(id => scene.tokens.get(id)));
+        if (scene.grid.type !== wasGrid) {
+          await scene.update({ "grid.type": wasGrid });
+          await new Promise(done => Hooks.once("canvasReady", done));
+        }
+      }
+    });
+  });
+
   await probe("the creation guide asks three questions and every name explains itself", async () => {
     return page.evaluate(async () => {
       const out = [];
@@ -10962,7 +11108,8 @@ async function probes(page) {
         const castPacked = LIVE.advantageFor(wolf.actor, hero.actor, { cast: true });
         const shielded = await place(npc, 26, 10);
         const bare = LIVE.advantageFor(hero.actor, shielded.actor, { ranged: true });
-        const wall = await place(npc, 27, 10);
+        /* Beside the target and square to the shot: a shield on its far side is flanked (2026-12-30). */
+        const wall = await place(npc, 26, 11);
         await wall.actor.update({ "system.tactics": ["shieldWall"] });
         const walled = LIVE.advantageFor(hero.actor, shielded.actor, { ranged: true });
         const melee = LIVE.advantageFor(hero.actor, shielded.actor);

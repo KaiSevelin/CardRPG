@@ -3895,7 +3895,8 @@ are about where a creature goes are played the same way:
 - **Skirmisher**: after its Strike, hit or miss, it steps 1 square to the free square furthest from
   its enemies, if one is further than where it stands.
 - **Sniper**: an enemy arriving next to it is answered with a step out of reach, a Sidestep paid
-  from its reaction budget. *Ignores cover from figures* stays the GM's, because cover is declared.
+  from its reaction budget. **[BUILT 2026-12-30]** Its shots ignore cover from figures, which is
+  *Shield Wall* and a Tactic's formation (*Cover*, section 11).
 - **Bodyguard**: the blow that would drop an adjacent ally is taken by the bodyguard instead, paid
   from its reaction budget, exactly as a player's Bodyguard answers it.
 - **Commander**: at the start of its turn, the ally nearest the enemy nearest the commander, not
@@ -4159,7 +4160,8 @@ Blast is the default and the cheaper one: a Fire Wand doesn't care who it burns.
 > the party, and Aimed takes *someone went down* from 77–93% of fights to 69–88%. The price is
 > paid in downs and healing more than in wins, which is why an area-2 Blast still wins nearly nine
 > fights in ten.
-- **Blocking:** you can move through allies but not through enemies.
+- **Blocking:** you can move through allies but not through enemies. **[BUILT 2026-12-30]** The
+  reach Foundry highlights walks through an ally's square and never ends in it.
 - **Big figures:** a figure covers every square its token covers.  **[RULED 2026-12-12]** Distance,
   adjacency and reach count from its **nearest** square, so a 2×2 troll is adjacent to everything
   around its whole edge. The legends (Baal Fagor, Mother Longhand, The Land Jelly, The Queen, The
@@ -4216,6 +4218,16 @@ Two limits on it:
   target through it. **[BUILT 2026-11-09]** This is the one half of this section the engine does
   compute, and it computes it in one place: a held shot (*Facing, and the held shot*, section 3),
   which is the only attack in the game that chooses its own target. Everywhere else the player is looking at the wall.
+  **[BUILT 2026-12-30]** A ranged attack whose line crosses a wall still resolves, and its chat card
+  says so, the way it says a Strike was out of reach.
+
+**[BUILT 2026-12-30] Which kind is which in Foundry.** The cover box on a token and a square of
+cover ground are **obstacles**: somebody put the thing there. A creature's *Shield Wall* and a
+Tactic's formation (*The Line of Vax*) are **figures**. A ranged attack from high ground at a
+target off it, or a *Sniper*'s, ignores cover from figures; cover from obstacles stands.
+*Shield Wall* covers against ranged attacks only, so an area comes over the shields, and a
+shield on the target's far side from the attacker covers nothing: flanking it means coming round
+to the side the shield is not.
 
 > **The GM marks cover; the grid does not compute it.** Tracing the line past every figure on the
 > board would put a disadvantage on most shots in a crowded fight — which is a defensible rule, but
@@ -4260,7 +4272,7 @@ shielding your target, not a flat plus.
 
 > **There is no universal flanking rule, and there is not going to be one.** Positional rewards in
 > this game belong to the **specializations** where they come naturally: an Assassin has advantage
-> against an enemy that is busy with somebody else, an Archer holds a shot on the ground they watch,
+> against an enemy while an ally stands on its far side, an Archer holds a shot on the ground they watch,
 > a Guardian stops an enemy sliding past ([way-cards.md](way-cards.md) §2.5). Each reward is
 > somebody's and rewards its own position, which adds decisions; one flanking rule would reward every
 > character for the same thing, which only adds power to the axis that already has the most. It is what the **ground** resource a specialization pays in

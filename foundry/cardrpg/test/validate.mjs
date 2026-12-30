@@ -2867,8 +2867,10 @@ check("cover is read where advantage is decided",
   "yes");
 /* [2026-12-26] And a third: a creature with Shield Wall beside the target (core-rules 9). */
 /* [2026-12-30] And a fourth: a Tactic that puts its own figure in cover (tactic-rules.mjs). */
-check("and the three things that can put a target in it",
-  resolveSource.includes("const inCover = !!target?.system?.cover || covered || walled || !!tactics.cover;") ? "yes" : "no",
+/* [2026-12-30] Told apart as obstacles and figures, which high ground and a Sniper see over. */
+check("and the things that can put a target in it",
+  ["const obstacle = !!target?.system?.cover || covered;", "const byFigures = !!walled || !!tactics.cover;",
+    "const inCover = obstacle || (byFigures && !overFigures);"].every(line => resolveSource.includes(line)) ? "yes" : "no",
   "yes");
 /* The chat line says WHICH, because *target is in cover* with nothing visible on the token is the
  * kind of result a table stops trusting. */
@@ -14023,9 +14025,10 @@ check("and each asks the backend its own question answers",
  * between an archer and a target through whoever is in the way.
  */
 check("cover from figures is still declared rather than computed",
-  ['const inCover = !!target?.system?.cover || covered || walled || !!tactics.cover;',
+  ['const inCover = obstacle || (byFigures && !overFigures);',
     'const covered = groundFor(target).effects.has("cover");',
-    '&& isAdjacent(t, target);']
+    /* [2026-12-30] Still adjacency: the flank asks which side of the target the shield is on. */
+    '&& isAdjacent(t, target) && !(attacker && onFarSide(attacker, target, t) === true);']
     .every(line => resolveSource.includes(line)) ? "declared" : "computed",
   "declared");
 
@@ -23721,6 +23724,27 @@ const boardMod = await import("../module/board.mjs");
   check("squares held by another figure are not offered", past.size, 5);
   check("and the walk does not route through one",
     boardMod.reachFrom(actor, 2, token).has("10,12") ? "through" : "no", "no");
+}
+
+/* [RULED 2026-12-30] Through allies, not enemies (core-rules 11), and the Burglar's window. */
+{
+  const { actor, token } = hero(10, 10);
+  actor.type = "character";
+  const friend = () => Object.assign(placed(10, 11, { type: "npc", system: { health: { value: 2 } } }), { disposition: 1 });
+  const foe = () => placed(10, 11, { type: "npc", system: { health: { value: 2 } } });
+  const corridor = [bog(0, 0, 10, 24, ["impassable"]), bog(11, 0, 10, 24, ["impassable"])];
+  board(corridor, [token, friend()]);
+  const pastFriend = boardMod.reachFrom(actor, 2, token);
+  check("the walk goes through an ally's square and never stops in it",
+    [pastFriend.get("10,12")?.spent, pastFriend.has("10,11")].join(","), "2,false");
+  board([...corridor, bog(10, 11, 1, 1, ["cover"])], [token, foe()]);
+  const blocked = boardMod.reachFrom(actor, 2, token).has("10,12");
+  actor.system.tacticRules = ["throughWindow"];
+  const window = boardMod.reachFrom(actor, 2, token);
+  board(corridor, [token, foe()]);
+  const open = boardMod.reachFrom(actor, 2, token).has("10,12");
+  check("an enemy in cover ground blocks everybody but the Burglar, who never stops on it",
+    [blocked, window.get("10,12")?.spent, window.has("10,11"), open].join(","), "false,2,false,false");
 }
 
 {

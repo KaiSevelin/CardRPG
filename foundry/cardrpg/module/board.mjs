@@ -37,7 +37,7 @@
  * the book on a map somebody had configured differently.
  */
 
-import { opposed } from "./sides.mjs";
+import { opposed, allied } from "./sides.mjs";
 import { cannotAct } from "./can-act.mjs";
 import { CARDRPG } from "./config.mjs";
 import { crossingCost, groundAt } from "./ground.mjs";
@@ -331,7 +331,7 @@ export function swapPositions(source, target) {
 
 const squareKey = ({ i, j }) => `${i},${j}`;
 
-function walkMove(origin, { budget, passThrough }, costTo, taken, mayCross, ends) {
+function walkMove(origin, { budget, passThrough }, costTo, taken, mayCross, ends, mayPass = () => false) {
   const frontier = [{ i: origin.i, j: origin.j, cost: 0, crossed: false }];
   const stateKey = (square, crossed) => `${squareKey(square)}:${crossed}`;
   const spent = new Map([[stateKey(origin, false), 0]]);
@@ -345,8 +345,11 @@ function walkMove(origin, { budget, passThrough }, costTo, taken, mayCross, ends
         const next = { i: at.i + di, j: at.j + dj };
         const square = squareKey(next);
         const occupants = taken.get(square);
-        if (occupants && (at.crossed || !mayCross(occupants, passThrough))) continue;
-        const crossed = at.crossed || !!occupants;
+        /* A square walked through rather than crossed: an ally's, or the Burglar's window. It is
+         * never the Move's one crossing and never a square to stop in. */
+        const passing = !!occupants && mayPass(occupants, next);
+        if (occupants && !passing && (at.crossed || !mayCross(occupants, passThrough))) continue;
+        const crossed = at.crossed || (!!occupants && !passing);
         const cost = at.cost + costTo(at, next);
         const key = stateKey(next, crossed);
         if (cost > budget || cost >= (spent.get(key) ?? Infinity)) continue;
@@ -443,6 +446,16 @@ export function reachFrom(actor, budget, token = null, moves = null) {
       && opposed(other, actor) && other.actor.system.health?.value > 0
       && other.actor.system.activeConditions?.some(c => c.key === condition));
   };
+  /*
+   * **[RULED 2026-12-30] Through allies, not through enemies** (core-rules 11, *Blocking*): an
+   * ally's square is one you walk through and do not stop in. The ruler treated every figure as a
+   * wall and showed less ground than the rules give. *Through the Window*: no enemy blocks the
+   * Burglar in a square that holds an obstacle, which is a square of cover ground.
+   */
+  const throughWindow = !!actor?.system?.tacticRules?.includes?.("throughWindow");
+  const mayPass = (occupants, square) => !!actor && occupants.every(o => o.actor && allied(o, actor)
+    || (throughWindow && opposed(o, actor)
+      && groundAt(scene, grid.getCenterPoint(square), undefined, actor).effects.has("cover")));
   const costTo = (from, to) => {
     const centre = grid.getCenterPoint(to);
     if (passage && stepBlocked(grid.getCenterPoint(from), centre)) return Infinity;
@@ -456,7 +469,7 @@ export function reachFrom(actor, budget, token = null, moves = null) {
   for (const move of moves ?? [{ budget }]) {
     const next = new Map(ends);
     for (const origin of ends.values()) {
-      walkMove(origin, move, costTo, taken, mayCross, next);
+      walkMove(origin, move, costTo, taken, mayCross, next, mayPass);
     }
     ends = next;
   }
