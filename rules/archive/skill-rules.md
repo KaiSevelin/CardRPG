@@ -903,6 +903,8 @@ NPCs in social scenes work like monsters in combat: they have **social tactics**
 
 ### Motivations
 
+> **[MOVED 2026-12-31]** The live rule is the handbook's [Talk, know and prepare](../players-handbook.md#talk-know-and-prepare), and the GM's side is [Running the people of Firma](../gm/npcs.md).
+
 Every important NPC has **1–2 motivations**: what they want or fear (*wealth, revenge on the guild, protecting their daughter, fear of the church*).
 
 - If you **appeal to a motivation** in a way that fits, you have **advantage** on that check.
@@ -915,6 +917,8 @@ Every important NPC has **1–2 motivations**: what they want or fear (*wealth, 
   - guessing right during play: the GM may reveal a motivation when a player's argument hits it.
 
 ### Secrets
+
+> **[HISTORY]** Secrets are no longer spent. The live rule is the handbook's [Talk, know and prepare](../players-handbook.md#talk-know-and-prepare).
 
 A **secret** is something the NPC doesn't want known. Secrets are **slates** the players collect:
 

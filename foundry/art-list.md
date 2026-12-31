@@ -1,6 +1,6 @@
 # Art list
 
-**1030 pieces**, of which **1029** are drawn and **1** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1030 pieces**, of which **1030** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -895,7 +895,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 
 **Draw the condition and never the sufferer.** One picture serves a goblin, a dragon and the player, so a figure in the frame is the wrong figure for three quarters of the table — the same constraint the intent deck works under. Each of these is one object or one gesture, close, with the body kept out or cropped to a limb. It is also the only way twenty-five of them do not arrive as twenty-five people pulling faces.
 
-**34 pieces**, 33 wired up. Suggested path: `cardrpg/art/conditions/`
+**34 pieces**, 34 wired up. Suggested path: `cardrpg/art/conditions/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -931,7 +931,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Toxicity** | Three drops cling to the rim of an amber glass vial at dawn. | `conditions/toxicity.webp` |
 | ✓ | **Unbowed** | A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every di... | `conditions/unbowed.webp` |
 | ✓ | **Unconscious** | An open hand lying palm-up on the ground, fingers slack and apart, the arm running out of frame. Still, and not dead. | `conditions/unconscious.webp` |
-|   | **Upkeep** | A single hand raised palm-up in candlelight, holding a heavy yellow curtain off the floor by one corner, the cloth draped so that it suggests a sha... | `conditions/upkeep.webp` |
+| ✓ | **Upkeep** | A single hand raised palm-up in candlelight, holding a heavy yellow curtain off the floor by one corner, the cloth draped so that it suggests a sha... | `conditions/upkeep.webp` |
 | ✓ | **Wet** | Water running off a flat surface in one sheet, the last of it beading along the lower edge. No rain, no vessel, no figure. | `conditions/wet.webp` |
 
 ## Injuries

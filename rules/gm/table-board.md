@@ -71,6 +71,10 @@ Every character has ten card stacks and every creature kind has five. They live 
 
 Deleting a character deletes its stacks a second later, and then its folder if nothing else is in it. A stack that another actor still uses, such as a copy of the character, stays. Creature stacks are shared by every creature of the kind, so they stay when one creature is deleted. Renaming a character renames its folder and stacks.
 
+## Running people
+
+For persuading, Secrets and preparation, see [Running the people of Firma](npcs.md).
+
 ## Editing the books
 
 Edit [players-handbook.md](../players-handbook.md) directly. Run `npm run book` and `npm run plain` from `foundry/cardrpg`. The plain copy protects text edited there separately. Reconcile any warning with the editable source first. The game content supplies the type catalogues through `npm run handbook`. The example fight, tactics and setting files in `rules/reference` remain hand edited.

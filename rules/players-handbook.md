@@ -99,7 +99,7 @@ Each copy of **Mastery** adds one to the matching approach you play. With Might 
 
 A benefit belongs to the half you play. **Versatile** lets you name its approach. **Advantage** improves your Fate draw. **Steadfast** removes every disadvantage, so any advantage stands. When it does, chat says what it removed. **Decisive** turns a Partial into a full success after you pay its cost. On a save, this avoids the effect entirely.
 
-Explain how your **skill tag**, a Secret or your preparations help. Claim **Advantage** on the board and say why; the GM decides whether it stands.
+Explain how your **skill tag**, a Secret or your preparations help ([Talk, know and prepare](#talk-know-and-prepare)). Claim **Advantage** on the board and say why; the GM decides whether it stands.
 
 Any item with an approach line can help, through its **item group** (Tool, Make, Power, Station, Wonder and so on). The whole attempt can use **one item from each group**, however many cards are played and whoever helps, and each adds what it prints to a matching approach that was played. An item whose line names no situation, such as *Might +1*, is added for you; take it out if it does not belong. One that names a situation, such as *Agility +1 for locks and mechanisms*, you add yourself from the Items deck, and the GM decides whether it fits. Worn, held and belt items help while in use; pack items help while you carry them.
 
@@ -144,6 +144,21 @@ Crafting is a check or a challenge the GM calls. Agree what you are making, whic
 - **A Partial makes the item**, perhaps with a flaw or a cost. A failure past the allowance wastes the time and the materials.
 
 Magical items are found, awarded or made by a ritual recipe, never by an ordinary craft check.
+
+### Talk, know and prepare
+
+**Secrets.** What you learn about someone goes under **Secrets** on your sheet: who it is about and what it is. You or the GM writes it down, after a check, a contact, a reward or a turn of the story. Using a Secret never spends it, and you can share it with the party. It gives nothing on its own. Say how you use it and claim **Advantage**; the GM decides what it changes. A Secret can lose its force when the world moves on: a threat to tell is empty once everyone knows.
+
+**Preparation.** Say what you do to get ready and agree with the GM how it changes the situation. The GM may give a clue, allow an item, grant Advantage or decide the obstacle is already solved. A preparation that is risky in itself is a check of its own. *You tie a rope to a stone pillar before crossing the river. The crossing may get Advantage, but if the pillar is crumbling the GM may first ask how you test it.*
+
+**People.** Everyone the GM plays wants things, fears things and has lines they will not cross. Before you commit cards, the GM weighs your offer against them.
+
+- An offer that serves what they want gets **Advantage**.
+- An offer that threatens it gets disadvantage.
+- An offer that does both cancels out, and a motive it does not touch changes nothing.
+- A firm line makes a request impossible until something changes. Someone with every reason to agree agrees without a check.
+
+*Opening a gate might let a guard's family escape but cost the guard his post: the two cancel. Bring a signed order that protects the post, and helping the family gives you Advantage.*
 
 ## 4. Saves
 

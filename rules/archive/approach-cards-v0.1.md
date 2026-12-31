@@ -306,6 +306,8 @@ Magical items are found, awarded or made by a recipe ritual, never by an ordinar
 
 ### NPC motivations
 
+> **[MOVED 2026-12-31]** The live rule is the handbook's [Talk, know and prepare](../players-handbook.md#talk-know-and-prepare), and the GM's side is [Running the people of Firma](../gm/npcs.md).
+
 Keep the NPC's desires, fears and boundaries in plain language. The GM judges how the offer affects the NPC before commitment. Use these guidelines when making the ruling.
 
 - If the offer serves the NPC's interests, grant advantage.
@@ -318,11 +320,15 @@ A firm boundary can make a request impossible until circumstances change. If the
 
 ### Secrets
 
+> **[MOVED 2026-12-31]** The live rule is the handbook's [Talk, know and prepare](../players-handbook.md#talk-know-and-prepare).
+
 Keep Secrets as permanent Foundry documents that players can collect, read and share. Using a Secret never spends it. Describe how you use the information and let the GM decide what it changes. A Secret grants no automatic bonus.
 
 For example, you discover that the guard captain smuggles supplies through the tunnels. Mentioning the hidden cargo might persuade him to let you through. Once his superiors learn of the smuggling, that threat may lose its force. Your record of the route could still help you find another way in.
 
 ### Preparation
+
+> **[MOVED 2026-12-31]** The live rule is the handbook's [Talk, know and prepare](../players-handbook.md#talk-know-and-prepare).
 
 Describe what you do to prepare and agree with the GM on how it changes the situation. The GM may give a clue, allow an item, grant advantage or decide the obstacle is already solved. If preparing involves a risk of its own, the GM can call for a separate skill check using the ordinary rules.
 
