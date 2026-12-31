@@ -160,6 +160,8 @@ Use **Resume save** if you close the board. Finish your save before using Refres
 
 ## 5. Your turn in combat
 
+**Who goes when.** As a fight starts, everyone draws one Fate card, and the order it sets holds for the whole fight. The GM can open a fight with a **surprise round**: the side that sprang it acts first, and a figure caught by surprise takes no turn and fires no reaction until that round ends.
+
 Your action hand refills to your action hand size twice a round: at the start of the round and as your own turn begins. Every card in it stands upright again. Levelling can raise your action hand size. If you need a breather, use **Catch Breath** on your turn before you play anything. It takes your whole turn, and you regain **2 stamina**, never above your maximum.
 
 Each card costs one Stamina, and you cannot spend Stamina you do not have. At **0** you play no card and fire no reaction, and the one thing you may still do is Catch Breath.
@@ -184,7 +186,9 @@ Try **Move** to reach the landing followed by **Defend** to gain Block. Each car
 | **Use** 🧪 | Choose an accessible item, such as a potion on your belt. |
 | **Ready** ⇄ | Equip or swap an item. |
 
-**Burn** asks you to discard extra cards from your hand. In combat the cards go to the discard pile, your hand refills as usual and they come back when the deck reshuffles. That differs from burning an approach card in a challenge, which leaves its slot empty until the scene ends or you rest. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
+**How a Strike lands.** Start from the weapon's Strike value. Add the card's bonus, your features and any condition that changes it, then draw Fate and add its number as printed: on an attack, Fate is not doubled. The target's armour comes off first, then its Block, and what is left is the damage. A **Miss** does nothing. A **Critical** draws from the critical deck, which can double the damage, open up the target's defences or damage its gear. Chat shows each step.
+
+**Burn** asks you to discard extra cards from your hand. In combat the cards go to the discard pile, your hand refills as usual and they come back when the deck reshuffles. A card marked **Spent** stays out even when combat ends. Look at those costs before deciding what you can afford to keep for a [reaction](#6-when-someone-else-acts).
 
 ## 6. When someone else acts
 
@@ -192,11 +196,11 @@ When your turn ends, the rest of your hand turns sideways on its own. A sideways
 
 A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions on the board. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
 
-A defensive reaction (Parry, Block or Use) fires on its own, and only on a **serious hit**: one that would Wound you or drop you to 0 Health. When a hit is serious, every upright card that can answer it fires, and their reductions add up; a Use fires after them if the blow would still Wound or drop you. A smaller hit leaves your cards where they are. **Sidestep**, **Counter** and **Heckle** fire whenever an enemy ends its move next to you, serious hit or not, and **Overwatch** when an enemy walks into the ground you watch. **Bodyguard** and **Mend** answer for an ally, and only a blow that would drop that ally to 0 Health.
+A defensive reaction (Parry, Block or Use) fires on its own, and only on a **serious hit**: one that would cost you 5 or more Health at once, which Wounds you, or drop you to 0 Health. Parry answers melee blows only. When a hit is serious, every upright card that can answer it fires, and their reductions add up; a Use fires after them if the blow would still Wound or drop you. A smaller hit leaves your cards where they are. **Sidestep**, **Counter** and **Heckle** fire whenever an enemy ends its move next to you, serious hit or not, and **Overwatch** when an enemy walks into the ground you watch. **Bodyguard** and **Mend** answer for an ally, and only a blow that would drop that ally to 0 Health.
 
 **Block** is protection you build with a play. **Armour** comes from what you wear. Check the damage line in chat to see how much protection helped and how much Health you lost.
 
-A **condition** is a marker on you that describes something currently true about you. It can change a draw, limit a choice or give you a benefit. Read the condition on your sheet, especially its duration and how to clear it.
+A **condition** is a marker on you that describes something currently true about you. It can change a draw, limit a choice or give you a benefit. Read the condition on your sheet, especially its duration and how to clear it. Some conditions, such as **Marked**, **Judged**, **Wet** and **Off-Balance**, are **openings**: they do little by themselves, but other cards and Tactics do more against a target that carries one.
 
 - **Burning** hurts while it lasts. If your card says **Shake Off 2**, remove two rounds from the last condition put on you that it can shorten.
 - **Rallied** gives you a benefit while you stay within the rally’s reach. Step away and it can run out.
@@ -206,9 +210,9 @@ A **condition** is a marker on you that describes something currently true about
 
 ### Health, wounds and Taint
 
-You normally start with 12 Health. Dropping to zero takes a Wound and an injury draw, which can leave a lasting injury, and you fall unconscious and start **dying**. At the start of each of your turns, draw one Fate card: a **Miss** means death, a **Critical** wakes you with 1 Health, and anything else leaves you down. An adjacent companion stabilises you by playing the primary half of any action card on you; then you stop drawing. Outside a fight there are no dying draws: dropping to zero leaves you stabilised at once, and a fight that ends while you are still dying stabilises you too. A stabilised character wakes with 1 Health when the fight ends or the GM ends the scene. Healing wakes you sooner. Damage while dying kills you, and damage while stabilised starts the dying again.
+You normally start with 12 Health. Losing **5 or more Health at once**, from a blow, a fall or anything else, takes a Wound. Dropping to zero takes one too, never two for one blow, and an injury draw, which can leave a lasting injury, and you fall unconscious and start **dying**. At the start of each of your turns, draw one Fate card: a **Miss** means death, a **Critical** wakes you with 1 Health, and anything else leaves you down. An adjacent companion stabilises you by playing the primary half of any action card on you; then you stop drawing. Outside a fight there are no dying draws: dropping to zero leaves you stabilised at once, and a fight that ends while you are still dying stabilises you too. A stabilised character wakes with 1 Health when the fight ends or the GM ends the scene. Healing wakes you sooner. Damage while dying kills you, and damage while stabilised starts the dying again.
 
-Wounds and Taint put unwanted cards into your decks. Each goes into the discard pile. A **Wound** goes into the action deck. When you draw it, it fills a slot in your hand and can't be played; discard it at the end of your turn. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. When you draw a Taint, take one damage ignoring armour, discard it and draw a free replacement.
+Wounds and Taint put unwanted cards into your decks. Each goes into the discard pile. A **Wound** goes into the action deck. When you draw it, it fills a slot in your hand and can't be played; discard it at the end of your turn. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. When you draw a Taint, take one damage ignoring armour, discard it and draw a free replacement. Other cards arrive the same way: **Fear** moves you a square away from the nearest enemy and then leaves your deck, **Rage** strikes the nearest ally in reach, and **Compulsion** sits in your hand and stops you catching your breath. A long rest removes one Rage and one Compulsion. Each card says what it does when you draw it.
 
 **Treat a Wound** with a Healer’s Kit. Ask the GM to start treatment, then choose Lore 4 to find the right remedy or Agility 4 to stitch the wound. You need the kit either way, and it adds one to whichever you play. A success or Partial heals one Wound. Each patient gets one attempt between long rests, even if a different healer takes over.
 
@@ -235,7 +239,7 @@ Acid can leave armour **Corroded** and a hard blow can leave a weapon **Blunted*
 
 Open your spells on the character sheet. Check the strength of the spell, your free preparation slots and the cost printed on the card. A preparation is one use of the spell. A long rest restores spent preparations. **Poison spells** work differently: you pay Focus for each copy you prepare, and that Focus stays reserved while the copy waits, so a rest restores your Focus only up to your maximum minus what is reserved. Casting or removing the copy ends the reservation, and the Focus comes back at your next rest. Removing a copy gives no refund. A long rest frees the slots of spent copies and keeps unused copies ready.
 
-To cast in combat, stage a **Cast** half and select the preparation or the Cast line on an implement. A prepared spell normally needs speech and a free hand. An implement can supply its own magic while you hold it. A reaction spell also needs a suitable upright action card.
+To cast in combat, stage a **Cast** half and select the preparation or the Cast line on an implement. A prepared spell normally needs speech and a free hand. An implement can supply its own magic while you hold it. A reaction spell is paid with any upright action card and a point of Stamina.
 
 ### Read a ritual recipe
 
@@ -267,7 +271,7 @@ When the GM awards a level, open the graph on your sheet. The available choices 
 
 Your first step into a Way gives you its first title: **Warrior**, **Shade**, **Scholar** or **Sworn**. That title is a name. It has no Signature and no Tactic; what the Way does comes with its cards and with the specializations further in. Scholar and Sworn, like every casting title, also raise your spell slot limit. Your first Way also gives your starter action deck: Strength the Warrior deck, Shade the Shade deck, and Mind and Faith the Caster deck.
 
-You can own **many specializations**, including ones from different Ways. You hold every title you earn, and each title's Tactic. You retain the other rewards you earned. A school of magic is a specialization in its own Way. You can follow a different branch next time unless an exclusive choice closed it.
+You can own **many specializations**, including ones from different Ways. You hold every title you earn, and the Tactic of each title that has one. You retain the other rewards you earned. A school of magic is a specialization in its own Way. You can follow a different branch next time unless an exclusive choice closed it.
 
 Look for nodes that increase **Focus** or **tokens**, grow a hand, teach a skill or grant a feature. Features stack unless they share a named group. Only one bonus in a group applies, and that holds between a feature and an item too: Good Name and a Signet Ring are both Station, so only the better counts. Might Mastery, Agility Mastery, Shadow Mastery, Wits Mastery, Lore Mastery and Presence Mastery have no group. Each copy adds one to that approach.
 

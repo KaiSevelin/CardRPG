@@ -2440,12 +2440,12 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 >
 > | | Deck | When it surfaces | Replacement | Afterwards |
 > |---|---|---|---|---|
-> | **Wound** | action | nothing — it sits dead in your hand until the end of your turn | yes | back to the discard, until a rest or treatment lifts it |
+> | **Wound** | action | nothing — it sits dead in your hand until the end of your turn | **no** — it holds the slot **[FIXED 2026-12-31]** | back to the discard, until a rest or treatment lifts it |
 > | **Taint** | either | 1 damage, past armour | yes **[RULED 2026-12-25]** | back to the discard, until a cure or Cleansing lifts it |
 > | **Fear** | action | one square away from the nearest enemy, your own step and not forced movement | yes | **gone** — spent the moment it is drawn |
 > | **Doubt** | **skill** | nothing — it sits dead in your approach hand until the scene ends | at the next scene | back to the skill discard, until a short or long rest lifts it |
 > | **Rage** | action | a Strike 4 at the nearest ally within reach, or nothing | yes | back to the discard, until a long rest lifts it |
-> | **Compulsion** | action | nothing — but you may not Catch Breath while you hold it | yes | back to the discard, until a long rest lifts it |
+> | **Compulsion** | action | nothing — but you may not Catch Breath while you hold it | **no** — it holds the slot | back to the discard, until a long rest lifts it |
 > | **Confusion** | *an NPC type's* | that type has no plan: each may only Move this round | — | stays in its deck for the rest of the fight |
 >
 > And a fourth dial that belongs to whatever deals it rather than to the card itself: **which
@@ -4681,10 +4681,10 @@ Settled since draft 0.1:
 
 | Was open | Decision |
 |---|---|
-| Skill deck for out-of-combat play | Written: the approach deck, in [players-handbook.md](players-handbook.md) §3 and [approach-cards-v0.1.md](archive/approach-cards-v0.1.md). [skill-rules.md](archive/skill-rules.md) keeps the earlier drafts. |
+| Skill deck for out-of-combat play | Written: the approach deck, in [players-handbook.md](players-handbook.md) §3. [approach-cards-v0.1.md](archive/approach-cards-v0.1.md) keeps the draft it came from. [skill-rules.md](archive/skill-rules.md) keeps the earlier drafts. |
 | Condition timing | Ticks at the end of the **creator's** turn, never on the turn it was applied, so a duration-1 condition always costs the victim exactly one turn (section 7). |
 | How Block works and how long it lasts | Section 4, *Block*. |
-| Stat checks and saving throws | There are no stats. The six **approaches** are the stat line: checks and saves are made by playing approach cards, and each save prints a number per approach. See [approach-cards-v0.1.md](archive/approach-cards-v0.1.md). |
+| Stat checks and saving throws | There are no stats. The six **approaches** are the stat line: checks and saves are made by playing approach cards, and each save prints a number per approach. See [players-handbook.md](players-handbook.md) §3 and §4. |
 | How to tune NPC damage against armor | Section 9, *NPC gear and the armor rule*. |
 | Final icon set and card layout | [icons.md](icons.md) lists all 50 icons with their sources; [../foundry/card-layout.md](../foundry/card-layout.md) specifies every face. |
 | Action deck size | At least 12 cards, no maximum (section 8). |

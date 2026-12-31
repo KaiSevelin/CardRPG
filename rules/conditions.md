@@ -48,7 +48,7 @@ you, and they are timed and written the same way. **Graven**, the tattoo's, is n
 | **Imbued** | `imbued` | electric | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does &mdash; and then the god takes its price. |
 | **Halted** | `halted` | hourglass | **Your turn does not happen.** Not interrupted &mdash; it never took place, and the round moves on without you. |
 | **Heckled** | `heckled` | thumb-down | You draw fate with **disadvantage**. |
-| **Prone** | `prone` | falling | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you spend Move 1 to stand up; in Foundry the GM removes it when you stand. |
+| **Prone** | `prone` | falling | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you stand up: the first Move you play while Prone spends one of its squares on standing, and Foundry takes Prone off. |
 | **Grappled** | `grappled` | luchador | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Silenced** | `silenced` | silenced | Blocks ✦ Cast — casting needs speech. |
 | **Disarmed** | `disarmed` | drop-weapon | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. A natural weapon is never knocked away, so a figure holding nothing else is not Disarmed. |
@@ -246,7 +246,7 @@ controller's concentration, Health above 0, or taking your secondary back. Grave
 | **Toxicity** | `toxicity` | vomiting | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. See [rituals](rituals-v0.4.md). |
 | **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
 | **Graven** | `graven` | aura | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
-| **Upkeep** | `upkeep` | misdirection | **A miracle of The Yellow held up by your secondary.** From your next turn you **cannot play a secondary**; remove it to play one, and the miracle ends. The turn you cast it keeps its secondary. The fight's end takes it. **[BUILT 2026-12-31]** |
+| **Upkeep** | `upkeep` | misdirection | **A miracle of The Yellow held up by your secondary.** From your next turn you **cannot play a secondary**; remove it to play one, and the miracle ends. The turn you cast it keeps its secondary. The fight's end takes it. |
 
 ### 1.6 From an item  **[RULED 2026-12-25]**
 
@@ -587,7 +587,7 @@ the tray: the price and the effect are two separate steps.
 | **Burning**, **Poisoned** | **yes** | their value in damage at the start of the victim's turn, off the `damagePerTurn` flag, and they add |
 | **Poisoned**'s Dazed | **yes** | the same `blocksSecondary` flag Dazed uses, so it cost no code |
 | **Immune** | **yes** | derived from the items in use, the potions drunk, the Tactic, the features, the prepared spells whose state holds and the conditions that keep one off (`immunities` on the character); `resolveCondition` refuses the named condition with a line in chat, and `noSecondary` waives it and what `carries` it |
-| **Prone** | **yes** | melee advantage; *"standing up costs Move 1"* is not modelled, because Move is not |
+| **Prone** | **yes** | melee advantage, and standing up: the first Move played while Prone is charged one square and takes Prone off **[BUILT 2026-12-31]** |
 | **Invisible** | **yes** | a reaction shot holds as well **[2026-12-27]**: an Overwatch or a Counter (a set spear) at an Invisible enemy is not fired, the chat says so, and nothing is spent. `resolveAttack` refuses a single target that carries it, naming the condition, **before the fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
 | **Compelled** | **yes, for a character** **[2026-12-27]** | the tray refuses a primary that neither Strikes or Casts at the compeller nor moves; a creature's tray tells the GM whom its attack goes at |
 | **Blessed** / **Cursed** | **yes** | applying one shuffles a temporary Critical or Miss into the target's fate deck, off the `temporaryFate` flag; `drawFate` has always removed it when drawn |

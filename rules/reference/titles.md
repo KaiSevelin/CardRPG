@@ -66,7 +66,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Berserker** | Deck shape | Spent | Red Mist | **Forward Only.** Your Strikes draw fate with advantage, and so does every attack against you. |
 | **Musketeer** | Preparation | range | Loaded Before the Bell | **The Firing Step.** Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | Control | a weapon's value | Get a Grip | **The Alley.** While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
-| **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. |
+| **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand and one Stamina. |
 
 #### What each Signature does, and what the build is for
 
@@ -152,9 +152,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. |
 | **Cutpurse** | Position | a slot kept free | Up the Sleeve | No Tactic |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
-| **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
+| **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand and one Stamina. |
 | **Trapmaker** | Preparation | a turn spent early | Set | No Tactic; the skill tag Trapcraft |
-| **Acrobat** | Position | weight | Over and Past | **Never Cornered.** Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
+| **Acrobat** | Position | weight | Over and Past | **Never Cornered.** Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand and one Stamina. If that takes you out of the attacker's reach, the attack misses you. |
 | **Bard** | Reactions | someone else's turn | Needle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | Deck shape | the fate deck | Double or Nothing | **The Long Odds.** While two or more enemies are adjacent to you, you draw fate with advantage. |
 | **Half-mage** | Preparation | spell slots | One Trick | **One Hand Free.** Casting never needs a hand free. |

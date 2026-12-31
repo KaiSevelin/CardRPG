@@ -2897,6 +2897,46 @@ async function probes(page) {
     });
   });
 
+  /* [BUILT 2026-12-31] Standing up from Prone costs Move 1, paid by the first Move played while down. */
+  await probe("a Move played while Prone stands you up for one of its squares", async () => {
+    return page.evaluate(async () => {
+      const hero = await LIVE.copyActor(LIVE.hero, "Prone stander");
+      let tray = null;
+      try {
+        const hand = LIVE.deckOf(hero, "actionHand");
+        const [far, near] = await hand.createEmbeddedDocuments("Card", [
+          { name: "Prone far step", type: "action", system: { primary: [{ verb: "move", param: 2 }], secondary: [{ verb: "move", param: 2 }] } },
+          { name: "Prone near step", type: "action", system: { primary: [{ verb: "move", param: 1 }], secondary: [{ verb: "move", param: 1 }] } }]);
+        await hero.update({ "system.conditions": [{ key: "prone", duration: 2 }] });
+        const face = hero.system.moveAsPlayed(2);
+        const second = hero.system.moveAsPlayed(1, { standsUp: false });
+        const since = game.messages.size;
+        tray = game.cardrpg.openTray(hero);
+        tray.side = "action";
+        /* Picked by printed Move, not by position or name: created cards come back in any order, and
+         * a card's name is derived from its data. */
+        const card = n => [far, near].find(c => c.system.primary?.[0]?.param === n);
+        tray.staged = [{ cardId: card(2).id, half: "primary" }, { cardId: card(1).id, half: "secondary" }];
+        await tray.render();
+        await tray.options.actions.play.call(tray);
+        await LIVE.until(() => !hero.system.conditions.some(c => c.key === "prone"));
+        await LIVE.until(() => game.messages.size >= since + 2);
+        const said = game.messages.contents.slice(since).map(m => m.content).join(" ");
+        const after = hero.system.moveAsPlayed(2);
+        return [["a Move of 2 while Prone plays as 1, and says why",
+            [face.played, !!face.standsUp, face.why.some(w => /standing up takes 1/.test(w))].join(" "), "1 true true"],
+          ["a second staged Move is not charged again", second.played, 1],
+          ["playing it takes Prone off", hero.system.conditions.some(c => c.key === "prone") ? "Prone" : "standing", "standing"],
+          ["and chat says the figure stood up first", /stands up, then move 1/.test(said) ? "yes" : said.slice(0, 160), "yes"],
+          ["and the next Move is whole again", after.played, 2]];
+      } finally {
+        if (tray) { tray.staged = []; await tray.close(); }
+        for (const stack of LIVE.allStacks(hero)) await stack.delete();
+        await hero.delete();
+      }
+    });
+  });
+
   /* [BUILT 2026-12-31] The Yellow's upkeep: the secondary from the next turn, and The Planted Word's type. */
   await probe("an Upkeep takes the secondary after the casting turn, and The Planted Word silences one type", async () => {
     return page.evaluate(async () => {

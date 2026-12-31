@@ -86,6 +86,17 @@ export function silencedBy(actor) {
   return null;
 }
 
+/**
+ * **[BUILT 2026-12-31] Standing up from Prone**, which the first Move played while down pays for
+ * with one of its squares (data/actors.mjs `moveAsPlayed`). It was the GM's to remove by hand.
+ */
+export async function standFromProne(actor) {
+  const conditions = actor?.system?.toObject?.().conditions ?? [];
+  if (!conditions.some(c => c.key === "prone")) return false;
+  await actor.update({ "system.conditions": conditions.filter(c => c.key !== "prone") });
+  return true;
+}
+
 /** Ground and auras renew for one round on the affected actor's clock. */
 export async function renewConditions(actor, effects) {
   if (!effects.length) return [];

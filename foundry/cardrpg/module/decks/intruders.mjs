@@ -62,7 +62,7 @@ export const INTRUDERS = {
   },
   fear: {
     dead: true, onDraw: "fear", short: false, after: "gone", deck: "action",
-    line: "When drawn: move 1 square directly away from the nearest enemy, then discard."
+    line: "When drawn: move 1 square directly away from the nearest enemy. Then it leaves your deck."
   },
   /*
    * Doubt is the first intruder in the SKILL deck, and nothing about it is new except that -- it is

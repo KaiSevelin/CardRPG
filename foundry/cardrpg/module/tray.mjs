@@ -98,7 +98,7 @@ import { bookRepeat } from "./repeats.mjs";
 import { takeUpThread } from "./thread.mjs";
 import { handFree, resolveHandFreeStep } from "./steps.mjs";
 import { cannotAct } from "./can-act.mjs";
-import { costsSecondary } from "./conditions.mjs";
+import { costsSecondary, standFromProne } from "./conditions.mjs";
 import { fleeing, skirmishStep } from "./creature-tactics.mjs";
 import { readChallenge } from "./challenges/obstacle.mjs";
 
@@ -694,12 +694,15 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
   #moveStaged() {
     const hand = deckOf(this.actor, "actionHand");
     const moves = [];
+    let stood = false;
     for (const { cardId, half } of this.staged) {
       const card = hand?.cards?.get(cardId);
       for (const step of card?.system?.[half] ?? []) {
         if (step.verb !== "move" || isAllyMove(step) || step.param === null || step.param === undefined) continue;
-        const budget = this.actor.system.moveAsPlayed?.(step.param, { unladen: step.unladen })?.played
-          ?? step.param;
+        /* Prone is paid once, by the first staged Move that can (data/actors.mjs `moveAsPlayed`). */
+        const as = this.actor.system.moveAsPlayed?.(step.param, { unladen: step.unladen, standsUp: !stood });
+        if (as?.standsUp) stood = true;
+        const budget = as?.played ?? step.param;
         moves.push({ budget, passThrough: step.passThrough });
       }
     }
@@ -4526,14 +4529,16 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       default:
         const through = step.verb === "move" && step.passThrough
           ? game.i18n.localize(CARDRPG.conditions[step.passThrough].label) : "";
-        const amount = through || step.unladen
+        /* [BUILT 2026-12-31] A Move played while Prone stands you up first, for one of its squares. */
+        const own = step.verb === "move" && !isAllyMove(step)
+          ? actor.system.moveAsPlayed?.(step.param ?? 0, { unladen: step.unladen }) : null;
+        const amount = through || step.unladen || own?.standsUp
           ? actor.system.moveAsPlayed(step.param, { unladen: step.unladen }).played : step.param;
         /* [BUILT 2026-12-27] A Move goes on this turn's record, at what it plays for (moved.mjs). */
-        if (step.verb === "move" && !isAllyMove(step)) {
-          await noteMoved(actor, actor.system.moveAsPlayed?.(step.param ?? 0, { unladen: step.unladen })?.played
-            ?? step.param ?? 0);
-        }
+        if (own) await noteMoved(actor, own.played ?? step.param ?? 0);
+        if (own?.standsUp) await standFromProne(actor);
         await sayLine(actor, `<strong>${actor.name}</strong>: `
+            + (own?.standsUp ? "stands up, then " : "")
             + `${step.verb ?? ""}${amount || through ? ` ${amount}` : ""}`
             + (through ? ` · may cross one ${through} enemy’s square and end in a free square` : "")
             + `${step.text ? ` — ${step.text}` : ""}`);

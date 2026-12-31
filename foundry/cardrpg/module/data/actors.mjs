@@ -375,7 +375,7 @@ function injuryMoveReductionOf(system) {
  * A monster can be Frozen and a monster can be Slowed, so this is `(system, printed)` like every
  * other shared answer in this file rather than a method on the character alone.
  */
-function moveAsPlayed(system, printed, { unladen = false } = {}) {
+function moveAsPlayed(system, printed, { unladen = false, standsUp = true } = {}) {
   /*
    * **[RULED 2026-12-13] From the saddle, the horse adds to the card**: the card's number and what
    * the horse carries on top of it (`carries`), and what is wrong with the horse is what slows
@@ -442,6 +442,14 @@ function moveAsPlayed(system, printed, { unladen = false } = {}) {
     why.push(`${named(worst?.key)} takes ${cut} more off it`);
   }
 
+  /* [BUILT 2026-12-31] **Prone: standing up costs Move 1**, out of the first Move you play while
+   * down, and only a Move with a square to spare can pay it. `standsUp` says this one stands you up,
+   * so the board takes Prone off when it resolves (tray.mjs) and a second staged Move is not
+   * charged twice. Stored conditions only: the Prone a fall to 0 adds is not one a Move can end. */
+  if (standsUp && played > 0 && (system.conditions ?? []).some(c => c.key === "prone")) {
+    why.push(`${named("prone")}: standing up takes 1`);
+    return { printed, played: played - 1, why, standsUp: true };
+  }
   return { printed, played, why };
 }
 

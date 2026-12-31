@@ -524,5 +524,5 @@ export const STRENGTH_TACTICS = {
     + "to you except by forced movement.",
   "Never Leave Them":
     "When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like "
-    + "any reaction: one upright card from your hand."
+    + "any reaction: one upright card from your hand and one Stamina."
 };

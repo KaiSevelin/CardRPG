@@ -1157,7 +1157,7 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | **Berserker** | **Forward Only** | Your Strikes draw fate with advantage, and so does every attack against you. |
 | **Musketeer** | **The Firing Step** | Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | **The Alley** | While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
-| **Bodyguard** | **Never Leave Them** | When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. |
+| **Bodyguard** | **Never Leave Them** | When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand and one Stamina. |
 
 <!-- /generated: tactics-strength -->
 
@@ -1172,8 +1172,8 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, you have advantage against it. |
 | **Assassin** | **From Behind** | You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. |
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
-| **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. |
-| **Acrobat** | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. |
+| **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand and one Stamina. |
+| **Acrobat** | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand and one Stamina. If that takes you out of the attacker's reach, the attack misses you. |
 | **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. |
 | **Half-mage** | **One Hand Free** | Casting never needs a hand free. |

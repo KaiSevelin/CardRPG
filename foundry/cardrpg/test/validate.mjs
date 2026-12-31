@@ -14187,7 +14187,7 @@ check("and the reaction table says how far the lane reaches",
 /* 2026-12-13: ruled a reaction like any other, so the wording is the price now, not *once a round
  * without a card*. */
 check("the Archer's Tactic agrees with the mechanism",
-  /takes a Strike as a reaction, paid like "\s*\+ "any reaction: one upright card from your hand/
+  /takes a Strike as a reaction, paid like "\s*\+ "any reaction: one upright card from your hand and one Stamina/
     .test(contentSource) ? "yes" : "no", "yes");
 /*
  * Against `contentCode` and not `contentSource`: the comment above this block quotes the old
@@ -17915,7 +17915,9 @@ section("twenty-third sweep: cards that do what they print");
   check("and the tray swaps the shape before the attack",
     /if \(step\.aimedIfStill && !movedThisTurn\(actor\)\) step = \{ \.\.\.step, areaKind: "aimed" \};/.test(traySource) ? "yes" : "no", "yes");
   check("a Move goes on the turn's record",
-    /if \(step\.verb === "move" && !isAllyMove\(step\)\) \{\s*\n\s*await noteMoved\(/.test(traySource) ? "yes" : "no", "yes");
+    /* 2026-12-31: through `own`, which also says whether the Move stands you up from Prone. */
+    [/const own = step\.verb === "move" && !isAllyMove\(step\)/.test(traySource),
+      /if \(own\) await noteMoved\(/.test(traySource)].every(Boolean) ? "yes" : "no", "yes");
   check("The Lance has advantage after Moving 2",
     [steps(card("The Lance")).find(s => s.verb === "strike")?.advantageAfterMove,
       /if \(afterMove && movedThisTurn\(actor\) >= afterMove\)/.test(resolveSource)].join(","), "2,true");
@@ -17947,8 +17949,9 @@ section("twenty-third sweep: cards that do what they print");
     + " | While no ally is nearer the nearest enemy than you, Foresee one extra type.");
   const handbook = fs.readFileSync(path.join(root, "..", "..", "rules", "players-handbook.md"), "utf8");
   check("the Handbook no longer calls a combat Burn the same act",
+    /* 2026-12-31: and no longer describes an approach-card Burn at all, since the Burn twist is the Doubt. */
     [/the same act as burning/.test(handbook), /leaves its slot empty until the scene ends or you rest/.test(handbook)].join(","),
-    "false,true");
+    "false,false");
   const faces = ["templates/actor-character.hbs", "templates/tray.hbs"].map(f => fs.readFileSync(path.join(root, f), "utf8")).join("\n");
   check("the sheet and the tray say approach deck",
     [/Skill deck/.test(faces), /"Skill deck"/.test(traySource), /Approach deck/.test(faces)].join(","), "false,false,true");
@@ -18267,6 +18270,10 @@ section("twenty-eighth sweep: body armour has a class");
     wayCards.includes("Every miracle of The Yellow ends the moment") ? "stale" : "current", "current");
 
   const d = CARDRPG.defaults;
+  /* [2026-12-31] The sweep: a serious hit was "one that would Wound you" and nothing said when that was. */
+  check("the handbook gives the Wound threshold config holds, in harm and in reactions",
+    [`Losing **${d.woundAt} or more Health at once**`, `would cost you ${d.woundAt} or more Health at once`]
+      .map(t => handbook.includes(t)).join(","), "true,true");
   check("the handbook's load table says the limit config holds",
     handbook.includes(`Your limit is **${d.carryLimit} kg**.`) ? "yes" : "no", "yes");
   /* The model needs Foundry to load, so the tier steps are read off its source. */
@@ -19958,7 +19965,7 @@ section("titles accumulate, and every title's Tactic with them");
       .filter(f => /system\??\.tactic\b(?!s)|\bdeepestTitled\b|\btacticOf\(/
         .test(fs.readFileSync(path.join(root, f), "utf8"))).join(", ") || "none", "none");
   check("the handbook says every title is kept",
-    handbook.includes("You hold every title you earn, and each title's Tactic.")
+    handbook.includes("You hold every title you earn, and the Tactic of each title that has one.")
       && !handbook.includes("Your deepest title supplies the active Tactic."), true);
   check("leveling no longer names a deepest title",
     /Your current title is the \*\*deepest\*\*|only ever have your deepest title's/.test(levDoc), false);
@@ -21842,7 +21849,7 @@ check("while a condition still can take you to none",
  * suite keeps catching: the floors would be right in whichever model was edited last.
  */
 check("and one function answers it for either kind of actor",
-  /function moveAsPlayed\(system, printed, \{ unladen = false \} = \{\}\)/.test(actorsSource) ? "yes" : "no", "yes");
+  /function moveAsPlayed\(system, printed, \{ unladen = false, standsUp = true \} = \{\}\)/.test(actorsSource) ? "yes" : "no", "yes");
 check("and it says which condition took the squares",
   /why\.push\(key \? `\$\{named\(key\)\} halves your Move` : "The Tower Shield halves your Move"\)/.test(actorsSource) ? "yes" : "no", "yes");
 /* And the simulator agrees, or a measurement is of a different game. Its source is already read at the top of this suite. */
@@ -31278,6 +31285,7 @@ const absentGreps = [
   /* 145 to 146 on 2026-12-27: the twenty-third sweep. A combat Burn is not the same act as an approach
    * Burn, and a Sift's seeing only is a field rather than a phrase. */
   String.raw`the Handbook no longer calls a combat Burn the same act :: the same act as burning`,
+  String.raw`the Handbook no longer calls a combat Burn the same act :: leaves its slot empty until the scene ends or you rest`,
   String.raw`and the tray reads the field, not a phrase :: seeing only\/i\.test`,
   /* 147 the same day: and the tray no longer calls the approach deck a skill deck. */
   String.raw`the sheet and the tray say approach deck :: "Skill deck"`,

@@ -705,7 +705,7 @@ export const REACTION_TEXT = {
   endure: "If you accept a failed save, a prepared ward can still prevent the condition. "
     + "A ward that names a condition protects against that condition alone.",
   parry: "Turn the blow with what you are already holding. Reduces the damage by your weapon's "
-    + "own Defend value, so a sword parries better than a knife.",
+    + "own Defend value, so a sword parries better than a knife. Melee blows only: nobody parries an arrow.",
   block: "The shield comes up. Reduces the damage by the shield's Defend value. With no shield "
     + "equipped there is nothing to raise, and the card is kept, unless the card prints its own "
     + "Block number: that much is blocked, shield or not.",

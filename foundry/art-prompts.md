@@ -10734,7 +10734,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/tactics/never-cornered.webp`
 
 ```text
-SUBJECT. "Never Cornered" — Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand. If that takes you out of the attacker's reach, the attack misses you. · The Tactic of Acrobat. An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.
+SUBJECT. "Never Cornered" — Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand and one Stamina. If that takes you out of the attacker's reach, the attack misses you. · The Tactic of Acrobat. An acrobat mid-spring off a wall, body turned in the air, a spear striking the stone where they stood.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10746,7 +10746,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Lev
 File: `features/tactics/never-leave-them.webp`
 
 ```text
-SUBJECT. "Never Leave Them" — When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand. · The Tactic of Bodyguard. A bodyguard moving in step a half-pace behind an ally, one hand on the ally's shoulder, the other on a sword hilt.
+SUBJECT. "Never Leave Them" — When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand and one Stamina. · The Tactic of Bodyguard. A bodyguard moving in step a half-pace behind an ally, one hand on the ally's shoulder, the other on a sword hilt.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10902,7 +10902,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/tactics/overwatch.webp`
 
 ```text
-SUBJECT. "Overwatch" — An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand. · The Tactic of Archer. An archer kneeling with an arrow nocked and the bow half drawn, eyes fixed on an empty stretch of ground, waiting for it to fill.
+SUBJECT. "Overwatch" — An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand and one Stamina. · The Tactic of Archer. An archer kneeling with an arrow nocked and the bow half drawn, eyes fixed on an empty stretch of ground, waiting for it to fill.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
