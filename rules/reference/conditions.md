@@ -36,6 +36,7 @@
 | **Toxicity** | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. |
 | **Unbowed** | **Health cannot fall below 1** while it lasts. It adds a floor rather than taking something away. |
 | **Unconscious** | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws. |
+| **Upkeep** | **A miracle of The Yellow held up by your secondary.** From your next turn you **cannot play a secondary**; remove it to play one, and the miracle ends. The turn you cast it keeps its secondary. The fight's end takes it. **[BUILT 2026-12-31]** |
 | **Wet** | Nothing by itself. **Cancels with Burning**. |
 
 <!-- /generated: conditions -->

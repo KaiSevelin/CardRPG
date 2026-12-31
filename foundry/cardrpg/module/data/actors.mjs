@@ -7,6 +7,7 @@
  */
 
 import { CARDRPG } from "../config.mjs";
+import { costsSecondary } from "../conditions.mjs";
 import { usableEquipment } from "../equipment.mjs";
 import { available } from "../decks.mjs";
 import { isMounted, mountOf } from "../mount-link.mjs";
@@ -84,6 +85,10 @@ function conditionField() {
     pact: new fields.StringField({ required: false, blank: true, initial: "" }),
     /* **The item a Disarmed knocked away** (ruled 2026-12-27): its Strike is what is lost. */
     item: new fields.StringField({ required: false, blank: true, initial: "" }),
+    /* [BUILT 2026-12-31] **The miracle an Upkeep holds up**, and the enemy type The Planted Word
+     * named, whose figures cannot react while it stands (conditions.mjs `silencedBy`). */
+    holds: new fields.StringField({ required: false, blank: true, initial: "" }),
+    silences: new fields.StringField({ required: false, blank: true, initial: "" }),
     /* **Steady took this instance's Dazed** (ruled 2026-12-29): a Poisoned that still hurts and
      * costs no secondary. Kept when the poison is renewed, because it is the same dose. */
     steadied: new fields.BooleanField({ initial: false }),
@@ -1079,7 +1084,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
   /** True while a condition costs you your secondary (Dazed). */
   get noSecondary() {
     /* `steadied`: Steady took this instance's Dazed (ruled 2026-12-29), so it costs no secondary. */
-    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksSecondary && !this.immuneTo(c.key)
+    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksSecondary && costsSecondary(c) && !this.immuneTo(c.key)
       && !c.steadied);
   }
 
@@ -1531,7 +1536,7 @@ export class NpcData extends foundry.abstract.TypeDataModel {
 
   /** A monster loses its secondary to Dazed too. */
   get noSecondary() {
-    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksSecondary);
+    return this.activeConditions.some(c => CARDRPG.conditions[c.key]?.blocksSecondary && costsSecondary(c));
   }
 
   /** And its whole turn to Halted. */

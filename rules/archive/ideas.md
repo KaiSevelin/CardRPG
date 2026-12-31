@@ -46,7 +46,7 @@ resolves at plain value, it does not reshuffle, and a Shadow formula's Wild stay
 > be written long before the engine could run any of it. Twelve of the fourteen built injuries
 > carry a number the engine reads; the two that do not are the two below marked as such.
 >
-> The rules are now in [core-rules.md](core-rules.md) §8, with the parts this section left open
+> The rules are now in [core-rules.md](../core-rules.md) §8, with the parts this section left open
 > filled in: **five categories** (so a ritual can name one), **one injury per category**, and the
 > four rituals as **downtime challenges** rather than spells &mdash; which is what*"more of a quest
 > than a service"* below turned into once Ritual Magic's own price was read.
@@ -94,7 +94,7 @@ When you fall Unconscious, draw a fate card:
     of the idea that made it the only feature in the game pointing at another slate &mdash; one
     field, one predicate and the same question in five readers, for one reward.
 - **Regeneration magic:** rare and expensive, more of a quest than a service.
-  - **Recipe: Regrowth** is a two-day [ritual](rituals-v0.4.md). The party must find the recipe, bring the lost part or a likeness, model it in wax and sustain the regrowth. The manuscript is valued at 900 gold.
+  - **Recipe: Regrowth** is a two-day [ritual](../rituals-v0.4.md). The party must find the recipe, bring the lost part or a likeness, model it in wax and sustain the regrowth. The manuscript is valued at 900 gold.
 
 ### Optional: escaping death
 When your character would die, you may take a **permanent injury instead**. Limited to once per character, or once per level.

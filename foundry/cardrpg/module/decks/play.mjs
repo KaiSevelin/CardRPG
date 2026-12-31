@@ -634,6 +634,20 @@ export async function removeWound(actor, { how = "rest" } = {}) {
 }
 
 /**
+ * Take one card of another kind out of a figure's decks for good: a Rage, a Compulsion. Live cards
+ * only, for the reason `removeWound` gives.  [BUILT 2026-12-31]
+ */
+export async function removeIntruder(actor, type) {
+  for (const stack of allStacks(actor)) {
+    const card = available(stack).find(c => c.type === type);
+    if (!card) continue;
+    await removeCard(actor, card);
+    return true;
+  }
+  return false;
+}
+
+/**
  * **A rest, and all of what one does.**
  *
  * It returned the action deck's Spent cards, healed, and set the rest tokens. Three other things
@@ -751,6 +765,10 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
    * not: that asymmetry is the whole reason there are two rests.
    */
   const wound = long ? await removeWound(actor, { how: "a long rest" }) : false;
+  /* [FIXED 2026-12-31] And one Rage and one Compulsion, which core-rules 8 has always said and
+   * nothing did: the sweep found both cards staying in the deck through every night. */
+  const rage = long ? await removeIntruder(actor, "rage") : false;
+  const compulsion = long ? await removeIntruder(actor, "compulsion") : false;
   /*
    * **Either rest takes one Doubt for good.**  [RULED 2026-12-24] It was the long rest's alone. A
    * Doubt cannot be refreshed away, so a rest is the player's way out of one; the scene's end
@@ -906,6 +924,8 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
   if (relearned) did.push(`shuffles <strong>${relearned}</strong> approach card`
     + `${relearned === 1 ? "" : "s"} back into the approach deck`);
   if (wound) did.push("sheds a <strong>Wound</strong>");
+  if (rage) did.push("sheds a <strong>Rage</strong>");
+  if (compulsion) did.push("sheds a <strong>Compulsion</strong>");
   if (doubt) did.push("puts one <strong>Doubt</strong> behind them for good");
   if (shed) did.push(`lets go of <strong>${shed}</strong> Wild card${shed === 1 ? "" : "s"}`);
   if (woken.length) did.push(`has <em>${woken.join("</em>, <em>")}</em> ready again`);
@@ -941,5 +961,5 @@ export async function rest(actor, { long = false, handlers = {} } = {}) {
    */
   Hooks.callAll("cardrpgRest", { actor, long });
 
-  return { heal: healed, long, woken, returned, relearned, wound, shed };
+  return { heal: healed, long, woken, returned, relearned, wound, rage, compulsion, shed };
 }

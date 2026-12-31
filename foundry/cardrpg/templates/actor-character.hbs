@@ -8,7 +8,7 @@
     <div class="cr-sheet__top">
       <input type="text" name="name" value="{{actor.name}}" placeholder="Name" class="cr-name">
       <button type="button" class="cr-tray-button" data-action="openTray"
-              data-tooltip="The hand and the live state. This is what you play from.">Tray</button>
+              data-tooltip="The hand and the live state. This is what you play from.">Board</button>
       {{!--
         **It used to light up when a level was granted and count the grants.** The counter is
         retired (leveling 2: *the GM says when*, and then *no tracking*), so what is worth saying
@@ -219,8 +219,9 @@
           <button type="button" data-action="shortRest" {{#unless system.rest.tokens}}disabled{{/unless}}>Short rest</button>
           <button type="button" data-action="longRest">Long rest</button>
         </span>
-        <p class="cr-note">Both return Spent cards and restore Focus. A short rest costs a token and
-          heals 1; a long rest heals 5, refills your tokens, shuffles both decks and deals fresh hands.</p>
+        <p class="cr-note">Both return Spent cards, restore Stamina and Focus and remove one Doubt. A short
+          rest costs a token and heals 1; a long rest heals 5, removes one Wound, Rage and Compulsion,
+          refills your tokens, shuffles both decks and deals fresh hands.</p>
       </section>
 
       {{!-- Slots govern what you can use; weight governs what you can haul. --}}

@@ -2844,6 +2844,126 @@ async function probes(page) {
     });
   });
 
+  /* [RULED 2026-12-31] The Air Between: each ally's first reaction until the caster's next turn is free. */
+  await probe("The Air Between frees each ally's first reaction until the caster's turn", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor, spendReaction, endAirBetween, airBetweenReady } =
+        await import("/systems/cardrpg/module/resolve.mjs");
+      const { resolveHandFreeStep } = await import("/systems/cardrpg/module/steps.mjs");
+      const spell = LIVE.content.FAITH_POOL.find(s => s.name === "The Air Between");
+      const caster = await LIVE.copyActor(LIVE.hero, "Air caster");
+      const ally = await LIVE.copyActor(LIVE.hero, "Air ally");
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        /* The ally goes first, and its turn start is let finish: the caster's own turn start is
+         * what ends the gift, and one running behind the grant would take it before it is read. */
+        await combat.createEmbeddedDocuments("Combatant",
+          [{ actorId: ally.id, initiative: 20 }, { actorId: caster.id, initiative: 10 }]);
+        await combat.startCombat();
+        for (let i = 0; i < 50 && combat.getFlag("cardrpg", "turnDone") === undefined; i++)
+          await new Promise(res => setTimeout(res, 100));
+        await new Promise(res => setTimeout(res, 500));
+        /* A copy has no deck of its own to draw, so three Sidestep cards stand in for a hand. */
+        await LIVE.deckOf(ally, "actionHand").createEmbeddedDocuments("Card",
+          ["one", "two", "three"].map(n => ({ name: `Step ${n}`, type: "action", system: { reaction: "sidestep" } })));
+        const stamina = () => ally.system.stamina.value;
+        const step = () => reactionsFor(ally, "arrival").find(o => o.key === "sidestep");
+        /* Through the step, as a cast resolves it, with the ally chosen. */
+        const reached = await resolveHandFreeStep(caster, spell.effect,
+          { targets: [ally], chosen: true, source: { name: spell.name } });
+        const start = stamina();
+        const first = await spendReaction(ally, step());
+        const afterFirst = stamina();
+        const second = await spendReaction(ally, step());
+        const afterSecond = stamina();
+        /* A fresh gift, then the caster's turn comes round and takes it. */
+        await resolveHandFreeStep(caster, spell.effect, { targets: [ally], chosen: true, source: { name: spell.name } });
+        const beforeTurn = airBetweenReady(ally);
+        await endAirBetween(combat, caster);
+        return [["the spell no longer waits on the engine", (spell.needs ?? []).length, 0],
+          ["it reaches the ally", reached?.map(a => a.name).join(), ally.name],
+          ["the first reaction fires and costs nothing", [!!first, afterFirst].join(" "), [true, start].join(" ")],
+          ["the second pays its Stamina", [!!second, afterSecond].join(" "), [true, start - 1].join(" ")],
+          ["and the caster's next turn ends the gift", [beforeTurn, airBetweenReady(ally)].join(" "), "true false"]];
+      } finally {
+        if (combat) await combat.delete();
+        for (const who of [caster, ally]) {
+          for (const stack of LIVE.allStacks(who)) await stack.delete();
+          await who.delete();
+        }
+      }
+    });
+  });
+
+  /* [BUILT 2026-12-31] The Yellow's upkeep: the secondary from the next turn, and The Planted Word's type. */
+  await probe("an Upkeep takes the secondary after the casting turn, and The Planted Word silences one type", async () => {
+    return page.evaluate(async () => {
+      const { reactionsFor } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { resolveHandFreeStep } = await import("/systems/cardrpg/module/steps.mjs");
+      const { cannotAct } = await import("/systems/cardrpg/module/can-act.mjs");
+      const spell = n => LIVE.content.FAITH_POOL.find(s => s.name === n)
+        ?? LIVE.content.FAITH_SIGNATURES?.find(s => s.name === n);
+      const word = spell("The Planted Word");
+      const caster = await LIVE.copyActor(LIVE.hero, "Upkeep caster");
+      /* Two types, each with a Bodyguard so it has a reaction to lose. */
+      const make = (name, kind) => Actor.create({ name, type: "npc",
+        system: { kind, tactics: ["bodyguard"], health: { value: 9, base: 9 } } });
+      const goblin = await make("Planted goblin", "Probe goblin");
+      const wolf = await make("Planted wolf", "Probe wolf");
+      const trigger = LIVE.CARDRPG.reactions.bodyguard.trigger;
+      const answers = who => reactionsFor(who, trigger).length;
+      const upkeep = () => caster.system.conditions.find(c => c.key === "upkeep");
+      let combat;
+      try {
+        for (const old of [...game.combats]) await old.delete();
+        combat = await Combat.create({ scene: canvas.scene?.id ?? null, active: true });
+        await combat.createEmbeddedDocuments("Combatant", [{ actorId: caster.id, initiative: 20 },
+          { actorId: goblin.id, initiative: 10 }, { actorId: wolf.id, initiative: 5 }]);
+        await combat.startCombat();
+        for (let i = 0; i < 50 && combat.getFlag("cardrpg", "turnDone") === undefined; i++)
+          await new Promise(res => setTimeout(res, 100));
+        await new Promise(res => setTimeout(res, 500));
+        const before = [answers(goblin), answers(wolf)].join(" ");
+        const messages = game.messages.size;
+        await resolveHandFreeStep(caster, word.effect, { targets: [goblin], source: { name: word.name } });
+        const said = game.messages.contents.slice(messages).map(m => m.content).join(" ");
+        const held = upkeep();
+        const castTurn = [caster.system.noSecondary, answers(goblin), answers(wolf)].join(" ");
+        /* The caster's next turn: the instance's round is behind the fight's. */
+        await caster.update({ "system.conditions": caster.system.toObject().conditions
+          .map(c => c.key === "upkeep" ? { ...c, round: combat.round - 1 } : c) });
+        const nextTurn = [caster.system.noSecondary, cannotAct(caster, { half: "secondary" })?.why ?? "acts"].join(" ");
+        /* Removed: the secondary is back, and the goblins answer again. */
+        await caster.update({ "system.conditions": caster.system.toObject().conditions.filter(c => c.key !== "upkeep") });
+        const removed = [caster.system.noSecondary, answers(goblin)].join(" ");
+        /* And the fight's end takes a standing one. */
+        const rumour = spell("The Rumour");
+        await resolveHandFreeStep(caster, rumour.effect, { targets: [], source: { name: rumour.name } });
+        const rumourHeld = upkeep()?.holds ?? "none";
+        await combat.delete();
+        combat = null;
+        await LIVE.until(() => !upkeep());
+        return [["three of the four no longer wait on the engine",
+            ["The Planted Word", "The Rumour", "The Lie That Held"].map(n => (spell(n)?.needs ?? []).length).join(","), "0,0,0"],
+          ["both types answer before it", before, "1 1"],
+          ["casting it puts Upkeep on the caster, naming the miracle and the type",
+            [held?.holds, held?.silences].join(" / "), "The Planted Word / Probe goblin"],
+          ["and says so", /holds up.*Probe goblin.*cannot play reactions/.test(said) ? "yes" : "no", "yes"],
+          ["the casting turn keeps its secondary, and only the named type is silenced", castTurn, "false 0 1"],
+          ["from the next turn the secondary is taken", nextTurn, "true secondary"],
+          ["removing it gives the secondary back and the type its reactions", removed, "false 1"],
+          ["The Rumour is held the same way", rumourHeld, "The Rumour"],
+          ["and the fight's end takes it", upkeep() ? "stands" : "gone", "gone"]];
+      } finally {
+        if (combat) await combat.delete();
+        for (const stack of LIVE.allStacks(caster)) await stack.delete();
+        for (const who of [caster, goblin, wolf]) await who.delete();
+      }
+    });
+  });
+
   /* [RULED 2026-12-25] A drunk potion does what it prints, and a fight's end takes the fight's ones away. */
   await probe("a drunk potion does what it prints, for as long as it says", async () => {
     return page.evaluate(async () => {
@@ -17767,11 +17887,17 @@ async function probes(page) {
       const refused = await LIVE.rest(hero, { long: false });
       const stillTokens = hero.system.rest.tokens;
 
-      /* ---- then the long rest ---- */
+      /* ---- then the long rest, with one Rage and one Compulsion beside the Wound ---- */
+      const kinds = type => [...LIVE.allStacks(hero)].flatMap(st => LIVE.available(st))
+        .filter(c => c.type === type).length;
+      await LIVE.deckOf(hero, "actionDiscard").createEmbeddedDocuments("Card",
+        [LIVE.harmCardData("rage", { source: "a probe" }), LIVE.harmCardData("compulsion", { source: "a probe" })]);
+      const ragesBefore = kinds("rage"), compulsionsBefore = kinds("compulsion");
       await LIVE.rest(hero, { long: true });
       const afterLong = {
-        wounds: [...LIVE.allStacks(hero)].flatMap(st => LIVE.available(st))
-          .filter(c => c.type === "wound").length,
+        wounds: kinds("wound"),
+        rages: kinds("rage"),
+        compulsions: kinds("compulsion"),
         tokens: hero.system.rest.tokens
       };
       const said = game.messages.contents.slice(before)
@@ -17793,6 +17919,7 @@ async function probes(page) {
         healedShort: afterShort.health - 1,
         refused: refused === null, stillTokens,
         longWounds: afterLong.wounds, longTokens: afterLong.tokens,
+        ragesBefore, compulsionsBefore, longRages: afterLong.rages, longCompulsions: afterLong.compulsions,
         said
       };
     });
@@ -17813,6 +17940,10 @@ async function probes(page) {
       /* And the long rest, which is the only thing that sheds one. */
       ["a long rest sheds a Wound", out.longWounds, out.woundsBefore - 1],
       ["and hands every token back", out.longTokens >= 1, true],
+      /* [FIXED 2026-12-31] And one Rage and one Compulsion, as the Rests table says. */
+      ["a long rest sheds a Rage", [out.ragesBefore >= 1, out.longRages], [true, out.ragesBefore - 1]],
+      ["and a Compulsion", [out.compulsionsBefore >= 1, out.longCompulsions], [true, out.compulsionsBefore - 1]],
+      ["and says so", /sheds a Rage.*sheds a Compulsion/.test(out.said), true],
       /* A control that cannot be told from a broken one is a broken control. */
       ["and a rest says what it did", /takes a short rest and/.test(out.said), true],
       ["naming the approach cards it shuffled back",
@@ -22991,8 +23122,12 @@ async function probes(page) {
       const beside = r.stateHolds(hero, "noAllyNear");
       /* Four squares off is outside the 2 the card names, so the state comes back. */
       await made[1].update({ x: 1100, y: 1300 });
-      await pause();
-      const farOff = r.stateHolds(hero, "noAllyNear");
+      /* Waited for rather than paused: one full run in two read the mate as still near after 300ms.
+       * The diagnostic below names where the hero's tokens stood if it ever fails again. */
+      await LIVE.until(() => r.stateHolds(hero, "noAllyNear"), { tries: 40, gap: 50 });
+      const farOff = r.stateHolds(hero, "noAllyNear")
+        || `false: hero at ${scene.tokens.filter(t => t.actorId === hero.id).map(t => `${t.x},${t.y}${t.object?.controlled ? "*" : ""}`).join(" ")}; `
+          + `allies ${r.alliesOf(hero, { within: 2 }).map(a => a.name).join(",")}`;
 
       /* ---- the gate, on a real prepared spell ---- */
       const def = SPELLS.get("Nothing to Carry");

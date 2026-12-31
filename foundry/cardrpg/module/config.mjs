@@ -539,6 +539,16 @@ CARDRPG.conditions = {
   anchored: { label: "CARDRPG.Condition.Anchored", icon: "anvil", boon: true, immovable: true,
     keepsOff: ["prone", "compelled"] },
   /*
+   * **Upkeep: a miracle of The Yellow held up by your secondary.**  [BUILT 2026-12-31]
+   *
+   * The Yellow's vow: the secondary half on each of your turns AFTER the one you cast it, no card
+   * and no Stamina, and the miracle ends when you play that secondary instead. `blocksSecondary`
+   * is that price, the rule Dazed already has; `upkeep` is what spares the casting turn, read
+   * off the instance's `round` (conditions.mjs `costsSecondary`). No duration: removing it is
+   * playing the secondary again, and the fight's end sweeps it with the rest.
+   */
+  upkeep: { label: "CARDRPG.Condition.Upkeep", icon: "misdirection", blocksSecondary: true, upkeep: true },
+  /*
    * **Immune: what an item keeps off you, for as long as you have the item.**  [RULED 2026-12-25]
    *
    * The *Helm of the Watchful* printed *you cannot be Dazed* and nothing read it. An item's `immune`
@@ -637,7 +647,8 @@ CARDRPG.shakeable = key => {
   const cfg = CARDRPG.conditions[key];
   /* [RULED 2026-12-27] Nor a **boon**: what an ally gave you is not being done to you, and a
    * Shake Off spent on your own Rally was a Shake Off lost. */
-  return !!cfg && !cfg.opening && !cfg.noDuration && !cfg.boon;
+  /* [BUILT 2026-12-31] Nor an **Upkeep**: a price you chose to pay, which you end yourself. */
+  return !!cfg && !cfg.opening && !cfg.noDuration && !cfg.boon && !cfg.upkeep;
 };
 
 /**

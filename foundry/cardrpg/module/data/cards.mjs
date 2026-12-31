@@ -483,6 +483,18 @@ export function stepField() {
     oncePerFight: new fields.BooleanField({ required: false, initial: false }),
     floorsHealth: new fields.NumberField({ required: false, integer: true, min: 0, nullable: true, initial: null }),
     foretells: new fields.BooleanField({ required: false, initial: false }),
+    /*
+     * **[BUILT 2026-12-31] `freeReaction`**: each figure the step reaches makes its first reaction
+     * free of Stamina until the caster's next turn (*The Air Between*; resolve.mjs `spendAirBetween`).
+     */
+    freeReaction: new fields.BooleanField({ required: false, initial: false }),
+    /*
+     * **[BUILT 2026-12-31] `heldUp`**: casting it puts Upkeep on the caster, which takes the
+     * secondary on each later turn until it is removed (The Yellow; resolve.mjs `holdUpkeep`).
+     * `silencesType` names an enemy type, whose figures cannot react while it stands.
+     */
+    heldUp: new fields.BooleanField({ required: false, initial: false }),
+    silencesType: new fields.BooleanField({ required: false, initial: false }),
 
     /*
      * What this step needs IN HAND before it can be played at all.

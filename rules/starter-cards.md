@@ -40,13 +40,14 @@ Warrior has nothing that expensive; the first one belongs in a caster deck &mdas
 
 ### Reactions
 
-| Reaction | Trigger | Effect |
-|---|---|---|
-| **Parry** | You are hit by a melee Strike | Block = your equipped item's *Defend* value |
-| **Block** | You are hit by any attack | Block = your shield's *Defend* value +1 |
-| **Sidestep** | An enemy ends movement next to you | Move 1 |
-| **Use** | You take damage | Use a belt item **instead of** reducing the damage |
+What each reaction answers and does is in the generated [reactions reference](reference/reactions.md).
+**[CHANGED 2026-12-31]** A table here gave the starter reactions as they were in November: Block at
+the shield's Defend +1, Parry against any melee Strike and Use on any damage. Since the December
+review each answers only a serious hit, and Block reads the shield's Defend alone.
 
+> **[HISTORY]** The note below is from November, when one reaction answered each trigger; now every
+> reaction that answers fires (core-rules §3).
+>
 > **Use had no trigger until it was given this one.** "Any time on another's turn" is not an event,
 > which made it the one reaction nothing could ever fire on — and *instead of reducing* needed no new
 > rule, because one reaction per trigger already said you cannot do both. What it answers is the hit

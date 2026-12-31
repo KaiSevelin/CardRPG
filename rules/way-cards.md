@@ -1387,6 +1387,9 @@ Strike-on-a-secondary cards come from and [leveling.md](leveling.md) §4 promise
 they come from the common pool, at **−1**, as the first ordinary card a fighter of any Way is
 handed. The −1 is what keeps it from making plain *Strike* obsolete.
 
+> **[HISTORY]** Brace was removed on 2026-12-11 (core-rules §2), and every card now prints one of
+> the reactions in core-rules §3. The note is kept for what it says about documents and the engine.
+>
 > **[FOUND IN CODE 2026-11-01] Dig In should not print ⚡ Brace, and neither should the two
 > Strength cards that do.** Brace is the **floor under a card that prints nothing**: core-rules §3
 > gives it to a card *without* a printed reaction, and `reactionsFor` in the engine implements
@@ -2179,7 +2182,7 @@ have: go further than you were told and the god pays you back.
 | **A Word for You** | 1 | **Blessed** on one ally — a temporary Critical in their fate deck, until drawn. |
 | **Bear It for Them** | 2 | ⚡ Reaction at ◎3: move one condition off an ally and **onto yourself**, at its full duration. |
 | **A Word Withdrawn** | 1 | ✋ **Lift** **Blessed** or **Cursed** from anyone at ◎3 — the marker and the card both. |
-| **The Air Between** | 4 | Until your next turn, every ally may take **one extra reaction** per trigger. |
+| **The Air Between** | 4 | Until your next turn, **each ally's first reaction costs no Stamina**. |
 | **Breath for the Dying** | 5 | Every ally at 0 Health stands at **half** Health. You may carry **nothing at all** for the rest of the day. |
 
 **The longest list of the twelve, and it should be**: this is the god of the two tolerant churches and
@@ -2327,6 +2330,13 @@ next month.
 | **The Planted Word** | 1 | Name one enemy type before the fight. While you spend a **secondary** each round, that type cannot play **reactions**. |
 | **The Whole Cloth** | 4 | While you spend a **secondary** each round, one **enemy type** believes the party are its own. |
 | **The Lie That Held** | 5 | Name a lie before the fight. While you spend a **secondary** each round, it is **true**, and the GM runs the fight as though it always had been. |
+
+> **[BUILT 2026-12-31] The upkeep is the Upkeep condition.** Casting *The Rumour*, *The Planted
+> Word*, *The Whole Cloth* or *The Lie That Held* puts **Upkeep** on you. The turn you cast it keeps its
+> secondary; from your next turn you cannot play one. Removing Upkeep is playing that secondary, and
+> the miracle ends. One secondary holds one miracle, so a second replaces the first. *The Planted
+> Word* names the type of the enemy you target, and that type's reactions are refused while it stands.
+> The vow's reach to the Grey's and the Purple's lasting miracles is still collected by the table.
 
 > **[FIXED] *Half a Truth* was charging Valtor's coin.** It read *"⤵ Burn 1"*, which is Valtor's
 > obedience, not The Yellow's. The Yellow is paid in **halves** — the secondary spent keeping the lie

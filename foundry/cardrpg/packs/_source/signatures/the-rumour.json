@@ -14,6 +14,7 @@
     "source": "The Yellow",
     "description": "<p>Name the lie before the fight.</p>",
     "effect": {
+      "heldUp": true,
       "text": "one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it"
     },
     "kind": "miracle",

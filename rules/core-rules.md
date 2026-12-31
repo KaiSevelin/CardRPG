@@ -1997,25 +1997,7 @@ bottom rung, so there is no lesser version of it.
 > secondary, keep your reactions, and simply do not pick the target. The turn is full and the
 > decision is gone, which is both unmistakably magic and the only shape §7 permits.
 
-| Condition | Effect |
-|---|---|
-| **Dazed** | You can't play a secondary. |
-| **Slowed** | All Move values are halved (round down). With **Frozen** as well: **halve first, then reduce**, floor 0. |
-| **Stunned** | You can't play reactions. |
-| **Heckled** | You draw fate with **disadvantage**. The only condition that touches the fate deck rather than the body or the board. The Bard's *Needle* applies it, and so does every **Heckle** reaction. |
-| **Invisible** | Enemies can't target you. Ends early if you Strike or Cast at an enemy. |
-| **Burning** | **Burning N:** take N damage at the start of your turn. It meets neither armor nor Block. **Fire cancels water in either state:** neither Burning nor **Wet**, and neither Burning nor **Frozen**, lands on a target already carrying the other — whichever arrives second ends the first without itself landing. A wet target steams; a frozen one thaws. |
-| **Frozen** | **Frozen N:** all Move values are **reduced by N**, to a minimum of 0. You still play both halves and keep your reactions. Cancels with Burning. Frost and Frost-dipped Bolt double their printed intensity against a Frozen target. Gust doubles its printed push. Shatter adds +4 damage and ends Frozen on a hit. |
-| **Poisoned** | **Poisoned N:** you are **Dazed** — no secondary — **and** take N damage at the start of your turn, past armor and Block. **N may be 0**, which is the sickness with nothing behind it. Water does nothing for it. |
-| **Prone** | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you spend Move 1 to stand up; in Foundry the GM removes it when you stand. |
-| **Unconscious** | At 0 Health. You cannot act or react and are Prone. Characters keep their initiative place for dying draws (section 8). |
-| **Grappled** | Blocks 👣 Move (see section 10), and the ⚡ Sidestep reaction: held, you cannot step out of reach. |
-| **Silenced** | Blocks ✦ Cast — you cannot speak, and casting needs speech (section 4). |
-| **Disarmed** | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You cannot simply draw another: Ready is the verb it takes away. You can still fight with what is left in your other hand, or with your fists. |
-| **Compelled** | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. Everything else about your turn is yours. |
-| **Burdened** | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. No duration – it lasts until you drop weight (section 4). |
-| **Overloaded** | Over half again your limit: Burdened, and **−2 maximum stamina** while the load is on you. No duration (section 4). |
-| **Blessed / Cursed** | See fate deck (no duration – they last until the card is drawn). |
+**What each condition does** is in the generated [conditions reference](reference/conditions.md), written from the game's own content so it cannot fall behind it. **[CHANGED 2026-12-31]** A hand-kept table stood here and had: it was missing Invisible's area and Shadow clauses, and Halted, Exposed, Off-Balance, Anchored and Unbowed altogether.
 
 ### Shake Off
 
@@ -3549,12 +3531,15 @@ Both rests need a **safe place**. Resting in a dangerous place is up to the GM: 
 | **Limit** | You need a **rest token** | Once per day |
 | **Action deck** | Spent cards return | Spent cards return |
 | **Approach deck** | Shuffle the approach discard pile and Spent approach cards back into the approach deck | Same, and the hand too: shuffle both hands into their decks and deal fresh hands **[BUILT 2026-12-24]** |
+| **Stamina** | Restore to your maximum **[2026-12-31]** | Same |
 | **Focus** | Restore to your maximum, less any Focus held by prepared Poison | Same |
 | **Doubt** | Remove **1** for good | Remove **1** for good |
 | **Rest tokens** | Spend **1** | Regain all |
 | **Health** | Heal **1** | Heal **5** |
 | **Wounds** | – | Remove **1** |
 | **Rage**, **Compulsion** | – | Remove **1** of each |
+| **Prepared spells** | – | Spent preparations return **[2026-12-31]** |
+| **Toxicity** | – | Cleared **[2026-12-31]** |
 | **Taint** | – | – (needs a cure) |
 
 - **Rest tokens:** each character starts with **1** **[RULED 2026-12-24]**. More are gained through **leveling**, as a benefit on a Way graph node ([leveling.md](leveling.md) §4).
@@ -4650,11 +4635,11 @@ again would be a second trap in the same square.
   warning, because the engine knows how many squares it is and does not know about the ledge, the
   rope, or the GM who has just said yes.
 
-- **The Way graphs.** Every node, benefit and specialization for Strength, Shade and Mind. The
-  leveling *mechanism* is settled in [leveling.md](leveling.md) — a milestone step along a directed
-  graph, two benefits offered and one taken — and with it the double-attack decision (section 3),
-  the action-deck grow/prune rules (section 8) and rest tokens. What is left is content, and it
-  waits on the world.
+- **[BUILT, UPDATED 2026-12-31] The Way graphs.** Every Way's nodes, benefits and specializations
+  are in the game's content. The leveling *mechanism* is in [leveling.md](leveling.md): a milestone
+  takes one node from your **frontier**, the nodes that a node you own points at, and you receive
+  that node's named rewards (§3). With it came the double-attack decision (section 3), the
+  action-deck grow/prune rules (section 8) and rest tokens.
 - **Affliction list for Taint sources** (section 8). **[RULED 2026-12-13]** Six families, each a
   tell and a standing, named by where most of your Taint came from.
 - **Character creation** — **[BUILT 2026-12-11]** Birth, an origin, an occupation, then a Way, with

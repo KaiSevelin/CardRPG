@@ -417,6 +417,18 @@
       <input type="checkbox" name="{{path}}.foretells" {{#if step.foretells}}checked{{/if}}
              data-tooltip="When the next fight starts, the enemy's intent cards are shown to the caster, in the order they will come.">
     </label>
+    <label>First reaction free
+      <input type="checkbox" name="{{path}}.freeReaction" {{#if step.freeReaction}}checked{{/if}}
+             data-tooltip="Each figure the step reaches makes its first reaction without paying Stamina, until the caster's next turn (The Air Between).">
+    </label>
+    <label>Held up by the secondary
+      <input type="checkbox" name="{{path}}.heldUp" {{#if step.heldUp}}checked{{/if}}
+             data-tooltip="Casting it puts Upkeep on the caster: no secondary on each later turn, and removing Upkeep ends it (The Yellow).">
+    </label>
+    <label>Names an enemy type that cannot react
+      <input type="checkbox" name="{{path}}.silencesType" {{#if step.silencesType}}checked{{/if}}
+             data-tooltip="With Held up: the targeted enemy's type cannot play reactions while the Upkeep stands (The Planted Word).">
+    </label>
     {{!-- [BUILT 2026-12-30] Four that were prose: A Word Withdrawn, the pacts, One Less Thing, Nothing Left to Take. --}}
     <label>Also lifts
       <select name="{{path}}.alsoLifts" data-tooltip="A Lift that names a condition may take this one instead.">

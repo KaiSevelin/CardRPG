@@ -139,10 +139,13 @@ export const FAITH_SIGNATURES = [
      * field holds now are questions about your hands and your piles; an upkeep is a price, and a
      * price nobody collects is the one thing a cost field must not pretend to be.
      */
+    /* [BUILT 2026-12-31] And now something does collect it: `heldUp` puts Upkeep on the caster,
+     * which takes the secondary from the next turn until it is removed. The lie stays the GM's. */
     name: "The Rumour", kind: "spell", node: "faith.yellow", strength: 2, source: "The Yellow",
-    needs: ["an upkeep: a secondary spent each round to keep an effect standing"],
+    needs: [],
     description: "<p>Name the lie before the fight.</p>",
     effect: {
+      heldUp: true,
       text: "one enemy type acts as though a named lie were true, for as long as you spend a "
         + "secondary each round on it"
     }
@@ -487,10 +490,12 @@ export const FAITH_POOL = [
     name: "The Planted Word", strength: 1, pool: "faith", source: "The Yellow",
     /* The reactions half is built -- `reactionsFor` is what offers one and a type it refuses is a
      * filter -- and it is the upkeep that nothing holds, which is why the gap names the price and
-     * not the effect. [FIXED 2026-11-22] */
-    needs: ["an upkeep: a secondary spent each round to keep an effect standing"],
+     * not the effect. [FIXED 2026-11-22] [BUILT 2026-12-31] Both halves now: Upkeep holds it,
+     * and `silencesType` names the targeted enemy's type, which `canReact` refuses. */
+    needs: [],
     description: "<p>Name the type when you cast it.</p>",
     effect: {
+      heldUp: true, silencesType: true,
       text: "one enemy type cannot play reactions, for as long as you spend a secondary each round"
     }
   },
@@ -660,11 +665,13 @@ export const FAITH_POOL = [
   },
   {
     name: "The Air Between", strength: 4, pool: "faith", source: "The Eternal Spirit",
-    needs: ["an extra reaction on one trigger"],
-    description: "<p>For a round everybody answers more than once: one blow, and more than one "
-      + "answer to it.</p>",
-    effect: { targets: "everyAlly",
-    text: "until your next turn every ally may take one extra reaction per trigger" }
+    /* [RULED 2026-12-31] It granted *one extra reaction per trigger*, and every reaction that
+     * answers already fires (core-rules 3), so it granted nothing. What it gives now is the price. */
+    needs: [],
+    description: "<p>For a round the first answer each of them makes comes on the Spirit's breath "
+      + "and not their own.</p>",
+    effect: { targets: "everyAlly", freeReaction: true,
+    text: "until your next turn, each ally's first reaction costs no Stamina" }
   },
   {
     name: "Breath for the Dying", strength: 5, pool: "faith", source: "The Eternal Spirit",
@@ -1036,10 +1043,12 @@ export const FAITH_POOL = [
   },
   {
     name: "The Whole Cloth", strength: 4, pool: "faith", source: "The Yellow",
-    needs: ["an enemy that counts you as an ally", "an upkeep: a secondary spent each round to keep an effect standing"],
+    /* [BUILT 2026-12-31] The upkeep is held (Upkeep); the belief is still the GM's to run. */
+    needs: ["an enemy that counts you as an ally"],
     description: "<p>A whole kind of enemy takes you for its own, for exactly as long as you keep "
       + "paying. Stop paying and the room remembers.</p>",
     effect: {
+      heldUp: true,
       text: "one enemy type believes the party are its own, for as long as you spend a secondary "
         + "each round"
     }
@@ -1056,11 +1065,12 @@ export const FAITH_POOL = [
      * secondary paid every round to keep it standing is a different thing entirely -- a price, with
      * a moment it comes due and a consequence for missing it -- and that half was hidden behind a
      * state field nothing read, which is how a 5 that edits the fiction came to declare itself
-     * finished. */
-    needs: ["an upkeep: a secondary spent each round to keep an effect standing"],
+     * finished. [BUILT 2026-12-31] The price is collected now (Upkeep); the lie is the GM's. */
+    needs: [],
     description: "<p>Name the lie when you cast it, and the GM runs the fight as though it had "
       + "always been true.</p>",
     effect: {
+      heldUp: true,
       text: "a lie named before the fight is true, for as long as you spend a secondary each round"
     }
   },

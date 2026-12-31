@@ -60,6 +60,32 @@ export function applyCondition(conditions, incoming, { creatorId = "", creatorTo
   return { conditions: updated, cancelled };
 }
 
+/**
+ * **Whether this condition costs its holder the secondary now.**  [BUILT 2026-12-31] Dazed always;
+ * an Upkeep from the turn after the casting, which is the round it was cast in when it was cast on
+ * the caster's own turn and null otherwise (cast before the fight, or off-turn).
+ */
+export function costsSecondary(c, round = globalThis.game?.combat?.round ?? null) {
+  const rule = CARDRPG.conditions[c?.key];
+  if (!rule?.blocksSecondary) return false;
+  return !(rule.upkeep && c.round !== null && c.round !== undefined && c.round === round);
+}
+
+/**
+ * **The Planted Word: the figure that keeps this enemy's kind from reacting**, or null.
+ * [BUILT 2026-12-31] An enemy's type is its `kind`, or its name when it has none (as Foresee).
+ */
+export function silencedBy(actor) {
+  if (actor?.type !== "npc") return null;
+  const kind = actor.system?.kind || actor.name;
+  for (const combatant of globalThis.game?.combat?.combatants ?? []) {
+    const holder = combatant.actor;
+    if (!holder || holder.type === "npc") continue;
+    if ((holder.system?.conditions ?? []).some(c => c.key === "upkeep" && c.silences && c.silences === kind)) return holder;
+  }
+  return null;
+}
+
 /** Ground and auras renew for one round on the affected actor's clock. */
 export async function renewConditions(actor, effects) {
   if (!effects.length) return [];

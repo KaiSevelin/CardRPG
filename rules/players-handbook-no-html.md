@@ -35,7 +35,7 @@ These tokens are counters on your sheet. When Foundry asks you to select a token
 
 ## 2. Make a character
 
-A new character always starts with an origin, an occupation and a way. After that the choice is yours when the GM lets you level up.
+A new character always starts with an origin, an occupation and a [Way](#9-the-four-ways-and-the-way-of-oblivion). After that the choice is yours when the GM lets you level up.
 
 1. Open the advancement graph from the **Level up** button on your sheet.
 2. Check your sheet for your decks and equipment. Put the items you want to use in their equipment slots. What stays in your pack counts towards your load. If you know magic, [prepare a spell](#8-magic-and-rituals).
@@ -67,10 +67,10 @@ Your hand is the set of cards you can use now. Played cards usually go into a di
 
 The girl cannot hear you over the river. You tell the GM, “I tie my belt to the rope and swing the weight across.” The GM calls for a check. You could get it there by strength or by timing the throw.
 
-1. Find the challenge card on your tray, above the two stacks where your action cards go in a fight. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
+1. Find the challenge card on the board, above the two stacks where your action cards go in a fight. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
 2. Tell the table how you go about it. The GM describes what you notice. Listen for clues about which approaches might work.
 3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, your conditions and any item whose line names no situation join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit, unless the task is a set procedure such as treating a Wound, which publishes its numbers. Foundry then reveals them and draws Fate once for the attempt.
-4. Every card spent is a step to exhaustion so preserve your resources.
+4. Every card costs Focus, and Focus only comes back with a rest, so spend it with care.
 
 With nothing called, you can still play your cards. Put one or two halves in the stacks and click **Check**. No difficulty is set: Foundry draws Fate as usual, chat shows your totals, and the GM says what they achieve.
 
@@ -85,7 +85,7 @@ Each copy of **Mastery** adds one to the matching approach you play. With Might 
 
 A benefit belongs to the half you play. **Versatile** lets you name its approach. **Advantage** improves your Fate draw. **Steadfast** removes every disadvantage, so any advantage stands. When it does, chat says what it removed. **Decisive** turns a Partial into a full success after you pay its cost. On a save, this avoids the effect entirely.
 
-Explain how your **skill tag**, a Secret or your preparations help. Claim **Advantage** on your tray and say why; the GM decides whether it stands.
+Explain how your **skill tag**, a Secret or your preparations help. Claim **Advantage** on the board and say why; the GM decides whether it stands.
 
 Any item with an approach line can help, through its **item group** (Tool, Make, Power, Station, Wonder and so on). The whole attempt can use **one item from each group**, however many cards are played and whoever helps, and each adds what it prints to a matching approach that was played. An item whose line names no situation, such as *Might +1*, is added for you; take it out if it does not belong. One that names a situation, such as *Agility +1 for locks and mechanisms*, you add yourself from the Items deck, and the GM decides whether it fits. Worn, held and belt items help while in use; pack items help while you carry them.
 
@@ -118,9 +118,20 @@ You start with 12 Focus. **Spend one Focus per card you commit.** Your approach 
 
 At zero Focus or with no playable cards, let someone else lead. If nobody can, you can still attempt. Foundry draws Fate, but with no card on the table only a Critical succeeds and no token can help. A short or long rest restores Focus.
 
+### Make something
+
+Crafting is a check or a challenge the GM calls. Agree what you are making, which approaches fit the work and what tools or workshop it needs. A fitting item adds its bonus as usual: Smith's Tools to Might, a Repair Kit to Lore.
+
+- **A small job** is one check, with the difficulties the GM sets.
+- **A larger piece** is a challenge with one stage for each step of the work. The GM says how long each stage takes, usually a day or a week.
+- **Materials** cost about half the item's listed price. Pay when the work begins.
+- **A Partial makes the item**, perhaps with a flaw or a cost. A failure past the allowance wastes the time and the materials.
+
+Magical items are found, awarded or made by a ritual recipe, never by an ordinary craft check.
+
 ## 4. Saves
 
-The bell tower collapses. This time the danger comes to you. The GM can call for a save, and an attack that needs a save turns your tray to it automatically.
+The bell tower collapses. This time the danger comes to you. The GM can call for a save, and an attack that needs a save turns the board to it automatically.
 
 1. Read the danger and the choices. A falling beam might allow **Might 3 or Agility 4**. A magical snare might allow **Lore 3 or Wits 2**.
 2. Play one or two halves from your own hand into the stacks and click **Save**. The save’s card shows the difficulties before you choose. Saves cost Focus as usual and never cost your turn. Nobody can help. You can also **Accept full effect** to keep your cards and Focus and waive token relief.
@@ -128,7 +139,7 @@ The bell tower collapses. This time the danger comes to you. The GM can call for
 
 A **ward** is the one answer to a save you have already failed. If you take the failure, a prepared ward stops the condition by itself, paid for with an upright action card and a point of Stamina. **Ward Magic** teaches them.
 
-Use **Resume save** if you close your tray. Finish your save before using Refresh or drinking Borrowed Dawn.
+Use **Resume save** if you close the board. Finish your save before using Refresh or drinking Borrowed Dawn.
 
 **No playable card or Focus left?** You still draw Fate. With no card on the table nothing can meet a difficulty, so only a kept Critical saves you and no token can help.
 
@@ -143,7 +154,7 @@ Each card costs one Stamina, and you cannot spend Stamina you do not have. At **
 Your friend has the rope. A guard rushes the landing. You can reach the girl this turn, but can you protect her too?
 
 1. Check the combat tracker and select your figure. Your hand is already filled to your action hand size.
-2. Select your target on the map. Inspect the two halves of each card in the tray.
+2. Select your target on the map. Inspect the two halves of each card on the board.
 3. Choose a **primary** from one card and a **secondary** from another. You can use either one alone. Stage them in the order you want them to happen.
 4. Check the target, distance, costs and order, then click **Play**. Follow any prompts for a destination or item. Chat shows the outcome.
 
@@ -164,7 +175,7 @@ Try **Move** to reach the landing followed by **Defend** to gain Block. Each car
 
 When your turn ends, the rest of your hand turns sideways on its own. A sideways card won't react. Stand up the card you mean to use. At the start of each round your whole hand stands up again; turn sideways what you want to keep before the first enemy acts.
 
-A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions in the tray. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
+A **reaction** is a play triggered by another event. You might turn aside a blow or answer a spell. Check your available reactions on the board. Keep an eligible card upright and enough Stamina to pay for it. A reaction spends that card without using a half of your next turn.
 
 A defensive reaction (Parry, Block or Use) fires on its own, and only on a **serious hit**: one that would Wound you or drop you to 0 Health. When a hit is serious, every upright card that can answer it fires, and their reductions add up; a Use fires after them if the blow would still Wound or drop you. A smaller hit leaves your cards where they are. **Sidestep**, **Counter** and **Heckle** fire whenever an enemy ends its move next to you, serious hit or not, and **Overwatch** when an enemy walks into the ground you watch. **Bodyguard** and **Mend** answer for an ally, and only a blow that would drop that ally to 0 Health.
 
@@ -190,12 +201,12 @@ At three Taint cards across your decks, add **Signs of Corruption** once. This c
 
 ### When to rest
 
-Choose a safe place outside a fight or challenge. Foundry refuses a rest while either is running. Check the rest controls on your sheet. Both rests restore Focus, return Spent cards, shuffle your approach discard pile back into the deck and remove one Doubt for good.
+Choose a safe place outside a fight or challenge. Foundry refuses a rest while either is running. Check the rest controls on your sheet. Both rests restore Stamina and Focus, return Spent cards, shuffle your approach discard pile back into the deck and remove one Doubt for good.
 
 | Rest | Cost | Recovery |
 |---|---|---|
-| **Short** | About an hour and one token | Heal one Health, restore Focus and remove one Doubt. |
-| **Long** | A night, once a day | Heal five Health, restore Focus, remove one Doubt and one Wound, restore tokens and spent preparations and clear Toxicity. Shuffle both decks with your hands and deal fresh hands. |
+| **Short** | About an hour and one token | Heal one Health, restore Stamina and Focus and remove one Doubt. |
+| **Long** | A night, once a day | Heal five Health, restore Stamina and Focus, remove one Doubt, one Wound, one Rage and one Compulsion, restore tokens and spent preparations and clear Toxicity. Shuffle both decks with your hands and deal fresh hands. |
 
 After a fight you recover Stamina. Your approach hand and remaining Focus carry on. If the road ahead looks dangerous, that last token can mean either a short rest now or a second chance later.
 
@@ -239,7 +250,7 @@ Watch **Controlling** on your own sheet. Damage can call for a concentration sav
 
 When the GM awards a level, open the graph on your sheet. The available choices connected to what you already own are your **frontier**. Select a node to preview its rewards and any branches it closes. Confirm one choice and finish the prompts for cards, spells or equipment.
 
-Your first step into a Way gives you its first title: **Warrior**, **Shade**, **Scholar** or **Sworn**. That title is a name. It has no Signature and no Tactic; what the Way does comes with its cards and with the specializations further in. Scholar and Sworn, like every casting title, also raise your spell slot limit.
+Your first step into a Way gives you its first title: **Warrior**, **Shade**, **Scholar** or **Sworn**. That title is a name. It has no Signature and no Tactic; what the Way does comes with its cards and with the specializations further in. Scholar and Sworn, like every casting title, also raise your spell slot limit. Your first Way also gives your starter action deck: Strength the Warrior deck, Shade the Shade deck, and Mind and Faith the Caster deck.
 
 You can own **many specializations**, including ones from different Ways. You hold every title you earn, and each title's Tactic. You retain the other rewards you earned. A school of magic is a specialization in its own Way. You can follow a different branch next time unless an exclusive choice closed it.
 

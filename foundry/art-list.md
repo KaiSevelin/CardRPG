@@ -1,6 +1,6 @@
 # Art list
 
-**1029 pieces**, of which **1029** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1030 pieces**, of which **1029** are drawn and **1** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1018 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1019 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -850,7 +850,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Stand Where I Stand** | strength 1 · range 1 Unbowed (1) adjacent allies cannot be reduced below 1 Health · costs 2 Health | `spells/faith/stand-where-i-stand.webp` |
 | ✓ | **Steady the Hand** | strength 1 · Lift range 3 Compelled | `spells/faith/steady-the-hand.webp` |
 | ✓ | **Taste of the Rot** | strength 1 · Cast +1 range 1 Off Balance (1) · costs 1 Taint | `spells/faith/taste-of-the-rot.webp` |
-| ✓ | **The Air Between** | strength 4 · until your next turn every ally may take one extra reaction per trigger | `spells/faith/the-air-between.webp` |
+| ✓ | **The Air Between** | strength 4 · until your next turn, each ally's first reaction costs no Stamina | `spells/faith/the-air-between.webp` |
 | ✓ | **The Amber District** | strength 5 · until the fight ends every adjacent ally shares your armour and Block, and damage dealt to them is dealt to you instead | `spells/faith/the-amber-district.webp` |
 | ✓ | **The Blessed Furrow** | one barren field carries one crop | `spells/faith/the-blessed-furrow.webp` |
 | ✓ | **The Body Made Clean** | strength 5 · every ally is healed to full and every condition is Lifted and Shaken off. Your action deck is 6 cards for the rest of the day | `spells/faith/the-body-made-clean.webp` |
@@ -895,7 +895,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 
 **Draw the condition and never the sufferer.** One picture serves a goblin, a dragon and the player, so a figure in the frame is the wrong figure for three quarters of the table — the same constraint the intent deck works under. Each of these is one object or one gesture, close, with the body kept out or cropped to a limb. It is also the only way twenty-five of them do not arrive as twenty-five people pulling faces.
 
-**33 pieces**, 33 wired up. Suggested path: `cardrpg/art/conditions/`
+**34 pieces**, 33 wired up. Suggested path: `cardrpg/art/conditions/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -931,6 +931,7 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **Toxicity** | Three drops cling to the rim of an amber glass vial at dawn. | `conditions/toxicity.webp` |
 | ✓ | **Unbowed** | A mooring post driven into wet ground with the earth scoured away all round it, the post itself unmoved and the scour marks running off in every di... | `conditions/unbowed.webp` |
 | ✓ | **Unconscious** | An open hand lying palm-up on the ground, fingers slack and apart, the arm running out of frame. Still, and not dead. | `conditions/unconscious.webp` |
+|   | **Upkeep** | A single hand raised palm-up in candlelight, holding a heavy yellow curtain off the floor by one corner, the cloth draped so that it suggests a sha... | `conditions/upkeep.webp` |
 | ✓ | **Wet** | Water running off a flat surface in one sheet, the last of it beading along the lower edge. No rain, no vessel, no figure. | `conditions/wet.webp` |
 
 ## Injuries

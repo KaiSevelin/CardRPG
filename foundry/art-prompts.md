@@ -1,6 +1,6 @@
 # Art prompts
 
-**1029 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1030 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 1018 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1019 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -8670,9 +8670,9 @@ Draw the shape forming between the hands, the one that found its moment, landing
 File: `spells/faith/the-air-between.webp`
 
 ```text
-SUBJECT. "The Air Between" — strength 4 · until your next turn every ally may take one extra reaction per trigger
+SUBJECT. "The Air Between" — strength 4 · until your next turn, each ally's first reaction costs no Stamina
 
-For a round everybody answers more than once: one blow, and more than one answer to it.
+For a round the first answer each of them makes comes on the Spirit's breath and not their own.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -9121,7 +9121,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 
 ## Conditions
 
-**33 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
+**34 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/conditions/`.
 
 On the table all fight, face up under a duration that is counting down. Draw **the condition and never who has it**: one picture serves a goblin, a dragon and the player alike, so the body stays out of frame or is cropped to a limb. An object, a mark or a gesture -- the evidence, not the victim.
 
@@ -9525,6 +9525,16 @@ File: `conditions/unconscious.webp`
 
 ```text
 SUBJECT. "Unconscious" — An open hand lying palm-up on the ground, fingers slack and apart, the arm running out of frame. Still, and not dead.
+
+Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
+```
+
+### Upkeep
+
+File: `conditions/upkeep.webp`
+
+```text
+SUBJECT. "Upkeep" — A single hand raised palm-up in candlelight, holding a heavy yellow curtain off the floor by one corner, the cloth draped so that it suggests a shape standing behind it that is not there. Only the hand and wrist, the rest out of frame.
 
 Draw the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol.
 ```
@@ -15335,7 +15345,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**462 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**463 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **15 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15371,7 +15381,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **2** | 1 | a shape held in the air between the hands, half-finished and still forming | `cards/caster-starter/open-the-book` `cards/common/say-the-words` |
 | **2** | 1 | a weapon coming to hand, caught between carried and held; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/common/both-hands` `cards/strength/the-whole-arc` |
 | **2** | 1 | the instant a blow lands, the weapon already through -- never wound up, never posing; singled out of a crowd | `cards/npc/single-it-out` `signatures/shade/named` |
-| **33** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/anchored` `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` …+28 |
+| **34** | — | the evidence of it and not the person under it -- one object, one mark or one gesture, with the body out of frame or cropped to a limb. No face, and nothing held up as a symbol | `conditions/anchored` `conditions/blessed` `conditions/burdened` `conditions/burning` `conditions/compelled` …+29 |
 | **20** | — | what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame | `features/vows/anchorites-obedience` `features/vows/brendans-obedience` `features/vows/fagars-obedience` `features/vows/flagellants-obedience` `features/vows/inquisitors-obedience` …+15 |
 | **15** | — | the place and nobody in it: somewhere a person could be standing, at an hour that says what living there is like, with nobody standing in it. No figure at all | `nodes/origin/echterhof-born` `nodes/origin/furnace-stock` `nodes/origin/hyrlock` `nodes/origin/kelp-bay` `nodes/origin/regensburg` …+10 |
 | **14** | — | what is left behind and never the person -- the thing that compensates, the thing that no longer works, or the record of it. No body, no limb, no face and no figure anywhere in frame | `injuries/bad-leg` `injuries/compelled-step` `injuries/hexed-blood` `injuries/hollow-eyes` `injuries/lost-eye` …+9 |

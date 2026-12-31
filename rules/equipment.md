@@ -1343,7 +1343,7 @@ being decided here: everything a village needs brewing is brewed in the village,
 village has the custom to keep a jeweller fed. It also means **the Power group is the one a party has
 to travel for**, where Make is the one they can commission at home.
 
-**Commissioning is a crafting challenge, not a purchase.** [Crafting an item](archive/approach-cards-v0.1.md#crafting-an-item)
+**Commissioning is a crafting challenge, not a purchase.** [Make something](players-handbook.md#make-something)
 already prices it — a check or a staged challenge the GM calls, each stage a day or a week, and
 materials at half the price — so a party wanting a smith-work item they cannot find **has** a rule
 for getting one, and it costs them days rather than only coin.
@@ -1583,7 +1583,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   to carry open — *what a party finds* and *who sells what* — and it needed **no new subsystem**,
   because three mechanisms already existed and none had been pointed at loot. The rate is
   the GM's **discovery** on the road; commissioning is a
-  [crafting challenge](archive/approach-cards-v0.1.md#crafting-an-item); and the **Fence** ([specializations.md](specializations.md))
+  [crafting challenge](players-handbook.md#make-something); and the **Fence** ([specializations.md](specializations.md))
   was already the contact who buys what no shop can price. The one real design decision was that
   **consumables ride the fight and permanents ride the place**, which is what makes a rate possible
   at all: 46 of the 163 items are spent, and that is the third of the catalogue a GM may hand out

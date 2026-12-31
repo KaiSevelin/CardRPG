@@ -306,7 +306,7 @@ is not an attack.
 ### The constraint that must shape the content
 
 **An intent is drawn once per *type*** (core-rules §3), so a save-forcing intent played by five
-goblins is **five saves in one round**. [conditions.md](conditions.md) already measured the
+goblins is **five saves in one round**. [conditions.md](../conditions.md) already measured the
 analogous problem for `ignoresArmour` — *"an intent on a swarm's card is five attackers at full
 damage in one round, 99.9% to 94.4% against Plate"* — and the same multiplier applies here, against
 Effort instead of armour.

@@ -12,10 +12,11 @@
   "system": {
     "strength": 4,
     "source": "The Eternal Spirit",
-    "description": "<p>For a round everybody answers more than once: one blow, and more than one answer to it.</p>",
+    "description": "<p>For a round the first answer each of them makes comes on the Spirit's breath and not their own.</p>",
     "effect": {
       "targets": "everyAlly",
-      "text": "until your next turn every ally may take one extra reaction per trigger"
+      "freeReaction": true,
+      "text": "until your next turn, each ally's first reaction costs no Stamina"
     },
     "kind": "miracle",
     "prepared": false

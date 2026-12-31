@@ -21,7 +21,7 @@ import {
   isShaft, keepForQuiver, loadWeapons, spendShot, unloaded, usableEquipment, wornQuiver, reloads, inFight,
   equipmentSlots
 } from "./equipment.mjs";
-import { applyCondition, renewConditions } from "./conditions.mjs";
+import { applyCondition, renewConditions, silencedBy } from "./conditions.mjs";
 import { healthFloor, previewHarm } from "./health.mjs";
 import { burnRelief, takeBurnRelief, inUseItem } from "./once.mjs";
 import { doseRisk, takeDose, toxicity } from "./challenges/toxicity.mjs";
@@ -2909,7 +2909,98 @@ export function quickHandReady(actor) {
   return !!mark && mark.combat === (combat?.id ?? null) && mark.round === (combat?.round ?? 0);
 }
 
+/**
+ * **The Air Between: each ally's first reaction is free until the caster's next turn.**
+ * **[RULED 2026-12-31]**
+ *
+ * It read *one extra reaction per trigger*, and every reaction that answers already fires, so it
+ * granted nothing -- the fault the Quick Hand and The Standing Guard were fixed for. What it gives
+ * is the price, as theirs does: the first reaction each ally takes costs **no stamina**. The card
+ * is still spent, because the card is the act, and a ward still spends its preparation.
+ *
+ * A flag on each ally names the fight and the caster. The caster's next turn takes it away
+ * (`endAirBetween`, from the turn start), and a later fight never matches it. Outside a fight
+ * there is no next turn to end it, so it is not given there.
+ */
+export const AIR_BETWEEN = "airBetween";
+export function airBetweenReady(actor) {
+  const mark = actor?.getFlag?.("cardrpg", AIR_BETWEEN);
+  const combat = globalThis.game?.combat;
+  return !!mark && !mark.used && !!combat?.started && mark.combat === combat.id;
+}
+async function spendAirBetween(actor) {
+  if (!airBetweenReady(actor)) return false;
+  await actor.setFlag("cardrpg", AIR_BETWEEN, { ...actor.getFlag("cardrpg", AIR_BETWEEN), used: true });
+  return true;
+}
+export async function grantAirBetween(caster, allies, source = "The Air Between") {
+  const combat = globalThis.game?.combat;
+  if (!combat?.started) {
+    await sayAs(caster, `<em>${source}</em> holds until your next turn, and outside a fight there `
+      + "is no next turn: nothing happens.");
+    return [];
+  }
+  for (const ally of allies) {
+    await ally.setFlag("cardrpg", AIR_BETWEEN, { combat: combat.id, giver: caster.id, used: false });
+  }
+  await sayAs(caster, allies.length
+    ? `<em>${source}</em>: until ${caster.name}'s next turn, the first reaction of `
+      + `${allies.map(a => `<strong>${a.name}</strong>`).join(", ")} costs no Stamina.`
+    : `<em>${source}</em> finds no ally to reach.`);
+  return allies;
+}
+/**
+ * **An Upkeep: a miracle held up by the caster's secondary.**  [BUILT 2026-12-31] The turn it is
+ * cast on keeps its secondary, so the instance records that round, and only when it is the
+ * caster's own turn. One secondary holds one miracle: a second replaces the first, which ends.
+ */
+export async function holdUpkeep(caster, { spell = "", text = "", targets = [], silencesType = false } = {}) {
+  const combat = globalThis.game?.combat?.started ? game.combat : null;
+  const turn = combat?.combatant?.actor;
+  const own = !!turn && (turn === caster || turn.uuid === caster.uuid || turn.id === caster.id);
+  const silences = silencesType ? await nameEnemyType(caster, targets) : "";
+  const before = caster.system.toObject().conditions ?? [];
+  const old = before.find(c => c.key === "upkeep");
+  const conditions = before.filter(c => c.key !== "upkeep");
+  conditions.push({ key: "upkeep", duration: null, creatorId: "", round: own ? combat.round : null,
+    holds: spell, silences });
+  await caster.update({ "system.conditions": conditions });
+  const who = esc(caster.name);
+  const what = spell ? `<strong>${esc(spell)}</strong>` : "the miracle";
+  await sayAs(caster, `${who} holds up ${what}${text ? `: ${text}` : ""}.`
+    + (silencesType ? (silences ? ` <strong>${esc(silences)}</strong> cannot play reactions while it stands.`
+      : " No enemy type was named: the GM keeps the one you name from reacting.") : "")
+    + ` From ${who}'s next turn it takes the secondary; remove Upkeep to play that `
+    + `secondary, and ${spell ? esc(spell) : "the miracle"} ends.`
+    + (old?.holds && old.holds !== spell ? ` <strong>${esc(old.holds)}</strong> ends: one secondary holds one miracle.` : ""));
+  return [caster];
+}
+/** The enemy type a miracle names: the targeted enemy's, else the only one in the fight, else asked. */
+async function nameEnemyType(caster, targets) {
+  const typeOf = npc => npc.system?.kind || npc.name;
+  const aimed = targets.find(t => t?.type === "npc");
+  if (aimed) return typeOf(aimed);
+  const kinds = [...new Set((globalThis.game?.combat?.combatants ?? []).map(c => c.actor)
+    .filter(a => a?.type === "npc" && !allied(a, caster)).map(typeOf))];
+  if (kinds.length < 2) return kinds[0] ?? "";
+  return await foundry.applications.api.DialogV2.wait({
+    window: { title: "Name the type" },
+    content: `<div class="cardrpg"><p>Which enemy type cannot react?</p></div>`,
+    buttons: kinds.map(k => ({ action: k, label: k })),
+    rejectClose: false
+  }) ?? "";
+}
+/** The caster's turn has come round: what they gave with The Air Between ends. */
+export async function endAirBetween(combat, giver) {
+  for (const other of combat?.combatants ?? []) {
+    const holder = other.actor;
+    if (holder?.getFlag?.("cardrpg", AIR_BETWEEN)?.giver === giver.id) await holder.unsetFlag("cardrpg", AIR_BETWEEN);
+  }
+}
+
 function canReact(actor) {
+  /* [BUILT 2026-12-31] The Planted Word keeps one enemy type from reacting while it stands. */
+  if (silencedBy(actor)) return false;
   /* [BUILT 2026-12-31] A figure caught by a surprise answers nothing until the surprise round ends. */
   return !!actor?.system && !actor.system.noReactions && !actor.system.outOfStamina && !caughtNow(actor);
 }
@@ -3316,7 +3407,8 @@ export function chooseReactions(options, { incoming = 0, health = 0, floor = 0, 
 function paidWith(choice) {
   if (choice?.guard) return " (free, by The Standing Guard)";
   const card = choice?.slate && choice?.card ? cardName(choice.card) : "";
-  return card ? ` (${card} spent)` : "";
+  const air = choice?.air ? "no Stamina, by The Air Between" : "";
+  return card || air ? ` (${[card && `${card} spent`, air].filter(Boolean).join("; ")})` : "";
 }
 
 /**
@@ -3405,8 +3497,11 @@ export async function spendReaction(actor, choice) {
   // The card may already have moved. Neither the preparation nor stamina is spent without it.
   if (!(await discardCards(actor, [choice.card.id])).length) return null;
   if (slate) await slate.update(spendPreparation(slate));
+  /* The Air Between: the first reaction until the caster's next turn is free (above). The potion
+   * goes first when both hold, so the gift is kept for a reaction the potion would not cover. */
+  if (!quickHandReady(actor) && await spendAirBetween(actor)) choice.quick = choice.air = true;
   /* The Potion of the Quick Hand: no reaction this round costs stamina (above). */
-  if (quickHandReady(actor)) choice.quick = true;
+  else if (quickHandReady(actor)) choice.quick = true;
   else await spendStamina(actor, 1);
   return choice;
 }

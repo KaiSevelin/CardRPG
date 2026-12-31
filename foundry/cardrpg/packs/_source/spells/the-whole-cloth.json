@@ -14,6 +14,7 @@
     "source": "The Yellow",
     "description": "<p>A whole kind of enemy takes you for its own, for exactly as long as you keep paying. Stop paying and the room remembers.</p>",
     "effect": {
+      "heldUp": true,
       "text": "one enemy type believes the party are its own, for as long as you spend a secondary each round"
     },
     "kind": "miracle",

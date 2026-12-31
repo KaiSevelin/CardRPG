@@ -29,7 +29,8 @@ import { sparedByOwnBlast, reachesAnyAlly, cannotTarget } from "./tactic-rules.m
 import { esc, postResult, say as sayLine } from "./chat-result.mjs";
 import {
   resolveCondition, resolveHeal, resolveShake, lastShakeable, liftCondition, resolveGearEffect,
-  areaTargets, healTargets, raiseOwnBlock, grantBlock, accuse, resolveConjure, resolveShape
+  areaTargets, healTargets, raiseOwnBlock, grantBlock, accuse, resolveConjure, resolveShape,
+  grantAirBetween, alliesCovered, holdUpkeep
 } from "./resolve.mjs";
 
 /** The verbs this module resolves. A verbless step that carries a condition is one too. */
@@ -39,7 +40,8 @@ export const HAND_FREE_VERBS = Object.freeze(["block", "shake", "tainting", "cor
 /** Whether a step resolves here, without the hand. */
 export function handFree(step) {
   const verb = step?.verb ?? "";
-  return HAND_FREE_VERBS.includes(verb) || (!verb && !!step?.condition);
+  return HAND_FREE_VERBS.includes(verb) || (!verb && !!step?.condition) || (!verb && !!step?.freeReaction)
+    || (!verb && !!step?.heldUp);
 }
 
 
@@ -73,6 +75,16 @@ export async function resolveHandFreeStep(actor, step, {
 } = {}) {
   if (!actor || !handFree(step)) return null;
   const aimAt = async () => (aim ? aim() : null);
+
+  /* [BUILT 2026-12-31] *The Air Between*: the first reaction of each ally it reaches is free. */
+  if (!step.verb && step.freeReaction) {
+    const who = chosen && targets.length ? targets : alliesCovered(actor, step);
+    return grantAirBetween(actor, who, source?.name ?? "");
+  }
+  /* [BUILT 2026-12-31] The Yellow's miracles: an Upkeep the caster's secondary pays. */
+  if (!step.verb && step.heldUp) {
+    return holdUpkeep(actor, { spell: source?.name ?? "", text: step.text ?? "", targets, silencesType: !!step.silencesType });
+  }
 
   switch (step.verb ?? "") {
     /*

@@ -236,7 +236,7 @@ rather than combo material ([way-cards.md](way-cards.md) §1.6).
 ### 1.5 Lasting  **[2026-12-25]**
 
 No duration. Each lasts until one named thing ends it: a full Cleansing, a long rest, the
-controller's concentration, or Health above 0. Graven is the exception, because nothing ends it
+controller's concentration, Health above 0, or taking your secondary back. Graven is the exception, because nothing ends it
 (§9.1). They used to sit in the timed table, which said something false about each of them.
 
 | Condition | Key | Icon | Effect |
@@ -246,6 +246,7 @@ controller's concentration, or Health above 0. Graven is the exception, because 
 | **Toxicity** | `toxicity` | vomiting | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. See [rituals](rituals-v0.4.md). |
 | **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
 | **Graven** | `graven` | aura | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
+| **Upkeep** | `upkeep` | misdirection | **A miracle of The Yellow held up by your secondary.** From your next turn you **cannot play a secondary**; remove it to play one, and the miracle ends. The turn you cast it keeps its secondary. The fight's end takes it. **[BUILT 2026-12-31]** |
 
 ### 1.6 From an item  **[RULED 2026-12-25]**
 
@@ -631,6 +632,7 @@ cannot fall behind it. A step that Shakes a condition off is not a source of it.
 | **Rallied** | *Company Standard* (item) · *The Marshal's Line* (feature) |
 | **Unbowed** | *Stand Where I Stand* (Vax) |
 | **Anchored** | *The Line Holds* (Vax) |
+| **Upkeep** | *The Lie That Held* (The Yellow) · *The Planted Word* (The Yellow) · *The Rumour* (The Yellow) · *The Whole Cloth* (The Yellow) |
 | **Immune** | *Helm of the Watchful* (item) · *Mantle of the Unburdened* (item) · *Nothing to Carry* (Asceticism) · *The Whole Skin* (Tattoo Magic) |
 | **Blessed** | *A Word for You* (The Eternal Spirit) · *Aecht's Obol* (item) · *Second Sight* (Wild Magic) · *The Long Prayer* (Faith) |
 | **Cursed** | *Residue* (Wild Magic) · *The Evil Eye* (Glamour) · *The Mourning Blade* (item) |
@@ -703,6 +705,7 @@ removal in the content, and the gaps are the point.
 | **Graven** | **nothing** |
 | **Immune** | **Taking the item off**, or losing it · for a feature, nothing · for a spell, emptying its state or its slot · for Anchored, the round running out |
 | **Anchored** | **the clock** — one round. A boon, so not shakeable |
+| **Upkeep** | **removing it**, which is playing the secondary again, and the miracle ends with it · the fight ending |
 | **Imbued** | **the duration** — three rounds, which is the length of the loan |
 | **Rallied** | **walking out of reach** stops the renewal and lets the duration expire. A boon, so not shakeable: a man who would rather not be led walks away |
 | **Unbowed** | **the clock** — one round, and the god's protection is not something anybody is in a hurry to be rid of. A boon, so not shakeable **[RULED 2026-12-27]**: a Shake Off reaches past every boon to the hindrance under it |

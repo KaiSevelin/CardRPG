@@ -98,6 +98,7 @@ import { bookRepeat } from "./repeats.mjs";
 import { takeUpThread } from "./thread.mjs";
 import { handFree, resolveHandFreeStep } from "./steps.mjs";
 import { cannotAct } from "./can-act.mjs";
+import { costsSecondary } from "./conditions.mjs";
 import { fleeing, skirmishStep } from "./creature-tactics.mjs";
 import { readChallenge } from "./challenges/obstacle.mjs";
 
@@ -1338,7 +1339,7 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       if (c.bonus?.value && verbs.includes(c.bonus.verb)) return true;
       if (moves && (rule.halvesMove || rule.reducesMove)) return true;
       if (rule.blocksTurn) return true;
-      if (rule.blocksSecondary && half === "secondary" && !this.actor.system.immuneTo?.(c.key) && !c.steadied) return true;
+      if (rule.blocksSecondary && costsSecondary(c) && half === "secondary" && !this.actor.system.immuneTo?.(c.key) && !c.steadied) return true;
       return !!(rule.drawsWithDisadvantage || rule.grantsAdvantage || rule.temporaryFate);
     });
   }

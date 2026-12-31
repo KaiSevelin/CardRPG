@@ -1,8 +1,10 @@
 # Leveling (Draft 0.2)
 
 How a character grows after creation. This settles the **chassis** — what a level-up is, what it can
-give, and how the pieces are stored. The **content** — which specializations a Way offers and what
-each node hands out — waits on the world, exactly as before.
+give, and how the pieces are stored. **[UPDATED 2026-12-31]** The **content** — which specializations
+a Way offers and what each node hands out — is built: the nodes are in the game's content
+(`module/content/nodes.mjs`), and a player reads them in the handbook's chapter 9 and on the titles
+and specializations reference pages.
 
 Three questions elsewhere were waiting on this one: where Strike-on-secondary cards come from
 ([core-rules.md](core-rules.md) §3), the action deck's grow and prune rules (§8), and where rest
@@ -946,7 +948,11 @@ The budget is the point. Shapes 2 and 10 are the strongest and the most expensiv
 each shape is a lever the rules already pull somewhere, which is the same standard the cost row above
 holds a node's price to.
 
-### Examples (placeholders until the world is ready)
+### Examples
+
+Worked examples of the eight parts, written before the Ways were built. **[UPDATED 2026-12-31]** The
+built nodes are in the game's content (`module/content/nodes.mjs`); where an example and a built node
+differ, the node is the rule.
 
 #### Way of Shade
 

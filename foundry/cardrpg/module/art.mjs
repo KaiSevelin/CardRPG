@@ -192,6 +192,9 @@ export const CONDITION_LOOKS = {
   /* Held in place by a god for a round: nothing to show but the thing that did not shift, and
    * the floor around it that tried to. */
   anchored: "A ship's anchor sunk to its crown in a flagstone floor, the stones heaved and cracked in a ring around it and a severed rope lying slack beside it. No figure, no hand, nothing holding the rope.",
+  /* A lie kept standing by a hand that cannot do anything else: the effort is the subject, and
+   * what it holds up is only a rumour of a shape behind a curtain. */
+  upkeep: "A single hand raised palm-up in candlelight, holding a heavy yellow curtain off the floor by one corner, the cloth draped so that it suggests a shape standing behind it that is not there. Only the hand and wrist, the rest out of frame.",
   /* What an item keeps off you: the item is out of frame, so the evidence is the thing that did
    * not get through -- a blow turned on a surface that is not even scratched. */
   immune: "A fine plate of polished steel with a spent arrowhead lying flat at its foot, the plate unmarked where the point struck and a faint ring of light still on it. No figure, no hand, nothing worn.",

@@ -836,6 +836,7 @@ export const CONDITION_MOTIF = {
   rallied: "led, and standing because of it",
   unbowed: "a thing braced and refusing to give, whatever is leaning on it",
   anchored: "a thing that will not be shifted, and the ground around it that tried",
+  upkeep: "something held up by one hand that would fall the moment it let go",
   immune: "something kept off by what you carry, untouched where it should have struck",
   /*
    * **The second gap, and it is written about armour on purpose.**

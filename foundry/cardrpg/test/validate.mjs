@@ -301,8 +301,8 @@ if (!fs.existsSync(specPath)) {
   for (const m of configSource.matchAll(/^  ([a-zA-Z]+): \{\s*\n\s*label: "CARDRPG\.Condition\./gm)) {
     conditions.add(m[1]);
   }
-  /* 33 on 2026-12-27: Anchored, The Line Holds. */
-  check("conditions found in config", conditions.size, 33);
+  /* 33 on 2026-12-27: Anchored, The Line Holds. 34 on 2026-12-31: Upkeep, The Yellow. */
+  check("conditions found in config", conditions.size, 34);
 
   /*
    * **And the name its picture is filed under is the name on the card.**  [BUILT 2026-11-13]
@@ -337,9 +337,9 @@ if (!fs.existsSync(specPath)) {
   };
   const shakeable = [...conditions].filter(k => {
     const body = bodyOf(k);
-    return !body.includes("opening:") && !body.includes("noDuration:");
+    return !body.includes("opening:") && !body.includes("noDuration:") && !body.includes("upkeep:");
   });
-  /* 19 on 2026-12-27: Anchored. */
+  /* 19 on 2026-12-27: Anchored. Upkeep (2026-12-31) is ended by its holder, never shaken. */
   check("conditions that can be shaken off", shakeable.length, 19);
 
   /*
@@ -365,6 +365,8 @@ if (!fs.existsSync(specPath)) {
     /* [RULED 2026-12-25] And one that ends with the item that gives it: Immune. */
     if (body.includes("fromItem:")) return "item";
     if (body.includes("permanent:")) return "permanent";
+    /* [BUILT 2026-12-31] And one its holder ends, by taking the secondary back: Upkeep. */
+    if (body.includes("upkeep:")) return "holder";
     if (!body.includes("noDuration:")) return "shake";
     return null;
   };
@@ -384,6 +386,7 @@ if (!fs.existsSync(specPath)) {
   check("removed by Health", buckets.health ?? 0, 1);
   check("removed by long rest", buckets.longRest ?? 0, 1);
   check("removed by losing the item", buckets.item ?? 0, 1);
+  check("removed by its holder", buckets.holder ?? 0, 1);
   check("the removal buckets are exhaustive",
     Object.values(buckets).reduce((a, b) => a + b, 0), conditions.size);
 
@@ -1265,7 +1268,8 @@ const stepKeys = new Set(
 /* 50 on 2026-12-27: the seven fields of the twenty-third sweep (lookOnly, aimedIfStill,
  * advantageAfterMove, onlyIfStill, doubleOnOpening, steals, drawUp). */
 /* 55 on 2026-12-30: alsoLifts, favours, oncePerFight, floorsHealth. */
-check("stepField keys read from source", stepKeys.size, 55); /* 51 on 2026-12-28: `resist` and `dc`, read only from older worlds, are gone. */ /* +2 on 2026-12-27: `accuses` and `foretells`, the forty-first sweep. */ /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
+/* 56 on 2026-12-31: freeReaction, The Air Between's free first reaction. */
+check("stepField keys read from source", stepKeys.size, 58); /* +2 on 2026-12-31: `heldUp` and `silencesType`, The Yellow's upkeep. */ /* 51 on 2026-12-28: `resist` and `dc`, read only from older worlds, are gone. */ /* +2 on 2026-12-27: `accuses` and `foretells`, the forty-first sweep. */ /* +1 on 2026-12-29: `repeats`, Alone on the Road's turn-start heal. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */
 
 const strayKeys = new Set();
 for (const step of steps) {
@@ -3775,9 +3779,10 @@ check("core-rules states the threshold",
 check("core-rules lists both triggers and only those",
   (reactionsSection.match(/\*\*you are hit\*\*|\*\*an enemy arrives next to you\*\*/g) ?? []).length,
   2);
+/* [2026-12-31] starter-cards' own table was November's and went; the generated page holds it. */
 check("starter-cards gives Use a trigger",
-  /\| \*\*Use\*\* \| You take damage \|/.test(fs.readFileSync(
-    path.join(root, "../../rules/starter-cards.md"), "utf8")) ? "yes" : "no", "yes");
+  /\| \*\*Use\*\* \| a serious hit lands on you \|/.test(fs.readFileSync(
+    path.join(root, "../../rules/reference/reactions.md"), "utf8")) ? "yes" : "no", "yes");
 /* Section 11 held TWO Cover headings, giving two different rules, until this commit merged them. */
 check("core-rules defines cover exactly once",
   (coreRules.match(/^### Cover$/gm) ?? []).length, 1);
@@ -7218,7 +7223,8 @@ check("Signatures the engine does everything for", built.join(", "),
    * in reverse. It declared `needs: []` on the strength of `whileState: "upkeep"` -- a field
    * nothing read, naming a price nothing collected -- so a Signature whose whole mechanism was
    * unbuilt has been reporting itself finished for as long as the column has existed. */
-  + "The First Taste, The Long Night, The Writ, The Order's Shield, The Long Silence, The Scourge");
+  /* 2026-12-31: and back ON it, now Upkeep collects the secondary. */
+  + "The First Taste, The Rumour, The Long Night, The Writ, The Order's Shield, The Long Silence, The Scourge");
 const gaps = sigs.filter(sg => sg.needs?.length).map(sg => `${sg.name}: ${sg.needs.join("; ")}`);
 /* 27 on 2026-12-13: Cleave to the Bone, built as a Confusion into a wounded creature's kind.
  * 25 on 2026-12-25: The Wall and Loaded Before the Bell, both read by the resolver. */
@@ -7226,7 +7232,8 @@ const gaps = sigs.filter(sg => sg.needs?.length).map(sg => `${sg.name}: ${sg.nee
 /* 18 on 2026-12-27: the six above. */
 /* 16 on 2026-12-27: The True Name and The Long Night. */
 /* 15 on 2026-12-30: Nothing Left to Take stands on its floor. */
-check("Signatures with a named gap", gaps.length, 15);
+/* 14 on 2026-12-31: The Rumour is held up by Upkeep. */
+check("Signatures with a named gap", gaps.length, 14);
 /*
  * `needs` is a LIST, and that is the lesson of the Health cost. It was the largest gap in the game
  * at six pieces of content; building it finished exactly ONE, because every other one wanted a
@@ -7654,7 +7661,8 @@ for (const [flag, key, getter, what] of BLOCKS) {
     CARDRPG.conditions[key]?.[flag] === true ? "yes" : "no", "yes");
   check(`and ${getter} on the actor reads ${flag}`,
     new RegExp(`get ${getter}\\(\\) \\{\\s*\\n\\s*return this\\.activeConditions`
-      + `\\.some\\(c => CARDRPG\\.conditions\\[c\\.key\\]\\?\\.${flag}\\)`)
+      /* `[)&]`: an Upkeep (2026-12-31) adds `&& costsSecondary(c)` to the secondary's reader. */
+      + `\\.some\\(c => CARDRPG\\.conditions\\[c\\.key\\]\\?\\.${flag}\\s*[)&]`)
       .test(actorsSource) ? "yes" : "no", "yes");
 }
 
@@ -9717,8 +9725,9 @@ check("and mean list weight in slots",
 /* Five again on 2026-12-13: Shadow Magic left when its Wilds learnt to go at a sleep. */
 /* Three on 2026-12-27: The First left when its gift was built. */
 /* Two on 2026-12-29: Asceticism left when The Hand Given was built. */
+/* One on 2026-12-31: The Yellow left again when Upkeep was built. */
 check("lists waiting on the engine from end to end",
-  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 2);
+  listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).length, 1);
 check("and which they are",
   listsBySource.filter(([, l]) => l.every(s => s.needs?.length)).map(([s]) => s).sort().join(", "),
   /* Fagar and The Grey are finished now: the two cards holding them back were describing
@@ -9741,7 +9750,7 @@ check("and which they are",
    * floor could live, and the protection god is the first source in the game the engine does
    * everything for from strength 1 to strength 5. */
   /* The First left on 2026-12-27, when its gift was built and The Long Night with it. */
-  "Tattoo Magic, The Yellow");
+  "Tattoo Magic"); /* 2026-12-31: The Yellow left, its upkeep built. */
 check("the list the engine runs best",
   listsBySource.map(([s, l]) => [s, l.filter(x => x.needs?.length).length / l.length])
     .sort((a, b) => a[1] - b[1])[0][0], "Spiritualism");
@@ -10057,8 +10066,10 @@ const workingCards = audited.filter(c => !c.needs.length).length;
 /* 183 and 81 on 2026-12-27: the forty-first sweep cleared thirteen stale gaps and built three. */
 /* 184 and 80 on 2026-12-29: The Hand Given is built. 185 and 79: Nothing At All, rewritten. */
 /* 188 and 76 on 2026-12-30: Nothing Left to Take, One Less Thing, Nothing to Carry. */
-check("content the engine does everything for", workingCards, 188);
-check("content with a named gap", audited.filter(c => c.needs.length).length, 76);
+/* 189 and 75 on 2026-12-31: The Air Between frees each ally's first reaction. */
+/* 192 and 72 on 2026-12-31: The Rumour, The Planted Word and The Lie That Held (Upkeep). */
+check("content the engine does everything for", workingCards, 192);
+check("content with a named gap", audited.filter(c => c.needs.length).length, 72);
 
 /*
  * A gap shared by several cards is one piece of engine work, not several. Counting the DISTINCT
@@ -10087,7 +10098,8 @@ for (const card of audited) {
 /* 74 on 2026-12-29: Graven Eye reads a field, so *you are never surprised* is closed. */
 /* 73 the same day: *a bare Strike that counts as a weapon* went with it. 71: Nothing At All's
  * two, the hand given up and the deck below the floor. 67 on 2026-12-30: the Asceticism three. */
-check("distinct gaps across all content", gapCounts.size, 67);
+/* 66 on 2026-12-31: *an extra reaction on one trigger*, which nothing could grant. */
+check("distinct gaps across all content", gapCounts.size, 65); /* 65 on 2026-12-31: the upkeep is built. */
 /*
  * Two different questions, and the list is what lets them be asked apart.
  *
@@ -10448,7 +10460,7 @@ const topOfQueue = [...queue].filter(([, n]) => n >= 4)
  * asking -- which took that string from four pieces of content to three and off the top of the
  * queue. The three left all want a ROUND of it, which is the half nobody has built. */
 /* 2026-12-13: *a spell that taints its caster* left the queue: Necromancy's five pay `bindsTaint`. */
-check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good | 4 an upkeep: a secondary spent each round to keep an effect standing");
+check("the gaps four or more pieces of content wait on", topOfQueue.join(" | "), "8 a spell slot spent for good"); /* 2026-12-31: the upkeep left it, built as the Upkeep condition. */
 
 check("the gap mentioned by the most content", `${worst.join("; ")} (${most})`,
   "a spell slot spent for good (8)");
@@ -10496,8 +10508,9 @@ check("gaps that would finish exactly one piece of content",
   /* 49 on 2026-12-27. 48 the same day: Taste of the Rot's conditional price is gone. */
   /* 47 on 2026-12-29: the repeating heal is built. */
   /* 44 on 2026-12-27: the forty-first sweep. */
-  /* 42 on 2026-12-30: the three Asceticism spells. */
-  [...finishes.values()].filter(n => n === 1).length, 42);
+  /* 42 on 2026-12-30: the three Asceticism spells. 41 on 2026-12-31: The Air Between. */
+  /* 40 the same day: The Whole Cloth's upkeep is built, so its belief is its only gap. */
+  [...finishes.values()].filter(n => n === 1).length, 40);
 
 /*
  * And a check on the QUEUE rather than on the content, which the ranged-item work earned.
@@ -11113,7 +11126,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 1018); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("pieces of content that take art", artable.length, 1019); /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11678,7 +11691,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 1029); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+  + backs.filter(([k]) => backOfLive(k)).length, 1030); /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11704,7 +11717,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 1029); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("art paths the game would hand Foundry", artable.length + backs.length, 1030); /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -12063,7 +12076,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 1018); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("briefs the check actually read", briefs.length, 1019); /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -15123,7 +15136,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 1018); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("file paths in the brief", rows.length, 1019); /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -16473,7 +16486,7 @@ check("and that it leaves Health and conditions alone",
  */
 check("and steps that carry prose and nothing else",
   proseLeft.filter(s => Object.keys(s.st).filter(k => k !== "text" && s.st[k] !== null
-    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 29); /* 29 on 2026-12-30: the two pacts read the sheet. */ /* 33 on 2026-12-27: The Line Holds. 32: The Silent Knife has a range. 31 on 2026-12-30: the Mask of the Captain has one. */
+    && s.st[k] !== "" && !(typeof s.st[k] === "object")).length === 0).length, 25); /* 25 on 2026-12-31: the four upkeep cards carry `heldUp`. */ /* 29 on 2026-12-30: the two pacts read the sheet. */ /* 33 on 2026-12-27: The Line Holds. 32: The Silent Knife has a range. 31 on 2026-12-30: the Mask of the Captain has one. */
 
 /* ---- the compendium packs ship the content, and ship today's ---- */
 
@@ -16994,8 +17007,10 @@ section("nineteenth sweep: guides and vows that say what the content does");
   check("and it names the sources the hand-written table left out",
     ["*The Lesser Name* (Demonology)", "*A Strap Gone* (trap deck)", "*Steam Veil* (Elemental Magic)"]
       .filter(s => conditionsDoc.includes(s)).length, 3);
+  /* [2026-12-31] core-rules points at the generated conditions page instead of keeping a table. */
   check("core-rules' Grappled takes the Sidestep too",
-    /\| \*\*Grappled\*\* \| Blocks 👣 Move \(see section 10\), and the ⚡ Sidestep reaction/.test(coreDoc) ? "yes" : "no", "yes");
+    /\| \*\*Grappled\*\* \| Blocks 👣 Move, and the ⚡ Sidestep reaction\. \|/.test(fs.readFileSync(
+      path.join(root, "../../rules/reference/conditions.md"), "utf8")) ? "yes" : "no", "yes");
 }
 
 
@@ -28541,16 +28556,17 @@ check("the upkeep values are out of the vocabulary",
     .filter(k => k in CARDRPG.whileStates).join(", ") || "none", "none");
 check("and no step still writes one",
   everyStep.filter(s => /spendSecondary|upkeep/.test(s.st.whileState ?? "")).length, 0);
-check("and the four that did name the gap instead",
-  audited.filter(c => (c.needs ?? [])
-    .includes("an upkeep: a secondary spent each round to keep an effect standing"))
+/* [BUILT 2026-12-31] And the gap they named is built: each is `heldUp`, which puts Upkeep on. */
+check("and the four that did name the gap hold it with Upkeep instead",
+  audited.filter(c => stepsOfContent(c).some(st => st.heldUp))
     .map(c => c.name).sort().join(", "),
   "The Lie That Held, The Planted Word, The Rumour, The Whole Cloth");
+check("and none of them names it any more",
+  audited.filter(c => (c.needs ?? [])
+    .includes("an upkeep: a secondary spent each round to keep an effect standing")).length, 0);
 /* And their rule is in their own sentence now, which is the point of calling it prose. */
 check("and each says so on its face",
-  audited.filter(c => (c.needs ?? [])
-    .includes("an upkeep: a secondary spent each round to keep an effect standing"))
-    .filter(c => stepsOfContent(c).some(st => /secondary each round/.test(st.text ?? ""))).length,
+  audited.filter(c => stepsOfContent(c).some(st => st.heldUp && /secondary each round/.test(st.text ?? ""))).length,
   4);
 
 /*

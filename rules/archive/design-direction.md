@@ -14,7 +14,7 @@ Long-term decisions that aren't detailed rules yet.
 | **Way of Faith** | Priests | a Religion chapter: 16 gods in 6 religions, each with a named miracle | **12 gods** in 6 religions, each granting its own short miracle list |
 
 **All four Ways are twelve nodes wide**, which is a target rather than a coincidence: it keeps them
-comparable in depth (§7 of [leveling.md](leveling.md) needs branches level), and holding to it is what
+comparable in depth (§7 of [leveling.md](../leveling.md) needs branches level), and holding to it is what
 kept turning up **missing** nodes rather than spare ones. Ritual magic, household magic and the four
 crafts sit outside the count because a major node is a fighting identity.
 
@@ -37,10 +37,10 @@ and Overloaded, the Wound threshold, Blast against Aimed, adjacency. Each role n
 **Brace was the exception that proved the rule** until it was removed on 2026-12-11: it was
 universal and never blocked on purpose, so a node that Braced harder would have been a bigger number
 on something everyone had. The principle outlives it: a mechanic everyone has must not become
-anybody's identity. The lists are in [specializations.md](specializations.md).
+anybody's identity. The lists are in [specializations.md](../specializations.md).
 
 - There is **one graph with one root**, and the root points at all four Ways. A level-up takes a
-  node your owned nodes point at. The mechanism is specified in [leveling.md](leveling.md); the
+  node your owned nodes point at. The mechanism is specified in [leveling.md](../leveling.md); the
   graphs themselves are not.
 - Because the root is never un-owned, **a character may take a second Way later** — at the cost of
   starting its trunk from the bottom. Nothing enforces this; it falls out of the geometry.
@@ -58,13 +58,13 @@ anybody's identity. The lists are in [specializations.md](specializations.md).
 - **A major node is kept distinct by four devices**, not by its name: its **cell** (the axis it leans
   on paired with the resource it pays in, both from closed lists), the **swap test** on its Signature,
   **one thing it gives up in rules**, and a budget of **Signature shapes** per Way.
-  [leveling.md](leveling.md) §5a has them; the audit that found them necessary — including two nodes
-  that were the same build written twice — is in [specializations.md](specializations.md).
-- The specializations are listed in [specializations.md](specializations.md), from the world document.
+  [leveling.md](../leveling.md) §5a has them; the audit that found them necessary — including two nodes
+  that were the same build written twice — is in [specializations.md](../specializations.md).
+- The specializations are listed in [specializations.md](../specializations.md), from the world document.
 
 ## Obligations
 
-Settled in [leveling.md](leveling.md) §4: a feature the character **cannot remove**, which the GM
+Settled in [leveling.md](../leveling.md) §4: a feature the character **cannot remove**, which the GM
 writes and the GM holds, binding **in text**, **in a deck you play from** or **in the fate deck** —
 loosest rung that holds. It began as the one answer to four Way of Mind schools whose world-stated
 price was a debt to whoever taught them. It now also carries:
@@ -80,7 +80,7 @@ is now doing four unrelated jobs.
 
 ## Backgrounds
 
-Settled in [backgrounds.md](backgrounds.md): every background gives the same five parts —
+Settled in [backgrounds.md](../backgrounds.md): every background gives the same five parts —
 2 skill cards, 1 small feature, 1 tool training, 1 Know-how situation (advantage in a named
 situation) and starting gear. What's missing is the list of actual backgrounds, which waits
 on the world.
@@ -95,12 +95,12 @@ Target **v14** (stable since April 2026; pin the manifest and expect one compati
 
 | Decision | Settled |
 |---|---|
-| **Cards vs slates** | Anything shuffled or drawn is a **card** → Foundry `Card` documents. Anything laid out face up is a **slate** → Foundry `Item` documents. See *Cards and slates* in [core-rules.md](core-rules.md). |
+| **Cards vs slates** | Anything shuffled or drawn is a **card** → Foundry `Card` documents. Anything laid out face up is a **slate** → Foundry `Item` documents. See *Cards and slates* in [core-rules.md](../core-rules.md). |
 | **Card subtypes** | `Card` and `Cards` both support document subtypes with a `TypeDataModel` on `system`, so action, fate, skill, twist and NPC cards are native typed Card documents, shipped in compendium packs. |
-| **Card faces are rendered, not drawn** | *Blocked icons* lets a condition switch off any half showing a given icon, so icons are typed data the engine tests. Faces are built from card data; they can't be pre-made images. See [icons.md](icons.md). |
+| **Card faces are rendered, not drawn** | *Blocked icons* lets a condition switch off any half showing a given icon, so icons are typed data the engine tests. Faces are built from card data; they can't be pre-made images. See [icons.md](../icons.md). |
 | **Intent cards** | The per-round NPC draw is face down by default, which Foundry's Cards API supports natively. *Foresee* flips one. |
 | **Tuning values live in data** | HP, hand sizes, item values, deck composition all go in compendiums and system settings, never in code — they're still moving (see [../sim/](../sim/)). |
-| **The Way graphs are data too** | A leveling node is a document with a stable id and a list of the nodes it follows, so the graph is assembled at runtime from every installed pack. That is what lets an add-on hang a branch off a core specialization without the core being edited. See [leveling.md](leveling.md) §8. |
+| **The Way graphs are data too** | A leveling node is a document with a stable id and a list of the nodes it follows, so the graph is assembled at runtime from every installed pack. That is what lets an add-on hang a branch off a core specialization without the core being edited. See [leveling.md](../leveling.md) §8. |
 
 The system is specified in [../foundry/](../foundry/):
 
@@ -110,14 +110,14 @@ The system is specified in [../foundry/](../foundry/):
 | [card-layout.md](../foundry/card-layout.md) | Every printed face, the four information tiers, which types may have an informative back, the bonus-group border |
 | [actor-schema.md](../foundry/actor-schema.md) | Actor state, stored vs derived, the encumbrance transition hook, visibility tiers |
 | [card-slate-schema.md](../foundry/card-slate-schema.md) | Card and slate subtypes, the icon enum, deck topology, compendium packs |
-| [equipment.md](equipment.md) | The full item catalogue: weapons, armour, firearms, tools, consumables, magic items |
-| [conditions.md](conditions.md) | All nineteen conditions: keys, flags, what the engine enforces, what applies each |
+| [equipment.md](../equipment.md) | The full item catalogue: weapons, armour, firearms, tools, consumables, magic items |
+| [conditions.md](../conditions.md) | All nineteen conditions: keys, flags, what the engine enforces, what applies each |
 
 A **spell is a slate** with one number that does three jobs: *strength* 1–5 is the slot cost, the
 power band, and the figure the world document already states for every school. Spell slots are a
 budget on the actor, counted in strength rather than in spells, the way carry weight and deck size
 are — not an eleventh entry in the slot list. The format and the content standard are in
-[way-cards.md](way-cards.md).
+[way-cards.md](../way-cards.md).
 
 Card layout is settled in [../foundry/card-layout.md](../foundry/card-layout.md): the scan column,
 the four information tiers, which types may have an informative back, and the bonus-group border.
@@ -139,8 +139,8 @@ Nothing in the design now blocks writing the system.
 2. Skill deck and out-of-combat play ✔ (draft 0.2 — procedures complete)
 3. **Fantasy world** (in progress — `worldinfo/Firma.md`: history, districts, enclaves and religions written; specializations and most monsters are empty headings)
 4. Ways, leveling trees, specializations — chassis and all 48 major nodes done
-   ([leveling.md](leveling.md), [specializations.md](specializations.md)); **content in progress**
-   ([way-cards.md](way-cards.md): the standard, 48 draft Signatures and the minor-node pools —
+   ([leveling.md](../leveling.md), [specializations.md](../specializations.md)); **content in progress**
+   ([way-cards.md](../way-cards.md): the standard, 48 draft Signatures and the minor-node pools —
    roughly 100 cards, formulas and miracles, none of it simulated)
 5. Backgrounds
 6. Monsters and NPCs with tactics
@@ -180,7 +180,7 @@ The combat simulator is the tie-breaker for numbers. Decisions it has already se
   and that half **cannot be measured in this simulator at all**: the hero's shield size is inert in
   it, Block 1 to Block 4 moving the win rate less than the noise at every armour rung. So its price
   is set by argument, and the argument is that a 10 g Flask of Oil should probably not switch off a
-  Tower Shield ([core-rules.md](core-rules.md) §7).
+  Tower Shield ([core-rules.md](../core-rules.md) §7).
 - **Mobility is the most valuable thing in a starter deck, and its worth is set by the enemy's
   reach.** Taking the hero's one movement card away costs **29.5 points** against two spears and two
   bows, **3.5** against five spears and **nothing** against three

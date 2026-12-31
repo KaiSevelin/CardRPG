@@ -2,7 +2,7 @@
 
 **Card RPG · Change proposal v0.1 · 17 December 2026**
 
-Requirements draft through decision 142. The [starting deck](#starting-deck-approved-for-playtesting), [occupation pairs](#occupation-pairs-approved-for-playtesting), [occupation tags](#occupation-tags-approved-for-playtesting), [first Way cards](#your-first-way) and [advancement cards](#advancement-cards-approved-for-playtesting) are approved for the first playtest. The [Player’s Handbook](players-handbook.md#3-checks-and-challenges) describes the game as it works today.
+Requirements draft through decision 142. The [starting deck](#starting-deck-approved-for-playtesting), [occupation pairs](#occupation-pairs-approved-for-playtesting), [occupation tags](#occupation-tags-approved-for-playtesting), [first Way cards](#your-first-way) and [advancement cards](#advancement-cards-approved-for-playtesting) are approved for the first playtest. The [Player’s Handbook](../players-handbook.md#3-checks-and-challenges) describes the game as it works today.
 
 See the [consistency review and Foundry execution plan](approach-cards-v0.1-plan.md) for the implementation order, checks against the existing game and playtest priorities. The [detailed checklist](#foundry-implementation-outline) groups requirements by subject.
 
@@ -257,7 +257,7 @@ On a check, either contributor may invoke a relevant tag they possess. On a pers
 
 ### Equipment bonuses
 
-**[RULED 2026-12-25] Any item with an approach line can help a check or save, through its item group.** The whole attempt takes **one item from each group** ([core-rules](core-rules.md) §5, *Bonus groups*): playing two cards gives the same allowance as playing one, and a helper does not add a second allowance. Bonuses from different groups add together, with no cap but the groups. On an assisted check, a helper's item counts only in a group the lead has left empty.
+**[RULED 2026-12-25] Any item with an approach line can help a check or save, through its item group.** The whole attempt takes **one item from each group** ([core-rules](../core-rules.md) §5, *Bonus groups*): playing two cards gives the same allowance as playing one, and a helper does not add a second allowance. Bonuses from different groups add together, with no cap but the groups. On an assisted check, a helper's item counts only in a group the lead has left empty.
 
 Before committing, explain how each item helps. The GM decides which items apply in conversation at the table. **Foundry adds an item whose line names no situation for you**, such as *Might +1*; take it out if it does not belong. An item whose line names a situation, such as *Shadow +1 (locks and mechanisms)*, you add yourself from the Items deck. Each item adds what it prints once, to one matching approach its owner contributes. Mastery is separate.
 
@@ -292,6 +292,8 @@ A success, including a Partial, removes **one Wound** from the patient. On a Par
 **The patient’s next long rest restores their treatment attempt.** The rest also heals one Wound as usual. A short rest or a rest taken only by the healer leaves the patient’s treatment limit unchanged.
 
 ### Crafting an item
+
+> **[MOVED 2026-12-31]** The live rule is the handbook's [Make something](../players-handbook.md#make-something).
 
 **[RULED 2026-12-25] Crafting is a check or a challenge the GM calls.** Agree what you are making, which approaches fit the work and which items or workshop it needs. A fitting item adds its bonus through its group as usual: Smith's Tools to Might, a Repair Kit to Lore.
 

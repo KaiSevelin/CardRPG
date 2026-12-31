@@ -39,7 +39,7 @@ function describeConditions(system) {
     const cfg = CARDRPG.conditions[c.key] ?? {};
     return {
       ...c,
-      label: cfg.label ? game.i18n.localize(cfg.label) : c.key,
+      label: (cfg.label ? game.i18n.localize(cfg.label) : c.key) + (c.holds ? ` (${c.holds})` : ""),
       icon: cfg.icon,
       derived: !!cfg.derived,
       creator: c.creatorId ? game.actors.get(c.creatorId)?.name ?? null : null
@@ -737,8 +737,16 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onRemoveCondition(event, target) {
     const index = Number(target.dataset.index);
     if (index < 0) return;
-    const conditions = this.document.system.toObject().conditions.filter((c, i) => i !== index);
+    const before = this.document.system.toObject().conditions;
+    const conditions = before.filter((c, i) => i !== index);
     await this.document.update({ "system.conditions": conditions });
+    /* [BUILT 2026-12-31] Removing an Upkeep is taking the secondary back, and the miracle ends. */
+    const gone = before[index];
+    if (gone?.key === "upkeep") {
+      const { esc } = await import("./chat-result.mjs");
+      await sayLine(this.document, `<strong>${esc(gone.holds || "The miracle")}</strong> ends: `
+        + `${esc(this.document.name)} takes back the secondary.`);
+    }
   }
 
   /**

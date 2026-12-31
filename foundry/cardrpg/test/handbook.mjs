@@ -344,7 +344,8 @@ function spellChapter() {
     if (!bySource.has(t.source)) bySource.set(t.source, []);
     bySource.get(t.source).push(t);
   }
-  const out = [];
+  const out = ["A row that ends *The table applies this.* is one Foundry does not run yet: the GM "
+    + "resolves it from its text.", ""];
   for (const [source, teachings] of bySource) {
     const features = teachings.filter(t => t.kind === "feature");
     out.push(`### ${source}`, "");
@@ -372,7 +373,10 @@ function spellChapter() {
       const effect = [rules ? `**${cell(rules)}.**` : "",
         instruction && !description.toLowerCase().includes(instruction.toLowerCase())
           ? cap(instruction) + (/[.!?]$/.test(instruction) ? "" : ".") : "",
-        description].filter(Boolean).join(" ");
+        description,
+        /* [2026-12-31] A spell that still names a gap is one Foundry does not run: say so, or a
+         * player reads the row as automated. */
+        s.needs?.length ? "*The table applies this.*" : ""].filter(Boolean).join(" ");
       out.push(`| **${s.name}** | ${budget} |${showDetails ? ` ${cell(details.join(". ")) || "–"} |` : ""} ${effect} |`);
     }
     out.push("");
@@ -916,7 +920,8 @@ export const STAT_ROWS = () => {
      * needs to stop one growing, and Way of Oblivion is what takes cards out. */
     /* [2026-12-28] What a starter deck holds, not the floor: the floor is what Forgetting keeps. */
     ["Action deck", `${CONTENT.WARRIOR_DECK.reduce((n, c) => n + (c.copies ?? 1), 0)} cards`,
-      `Cards from levelling. Forgetting leaves at least ${d.actionDeckMin}`, "What you have"],
+      /* [2026-12-31] The starter decks are named where each Way is, not in Make a character. */
+      `Cards from levelling. Forgetting leaves at least ${d.actionDeckMin}`, "The four Ways and the Way of Oblivion"],
     /* [2026-12-13] A base on the sheet now, so levelling can raise it, to a cap of its own. */
     ["Approach deck", `${CONTENT.WARRIOR_SKILLS.length + 3} cards`, `Levelling adds cards. Forgetting leaves at least ${d.actionDeckMin}.`, "Checks and challenges"],
     ["Approach hand", `${d.skillHandSize} cards`,
@@ -1271,6 +1276,8 @@ export function conditionSources() {
       if (!removes && typeof o[k] === "string" && o[k]) add(o[k], name, where);
     }
     if (Array.isArray(o.immune) && o.immune.length) add("immune", name, where);
+    /* [BUILT 2026-12-31] A miracle held up by the secondary puts Upkeep on its caster. */
+    if (o.heldUp === true) add("upkeep", name, where);
     for (const [k, v] of Object.entries(o)) if (!["needs", "requiresTarget", "immune"].includes(k)) walk(v, name, where, depth + 1);
   };
   for (const [table, label] of Object.entries(SOURCE_TABLES)) {

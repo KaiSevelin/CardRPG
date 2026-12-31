@@ -59,7 +59,7 @@ one in the world file, so none of them was given one to even the list up.
 |---|---|---|
 | **Approach cards** | 2 approach cards | Added to your approach deck. |
 | **Feature** | 1 small feature | Like combat features, but usually about skills or the world. |
-| **Training** | 1 practice | A tag: cite it to claim **advantage** on a check it fits; the GM decides. Any item adds its printed bonus whoever uses it. |
+| **Skill tag** | 1 practice | A tag: cite it to claim **advantage** on a check it fits; the GM decides. Any item adds its printed bonus whoever uses it. **[RENAMED 2026-12-31]** It was *Training*, which is also bonus group 2's name. |
 | **Know-how** | 1 situation | A tag: cite it to claim **advantage** on a check in that situation; the GM decides. |
 | **Gear** | Starting items | What the trade works with. |
 

@@ -70,7 +70,7 @@ File paths below start in [the Foundry module](../foundry/cardrpg/module/). Each
 
 From `foundry/cardrpg`, run `npm test`, `npm run staged-balance` and `npm run ritual-balance`. Exercise the multiplayer cases with a GM and two player clients. Generate the three new illustrations through `npm run art` and review the gate results. Rejected images remain failed until replaced and validated.
 
-Update the editable [Player’s Handbook](players-handbook.md) using the tested Foundry controls. Keep the catalogue in [the separate reference](reference/skills.md) and GM information out of both. Run `npm run build`, inspect the generated packs, references and HTML, then rebuild and check for unexpected changes. Check the published entry page locally before release.
+Update the editable [Player’s Handbook](../players-handbook.md) using the tested Foundry controls. Keep the catalogue in [the separate reference](reference/skills.md) and GM information out of both. Run `npm run build`, inspect the generated packs, references and HTML, then rebuild and check for unexpected changes. Check the published entry page locally before release.
 
 ## First playtest
 

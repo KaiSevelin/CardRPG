@@ -23,7 +23,7 @@ import {
  * turn-start deal needs the same handler the deck button has always passed. */
 import {
   resolveDue, clearDue, applyRage, imposeAuras, conditionSway, resolveTaint,
-  blockAtOwnTurn, blockGivenEnds, whoseBlock
+  blockAtOwnTurn, blockGivenEnds, whoseBlock, endAirBetween
 } from "./resolve.mjs";
 import { collectPact } from "./pacts.mjs";
 import { applyHarm } from "./harm.mjs";
@@ -618,6 +618,8 @@ export async function onTurnStart(combat, updateData = null) {
     const ends = blockGivenEnds(holder, giver);
     if (Object.keys(ends).length) await holder.update(ends);
   }
+  /* [BUILT 2026-12-31] And the free reaction The Air Between gave lasted until now, too. */
+  await endAirBetween(combat, actor);
 
   /* The turn that just finished is the clock that just ran, so the tick belongs to that actor and
    * not to the one about to play. On the first turn of a fight there is nothing behind us. */

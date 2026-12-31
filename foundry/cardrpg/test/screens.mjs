@@ -17,17 +17,17 @@ export const SCREENS = [
   {
     name: "sheet", root: ".cardrpg.sheet",
     caption: "**Your character sheet.**",
-    alt: "The character sheet, with the Tray and Level up buttons at the top.",
+    alt: "The character sheet, with the Board and Level up buttons at the top.",
     callouts: [
-      { label: "**Tray** brings up your cards.", sel: "[data-action=openTray]" },
+      { label: "**Board** brings up your cards.", sel: "[data-action=openTray]" },
       { label: "**Level up** opens the advancement graph.", sel: "[data-action=levelUp]" },
       { label: "**Stamina**, which pays for action cards in a fight.", sel: "[name='system.stamina.value']" }
     ]
   },
   {
     name: "tray", root: [".cr-hud__play", ".cr-hud__hand"],
-    caption: "**The tray in a fight**, with one card's primary and another card's secondary staged.",
-    alt: "The tray: the action hand along the bottom and the two stacks with the Play button above it.",
+    caption: "**The board in a fight**, with one card's primary and another card's secondary staged.",
+    alt: "The board: the action hand along the bottom and the two stacks with the Play button above it.",
     callouts: [
       { label: "A card's **name**.", sel: ".cr-hud__hand .cr-card:not(.cr-card--harm) .cr-card__name" },
       { label: "Its **primary** half. Click it to stage it.", sel: ".cr-hud__hand .cr-card:not(.cr-card--harm) .cr-half--primary" },
@@ -40,8 +40,8 @@ export const SCREENS = [
   },
   {
     name: "challenge", root: [".cr-hud__play", ".cr-scene"],
-    caption: "**A challenge on the scene side of the tray**, with a half in each stack.",
-    alt: "The scene side of the tray: the challenge card, the two stacks and the approach hand.",
+    caption: "**A challenge on the board**, with a half in each stack.",
+    alt: "A challenge on the board: the challenge card, the two stacks and the approach hand.",
     callouts: [
       { label: "The **challenge** the GM invited you to.", sel: ".cr-challenge" },
       { label: "Your **approach hand**: click a half to stack it.", sel: ".cr-scene__hand" },
@@ -51,7 +51,7 @@ export const SCREENS = [
   {
     name: "save", root: ".cr-hud__play",
     caption: "**A save waiting for you.** The difficulties are on its card before you choose.",
-    alt: "A save card on the tray, showing the approaches that can meet it.",
+    alt: "A save card on the board, showing the approaches that can meet it.",
     callouts: [
       { label: "The **danger** and the approaches that can meet it.", sel: ".cr-challenge[data-kind=save]" }
     ]

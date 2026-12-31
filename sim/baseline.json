@@ -997,6 +997,12 @@
     "compelled"
    ]
   },
+  "upkeep": {
+   "label": "CARDRPG.Condition.Upkeep",
+   "icon": "misdirection",
+   "blocksSecondary": true,
+   "upkeep": true
+  },
   "immune": {
    "label": "CARDRPG.Condition.Immune",
    "icon": "lamellar",

@@ -1,8 +1,8 @@
 # Card RPG – Skill rules in Foundry
 
-> **Approach card revision, December 2026.** See the [current Foundry rules](players-handbook.md#3-checks-and-challenges) and [both halves of every card](reference/skills.md). The design history below describes earlier versions. A Borrowed Name, Read the Signs and The Mender's Hand complete the shared thirteen, which is the starting deck. The two occupation cards and the first Way card come with levelling. Each committed card costs one Focus. Draws and replacements are free.
+> **Approach card revision, December 2026.** See the [current Foundry rules](../players-handbook.md#3-checks-and-challenges) and [both halves of every card](reference/skills.md). The design history below describes earlier versions. A Borrowed Name, Read the Signs and The Mender's Hand complete the shared thirteen, which is the starting deck. The two occupation cards and the first Way card come with levelling. Each committed card costs one Focus. Draws and replacements are free.
 
-For current play, see [Checks and challenges](players-handbook.md#3-checks-and-challenges) and [Saves](players-handbook.md#4-saves). The [Table Board guide](gm/table-board.md) covers setup, costs and updating a world.
+For current play, see [Checks and challenges](../players-handbook.md#3-checks-and-challenges) and [Saves](../players-handbook.md#4-saves). The [Table Board guide](gm/table-board.md) covers setup, costs and updating a world.
 
 ## Historical design notes from draft 0.2
 
@@ -98,7 +98,7 @@ Every card also carries an **edge**: a line of prose that happens when the card 
   to a cap of **6**. **[BUILT 2026-12-13]** It used to be one number every character shared.
 - Played cards go to the skill discard pile.
 - **Your skill deck can be clogged too.** Mind **Taint** and **Doubt** both live here
-  ([core-rules.md](core-rules.md) §8). In a fresh four-card hand from the fifteen-card base deck, the
+  ([core-rules.md](../core-rules.md) §8). In a fresh four-card hand from the fifteen-card base deck, the
   chance of holding nothing for the called approach averages **33.5%**. Shuffling in one Doubt
   raises it to **36.4%**. If the hand contains that Doubt, the rate is **45.1%**. These figures
   come from enumerating the possible hands in `sim/skill_hand.py`.
@@ -320,7 +320,7 @@ Only equipped or easily reached items count. Pulling something from deep in your
 > by a node. One of them was taught by nothing: **treating wounds**, now on the cloister's infirmary
 > and on the school that already names what a body is made of.
 
-**Training:** anyone can use a tool, but an untrained user gets at most **+1** from it. Trained users get the full bonus. Training comes from backgrounds and from the Way graphs, where it is one of the benefits a node can offer ([leveling.md](leveling.md) §4).
+**Training:** anyone can use a tool, but an untrained user gets at most **+1** from it. Trained users get the full bonus. Training comes from backgrounds and from the Way graphs, where it is one of the benefits a node can offer ([leveling.md](../leveling.md) §4).
 
 **And a trained hand does not fumble.** On a check your training covers, **the card you play counts as at least 2**. Say which training you are claiming; the GM says whether it covers this. It cannot lift a 2 or a 3, so a specialist's good hand plays exactly as it did — a floor is worth most on the hand you did not want, which is what competence feels like from the inside.
 
@@ -363,7 +363,7 @@ Only equipped or easily reached items count. Pulling something from deep in your
 > **Three were fixed by reading the catalogue rather than adding to it.** *Climbing Rope*, *Hunting
 > Traps* and *Gaming Set* sat at +1 beside nodes teaching `rope and climbing`, `traps` and `games of
 > chance`: the tool and the training had been written as a pair and the link was never made. Each is
-> **+2** now and names its training ([equipment.md](equipment.md) §3), which cost no new content and
+> **+2** now and names its training ([equipment.md](../equipment.md) §3), which cost no new content and
 > turned three rewards worth nought into three worth a point each — **about 13 points of success
 > chance**, by this section's own measure.
 >
@@ -431,7 +431,7 @@ flesh half and never will, for the reason below.
 > This paragraph used to say the column was empty *on purpose, and the reason is doors rather than
 > taste* — that the twelve backgrounds grant one feature each and are full, that the only
 > alternative was a node on the Duellist or Spiritualism run, and that it would cost a re-pin of
-> [leveling.md](leveling.md) §5b's curve. All three were wrong.
+> [leveling.md](../leveling.md) §5b's curve. All three were wrong.
 >
 > **Five of the six practised features have two doors**, a background *and* a level-7 node, and the
 > node's shape is a `knowHow` beside the feature: *Shadowing* and Quiet Worker, *Tumbling* and
@@ -529,7 +529,7 @@ call or claim apply to checks. A save has no step for choosing those modifiers.
 > raised an event since Spiritualism's pact was written and a failed **save** raised nothing, so the
 > one roll a player never chose to make was the only one they could not spend anything on. A
 > **Brace** turns it into a Partial, which is the conversion the failed check already used, and the
-> price is what every reaction costs: the card and the stamina. [core-rules.md](core-rules.md) §3
+> price is what every reaction costs: the card and the stamina. [core-rules.md](../core-rules.md) §3
 > has the rule.
 >
 > **What decides is the policy that already existed** — *a reaction fires when it stops a Wound or
@@ -546,7 +546,7 @@ such in the world file.
 
 An occupation teaches and a place is in your bones, so the practice column stays where it was: four
 of its six are granted by an occupation and the other two by a node in a Way. None of this touches
-the reward curve in [leveling.md](leveling.md) §5b, because an origin is free and the curve is
+the reward curve in [leveling.md](../leveling.md) §5b, because an origin is free and the curve is
 measured over levels.
 
 ### Push and help
@@ -1014,7 +1014,7 @@ Prepare one ward per named recipe and site before starting. The ward protects th
 
 A Silver Sieve laid with **Doubled Components** guards the whole attempt: it cancels every Residue or Spoiled, not only the first, and is not spent.
 
-Foundry spends a matching ward when drawing a Ritual Twist. The GM settles the remaining consequences. See [Rituals and conjuration](rituals-v0.4.md).
+Foundry spends a matching ward when drawing a Ritual Twist. The GM settles the remaining consequences. See [Rituals and conjuration](../rituals-v0.4.md).
 
 ---
 
@@ -1042,7 +1042,7 @@ separated, or reaching a worse position.
 > **[FOUND IN CODE 2026-11-02] A skill check barely scales with levelling, because nothing in the
 > game can grow a skill deck.**
 >
-> This section writes the rule out in full and [leveling.md](leveling.md) §4 offers it as a reward
+> This section writes the rule out in full and [leveling.md](../leveling.md) §4 offers it as a reward
 > &mdash; *Skill card: add one, or upgrade one* &mdash; and **the grants accumulator has no key for it**. No
 > node can hand a skill card over and none does, so a character's skill deck at level 20 is the deck
 > they started with. The card value is the largest term in a check and it never moves; a passive
@@ -1162,7 +1162,7 @@ in the right field.
 - Pruning weak cards is therefore a choice between being reliable and lasting long, not a free upgrade.
 
 The same grow/prune principle now applies to the **action deck** too: both decks grow and prune
-through benefits on a Way graph node ([leveling.md](leveling.md) §4), so *Add or Upgrade, and prune
+through benefits on a Way graph node ([leveling.md](../leveling.md) §4), so *Add or Upgrade, and prune
 1* above describes what a **skill-card benefit** looks like rather than a separate per-level
 entitlement.
 
@@ -1181,6 +1181,6 @@ The procedures are done. These are decided:
 
 ### Blocked on the world
 
-- **Each Way's card list** — which skill cards a Way of Strength, Shade or Mind character can add on level-up. Needs the Way trees, which need the world. The starter skill deck in [starter-cards.md](starter-cards.md) is a generic stand-in until then.
+- **Each Way's card list** — which skill cards a Way of Strength, Shade or Mind character can add on level-up. Needs the Way trees, which need the world. The starter skill deck in [starter-cards.md](../starter-cards.md) is a generic stand-in until then.
 - **Fear and Madness cards** in the skill deck (see [ideas.md](ideas.md)). The mechanism is the same as Taint; what causes it depends on which horrors the world holds.
-- **Approach coverage per background** — the four examples in [backgrounds.md](backgrounds.md) are placeholders.
+- **Approach coverage per background** — the four examples in [backgrounds.md](../backgrounds.md) are placeholders.
