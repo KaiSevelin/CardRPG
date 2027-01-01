@@ -451,6 +451,42 @@ export const FEATURES = [
       + "check the two are held up together, and the second's blessing counts too.",
     extendedGroup: { enabled: true, group: "power", uses: ["lore"],
       requiredTags: [], prohibitedTags: [] }
+  },
+  /*
+   * **The four titles with no Tactic, each given a second piece.**  **[RULED 2027-01-01]**
+   *
+   * Cutpurse, Trapmaker, Necromancy and Poison lost their Tactics on 2026-12-31 and got nothing
+   * in their place, so each handed over no more than the minor node before it. None of these is
+   * about where you stand, so none is a Tactic by another name.
+   */
+  /* Cutpurse. The Burglar's Kit beats doors; this beats people, and the price is the empty hand. A
+   * situation only the table can judge, so it is added to a check by hand, as a situational item. */
+  {
+    name: "Empty Hands",
+    text: "While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a "
+      + "watcher, a crowd.",
+    bonus: { approach: "shadow", value: 2, situation: "obstacles that are people: a mark, a watcher, a crowd",
+      freeHand: true }
+  },
+  /* Trapmaker. The turn spent early, spent before the fight (tactic-board.mjs, `twoRoomsAgo`). */
+  {
+    name: "Two Rooms Ago",
+    rule: "twoRoomsAgo",
+    text: "When a fight starts and you are not surprised, you may place one trap, as Set does, on a "
+      + "square next to you before the first round."
+  },
+  /* Necromancy. Bound Taint never lifts, so three formulas used to mean Signs of Corruption for
+   * good; the school's price is kept and the mark is not (resolve.mjs, `resolveTaint`). */
+  {
+    name: "The Cold Is Kept",
+    rule: "coldKept",
+    text: "The Taint your formulas bind does not count towards Signs of Corruption."
+  },
+  /* Poison. Patience, which is the poisoner's trade (resolve.mjs, `resolveCondition`). */
+  {
+    name: "The Slow Measure",
+    rule: "slowMeasure",
+    text: "Poisoned that you inflict lasts one round longer."
   }
 ];
 

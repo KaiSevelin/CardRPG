@@ -25,11 +25,18 @@ export const groupOf = item => item?.system?.group || "item:" + (item?.id ?? "")
 /** [RULED 2026-12-26] *Lost Fingers*: an injury that takes tools leaves the Tool group nothing to add. */
 export const toolless = actor => !!actor?.items?.some?.(s => s.type==="injury" && s.system.takes?.tools);
 /* In use (worn, held, on the belt), or carried in the pack it lives in: a rope is used out of a pack. */
-const usable = i => i?.type==="item" && !!i.system.bonus?.approach
+const usableItem = i => i?.type==="item" && !!i.system.bonus?.approach
   && (usableEquipment(i) || i.system.slot==="pack" && !!i.parent)
   && !(i.system.group==="tool" && toolless(i.parent))
   /* [RULED 2026-12-28] Broken by a Gear Twist: nothing until it is repaired or replaced. */
   && !i.system.broken;
+/* [RULED 2027-01-01] A feature whose bonus names a situation (*Empty Hands*) helps the way a
+ * situational item does: the player adds it, because only the table knows the situation. */
+const situationalFeature = i => i?.type==="feature" && !!i.system.bonus?.approach && !!i.system.bonus?.value
+  && !!String(i.system.bonus?.situation ?? "").trim() && !i.system.drained;
+/* And one that wants a hand empty helps only while one is. */
+const handReady = i => !i.system.bonus?.freeHand || (i.parent?.system?.handsFree ?? 0) >= 1;
+const usable = i => (usableItem(i) || situationalFeature(i)) && handReady(i);
 /** An item that can help a check or a save. */
 export const helpsCheck = usable;
 /** No situation on its line, so it applies wherever its approach does. */

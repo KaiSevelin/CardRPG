@@ -1,6 +1,6 @@
 # Art prompts
 
-**1030 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1034 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 1019 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1023 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -9781,7 +9781,7 @@ Draw what is left behind and never the person -- the thing that compensates, the
 
 ## Features
 
-**32 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
+**36 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/features/`.
 
 Always on, so this picture sits on a character's sheet for their whole life. A quality rather than an action.
 
@@ -9951,6 +9951,18 @@ SUBJECT. "Dressed for It" — Good cloth, a ring on the hand, and the bearing to
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Southeast Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Empty Hands
+
+File: `features/empty-hands.webp`
+
+```text
+SUBJECT. "Empty Hands" — While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a watcher, a crowd.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of South Asian appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Good Aim
@@ -10205,6 +10217,18 @@ Draw something worn against the skin, shaped by the body that wore it.
 WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of Nordic appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
+### The Cold Is Kept
+
+File: `features/the-cold-is-kept.webp`
+
+```text
+SUBJECT. "The Cold Is Kept" — The Taint your formulas bind does not count towards Signs of Corruption.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Horn of Africa appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
 ### The Marshal's Line
 
 File: `features/the-marshals-line.webp`
@@ -10215,6 +10239,18 @@ SUBJECT. "The Marshal's Line" — You and every ally within 1 are Rallied: Defen
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Slavic appearance, in their thirties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### The Slow Measure
+
+File: `features/the-slow-measure.webp`
+
+```text
+SUBJECT. "The Slow Measure" — Poisoned that you inflict lasts one round longer.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their forties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Tough
@@ -10239,6 +10275,18 @@ SUBJECT. "Two Blades" — A Light weapon in your other hand joins your Strike an
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
 WHO IS IN IT. If a face or any bare skin shows here, that person is a man of North African appearance, in their twenties -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
+```
+
+### Two Rooms Ago
+
+File: `features/two-rooms-ago.webp`
+
+```text
+SUBJECT. "Two Rooms Ago" — When a fight starts and you are not surprised, you may place one trap, as Set does, on a square next to you before the first round.
+
+Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
+
+WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Southeast Asian appearance, past fifty -- fixed, not a suggestion, and not a default to fall back from. If this crop shows no person at all, the line does not apply.
 ```
 
 ### Wits Mastery
@@ -15345,7 +15393,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 
 ## Where prompts still repeat
 
-**463 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
+**467 prompts in 48 clusters** share a direction with another piece. That is a motif table working as designed — it is what makes every Strike card read as a Strike — right up until it flattens two cards that mean different things.
 
 **15 of those clusters are the ones that bite**, listed first: the ones where the subject line carries no prose either, so neither half of the prompt tells the cards apart. The rest share a direction over subjects that already differ — forty-three consumables drawing a nearly-empty vessel still come back as forty-three different pictures, because each subject names its own.
 
@@ -15359,7 +15407,7 @@ Answer a cluster by adding its keys to `DIRECTION` in `test/art-prompts.mjs` and
 | **4** | 3 | ground covered -- weight forward, the last footfall still behind | `cards/starter/advance` `cards/shade-starter/quick-step` `cards/caster-starter/back-away` `signatures/shade/over-and-past` |
 | **3** | 3 | ground covered -- weight forward, the last footfall still behind; the instant a blow lands, the weapon already through -- never wound up, never posing | `cards/starter/lunge` `cards/shade-starter/slip-in` `signatures/strength/the-lance` |
 | **3** | 3 | a hand working an object, the object mid-use rather than held up to be seen; a weapon coming to hand, caught between carried and held | `cards/starter/quick-hands` `cards/shade-starter/palm-it` `cards/caster-starter/wand-work` |
-| **137** | 2 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+132 |
+| **141** | 2 | the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem | `cards/npc/foul-the-air` `cards/trap/clean-through` `cards/fate/critical` `cards/fate/minus-one` `cards/fate/minus-two` …+136 |
 | **19** | 2 | a glass vial, stoppered, with less in it than there was | `items/bottle-of-borrowed-pain` `items/brewers-reserve` `items/draught-of-borrowed-dawn` `items/draught-of-lead` `items/draught-of-second-breath` …+14 |
 | **13** | 2 | one round out of the bundle, its point drawn sharply | `items/blunt-head` `items/bodkin-points` `items/chalked-shaft` `items/frost-dipped-bolt` `items/grapnel-bolt` …+8 |
 | **9** | 2 | a tool worn exactly where a hand goes and nowhere else | `items/climbing-rope` `items/hunting-traps` `items/jewellers-loupe` `items/lantern` `items/repair-kit` …+4 |

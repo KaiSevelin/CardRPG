@@ -1059,6 +1059,13 @@ arithmetic the engine knows.
 > already steals), Necromancy (corpses are not to be the battlefield's furniture), Poison (a
 > poisoner is not in the fight) and the Trapmaker (a trail behind you was a fugitive's) hold none.
 > The Trapmaker has the skill tag **Trapcraft** instead: finding, making safe and lifting a trap.
+>
+> **[RULED 2027-01-01] And each of the four holds a feature in its place**, none of them about
+> where you stand. The Cutpurse has *Empty Hands*: Shadow against people while a hand is empty,
+> added to a check by hand like a situational item. The Trapmaker has *Two Rooms Ago*: one trap,
+> the one *Set* lays, beside them before round one unless they are caught. Necromancy has *The
+> Cold Is Kept*: the Taint its formulas bind never counts towards Signs of Corruption. Poison has
+> *The Slow Measure*: a Poisoned the poisoner inflicts lasts a round longer.
 > Three were cut back to the half that fits: *Immovable* lost the difficult ground (armour does
 > not wade mud), *The Firing Step* lost the ban on Striking an adjacent enemy, and *Furthest
 > Forward* is now the Scout acting before every enemy in a fight's first round (the drawn order

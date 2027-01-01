@@ -122,7 +122,8 @@ export const TITLE_PLAY = [
     text: "**Takes things, and keeps them.** *Up the Sleeve* takes an item the target carries "
       + "when it hits, so a Cutpurse ends a fight richer than they started. It spends **a slot kept free**: what "
       + "you lift has to go somewhere, and a hand or a belt that is already full has no room "
-      + "for it." },
+      + "for it. *Empty Hands* helps Shadow against people while a hand is empty, the same free "
+      + "slot put to work before anything is lifted." },
   { title: "Burglar",
     text: "**Through the window.** *The Kit* adds to Shadow on physical obstacles, and *Through "
       + "the Window* ignores difficult ground and lets you through a square with an obstacle "
@@ -136,7 +137,8 @@ export const TITLE_PLAY = [
   { title: "Trapmaker",
     text: "**Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square "
       + "that Slows whoever walks into it and deals your Strike value, and *Trapcraft* is the "
-      + "skill tag for finding, making safe and lifting a trap. It spends **a turn spent early**, which is a turn in which you did nothing to anybody." },
+      + "skill tag for finding, making safe and lifting a trap. *Two Rooms Ago* lays one trap "
+      + "beside you before a fight starts, unless you are caught by surprise. It spends **a turn spent early**, which is a turn in which you did nothing to anybody." },
   { title: "Acrobat",
     text: "**Never where the blow lands.** *Over and Past* moves you through enemy squares, and "
       + "*Never Cornered* steps you aside as a reaction before damage is worked out, once a round, so a blow "
@@ -180,7 +182,9 @@ export const TITLE_PLAY = [
       + "arrives is the GM's answer and not your plan." },
   { title: "Necromancy",
     text: "**A second body, out of a dead one.** *Call the Unquiet* raises a corpse that fights "
-      + "until the fight ends. It spends **a bound Taint**, and bound means no cure lifts it." },
+      + "until the fight ends. It spends **a bound Taint**, and bound means no cure lifts it. "
+      + "*The Cold Is Kept* means the Taint your formulas bind never counts towards Signs of "
+      + "Corruption." },
   { title: "Asceticism",
     text: "**Nothing, held on purpose.** *Nothing Left to Take* means damage cannot take your "
       + "last point of Health while your hand is empty, and *The Still Point* makes a stretch in "
@@ -195,7 +199,8 @@ export const TITLE_PLAY = [
   { title: "Poison",
     text: "**Slow, and certain.** *Wither* Poisons: damage every turn that armour does not stop, "
       + "and the target is Dazed while it lasts. Preparing a dose "
-      + "spends **Focus**, so every dose makes the rest of the day's checks harder." },
+      + "spends **Focus**, so every dose makes the rest of the day's checks harder. *The Slow "
+      + "Measure* makes every Poisoned you inflict last a round longer." },
   { title: "Shadow Magic",
     text: "**Arrives, and cannot be shot.** *Step Through* crosses to any shadowed square you can "
       + "see, and *At Home in the Dark* means enemies who are not close cannot target you while "

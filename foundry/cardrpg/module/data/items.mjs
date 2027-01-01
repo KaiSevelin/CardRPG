@@ -1224,7 +1224,7 @@ export class FeatureSlateData extends SlateData {
        *
        * `requiresTag` reads the item in hand and not the feature: Strong wants a Heavy weapon.
        */
-      bonus: bonusField({ skill: true, ranged: true }),
+      bonus: bonusField({ skill: true, ranged: true, situational: true }),
 
       /**
        * What this feature does to the armour it is worn with, read in `prepareDerivedData`.

@@ -1,0 +1,17 @@
+{
+  "_id": "xzt0I0g3wHO8hxCk",
+  "_key": "!items!xzt0I0g3wHO8hxCk",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Slow Measure",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/the-slow-measure.webp",
+  "system": {
+    "rule": "slowMeasure",
+    "text": "Poisoned that you inflict lasts one round longer."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

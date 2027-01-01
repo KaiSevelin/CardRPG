@@ -12,6 +12,7 @@ import { LevelUpPane } from "./levelup.mjs";
 import { CreationGuide, needsCreation } from "./creation.mjs";
 /* The node index, so the sheet can name what it is taking back rather than printing an id. */
 import { GRAPH, nothingToRemove } from "./graph.mjs";
+import { heldTitles } from "./titles.mjs";
 /* One answer to "is there art on this", shared with the tray rather than spelled twice -- and
  * one answer to "what does this card say", for the deck list the Deck tab grew. */
 import { artOf, isIntruder, intruderLine, deckOf, cardName, cardLine, available } from "./decks.mjs";
@@ -435,6 +436,9 @@ export class CharacterSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       })),
       waysWalked: (system.waysOwned ?? [])
         .map(id => game.i18n.localize(CARDRPG.ways[id] ?? id)).join(", "),
+      /* [RULED 2027-01-01] Every title held, with what it gave: the header's one line names them
+       * and this says what each one is (titles.mjs). */
+      heldTitles: heldTitles(system.nodes ?? []),
       /*
        * **Where you are from and what you did, as words.**  [BUILT 2026-11-15]
        *

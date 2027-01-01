@@ -807,7 +807,8 @@ export const NODES = [
      * what *Up the Sleeve* already steals. */
     axis: "Position", resource: "a slot kept free",
     signature: "Up the Sleeve",
-    grants: { card: "Up the Sleeve" },
+    /* [RULED 2027-01-01] And Empty Hands, the title's second piece in place of a Tactic. */
+    grants: { card: "Up the Sleeve", feature: "Empty Hands" },
     lore:
       "A crowd specialist. The Cutpurse works in markets, processions and the press at a "
       + "city gate, and the whole trade is to be the least interesting person "
@@ -889,7 +890,8 @@ export const NODES = [
     /* [RULED 2026-12-31] No Tactic: a trail behind you was a fugitive's, not a trapmaker's. The
      * craft is a skill tag instead, so finding, making safe and lifting a trap earns advantage. */
     signature: "Set",
-    grants: { card: "Set", skillTag: "Trapcraft" },
+    /* [RULED 2027-01-01] And Two Rooms Ago, the title's second piece in place of a Tactic. */
+    grants: { card: "Set", skillTag: "Trapcraft", feature: "Two Rooms Ago" },
     lore:
       "Patience as a weapon. A trapmaker does not win the fight they are in; they win the one they "
       + "arranged two rooms ago.\n\nThe price is **a turn spent early** -- a turn that does nothing "
@@ -1743,7 +1745,8 @@ export const NODES = [
     /* **Reversed** is *reversed elvish used by undead* (Firma.md), so it is the one language in
      * the world that is a derivation rather than a tongue -- and the school that calls the unquiet
      * is the only one with anybody to practise it on. */
-    grants: { slotLimit: 1, spell: "Call the Unquiet", language: "Reversed" },
+    /* [RULED 2027-01-01] And The Cold Is Kept, the title's second piece in place of a Tactic. */
+    grants: { slotLimit: 1, spell: "Call the Unquiet", language: "Reversed", feature: "The Cold Is Kept" },
     lore:
       "Saag et Haar's export. Raising the dead is cheaper than the alternative in sacrifices, which "
       + "is the nearest thing to an argument for it anybody makes.\n\nYou spend **a bound Taint** -- "
@@ -1824,7 +1827,8 @@ export const NODES = [
     axis: "Control", resource: "Focus",
     /* [RULED 2026-12-31] No Tactic: a poisoner is not in the fight, so none rewards standing in it. */
     signature: "Wither",
-    grants: { slotLimit: 1, spell: "Wither" },
+    /* [RULED 2027-01-01] And The Slow Measure, the title's second piece in place of a Tactic. */
+    grants: { slotLimit: 1, spell: "Wither", feature: "The Slow Measure" },
     lore:
       "Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a "
       + "poisoner arranged the fight three days ago.\n\nEach preparation costs **Focus** equal to the spell’s strength. A long rest frees used slots and keeps unused preparations."

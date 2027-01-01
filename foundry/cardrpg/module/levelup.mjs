@@ -31,8 +31,7 @@ import {
   ownedIds, closedIds, reachable, canTake, stateOf, frontier,
   levelOf, titleOf, wouldClose, wouldCloseIds, takeNode
 } from "./graph.mjs";
-import { contentEntry } from "./catalogue.mjs";
-import { artIn } from "./decks.mjs";
+import { artFor } from "./titles.mjs";
 import { CARDRPG } from "./config.mjs";
 import { esc } from "./chat-result.mjs";
 import { grantItems, tipped, tippedNode, tippedTitle, prose, titlesDownstream, isWayRoot, leansLine } from "./link-tips.mjs";
@@ -1205,97 +1204,6 @@ function wayOf(id) {
   return id.split(".")[0];
 }
 
-/**
- * The art a node shows: its Signature's, when it hands one over.
- *
- * A node has no picture of its own and should not: what it GIVES is the thing worth looking at, so
- * a title wears the card or slate it hands over and a minor node wears whatever it grants. Nothing
- * to show is the common case today and stays blank rather than falling back to a placeholder.
- */
-/**
- * The picture a node wears: the art of the thing it hands over, or **"none"**.
- *
- * **Two bugs lived in six lines here, and they were the same bug.**
- *
- * It read `def.art` directly, and nothing in the content carries an `art` field -- the path is
- * **derived** from the entry, which is what `artIn` is for and what every other reader of art in
- * this system uses. So this was a second, shorter copy of a rule, and the short copy returned
- * nothing: **0 of 207 nodes resolved a picture**, and the feature the stylesheet describes --
- * *the Signature's art when the node has one, so a title wears the card it hands over* -- had
- * never once fired. Through `artIn` it resolves for 109 of the 122 nodes that grant something.
- *
- * And the empty string it returned is what **crashed the pane**. `background-image: data(art)`
- * with an empty value is not "no image", it is a value Cytoscape's style parser cannot read, and
- * it threw out of `recalculateRenderedStyle` -- so the graph rendered nothing at all. The comment
- * above that style rule has said `none` since it was written; the code said `""`. `none` is the
- * word that means no image, and it is the word this returns now.
- *
- * It never reproduced headlessly, which is worth writing down: the throw is on the **render** path,
- * so a Node test of the same elements and the same stylesheet passes every property on every one.
- */
-/*
- * **Its own picture first, and the reward's only as a fallback.**  [2026-11-13]
- *
- * Origins, backgrounds and all fifty-six titles are commissioned pieces now, on three shelves of
- * their own, because the description panel shows a picture beside the prose and a borrowed card
- * face is a picture of the REWARD rather than of the person. The borrowed one stays for the
- * hundred-odd minor nodes that have no portrait and never will: a station on a branch is the card
- * it hands over, which is what the old brief meant and is still true of them.
- */
-/*
- * **And the branch's picture after that, so no node is blank.**  [BUILT 2026-11-14]
- *
- * Ninety-eight nodes of two hundred and thirty-seven resolved a picture and **a hundred and
- * thirty-nine did not** -- every node whose reward is a training, a know-how, a language or an
- * expertise, which is most of the minor ones, plus every menu node, which hands over a CHOICE and
- * so has no one thing to be a picture of. *What You Favour* is the one that gets noticed, because
- * it sits two steps from the start of a Shade's life.
- *
- * The three fixes available were: commission a hundred and thirty-nine pieces, show a placeholder,
- * or say what is already true -- **a minor node is a station on a branch**, and the branch has a
- * portrait. Walking back up `after` to the nearest ancestor that has one costs nothing, draws
- * nothing new, and is the same sentence the panel's own comment has made since it was written:
- * *a station on a branch is the card it hands over*. Now it is the branch when there is no card.
- *
- * Nearest first, breadth-first, because a cross edge can reach back into another Way: *The Second
- * Door* is a Shade node that follows a Thief's trunk and a Guild's, and the one a player is
- * reading it on is the closer. A seen-set, because `after` is a list of ids and nothing here
- * promises the graph is acyclic -- it is, and a walk that trusts that is a walk that hangs the
- * client the day somebody authors a loop.
- */
-function artFor(node) {
-  const own = node ? artIn(node) : "";
-  if (own) return own;
-  const grants = node?.grants ?? {};
-  const kind = ["card", "spell", "feature", "item"].find(key => grants[key] != null);
-  const [name] = [grants[kind]].flat();
-  const def = name ? contentEntry(kind, name)?.definition : null;
-  const art = def ? artIn(def) : "";
-  if (art) return art;
-  return inheritedArt(node) || "none";
-}
-
-/** The nearest ancestor's picture, which is the branch this node is a station on. */
-function inheritedArt(node) {
-  const seen = new Set(node?.id ? [node.id] : []);
-  let edge = [...(node?.after ?? [])];
-  while (edge.length) {
-    const next = [];
-    for (const id of edge) {
-      if (seen.has(id)) continue;
-      seen.add(id);
-      const up = GRAPH.get(id);
-      if (!up) continue;
-      /* Its OWN picture only. Inheriting an ancestor's inherited picture would walk the whole
-       * graph back to Birth and paint half the map with one image. */
-      const art = artIn(up);
-      if (art) return art;
-      next.push(...(up.after ?? []));
-    }
-    edge = next;
-  }
-  return "";
-}
 
 const STYLE = [
   {

@@ -1,0 +1,22 @@
+{
+  "_id": "uxz3H2ShQ9tJWjQt",
+  "_key": "!items!uxz3H2ShQ9tJWjQt",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Empty Hands",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/empty-hands.webp",
+  "system": {
+    "bonus": {
+      "approach": "shadow",
+      "value": 2,
+      "situation": "obstacles that are people: a mark, a watcher, a crowd",
+      "freeHand": true
+    },
+    "text": "While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a watcher, a crowd."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

@@ -1069,7 +1069,11 @@ CARDRPG.slateRules = {
   miracleHealth: "Every miracle costs at least 1 Health",
   oneCastPerFight: "Each miracle once a fight",
   /* [BUILT 2026-12-27] The First's gift: a miracle of his that drains Health gives it back. */
-  drainReturns: "A miracle's drained Health comes back to you"
+  drainReturns: "A miracle's drained Health comes back to you",
+  /* [RULED 2027-01-01] The second pieces of three titles with no Tactic. */
+  twoRoomsAgo: "A trap laid before the fight",
+  coldKept: "Bound Taint does not mark you",
+  slowMeasure: "Your Poisoned lasts a round longer"
 };
 
 /* -------------------------------------------- */

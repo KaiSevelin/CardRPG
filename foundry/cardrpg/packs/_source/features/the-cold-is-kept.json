@@ -1,0 +1,17 @@
+{
+  "_id": "Cw6wiuEqRvEs1KFS",
+  "_key": "!items!Cw6wiuEqRvEs1KFS",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "The Cold Is Kept",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/the-cold-is-kept.webp",
+  "system": {
+    "rule": "coldKept",
+    "text": "The Taint your formulas bind does not count towards Signs of Corruption."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

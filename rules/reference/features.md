@@ -38,5 +38,9 @@ Features that share a group do not add together, and nor does a feature with an 
 | **Light Fingers** | – | Picks in the fingers, the kit at the belt. On an Agility or Shadow attempt a second tool counts beside the first: the kit with a cloak, or picks on the Agility half and the kit on the Shadow half. |
 | **Dressed for It** | – | Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two marks of station speak for you together, and both are counted. |
 | **Pilgrim's Bundle** | – | A token on a cord and a symbol in the fist, carried down the same road. On a Lore check the two are held up together, and the second's blessing counts too. |
+| **Empty Hands** | – | While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a watcher, a crowd. |
+| **Two Rooms Ago** | – | When a fight starts and you are not surprised, you may place one trap, as Set does, on a square next to you before the first round. |
+| **The Cold Is Kept** | – | The Taint your formulas bind does not count towards Signs of Corruption. |
+| **The Slow Measure** | – | Poisoned that you inflict lasts one round longer. |
 
 <!-- /generated: features -->

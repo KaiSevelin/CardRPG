@@ -35,7 +35,7 @@ function updateFields(target, changes) {
 
 function fixture(t, nodes, { beforeActorUpdate = () => {} } = {}) {
   const saved = new Map(
-    ["game", "foundry", "ui"].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
+    ["game", "foundry", "ui", "ChatMessage"].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)])
   );
   t.after(() => {
     for (const [key, descriptor] of saved) {
@@ -52,6 +52,9 @@ function fixture(t, nodes, { beforeActorUpdate = () => {} } = {}) {
   globalThis.game = { cards: decks, user: { isGM: true },
     i18n: { localize: key => key, format: key => key } };
   globalThis.ui = { notifications: { info() {}, warn() {} } };
+  /* [RULED 2027-01-01] A title taken is announced in chat; the fixture keeps what was said. */
+  const said = [];
+  globalThis.ChatMessage = { create: async data => { said.push(data); return data; }, getSpeaker: () => ({}) };
   globalThis.foundry = {
     utils: {
       deepClone: structuredClone,
@@ -145,7 +148,7 @@ function fixture(t, nodes, { beforeActorUpdate = () => {} } = {}) {
     const stack = decks.get(slot);
     return document({ name, type: slot === "skill" ? "skill" : "action", system }, stack.cards, stack);
   };
-  return { actor, cards, items, seedCard, seedItem, prompts, responses };
+  return { actor, cards, items, seedCard, seedItem, prompts, responses, said };
 }
 
 function networkFixture(t, nodes, { serverWatchdog = true, autoDiscover = true } = {}) {
@@ -954,4 +957,16 @@ test("a node-only Faith Signature remains an unprepared miracle in a pack, grant
     assert.equal(spell.img, pack.img);
     assert.deepEqual(spell.system.effect, pack.system.effect);
   }
+});
+
+/* [RULED 2027-01-01] A title is announced once: a second take of the node says nothing more. */
+test("taking a title announces it once, and a minor node says nothing", async t => {
+  const { actor, said } = fixture(t, ["shade.thief.crowds"]);
+  assert.equal(await takeNode(actor, "shade.thief.fence"), true);
+  assert.equal(said.length, 0);
+  assert.equal(await takeNode(actor, "shade.cutpurse"), true);
+  assert.deepEqual(said.map(data => data.flags.cardrpg.title), ["shade.cutpurse"]);
+  assert.match(said[0].content, /takes the title <strong>Cutpurse<\/strong>/);
+  await takeNode(actor, "shade.cutpurse");
+  assert.equal(said.length, 1);
 });

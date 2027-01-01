@@ -601,6 +601,27 @@
         </ul>
       </section>
 
+      {{!-- [RULED 2027-01-01] Every title you hold and what each one gave. The header names them on
+            one line; this is where a player reads what each is. --}}
+      <section class="cr-block cr-titles">
+        <h3>Titles</h3>
+        <ul class="cr-slates">
+          {{#each heldTitles as |row|}}
+            <li class="cr-slate-row cr-titles__row" data-title="{{row.id}}">
+              <span class="cr-slate-row__name">{{row.title}}</span>
+              <span class="cr-note">{{row.way}}</span>
+              {{#if row.root}}<span class="cr-note">{{localize "CARDRPG.Level.TitleIsName"}}</span>{{/if}}
+              {{#if row.signature}}<span class="cr-note"><strong>{{localize "CARDRPG.Level.Signature"}}:</strong> {{row.signature}}</span>{{/if}}
+              {{#if row.tactic}}<span class="cr-note" data-tooltip="{{row.tacticText}}"><strong>{{localize "CARDRPG.Level.Tactic"}}:</strong> {{row.tactic}}</span>{{/if}}
+              {{#if row.obedience}}<span class="cr-note"><strong>{{localize "CARDRPG.Level.Obedience"}}:</strong> {{row.obedience}}</span>{{/if}}
+              {{#if row.gift}}<span class="cr-note"><strong>{{localize "CARDRPG.Level.Gift"}}:</strong> {{row.gift}}</span>{{/if}}
+            </li>
+          {{else}}
+            <li class="cr-note">No titles yet. Walking into a Way gives the first.</li>
+          {{/each}}
+        </ul>
+      </section>
+
       <section class="cr-block">
         <h3>Features</h3>
         <p class="cr-note">A passive feature is simply true. An active one Drains when used and comes

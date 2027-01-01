@@ -4672,6 +4672,17 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       return this.render();
     }
 
+    /* On the skill side an item goes into the stack the check is built in, not onto a Ready; so
+     * does a feature that names a situation ([RULED 2027-01-01], *Empty Hands*). */
+    if ((slate.type === "item" || slate.type === "feature") && this.#sideNow() === "skill" && helpsCheck(slate)) {
+      const call = skillCall(this.actor);
+      if (call) {
+        const why = toggleItem(this.actor, this.skill, slate, call);
+        if (why) ui.notifications.warn(why);
+        return this.render();
+      }
+    }
+
     if (slate.type === "feature") {
       if (!slate.system.isActive) {
         return ui.notifications.info("A passive feature is always on; there is nothing to use.");
@@ -4687,16 +4698,6 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       await sayLine(this.actor, `<strong>${this.actor.name}</strong> uses `
           + `<em>${slate.name}</em>: ${slate.system.active.text}`);
       return this.render();
-    }
-
-    /* On the skill side an item goes into the stack the check is built in, not onto a Ready. */
-    if (slate.type === "item" && this.#sideNow() === "skill" && helpsCheck(slate)) {
-      const call = skillCall(this.actor);
-      if (call) {
-        const why = toggleItem(this.actor, this.skill, slate, call);
-        if (why) ui.notifications.warn(why);
-        return this.render();
-      }
     }
 
     if (slate.type === "item") {

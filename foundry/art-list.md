@@ -1,6 +1,6 @@
 # Art list
 
-**1030 pieces**, of which **1030** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1034 pieces**, of which **1030** are drawn and **4** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1019 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1023 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -965,7 +965,7 @@ So each of these is **the thing that compensates, the thing that no longer works
 
 Always on, so a feature's picture is on the sheet for the character's whole life.
 
-**32 pieces**, 32 wired up. Suggested path: `cardrpg/art/features/`
+**36 pieces**, 32 wired up. Suggested path: `cardrpg/art/features/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -976,6 +976,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. | `features/bare-knuckle.webp` |
 | ✓ | **Bulwark** | A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy, and a weapon never jo... | `features/bulwark.webp` |
 | ✓ | **Dressed for It** | Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two marks of station speak for you together, and both are counted. | `features/dressed-for-it.webp` |
+|   | **Empty Hands** | While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a watcher, a crowd. | `features/empty-hands.webp` |
 | ✓ | **Good Aim** | +2 range on Ranged and Thrown items. | `features/good-aim.webp` |
 | ✓ | **Good Name** | +1 on Presence checks and saves. People have heard of you, and most of it was good. | `features/good-name.webp` |
 | ✓ | **Heavy Bones** | +1 on Might checks and saves. Not practice -- there is simply more of you than of other people. | `features/heavy-bones.webp` |
@@ -997,9 +998,12 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Small Hands** | +1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed. | `features/small-hands.webp` |
 | ✓ | **Steady** | Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes with Poisoned, which still lands and still hurts. · Dr... | `features/steady.webp` |
 | ✓ | **Strong** | +1 damage on Strike with Heavy items, but not with a firearm. | `features/strong.webp` |
+|   | **The Cold Is Kept** | The Taint your formulas bind does not count towards Signs of Corruption. | `features/the-cold-is-kept.webp` |
 | ✓ | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
+|   | **The Slow Measure** | Poisoned that you inflict lasts one round longer. | `features/the-slow-measure.webp` |
 | ✓ | **Tough** | +4 max Health. | `features/tough.webp` |
 | ✓ | **Two Blades** | A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one, as a Par... | `features/two-blades.webp` |
+|   | **Two Rooms Ago** | When a fight starts and you are not surprised, you may place one trap, as Set does, on a square next to you before the first round. | `features/two-rooms-ago.webp` |
 | ✓ | **Wits Mastery** | +1 on Wits checks and saves. You notice the thing that is about to happen. | `features/quick-eye.webp` |
 
 ## Obediences and gifts

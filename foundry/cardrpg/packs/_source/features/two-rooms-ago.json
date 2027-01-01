@@ -1,0 +1,17 @@
+{
+  "_id": "utM62vOUZcMd6fAA",
+  "_key": "!items!utM62vOUZcMd6fAA",
+  "_stats": {
+    "coreVersion": "14.369",
+    "systemId": "cardrpg",
+    "systemVersion": "0.2.0"
+  },
+  "name": "Two Rooms Ago",
+  "type": "feature",
+  "img": "systems/cardrpg/art/features/two-rooms-ago.webp",
+  "system": {
+    "rule": "twoRoomsAgo",
+    "text": "When a fight starts and you are not surprised, you may place one trap, as Set does, on a square next to you before the first round."
+  },
+  "folder": "EFvJ1BagdaFC5iq4"
+}

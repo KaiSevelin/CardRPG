@@ -2617,7 +2617,8 @@
 .cr-level-button { white-space: nowrap; }
 
 /* Level and title on the sheet: a readout, because both are derived from the node list. */
-.cr-standing { display: flex; align-items: center; gap: 8px; }
+/* [RULED 2027-01-01] Wraps, so a character with many titles still shows every one. */
+.cr-standing { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .cr-standing__title { opacity: 0.85; font-style: italic; }
 
 /* The Tactic: always on, never a number, and never something you can drop. */
@@ -3143,3 +3144,8 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cr-create__actions { flex: 0 0 auto; display: flex; gap: 6px; justify-content: flex-end; }
 .cr-create__actions button { flex: 0 0 140px; }
 .cr-create__finish:not(:disabled) { box-shadow: 0 0 0 1px #7ab874 inset; font-weight: bold; }
+
+/* [RULED 2027-01-01] A title taken, in chat: its own picture across the card (titles.mjs). */
+.cardrpg .cr-title-card__art { display: block; width: 100%; max-height: 12rem; object-fit: cover; border-radius: 4px; margin: 0.3em 0; }
+/* [RULED 2027-01-01] The sheet's titles: each one a row, its parts wrapping under the name. */
+.cr-titles .cr-titles__row { flex-wrap: wrap; }

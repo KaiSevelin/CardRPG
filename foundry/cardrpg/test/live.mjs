@@ -1025,9 +1025,16 @@ async function raceOriginClaims(page, otherPage, actorId, clients) {
     page.evaluate(takeOrigin, { actorId, id: "origin.core", start }),
     otherPage.evaluate(takeOrigin, { actorId, id: "origin.fiord", start })
   ]);
-  const state = await page.evaluate(id => {
+  /*
+   * **Read once the winner's item has arrived here.**  [FIXED 2027-01-01] When the other session
+   * wins, its item is created there and reaches this page a moment later; read at once, the full
+   * suite saw no item at all. So the read waits for one, and a second would still be counted.
+   */
+  const state = await page.evaluate(async id => {
     const actor = game.actors.get(id);
     const copies = name => actor.items.filter(item => item.name === name).length;
+    await LIVE.until(() => copies("Fine Clothes") + copies("Lantern") >= 1);
+    await new Promise(resolve => setTimeout(resolve, 250));
     return {
       core: actor.system.nodes.includes("origin.core"), fiord: actor.system.nodes.includes("origin.fiord"),
       clothes: copies("Fine Clothes"), lantern: copies("Lantern")
@@ -1036,8 +1043,10 @@ async function raceOriginClaims(page, otherPage, actorId, clients) {
   return [
     [`${clients} accept exactly one competing origin claim`, Number(core === true) + Number(fiord === true), 1],
     [`the stored origins agree with the results from ${clients}`, state.core === core && state.fiord === fiord, true],
-    [`${clients} grant only the winning origin's item`, state.clothes + state.lantern === 1
-      && state.clothes === Number(core) && state.lantern === Number(fiord), true]
+    /* Said as the counts, so a failure shows what was granted and not only that it was wrong. */
+    [`${clients} grant only the winning origin's item`,
+      `clothes ${state.clothes}, lantern ${state.lantern}`,
+      `clothes ${Number(core)}, lantern ${Number(fiord)}`]
   ];
 }
 
@@ -10497,6 +10506,159 @@ async function probes(page) {
    * but **does every slate on this character report a picture**. Blanked first, deliberately --
    * a probe that only passes on freshly stamped documents is the probe that missed this.
    */
+  /*
+   * **A title is said at the table, and kept on the sheet.**  [RULED 2027-01-01]
+   *
+   * Walking into a Way and taking a title each post one card, spoken by the character, after what
+   * the node hands over. Taking the node again completes nothing and says nothing. The sheet's
+   * titles list names both, with the Thief's Signature and Tactic.
+   */
+  await probe("a title taken is announced once, and listed on the sheet", async () => {
+    return page.evaluate(async () => {
+      const { takeNode } = await import("/systems/cardrpg/module/graph.mjs");
+      const actor = await Actor.create({ name: "Probe Title", type: "character", system: { nodes: ["root"] } });
+      try {
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10);
+        for (const id of ["origin.core", "background.vintner", "shade", "shade.footwork", "shade.quiet",
+          "shade.patience", "shade.thief"]) await takeNode(actor, id);
+        const cards = () => game.messages.filter(m => m.speaker?.actor === actor.id && m.getFlag("cardrpg", "title"));
+        await LIVE.until(() => cards().length >= 2);
+        const first = cards().map(m => m.getFlag("cardrpg", "title")).join(", ");
+        const thief = cards().find(m => m.getFlag("cardrpg", "title") === "shade.thief")?.content ?? "";
+        const again = await takeNode(actor, "shade.thief");
+        actor.sheet.tab = "features";
+        await actor.sheet.render(true);
+        await LIVE.until(() => actor.sheet.rendered && actor.sheet.element.querySelector(".cr-titles"));
+        const rows = [...actor.sheet.element.querySelectorAll(".cr-titles__row")];
+        const listed = rows.map(r => r.dataset.title).join(", ");
+        const thiefRow = rows.find(r => r.dataset.title === "shade.thief")?.textContent.replace(/\s+/g, " ") ?? "";
+        const header = actor.sheet.element.querySelector(".cr-standing__title")?.textContent.trim() ?? "";
+        await actor.sheet.close();
+        return [
+          ["the Way and the title are each announced, in the order taken", first, "shade, shade.thief"],
+          ["the Thief's card says the title is taken", /takes the title <strong>Thief<\/strong>/.test(thief), true],
+          ["and names its Signature and its Tactic", /The Opening/.test(thief) && /Never Where You Looked/.test(thief), true],
+          ["and wears the title's own picture", /<img class="cr-title-card__art" src="[^"]*nodes\/title\/thief\.webp"/.test(thief), true],
+          ["taking it again hands over nothing", again, false],
+          ["and says nothing", cards().length, 2],
+          ["the sheet lists both titles", listed, "shade, shade.thief"],
+          ["with the Thief's Signature and Tactic", /Signature: The Opening/.test(thiefRow) && /Tactic: Never Where You Looked/.test(thiefRow), true],
+          ["and the header still names them", header, "Shade \u00b7 Thief"]
+        ];
+      } finally {
+        for (const m of game.messages.filter(m => m.speaker?.actor === actor.id)) await m.delete();
+        for (const stack of LIVE.allStacks(actor)) await stack.delete();
+        await actor.delete();
+      }
+    });
+  });
+
+  /*
+   * **The four titles with no Tactic, each with its second piece.**  [RULED 2027-01-01]
+   *
+   * Empty Hands helps a Shadow check only when added by hand and only while a hand is empty. Two
+   * Rooms Ago lays Set's trap beside a Trapmaker before round one, and not when they are caught.
+   * The Cold Is Kept leaves a necromancer's own bound Taint out of the Signs of Corruption count.
+   * The Slow Measure makes a poisoner's Poisoned last a round longer.
+   */
+  await probe("the four titles with no Tactic each do their second piece", async () => {
+    return page.evaluate(async () => {
+      const { contentEntry, contentDocument } = await import("/systems/cardrpg/module/catalogue.mjs");
+      const { collectSkillBonuses, bindTaintFor, resolveCondition } = await import("/systems/cardrpg/module/resolve.mjs");
+      const { helpsCheck, contribute } = await import("/systems/cardrpg/module/challenges/selection.mjs");
+      const { asks } = await import("/systems/cardrpg/module/tactic-asks.mjs");
+      const feature = name => contentDocument(contentEntry("feature", name));
+      const made = [];
+      const character = async (name, features = []) => {
+        const actor = await Actor.create({ name, type: "character", system: { nodes: ["root"] } });
+        made.push(actor);
+        await LIVE.until(() => LIVE.allStacks(actor).length >= 10, { tries: 120 });
+        if (features.length) await actor.createEmbeddedDocuments("Item", features.map(feature));
+        return actor;
+      };
+      const scene = canvas.scene;
+      const size = canvas.grid.size;
+      const square = asks.square;
+      const rows = [];
+      try {
+        /* Empty Hands. */
+        const cutpurse = await character("Probe Cutpurse", ["Empty Hands"]);
+        const hands = cutpurse.items.getName("Empty Hands");
+        rows.push(["Empty Hands is not laid in by itself", collectSkillBonuses(cutpurse, "shadow").total, 0]);
+        rows.push(["it can be added while a hand is empty", helpsCheck(hands), true]);
+        rows.push(["and adds 2 to a Shadow half when it is",
+          contribute(cutpurse, [{ approach: "shadow" }], { items: [hands.id] })[0].bonus, 2]);
+        const dagger = contentDocument(contentEntry("item", "Dagger"));
+        await cutpurse.createEmbeddedDocuments("Item", [0, 1].map(() => ({ ...dagger,
+          system: { ...dagger.system, equipped: true } })));
+        rows.push(["and cannot be added with both hands full", helpsCheck(cutpurse.items.getName("Empty Hands")), false]);
+
+        /* Two Rooms Ago. */
+        const trapmaker = await character("Probe Trapmaker", ["Two Rooms Ago"]);
+        const beast = game.actors.getName("Goblin") ?? game.actors.find(a => a.type === "npc");
+        const fight = async caught => {
+          const placed = await scene.createEmbeddedDocuments("Token", [
+            (await trapmaker.getTokenDocument({ x: 5 * size, y: 5 * size, actorLink: true })).toObject(),
+            (await beast.getTokenDocument({ x: 12 * size, y: 5 * size })).toObject()]);
+          const mine = placed.find(t => t.actorId === trapmaker.id);
+          const theirs = placed.find(t => t !== mine);
+          asks.square = async () => ({ x: 6 * size, y: 5 * size });
+          const combat = await Combat.create({ scene: scene.id, active: true });
+          await combat.createEmbeddedDocuments("Combatant", [
+            { tokenId: mine.id, actorId: trapmaker.id, sceneId: scene.id, initiative: 20,
+              ...(caught ? { flags: { cardrpg: { caught: true } } } : {}) },
+            { tokenId: theirs.id, actorId: beast.id, sceneId: scene.id, initiative: 1 }]);
+          await combat.startCombat();
+          const ours = () => scene.regions.filter(r => r.getFlag("cardrpg", "ground")?.by === trapmaker.name);
+          await LIVE.until(() => ours().length > 0, { tries: caught ? 30 : 120 });
+          const laid = ours().map(r => r.getFlag("cardrpg", "ground"));
+          const at = ours()[0]?.shapes?.[0];
+          for (const region of ours()) await region.delete();
+          await combat.delete();
+          await scene.deleteEmbeddedDocuments("Token", [mine.id, theirs.id]);
+          return { laid, at };
+        };
+        const caught = await fight(true);
+        rows.push(["Two Rooms Ago lays nothing for a Trapmaker caught by surprise", caught.laid.length, 0]);
+        const awake = await fight(false);
+        const set = LIVE.content.SHADE_SIGNATURES.find(c => c.name === "Set").primary[0];
+        rows.push(["and lays one trap when not", awake.laid.length, 1]);
+        rows.push(["Set's own trap, on the square clicked",
+          [awake.laid[0]?.effects?.join(","), awake.laid[0]?.condition, awake.at?.x === 6 * size && awake.at?.y === 5 * size].join(" "),
+          [set.ground.effects.join(","), set.condition, true].join(" ")]);
+
+        /* The Cold Is Kept. */
+        const formulas = ["Grave Chill", "The Long Preparation", "Ask the Dead"].map(n => contentEntry("spell", n));
+        const necro = async (name, features) => {
+          const actor = await character(name, features);
+          await actor.createEmbeddedDocuments("Item", formulas.map(e => contentDocument(e)));
+          for (const e of formulas) await bindTaintFor(actor, e.definition);
+          await LIVE.until(() => actor.system.taint.total >= 3);
+          return actor.system.conditions.some(c => c.key === "signsOfCorruption");
+        };
+        rows.push(["three bound formulas mark a necromancer without it", await necro("Probe Plain Necromancer", []), true]);
+        rows.push(["and not one who holds The Cold Is Kept", await necro("Probe Cold Necromancer", ["The Cold Is Kept"]), false]);
+
+        /* The Slow Measure. */
+        const dose = async (name, features) => {
+          const caster = await character(name, features);
+          const target = await character(name + " Target");
+          await resolveCondition(caster, { step: { condition: "poisoned", duration: 2, intensity: 1 }, target, announce: false });
+          return target.system.conditions.find(c => c.key === "poisoned")?.duration ?? 0;
+        };
+        rows.push(["Poisoned lasts as printed without The Slow Measure", await dose("Probe Plain Poisoner", []), 2]);
+        rows.push(["and one round longer with it", await dose("Probe Slow Poisoner", ["The Slow Measure"]), 3]);
+        return rows;
+      } finally {
+        asks.square = square;
+        for (const actor of made) {
+          for (const stack of LIVE.allStacks(actor)) await stack.delete();
+          await actor.delete();
+        }
+      }
+    });
+  });
+
   /*
    * **A world built before armour was respelled.**  [RULED 2027-01-01]
    *

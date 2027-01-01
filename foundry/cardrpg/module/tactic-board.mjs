@@ -22,6 +22,9 @@ import { layGround, zonesOn } from "./ground.mjs";
 import { squaresBetween, freeStep } from "./board.mjs";
 import { askOwner } from "./tactic-asks.mjs";
 import { say } from "./chat-result.mjs";
+import { hasRule as holdsSlate } from "./rule-slates.mjs";
+import { SHADE_SIGNATURES } from "./content.mjs";
+import { CARDRPG } from "./config.mjs";
 
 
 /**
@@ -111,7 +114,32 @@ async function askAtRoundStart(combat, round) {
     if (hasRule(actor, "tide")) await tideComesIn(combat, combatant);
     if (hasRule(actor, "theCall")) await makeTheCall(combat, combatant, round);
     if (hasRule(actor, "alreadySeen")) await alreadySeen(combat, combatant);
+    if (round === 1 && holdsSlate(actor, "twoRoomsAgo")) await twoRoomsAgo(combat, combatant);
   }
+}
+
+/**
+ * **[RULED 2027-01-01] Two Rooms Ago**: a Trapmaker who is not caught lays one trap beside them
+ * before round one, the trap *Set* lays (its own step, read off the card), on a free square they
+ * click. The Trapmaker's second piece in place of a Tactic, so it is a feature and not a Tactic.
+ */
+async function twoRoomsAgo(combat, combatant) {
+  const actor = combatant.actor;
+  const token = combatant.token;
+  const scene = token?.parent ?? combat.scene ?? canvas?.scene;
+  const step = SHADE_SIGNATURES.find(card => card.name === "Set")?.primary?.[0];
+  if (!token || !scene || !step?.ground) return;
+  const square = await askOwner(actor, { kind: "square",
+    prompt: `Two Rooms Ago: click a free square beside ${actor.name} to lay a trap, as Set does. Escape lays none.` });
+  if (!square || !freeStep(token, square)) return;
+  const size = scene.grid?.size ?? canvas.grid.size;
+  const named = (step.ground.effects ?? []).map(key => game.i18n.localize(CARDRPG.groundEffects[key] ?? key)).join(", ");
+  const region = await layGround(scene, {
+    squares: [{ type: "rectangle", x: square.x, y: square.y, width: size, height: size }],
+    effects: step.ground.effects, condition: step.condition ?? "", lasts: step.duration ?? 0,
+    by: actor.name, name: `${named} (${actor.name})`
+  });
+  if (region) await say(actor, `<strong>${actor.name}</strong> laid a trap before the fight (<em>Two Rooms Ago</em>).`);
 }
 
 /** The Tide Comes In: one willing ally in the fight moves 1 square. */

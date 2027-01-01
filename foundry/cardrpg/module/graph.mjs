@@ -53,6 +53,8 @@ import { withAdvancementLock } from "./advancement-lock.mjs";
 import { hasRule, obedienceSlateName, giftSlateName } from "./rule-slates.mjs";
 import { esc } from "./chat-result.mjs";
 import { choiceField } from "./link-tips.mjs";
+/* A cycle like the one with link-tips: titles.mjs reads the graph only when it is called. */
+import { announceTitle } from "./titles.mjs";
 
 export const ROOT = "root";
 
@@ -1205,6 +1207,21 @@ async function takeNodeOnce(actor, id, context) {
     offered = true;
     const excluded = !taking && reward.kind === "cardChoice" ? prunedNames(actor) : [];
     await deliverReward(actor, id, reward, context, excluded);
+  }
+  /*
+   * **[RULED 2027-01-01] A title is said at the table** (titles.mjs), after what it hands over, so
+   * the card can name it. The node's record is marked, so a delivery finished on a retry is
+   * announced once and no more.
+   */
+  const announcing = advancementRecords(actor).find(entry => entry.nodeId === id);
+  if (node.title && (taking || offered) && announcing && !announcing.announced) {
+    context.check();
+    await announceTitle(actor, node);
+    const entries = advancementRecords(actor);
+    await actor.setFlag("cardrpg", ADVANCEMENT, [
+      ...entries.filter(entry => entry.nodeId !== id),
+      { ...entries.find(entry => entry.nodeId === id), announced: true }
+    ]);
   }
   return taking || offered;
 }

@@ -347,6 +347,8 @@ export function collectSkillBonuses(actor, approach) {
     if (!bonus?.value) continue;
     if (bonus.approach !== approach && bonus.approach !== "any") continue;
     if (slate.system.drained) continue;
+    /* [RULED 2027-01-01] One that names a situation is the player's to add (selection.mjs). */
+    if (String(bonus.situation ?? "").trim()) continue;
     candidates.push({ name: slate.name, value: bonus.value, group: slate.system.group || null, source: slate });
   }
   /* [RULED 2026-12-25] A potion drunk for the scene, through its own group like any bonus. */
@@ -1811,7 +1813,17 @@ export async function resolveTaint(actor,
         + (dealt ? `, resolving at once for <strong>${dealt}</strong> past armour` : "")
         + `.`);
   }
-  if (before !== null && before + n >= CARDRPG.defaults.afflictedAt &&
+  /*
+   * **[RULED 2027-01-01] The Cold Is Kept**: the Taint a necromancer's own formulas bind is left out
+   * of the count, the card just bound included, so the school's price never marks them.
+   */
+  const kept = ruleSlate(target, "coldKept") && target.type === "character";
+  const ownBound = card => card.system?.bound && target.items?.some?.(i => i.type === "spell" && i.name === card.system?.source);
+  const counted = kept
+    ? before - (target.system.taint?.cards ?? []).filter(ownBound).length
+      + (bound && target.items?.some?.(i => i.type === "spell" && i.name === source) ? 0 : n)
+    : before + n;
+  if (before !== null && counted >= CARDRPG.defaults.afflictedAt &&
       !target.system.conditions.some(c=>c.key==="signsOfCorruption")) {
     await target.update({"system.conditions":[...target.system.toObject().conditions,{key:"signsOfCorruption"}]});
     await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor:target}),
@@ -6444,7 +6456,9 @@ export async function resolveCondition(actor, {
   // "Burning 3 (2)" for a valued condition, "Dazed (1)" for the rest.
   const named = c =>
     `${label(c.key)}${c.value === undefined || c.value === null ? "" : ` ${c.value}`} (${c.duration})`;
-  const full = Math.max(1, step.duration ?? 1);
+  /* [RULED 2027-01-01] The Slow Measure: Poisoned a poisoner inflicts lasts one round longer. */
+  const slow = key === "poisoned" && target !== actor && ruleSlate(actor, "slowMeasure") ? 1 : 0;
+  const full = Math.max(1, step.duration ?? 1) + slow;
   // Intensity rides along untouched by a Partial: a partial burn is a SHORTER burn, not a cooler
   // one, which keeps the one saving-throw rule covering both numbers.
   const valued = CARDRPG.conditions[key]?.valued;

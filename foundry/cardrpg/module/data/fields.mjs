@@ -159,7 +159,7 @@ export function extendedGroupField() {
   });
 }
 
-export function bonusField({ skill = false, ranged = false, tool = false } = {}) {
+export function bonusField({ skill = false, ranged = false, tool = false, situational = false } = {}) {
   return new fields.SchemaField({
     ...(skill ? { approach: pick(CARDRPG.approaches) } : {}),
     verb: pick(CARDRPG.verbs),
@@ -175,7 +175,13 @@ export function bonusField({ skill = false, ranged = false, tool = false } = {})
         training: new fields.StringField({ required: false, blank: true, initial: "" }),
         situation: new fields.StringField({ required: false, blank: true, initial: "" })
       }
-      : {})
+      : {}),
+    /* [RULED 2027-01-01] A feature's bonus may name a situation too (*Empty Hands*), which makes it
+     * the player's to add, and may want a hand empty. */
+    ...(situational && !tool
+      ? { situation: new fields.StringField({ required: false, blank: true, initial: "" }) }
+      : {}),
+    ...(situational ? { freeHand: new fields.BooleanField({ required: false, initial: false }) } : {})
   });
 }
 

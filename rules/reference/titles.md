@@ -150,10 +150,10 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Scout** | Support | being alone | Point Man | **Furthest Forward.** In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side was caught. |
 | **Duellist** | Reactions | halves | Named | **One at a Time.** While exactly one enemy is adjacent to you, you have advantage against it. |
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. |
-| **Cutpurse** | Position | a slot kept free | Up the Sleeve | No Tactic |
+| **Cutpurse** | Position | a slot kept free | Up the Sleeve | No Tactic; **Empty Hands.** While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a watcher, a crowd. |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
 | **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand and one Stamina. |
-| **Trapmaker** | Preparation | a turn spent early | Set | No Tactic; the skill tag Trapcraft |
+| **Trapmaker** | Preparation | a turn spent early | Set | No Tactic; the skill tag Trapcraft; **Two Rooms Ago.** When a fight starts and you are not surprised, you may place one trap, as Set does, on a square next to you before the first round. |
 | **Acrobat** | Position | weight | Over and Past | **Never Cornered.** Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand and one Stamina. If that takes you out of the attacker's reach, the attack misses you. |
 | **Bard** | Reactions | someone else's turn | Needle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
 | **Gambler** | Deck shape | the fate deck | Double or Nothing | **The Long Odds.** While two or more enemies are adjacent to you, you draw fate with advantage. |
@@ -179,7 +179,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Cutpurse** -- ***Up the Sleeve*** (card): Strike (on a hit, take one item the target carries and is not wearing) · Move 1 · ⚡ Use. On a hit, take one item the target carries and is not wearing. It is yours now.
 
-**Takes things, and keeps them.** *Up the Sleeve* takes an item the target carries when it hits, so a Cutpurse ends a fight richer than they started. It spends **a slot kept free**: what you lift has to go somewhere, and a hand or a belt that is already full has no room for it.
+**Takes things, and keeps them.** *Up the Sleeve* takes an item the target carries when it hits, so a Cutpurse ends a fight richer than they started. It spends **a slot kept free**: what you lift has to go somewhere, and a hand or a belt that is already full has no room for it. *Empty Hands* helps Shadow against people while a hand is empty, the same free slot put to work before anything is lifted.
 
 **Burglar** -- ***The Kit*** (feature): You may never put it down. Gain +2 Shadow on physical obstacles.
 
@@ -191,7 +191,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Trapmaker** -- ***Set*** (card): Ready → Slowed (2) · Ready · ⚡ Overwatch. Place a trap on an adjacent square.
 
-**Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square that Slows whoever walks into it and deals your Strike value, and *Trapcraft* is the skill tag for finding, making safe and lifting a trap. It spends **a turn spent early**, which is a turn in which you did nothing to anybody.
+**Spend the first turn to own the floor.** *Set* puts a trap on an adjacent square that Slows whoever walks into it and deals your Strike value, and *Trapcraft* is the skill tag for finding, making safe and lifting a trap. *Two Rooms Ago* lays one trap beside you before a fight starts, unless you are caught by surprise. It spends **a turn spent early**, which is a turn in which you did nothing to anybody.
 
 **Acrobat** -- ***Over and Past*** (card): Move 3 · Move 1 · ⚡ Sidestep. You may move through enemy squares.
 
@@ -245,10 +245,10 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Blood Magic** | Tempo | your own Health | Blood Price | **Your Own Blood Is Nearest.** You never take disadvantage for casting with an enemy adjacent. |
 | **Elemental Magic** | Position | reagents | Wall of the Sphere | **The Sphere Holds.** Your own Blast spares you alone, whatever the card says. |
 | **Spiritualism** | Preparation | a pact | The Bargain | **Something Is Always Listening.** An enemy within 6 of you is never Invisible to you. |
-| **Necromancy** | Preparation | a bound Taint | Call the Unquiet | No Tactic |
+| **Necromancy** | Preparation | a bound Taint | Call the Unquiet | No Tactic; **The Cold Is Kept.** The Taint your formulas bind does not count towards Signs of Corruption. |
 | **Asceticism** | Deck shape | an empty hand | Nothing Left to Take | **The Still Point.** If you have not Moved since your last turn began, forced movement never moves you and melee attacks against you have disadvantage. |
 | **Demonology** | Control | a compounding debt | The True Name | **The Terms Are Binding.** A condition you have put on an enemy cannot be removed by that enemy's own action. |
-| **Poison** | Control | Focus | Wither | No Tactic |
+| **Poison** | Control | Focus | Wither | No Tactic; **The Slow Measure.** Poisoned that you inflict lasts one round longer. |
 | **Shadow Magic** | Position | a Wild until you sleep | Step Through | **At Home in the Dark.** While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
 | **Ward Magic** | Reactions | Spent | Unmake | **The Standing Guard.** Once a round, a ward that answers a Cast costs no card and no Stamina. It still spends its preparation. |
 | **Household Magic** | Support | a place you know | Hearth and Home | **The House Helps.** Indoors you ignore difficult ground, and you know where every door is before you see it. |
@@ -276,7 +276,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Necromancy** -- ***Call the Unquiet*** (spell): strength 3 · Conjure at range 2 · a corpse rises and fights for you. It does not know it died. It will stop when the fight does.
 
-**A second body, out of a dead one.** *Call the Unquiet* raises a corpse that fights until the fight ends. It spends **a bound Taint**, and bound means no cure lifts it.
+**A second body, out of a dead one.** *Call the Unquiet* raises a corpse that fights until the fight ends. It spends **a bound Taint**, and bound means no cure lifts it. *The Cold Is Kept* means the Taint your formulas bind never counts towards Signs of Corruption.
 
 **Asceticism** -- ***Nothing Left to Take*** (spell): strength 1 · (while your hand is empty) · you cannot be reduced below 1 Health. There is nothing in your hand and nothing left to lose, and the second follows from the first.
 
@@ -288,7 +288,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Poison** -- ***Wither*** (spell): strength 2 · Cast → Poisoned 1 (2) (save with Might 3 or Agility 4) · 2 Focus per copy prepared. Dazed while it lasts, and one damage a turn that armour does not stop.
 
-**Slow, and certain.** *Wither* Poisons: damage every turn that armour does not stop, and the target is Dazed while it lasts. Preparing a dose spends **Focus**, so every dose makes the rest of the day's checks harder.
+**Slow, and certain.** *Wither* Poisons: damage every turn that armour does not stop, and the target is Dazed while it lasts. Preparing a dose spends **Focus**, so every dose makes the rest of the day's checks harder. *The Slow Measure* makes every Poisoned you inflict last a round longer.
 
 **Shadow Magic** -- ***Step Through*** (spell): strength 2 · teleport to any shadowed square you can see · 1 Wild card into your Fate deck. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept.
 
