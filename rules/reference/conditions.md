@@ -7,13 +7,13 @@
 | **Anchored** | **Forced movement never moves you**, and you are **Immune to Prone and Compelled** while it lasts. |
 | **Blessed** | Shuffles a temporary **Critical** into the fate deck. Removed when drawn, or **Lifted**. |
 | **Burdened** | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. |
-| **Burning** | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen**. |
+| **Burning** | **Burning N**: N damage at the start of your turn. Meets neither armour nor Block. **Cancels with Wet and Frozen**. |
 | **Compelled** | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. |
 | **Controlling** | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
 | **Cursed** | Shuffles a temporary **Miss** into the fate deck. Removed when drawn, or **Lifted**. |
 | **Dazed** | You can't play a secondary. |
 | **Disarmed** | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. A natural weapon is never knocked away, so a figure holding nothing else is not Disarmed. |
-| **Exposed** | Your **armor counts 0**. Block is untouched — that is Off-Balance's half. |
+| **Exposed** | Your **armour counts 0**. Block is untouched — that is Off-Balance's half. |
 | **Frozen** | **Frozen N**: your Move values are **reduced by N** after any halving, floor 0; the highest Frozen counts. You still play both halves and keep your reactions. **Cancels with Burning**. |
 | **Grappled** | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Graven** | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
@@ -26,7 +26,7 @@
 | **Marked** | Nothing by itself. |
 | **Off-Balance** | Your **Block counts 0**. |
 | **Overloaded** | Over half again your limit: Burdened, and 2 off your maximum Stamina while it lasts. |
-| **Poisoned** | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
+| **Poisoned** | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armour and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
 | **Prone** | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you stand up: the first Move you play while Prone spends one of its squares on standing, and Foundry takes Prone off. |
 | **Rallied** | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
 | **Signs of Corruption** | A persistent sign of accumulated Taint. No Health penalty. |

@@ -6,6 +6,7 @@
  */
 
 import { DECK_BACKS } from "../content.mjs";
+import { respelled } from "../respell.mjs";
 import {
   artPathOf, backPath, slatePath, figurePath, CONDITION_PIECES, FATE_PIECES
 } from "../art.mjs";
@@ -23,7 +24,8 @@ import {
  */
 export function artOf(doc) {
   const path = doc?.faces?.[0]?.img || doc?.img || "";
-  if (path && !path.startsWith("icons/svg/")) return path;
+  /* A stamped path from before a name was respelled names a file that moved (respell.mjs). */
+  if (path && !path.startsWith("icons/svg/")) return respelled(path);
   /*
    * **And if the document is carrying nothing, derive it.**  [BUILT 2026-11-14]
    *

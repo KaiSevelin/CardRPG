@@ -58,8 +58,8 @@ export const ITEMS = [
     /* [RULED 2026-12-28] Body armour has a class, as a weapon does: light, medium or heavy, the
      * same three tags. Heavy is the class that blocks Sidestep; light is what the Eternal Spirit
      * allows. A helm has no class: the class is the body's. */
-    name: "Leather Armor", slot: "body", tags: ["armor", "light"],
-    weight: 5, value: 20, armor: 1, kind: "Armor",
+    name: "Leather Armour", slot: "body", tags: ["armor", "light"],
+    weight: 5, value: 20, armor: 1, kind: "Armour",
     blurb: "Boiled and riveted, and it still smells of the tannery."
   },
   {
@@ -226,24 +226,24 @@ export const ITEMS = [
       text: "Blast 2, ignores 2 armour; two Readies to reload" }) }
   },
 
-  /* ---- armour: four rungs, bought with kilograms, because armor is a cliff edge ----
+  /* ---- armour: four rungs, bought with kilograms, because armour is a cliff edge ----
    * [RULED 2026-12-29] Split into armour, always on, and Block against the first attack of each
    * round (`armorBlock`), so the first blow meets all of the plate and the rest meet less. */
   {
     name: "Mail Shirt", slot: "body", tags: ["armor", "medium"],
-    weight: 9, value: 70, kind: "Armor", armor: 1, armorBlock: 1,
+    weight: 9, value: 70, kind: "Armour", armor: 1, armorBlock: 1,
     blurb: "Riveted rings to the hip. The soldier's compromise for eight hundred years."
   },
   {
     name: "Brigandine", slot: "body", tags: ["armor", "heavy"],
-    weight: 12, value: 140, kind: "Armor", armor: 2, armorBlock: 1,
+    weight: 12, value: 140, kind: "Armour", armor: 2, armorBlock: 1,
     blurb: "Plates riveted between canvas. Heavy enough that you stop dodging.",
     blocksReactions: ["sidestep"],
     text: "Blocks Sidestep reactions."
   },
   {
     name: "Plate", slot: "body", tags: ["armor", "heavy"],
-    weight: 20, value: 400, kind: "Armor", armor: 2, armorBlock: 2,
+    weight: 20, value: 400, kind: "Armour", armor: 2, armorBlock: 2,
     // Half a 40 kg allowance: Plate is a bet that nothing will out-range you. [2026-12-28] The
     // blurb says it without the number, which Packhorse or a world's carry limit makes false.
     blurb: "Steel from the neck to the knee, and nothing short of a ball goes through it.",
@@ -270,13 +270,13 @@ export const ITEMS = [
   },
   {
     name: "Light Helm", slot: "head", tags: ["armor"],
-    weight: 1, value: 15, kind: "Armor", armor: 1,
+    weight: 1, value: 15, kind: "Armour", armor: 1,
     blurb: "An open kettle. You can still hear and still see."
   },
   {
     name: "Great Helm", slot: "head", tags: ["armor", "heavy"],
     /* [RULED 2026-12-29] Armour 2, so the weight and the deaf ear buy something over a Light Helm. */
-    weight: 3, value: 40, kind: "Armor", armor: 2,
+    weight: 3, value: 40, kind: "Armour", armor: 2,
     blurb: "Safe, and you cannot hear a thing through it.",
     approachDrawback: "wits", text: "Disadvantage on Wits checks and saves while worn."
   },
@@ -2121,7 +2121,7 @@ export function forges(name) {
  * can share a name and differ in value: an NPC's weapon is the knob that sets how dangerous it is.
  *
  * Both are Strike 3, which is the rule in practice -- keep a weak enemy at least 2 above the
- * heroes' armor, or flat armor cancels its hits rather than reducing them.
+ * heroes' armour, or flat armour cancels its hits rather than reducing them.
  */
 export const NPC_GEAR = [
   /* A demon casts through the mark it was bound or banished with, which is the only part of the

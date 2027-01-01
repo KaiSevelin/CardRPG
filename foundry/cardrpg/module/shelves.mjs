@@ -5,7 +5,7 @@
  * system makes, loose and side by side, and the Items compendium did the same with its gear. A
  * slate's catalogue entry already says what it is, so it says where it goes too:
  *
- *   Gear / <kind>               weapons, shields, armor, tools, potions, wonders and the rest
+ *   Gear / <kind>               weapons, shields, armour, tools, potions, wonders and the rest
  *   Creature gear               what an NPC carries that nobody sells
  *   Natural weapons             claws, bites and breath
  *   Recipes                     the ritual recipes
@@ -25,7 +25,7 @@ export const GEAR_SHELVES = Object.freeze([
   ["Weapon", "Weapons"],
   ["Ammunition", "Ammunition"],
   ["Shield", "Shields"],
-  ["Armor", "Armor"],
+  ["Armour", "Armour"],
   ["Implement", "Implements"],
   ["Vessel", "Vessels"],
   ["Tool", "Tools"],

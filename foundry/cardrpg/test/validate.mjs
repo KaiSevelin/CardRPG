@@ -1636,7 +1636,7 @@ function weaponRow(name) {
     heavy: /Heavy/.test(c[2]),
     strike: Number(/^\*{0,2}(\d+)/.exec(line)?.[1]),
     rng: Number(/range (\d+)/.exec(line)?.[1] ?? 1),
-    ignores: Number(/ignores (\d+) armor/.exec(line)?.[1] ?? 0),
+    ignores: Number(/ignores (\d+) armour/.exec(line)?.[1] ?? 0),
     reload: /Ready to reload/.test(line),
   };
 }
@@ -1669,16 +1669,16 @@ for (const [key, name] of Object.entries(SIM_WEAPONS)) {
 check("weapons that drifted from the document", drift.length ? drift.join("; ") : "none", "none");
 
 // The armour ladder: four rungs, each with the kilograms it is bought with and whether it is the
-// Heavy Armor that blocks Sidestep (core-rules 10). Both halves of the price, both checked.
+// Heavy Armour that blocks Sidestep (core-rules 10). Both halves of the price, both checked.
 const armourDrift = [];
-for (const [rung, name] of [[1, "Leather Armor"], [2, "Mail Shirt"], [3, "Brigandine"], [4, "Plate"]]) {
+for (const [rung, name] of [[1, "Leather Armour"], [2, "Mail Shirt"], [3, "Brigandine"], [4, "Plate"]]) {
   const row = catalogue.split("\n").find(l =>
     l.startsWith("| **" + name + "**") && l.split("|").length === 8);
   if (!row) { armourDrift.push(name + ": no row"); continue; }
   const c = row.split("|").slice(1, -1).map(x => x.trim());
   /* [RULED 2026-12-29] Split: the rung is the ladder's key, and its armour and first-attack Block
    * are the document's two numbers. */
-  const want = { kg: Number(c[3]), heavy: /Heavy/.test(c[2]), armor: Number(/Armor (\d+)/.exec(c[5])?.[1]),
+  const want = { kg: Number(c[3]), heavy: /Heavy/.test(c[2]), armor: Number(/Armour (\d+)/.exec(c[5])?.[1]),
     block: Number(/Block (\d+), first attack/.exec(c[5])?.[1] ?? 0) };
   const entry = simEntry(String(rung)) ?? "";
   if (simField(entry, "armor") !== want.armor) armourDrift.push(`${name} armor ${simField(entry, "armor")} != ${want.armor}`);
@@ -2274,7 +2274,7 @@ check("and a coating on something that is not melee",
  * a reason to carry a sword.
  *
  * It lands on the right side of a trade that already existed rather than inventing one. Measured:
- * a Mace is a Longsword minus the `defend: 1` line plus *ignores 1 armor*, for five gold less; a
+ * a Mace is a Longsword minus the `defend: 1` line plus *ignores 1 armour*, for five gold less; a
  * Warhammer is a Strike 3 that pierces 2, for a kilogram and ten gold more. The blunt weapons buy
  * armour penetration with versatility, and the coating is now the third thing on that side of the
  * scale -- which is also why **no poison pierces armour**: a vial that did would hand the sword
@@ -2950,8 +2950,8 @@ check("Warrior equipped weight (kg)",
 check("NPC gear all flagged", content.NPC_GEAR.every(i => i.npcGear), "true");
 check("player items none flagged", content.ITEMS.every(i => !i.npcGear), "true");
 
-// Keep a weak enemy's Strike at least 2 above the heroes' armor (hero armor here is 1).
-const heroArmor = content.ITEMS.find(i => i.name === "Leather Armor").armor;
+// Keep a weak enemy's Strike at least 2 above the heroes' armour (hero armour here is 1).
+const heroArmor = content.ITEMS.find(i => i.name === "Leather Armour").armor;
 for (const name of ["Goblin Spear", "Goblin Shortbow"]) {
   check(`${name} strike >= armor + 2`,
     byName[name].verbs.strike.value >= heroArmor + 2, "true");
@@ -3224,7 +3224,7 @@ check("and says it is still untested at a table",
 /* -------------------------------------------- */
 
 /*
- * Heavy Armor's drawback. It was the sentence "Blocks Sidestep reactions." and nothing else, so the
+ * Heavy Armour's drawback. It was the sentence "Blocks Sidestep reactions." and nothing else, so the
  * simulator charged Plate for it and the game did not -- the same gap `ignores N armor` and the
  * ammunition `For` column each had, and the third time this project has found it.
  */
@@ -3237,7 +3237,7 @@ check("slates banning a reaction that does not exist",
 /*
  * The ones that take the Sidestep are exactly the heavy armour on the BODY -- and the slot has to
  * be in that sentence, because `heavy` + `armor` also catches the **Great Helm**, which is a heavy
- * piece of armour that is not Heavy Armor. That is one more instance of `heavy` doing two unrelated
+ * piece of armour that is not Heavy Armour. That is one more instance of `heavy` doing two unrelated
  * jobs (equipment.md 12), and it is asserted here rather than left for a reader to trip over.
  */
 const heavyArmour = slates.filter(i =>
@@ -3245,9 +3245,9 @@ const heavyArmour = slates.filter(i =>
 check("heavy armour on the body", heavyArmour.join(", "), "Brigandine, Plate, Smith-forged Plate");
 const heavyElsewhere = slates.filter(i =>
   i.tags?.includes("armor") && i.tags?.includes("heavy") && i.slot !== "body").map(i => i.name);
-check("heavy armour that is not Heavy Armor", heavyElsewhere.join(", "), "Great Helm");
+check("heavy armour that is not Heavy Armour", heavyElsewhere.join(", "), "Great Helm");
 check("the helm case is recorded as open",
-  /a heavy \*\*helm\*\* is heavy armour and is not Heavy Armor/.test(equipDoc) ? "yes" : "no", "yes");
+  /a heavy \*\*helm\*\* is heavy armour and is not Heavy Armour/.test(equipDoc) ? "yes" : "no", "yes");
 
 /* The prose against the field, both directions. This is the whole lesson of the three gaps above. */
 const saysSidestep = slates.filter(i => /Sidestep/i.test(i.text ?? "")).map(i => i.name);
@@ -3389,7 +3389,7 @@ check("no tuned constants in the policy",
  * this file, which is how a mechanic can look complete from six directions at once.
  *
  * **And no code path issues one.** core-rules 8 names two events that must -- *5 or more damage from
- * a single hit, after armor*, and *you drop to 0 Health* -- and `woundAt` is read in exactly two
+ * a single hit, after armour*, and *you drop to 0 Health* -- and `woundAt` is read in exactly two
  * places: the reaction policy just above, to decide whether a reaction is worth spending, and one
  * chat row, to label a hit. Neither creates a card. The contrast with **Taint** is what makes this
  * a gap rather than a missing vocabulary: `resolve.mjs` creates Taint cards with a flavour and a
@@ -6624,6 +6624,8 @@ const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extend
   "relay", "character-links", "rules-numbers", "scene-use", "setup", "table", "third-landing", "triggers",
   /* [RULED 2026-12-27] Once a fight or scene: reads flags and posts chat only when called. */
   "once",
+  /* [RULED 2027-01-01] The former spellings: a list and a string function, nothing else. */
+  "respell",
   /* [RULED 2026-12-29] A spell that comes round each turn of a fight: flags and chat, when called. */
   "repeats",
   /* [BUILT 2026-12-27] This turn's Moves: a flag read and written only when called. */
@@ -6680,7 +6682,7 @@ const { standingBreaches } = await import("../module/obediences.mjs");
 const stubPriest = (node, { armor = 0, tier = "unburdened", deck = 10 } = {}) => ({
   type: "character",
   system: { nodes: ["root", node], encumbrance: tier, actionDeck: { size: deck } },
-  items: [{ type: "item", name: armor > 1 ? "Mail Shirt" : "Leather Armor",
+  items: [{ type: "item", name: armor > 1 ? "Mail Shirt" : "Leather Armour",
     system: { equipped: true, equippedSlot: "body", armor } },
   ...graph.projectedSlatesOf(new Set([graph.ROOT, node]))
     .map(s => ({ type: "feature", name: s.name, system: { rule: s.rule, grantedBy: s.key } }))]
@@ -9430,7 +9432,7 @@ check("the rewards only one or two nodes grant",
  * The character grants that no reward row offers and no node grants, each for a stated reason.
  * **handSize** is measured: specializations.md puts a card of hand size at 6 to 10 points of win
  * rate, the dearest stat anywhere in this project, `which is worth remembering before anything
- * offers one`. **armor** is gear -- it comes off a rung of armour you bought, and 4's own
+ * offers one`. **armour** is gear -- it comes off a rung of armour you bought, and 4's own
  * reasoning about gold applies unchanged: a level is a permanent change to who you are, and armour
  * is something you find and can be parted from.
  *
@@ -9927,7 +9929,7 @@ check("creation pairs that hand over the same item twice", tradeNodes
  * which reads as a content gap and was one. A weapon OR a piece of armour, not both required:
  * an Urchin has a knife and no mail, and that is the right answer for an Urchin.
  */
-const armed = new Set(["Dagger", "Spear", "Mace", "Shortbow", "Leather Armor"]);
+const armed = new Set(["Dagger", "Spear", "Mace", "Shortbow", "Leather Armour"]);
 check("occupations that send you out with neither weapon nor armour", tradeNodes
   .filter(job => ![job.grants?.item ?? []].flat().some(i => armed.has(i)))
   .map(job => job.name).join(", ") || "none", "none");
@@ -12571,7 +12573,7 @@ check("and the Longsword strikes for what it says",
   exItem("Longsword").verbs.strike.value, 3);
 check("and the Wooden Shield defends for what it says",
   exItem("Wooden Shield").verbs.defend.value, 2);
-check("and the Leather Armor stops what it says", exItem("Leather Armor").armor, 1);
+check("and the Leather Armour stops what it says", exItem("Leather Armour").armor, 1);
 check("and the Healing Potion heals what it says", exItem("Healing Potion").verbs.use.value, 4);
 check("and Strong adds what it says",
   content.FEATURES.find(f => f.name === "Strong").bonus.value, 1);
@@ -13073,7 +13075,7 @@ check("the stamina core-rules starts you at",
 /* A breath moves no cards any more: it buys back the stat, and never above the maximum. */
 check("Catch Breath recovers stamina in both documents",
   [["core-rules.md", coreRules, /regain \*\*2 stamina\*\* — never above\s+your maximum/],
-    ["the handbook", handbook, /regain \*\*2 stamina\*\*, never above\s+your maximum/]]
+    ["the handbook", handbook, /regain \*\*2 Stamina\*\*, never above\s+your maximum/]]
     .filter(([, text, re]) => !re.test(text)).map(([name]) => name).join(", ") || "both",
   "both");
 check("and running out is an interval rather than an ending",
@@ -18241,7 +18243,7 @@ section("twenty-eighth sweep: body armour has a class");
     bodyArmour.filter(i => classes.filter(k => (i.tags ?? []).includes(k)).length !== 1)
       .map(i => i.name).join(", ") || "none", "none");
   check("and the four the shop sells are classed as ruled",
-    ["Leather Armor", "Mail Shirt", "Brigandine", "Plate"].map(n =>
+    ["Leather Armour", "Mail Shirt", "Brigandine", "Plate"].map(n =>
       classes.find(k => (bodyArmour.find(i => i.name === n)?.tags ?? []).includes(k))).join(", "),
     "light, medium, heavy, heavy");
 
@@ -18290,7 +18292,7 @@ section("twenty-eighth sweep: body armour has a class");
 
   const itemsRef = fs.readFileSync(path.join(root, "../../rules/reference/items.md"), "utf8");
   check("the items table shows a class for body armour",
-    ["| **Leather Armor** | body | Light |", "| **Mail Shirt** | body | Medium |",
+    ["| **Leather Armour** | body | Light |", "| **Mail Shirt** | body | Medium |",
       "| **Plate** | body | Heavy |"].every(row => itemsRef.includes(row)) ? "yes" : "no", "yes");
   check("Plate's line carries no number",
     /\d/.test(content.ITEMS.find(i => i.name === "Plate")?.blurb ?? "0") ? "numbered" : "clean", "clean");
@@ -19448,6 +19450,71 @@ section("structural sweep: one door for a step, a turn, a check and a timing");
   check("and the tray keeps no owed-twist panel",
     /scene\.twists|data-action="(twist|forgiveTwist|chooseTwist)"/.test(fs.readFileSync(path.join(root, "templates/tray.hbs"), "utf8"))
       ? "still there" : "gone", "gone");
+}
+
+/*
+ * **The forty-fifth sweep: what a page quotes is what the card prints.**  [RULED 2027-01-01]
+ *
+ * Body armour printed one of its two numbers: the items page showed Armour and never the Block it
+ * gives against the first attack of a round. The pair tactics page is written by hand, and it said
+ * The Sea Takes Back hit a Wet target for 2 more while the card adds 4, so every payoff and save
+ * it quotes is read back from the card now. Armour is spelled one way wherever anybody reads it,
+ * Heckle says how long it lasts, and a first Way gives a card of its own rather than a copy.
+ */
+section("forty-fifth sweep: armour's Block, the pair page's numbers, and one spelling");
+{
+  const src = rel => fs.readFileSync(path.join(root, rel), "utf8");
+  const itemsPage = src("../../rules/reference/items.md");
+  const blocked = content.ITEMS.filter(i => i.armorBlock > 0);
+  check("the items page prints every body armour's Block against the first attack",
+    blocked.filter(i => !itemsPage.split("\n").some(line => line.includes(`**${i.name}**`)
+      && line.includes(`Block ${i.armorBlock} against the first attack each round`))).map(i => i.name).join(", "),
+    "");
+  check("and there is body armour to print it for", blocked.length > 0 ? "some" : "none", "some");
+  const handbook = src("../../rules/players-handbook.md");
+  check("the handbook says armour gives Block against the first attack",
+    /also give \*\*Block against the first attack\*\* each round/.test(handbook) ? "yes" : "no", "yes");
+
+  const pairPage = src("../../rules/reference/tactics.md");
+  const everyCard = Object.values(content).filter(Array.isArray).flat()
+    .filter(c => c && typeof c === "object" && typeof c.name === "string");
+  const whenOf = name => everyCard.filter(c => c.name === name).map(c => [c.effect, ...(c.primary ?? []), ...(c.sequence ?? [])]
+    .find(st => st?.when)?.when).find(Boolean);
+  const words = ["zero", "one", "two", "three", "four", "five", "six"];
+  check("the pair page prints the Wet payoffs the cards print",
+    [/\*\*The Sea Takes Back\*\* hits for \*\*(\d)\*\* more/.exec(pairPage)?.[1],
+      /\*\*Call the Storm\*\* hits a Wet target for \*\*(\d)\*\* more/.exec(pairPage)?.[1],
+      /\*\*Lightning\*\* adds (\w+) damage/.exec(pairPage)?.[1]].join(" "),
+    [whenOf("The Sea Takes Back")?.mod, whenOf("Call the Storm")?.mod, words[whenOf("Lightning")?.mod]].join(" "));
+  const quotedSaves = [...pairPage.matchAll(/\*\*([^*]+)\*\* (?:now )?needs (\w+) (\d+) or (\w+) (\d+)/g)];
+  check("and every save it quotes is the save the card asks against an opening",
+    quotedSaves.filter(([, name, a, x, b, y]) => {
+      const saves = whenOf(name)?.saves ?? {};
+      return saves[a.toLowerCase()] !== Number(x) || saves[b.toLowerCase()] !== Number(y);
+    }).map(m => m[1]).join(", "), "");
+  check("and it quotes some", quotedSaves.length >= 5 ? "some" : "too few", "some");
+
+  const prose = text => text.split("\n").filter(line => !line.trimStart().startsWith("```"))
+    .map(line => line.replace(/`[^`\n]*`/g, "")).join("\n");
+  const readPages = ["../../rules/players-handbook.md", "../../rules/core-rules.md", "../../rules/conditions.md",
+    "../../rules/equipment.md", ...fs.readdirSync(path.join(root, "../../rules/reference"))
+      .filter(f => f.endsWith(".md")).map(f => `../../rules/reference/${f}`)];
+  check("armour is spelled one way on every page a player or GM reads",
+    readPages.filter(f => /(?<![.\w$/])[Aa]rmor(ed|s)?(?![\w(])/.test(prose(src(f)))).join(", "), "");
+  check("and on everything the system names",
+    [...content.ITEMS.map(i => i.name), ...content.ITEMS.map(i => i.kind ?? ""), ...content.ROSTER.map(r => r.name)]
+      .filter(n => /Armor/.test(n)).join(", "), "");
+  check("a tag keeps its stored value and reads Armour",
+    [CARDRPG.itemTags.includes("armor"), CARDRPG.itemTagLabel("armor"), CARDRPG.itemTagWords.armor].join(","),
+    "true,Armour,armour");
+
+  check("Heckle says how long the enemy is Heckled",
+    /\| \*\*Heckle\*\* \|[^\n]*is Heckled until the end of your next turn: every Fate it draws until then has disadvantage/
+      .test(src("../../rules/reference/reactions.md")) ? "yes" : "no", "yes");
+  check("a first Way gives a card of its own, not a third copy",
+    [/your first Way adds one of its own/.test(handbook),
+      /one of its own from your first Way/.test(src("../../rules/reference/skills.md")),
+      /your first Way one more/.test(handbook)].join(","), "true,true,false");
 }
 
 /*
@@ -24562,9 +24629,9 @@ check("occupations supply twelve named tags",new Set(nodes.filter(n=>n.id.starts
  * nodes when it counts, and a character who has taken an origin and an occupation is level 0.
  *
  * And the benchmark says the same thing from the other side. **The Starter Warrior begins with a
- * Longsword, a Wooden Shield, Leather Armor and a Healing Potion**, and that loadout is what
+ * Longsword, a Wooden Shield, Leather Armour and a Healing Potion**, and that loadout is what
  * every published simulation was run against -- it is the balance point, not a departure from it.
- * A character who finishes creation with a Spear and Leather Armor is carrying LESS than the
+ * A character who finishes creation with a Spear and Leather Armour is carrying LESS than the
  * figure the win rates were measured on. Refusing them a knife while handing the pregen a
  * longsword was not a balance rule; it was the balance rule applied to the wrong half of the
  * character's life.
@@ -24590,7 +24657,7 @@ check("levelled nodes that issue a weapon or armour",
 check("what creation arms a character with", [...new Set(nodes.filter(n => n.free)
   .flatMap(n => [n.grants?.item ?? []].flat()).filter(measured))].sort().join(", "),
   /* [2026-12-29] The Fiord's Trident. */
-  "Dagger, Leather Armor, Light Helm, Mace, Shortbow, Spear, Trident");
+  "Dagger, Leather Armour, Light Helm, Mace, Shortbow, Spear, Trident");
 
 /* The three the catalogue could already carry, so a later edit cannot quietly un-pair them. */
 for (const name of ["Climbing Rope","Hunting Traps","Gaming Set"]) {
@@ -30074,7 +30141,7 @@ check("creatures that strike for less than three",
   "Changeling, Cultist, Doomfly, Familiar, Illusory Servant, Imp, Mummer, Processor, Scrip, Scrip Watcher, "
   + "Skaah, Stinger, Sweeper Carrier, Townsfolk, Wanderer");
 check("and the rule they are the exception to",
-  /Keep a weak enemy's Strike value at least 2 above the heroes' armor/.test(coreRules)
+  /Keep a weak enemy's Strike value at least 2 above the heroes' armour/.test(coreRules)
     ? "yes" : "no", "yes");
 /*
  * **[RULED 2026-12-30] The monster sweep.** A creature's armour is its base plus what it wears,
@@ -30295,13 +30362,13 @@ check("distinct ways of fighting across the whole roster", new Set(allSigs).size
 check("out of creatures in all", everyCreature.length, 119);
 /*
  * `ranged` was the thinnest word in the vocabulary: ONE creature in forty-seven could shoot, and
- * *Loose* was the only card in the pool with a single drawer. The Armored Slug Spitter is written
+ * *Loose* was the only card in the pool with a single drawer. The Armoured Slug Spitter is written
  * as *thinner shell, longer reach of acid* -- reach it had and range it did not, and that note was
  * the only place the difference was stated.
  */
 check("creatures that can shoot at all",
   everyCreature.filter(m => (m.system.capabilities ?? []).includes("ranged"))
-    .map(m => m.name).sort().join(", "), "Armored Slug Spitter, Artillerist, Goblin Archer, Guild Engineer, Highwayman, Salt Baron, "
+    .map(m => m.name).sort().join(", "), "Armoured Slug Spitter, Artillerist, Goblin Archer, Guild Engineer, Highwayman, Salt Baron, "
   + "Smuggler");
 /* And the four target priorities are all used, because who a monster goes for is most of how it
  * feels: a Stinger that went for the nearest body would be a different creature. */
@@ -31096,7 +31163,7 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
 
 /*
  * **The seventh rules sweep, 2026-12-25.**  [RULED 2026-12-25] The Standing Guard makes the
- * first ward against a Cast each round free of card and stamina; it used to grant a reaction
+ * first ward against a Cast each round free of card and Stamina; it used to grant a reaction
  * nobody counts.
  */
 {
@@ -31105,7 +31172,7 @@ for (const m of selfSource.matchAll(/(\w+)\.includes\("((?:[^"\\]|\\.)*)"\)/g)) 
       && resolveSource.includes("if (choice?.guard) return spendStandingGuard(actor, choice);") ? "yes" : "no", "yes");
   check("and its text says so",
     (await import("../module/content/way-mind.mjs")).MIND_TACTICS["The Standing Guard"],
-    "Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation.");
+    "Once a round, a ward that answers a Cast costs no card and no Stamina. It still spends its preparation.");
   check("the Sidestep section says arrives",
     coreRules.includes("An enemy that **arrives** next to you hands you") ? "yes" : "no", "yes");
   check("a Ready can put an item away",
@@ -31506,6 +31573,8 @@ const absentGreps = [
   String.raw`the core rules say it once, where the groups are :: Blocks from different sources don't stack`,
   String.raw`and highest-wins is gone from Block :: Blocks from different sources don't stack`,
   String.raw`and never the first one found :: equipped\.find\(i => \(i\.system\.verbs\?\.defend\?\.value`,
+  /* 2027-01-01: a first Way gives a card of its own, not one more copy. */
+  String.raw`a first Way gives a card of its own, not a third copy :: your first Way one more`,
 ].sort().join(" | ");
 check("greps that correctly match nothing",
   greps.filter(g => g.hits === 0).map(g => `${g.check} :: ${g.pattern}`).sort().join(" | "),

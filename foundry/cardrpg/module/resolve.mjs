@@ -6,7 +6,7 @@
  *   3. Features        -- permanent modifiers
  *   4. Conditions      -- temporary modifiers
  *   5. Fate            -- one draw, applied
- *   6. Target defenses -- armor, then Block, never below 0
+ *   6. Target defenses -- armour, then Block, never below 0
  *
  * Steps 1-3 are what the tray folds into a card face; 4-6 need a target, so they happen here.
  *
@@ -1595,7 +1595,7 @@ export async function liftCondition(actor, { target, key }) {
  *
  * - **slow** (the default) puts the card in the **discard**, so it comes round at a moment nobody
  *   chose. That is a venom working while you fight.
- * - **fast** puts it in the **hand**, where it resolves at once: 1 damage past armor, and a hand one
+ * - **fast** puts it in the **hand**, where it resolves at once: 1 damage past armour, and a hand one
  *   card short. That is a dose that drops you now.
  *
  * `flavour` decides which deck, and the rules already set the split: **body** taint (poison,
@@ -2278,9 +2278,9 @@ export async function liftInjury(actor, injury) {
 }
 
 /**
- * Corrode N: take N off the target's armor until it is repaired (core-rules 8).
+ * Corrode N: take N off the target's armour until it is repaired (core-rules 8).
  *
- * It eats the equipped body slate rather than the actor's armor number, so the loss follows the
+ * It eats the equipped body slate rather than the actor's armour number, so the loss follows the
  * armour when it is taken off, and a repair is a reset rather than a guess.
  *
  * **Permanent and cumulative, floored at 0, and it never destroys anything.** What it takes is
@@ -2436,7 +2436,7 @@ export async function resolveRepair(actor, { item, amount = 1, which = "" } = {}
   }
 
   await item.update({ [`system.${fix.field}`]: (item.system[fix.field] ?? 0) - fix.back });
-  const what = fix.field === "corroded" ? "armor" : "strike";
+  const what = fix.field === "corroded" ? "armour" : "strike";
   await sayAs(actor, `<strong>${actor.name}</strong> mends <strong>${item.name}`
       + `</strong>: ${what} ${fix.from} &rarr; <strong>${fix.to}</strong>`
       + `${fix.to >= fix.printed ? ", as it was printed" : ""}.`);

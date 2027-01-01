@@ -306,7 +306,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `cards/starter/heavy-swing.webp`
 
 ```text
-SUBJECT. "Heavy Swing" — Strike +1 ignores 2 armor · / Move 1
+SUBJECT. "Heavy Swing" — Strike +1 ignores 2 armour · / Move 1
 
 Draw a swing with everything behind it, caught at the bottom of its arc -- the committed blow of somebody who decided before they moved.
 
@@ -1305,7 +1305,7 @@ Draw something taken out rather than put in: a mark at a human throat and a dry 
 File: `cards/npc/find-the-joint.webp`
 
 ```text
-SUBJECT. "Find the Joint" — Strike ignores 2 armor · Strike where the harness is buckled rather than where it is thickest: ignores 2 armour.
+SUBJECT. "Find the Joint" — Strike ignores 2 armour · Strike where the harness is buckled rather than where it is thickest: ignores 2 armour.
 
 Draw a buckle and its strap, taken hold of from outside the frame -- the plate it closes still whole and now beside the point.
 ```
@@ -1892,7 +1892,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `cards/shade/half-hilt.webp`
 
 ```text
-SUBJECT. "Half-Hilt" — Strike ignores 2 armor · / Move 1 · Reversed grip, straight into the gap.
+SUBJECT. "Half-Hilt" — Strike ignores 2 armour · / Move 1 · Reversed grip, straight into the gap.
 
 Draw a knife held reversed and close, the pommel at the heel of the hand, driven short and straight where a long swing could not go.
 
@@ -11142,7 +11142,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of L
 File: `features/tactics/the-standing-guard.webp`
 
 ```text
-SUBJECT. "The Standing Guard" — Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage holding up a glowing ward with one open palm, a hostile spell shattering against it.
+SUBJECT. "The Standing Guard" — Once a round, a ward that answers a Cast costs no card and no Stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage holding up a glowing ward with one open palm, a hostile spell shattering against it.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11550,7 +11550,7 @@ MADE OF. 45gp -- green glass, cork and sealing wax.
 File: `items/brigandine.webp`
 
 ```text
-SUBJECT. "Brigandine" — Armor · Blocks Sidestep reactions. · Plates riveted between canvas. Heavy enough that you stop dodging.
+SUBJECT. "Brigandine" — Armour · Blocks Sidestep reactions. · Plates riveted between canvas. Heavy enough that you stop dodging.
 
 Draw armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows.
 
@@ -12098,7 +12098,7 @@ MADE OF. 30gp -- wrought iron and seasoned wood.
 File: `items/great-helm.webp`
 
 ```text
-SUBJECT. "Great Helm" — Armor · Disadvantage on Wits checks and saves while worn. · Safe, and you cannot hear a thing through it.
+SUBJECT. "Great Helm" — Armour · Disadvantage on Wits checks and saves while worn. · Safe, and you cannot hear a thing through it.
 
 Draw armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows.
 
@@ -12369,12 +12369,12 @@ Draw a tool worn exactly where a hand goes and nowhere else.
 MADE OF. 5gp -- tin, bone or fired clay.
 ```
 
-### Leather Armor
+### Leather Armour
 
-File: `items/leather-armor.webp`
+File: `items/leather-armour.webp`
 
 ```text
-SUBJECT. "Leather Armor" — Armor · Boiled and riveted, and it still smells of the tannery.
+SUBJECT. "Leather Armour" — Armour · Boiled and riveted, and it still smells of the tannery.
 
 Draw armour as worn metal and strap, not as a costume; quickness: the object is balanced on almost nothing.
 
@@ -12398,7 +12398,7 @@ MADE OF. 100gp -- wrought iron, brass or horn.
 File: `items/light-helm.webp`
 
 ```text
-SUBJECT. "Light Helm" — Armor · An open kettle. You can still hear and still see.
+SUBJECT. "Light Helm" — Armour · An open kettle. You can still hear and still see.
 
 Draw armour as worn metal and strap, not as a costume.
 
@@ -12478,7 +12478,7 @@ MADE OF. 10gp -- plain iron, barely better than a tool.
 File: `items/mail-shirt.webp`
 
 ```text
-SUBJECT. "Mail Shirt" — Armor · Riveted rings to the hip. The soldier's compromise for eight hundred years.
+SUBJECT. "Mail Shirt" — Armour · Riveted rings to the hip. The soldier's compromise for eight hundred years.
 
 Draw armour as worn metal and strap, not as a costume.
 
@@ -12718,7 +12718,7 @@ Draw an object with more inside it than its size allows.
 File: `items/plate.webp`
 
 ```text
-SUBJECT. "Plate" — Armor · Blocks Sidestep reactions. · Steel from the neck to the knee, and nothing short of a ball goes through it.
+SUBJECT. "Plate" — Armour · Blocks Sidestep reactions. · Steel from the neck to the knee, and nothing short of a ball goes through it.
 
 Draw armour as worn metal and strap, not as a costume; weight: the object sits, and the surface under it knows.
 
@@ -14085,22 +14085,22 @@ SUBJECT. "Animated Object" — Health 8 · armour 1 · speed 3 · Claws — a ca
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
 
-### Armored Slug
+### Armoured Slug
 
-File: `tokens/armored-slug.webp`
+File: `tokens/armoured-slug.webp`
 
 ```text
-SUBJECT. "Armored Slug" — Health 16 · armour 4 · speed 1 · Acid Spray — slow, armoured, and it does not need to reach you
+SUBJECT. "Armoured Slug" — Health 16 · armour 4 · speed 1 · Acid Spray — slow, armoured, and it does not need to reach you
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
 
-### Armored Slug Spitter
+### Armoured Slug Spitter
 
-File: `tokens/armored-slug-spitter.webp`
+File: `tokens/armoured-slug-spitter.webp`
 
 ```text
-SUBJECT. "Armored Slug Spitter" — Health 12 · armour 3 · speed 2 · Acid Spray — A Armored Slug: slow, armoured, and it does not need to reach you This one thinner shell, longer reach of acid: it is here to ruin somebody's concentration
+SUBJECT. "Armoured Slug Spitter" — Health 12 · armour 3 · speed 2 · Acid Spray — A Armoured Slug: slow, armoured, and it does not need to reach you This one thinner shell, longer reach of acid: it is here to ruin somebody's concentration
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -14130,7 +14130,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/bandit.webp`
 
 ```text
-SUBJECT. "Bandit" — Health 8 · speed 4 · Arming Sword, Leather Armor — one roadside robber in mismatched gear: a good sword, a bad coat, a hood or a scarf across the face. Everything worn looks taken off somebody else, because it was Draw this one as a woman of West African appearance, past fifty -- that is fixed, not a suggestion.
+SUBJECT. "Bandit" — Health 8 · speed 4 · Arming Sword, Leather Armour — one roadside robber in mismatched gear: a good sword, a bad coat, a hood or a scarf across the face. Everything worn looks taken off somebody else, because it was Draw this one as a woman of West African appearance, past fifty -- that is fixed, not a suggestion.
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -14500,7 +14500,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/gods-spirit.webp`
 
 ```text
-SUBJECT. "God's Spirit" — Health 14 · armour 1 · speed 4 · Balanced Dagger, Leather Armor — A Black Circle: a plain dark coat over mail, gloves, a flat wide hat, a sheaf of papers in one hand. Reads as an official rather than a soldier. The only frightening thing about the figure is how... This one where the Black Circle looks like an official, this looks like nobody: ordinary travelling clothes, no insignia, no hat, hands empty until they are not. The one in the room you would not describe afterwards Draw this one as a man of Horn of Africa appearance, in their thirties -- that is fixed, not a suggestion.
+SUBJECT. "God's Spirit" — Health 14 · armour 1 · speed 4 · Balanced Dagger, Leather Armour — A Black Circle: a plain dark coat over mail, gloves, a flat wide hat, a sheaf of papers in one hand. Reads as an official rather than a soldier. The only frightening thing about the figure is ho... This one where the Black Circle looks like an official, this looks like nobody: ordinary travelling clothes, no insignia, no hat, hands empty until they are not. The one in the room you would not describe afterwards Draw this one as a man of Horn of Africa appearance, in their thirties -- that is fixed, not a suggestion.
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -15010,7 +15010,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/smuggler.webp`
 
 ```text
-SUBJECT. "Smuggler" — Health 10 · speed 4 · Crossbow, Leather Armor — a north-coast sailor turned quiet trader: oilskin, a knitted cap, salt-stained boots, a crossbow held low and ready. **The figure and the crossbow and nothing else** -- no crates, no barrels, no bundles, no cargo, no quay. The goods are elsewhere, which is the point of the trade Draw this one as a man of Caribbean appearance, in their twenties -- that is fixed, not a suggestion.
+SUBJECT. "Smuggler" — Health 10 · speed 4 · Crossbow, Leather Armour — a north-coast sailor turned quiet trader: oilskin, a knitted cap, salt-stained boots, a crossbow held low and ready. **The figure and the crossbow and nothing else** -- no crates, no barrels, no bundles, no cargo, no quay. The goods are elsewhere, which is the point of the trade Draw this one as a man of Caribbean appearance, in their twenties -- that is fixed, not a suggestion.
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -15160,7 +15160,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/the-unseen.webp`
 
 ```text
-SUBJECT. "The Unseen" — Health 12 · armour 1 · speed 6 · Balanced Dagger, Leather Armor — A Grey Assassin: a city killer in plain western dress: dark wool coat to the knee, close hood, gloves, a thin blade held reversed along the forearm. **Nothing wrapped, no veil, nothing eastern about it** -- thi... This one a western monastic at a glance -- plain habit, cord belt, hood up, hands inside the sleeves -- and nothing about the stance belongs to a monk. The dagger is not visible and is obviously there Draw this one as a woman of West African appearance, in their forties -- that is fixed, not a suggestion.
+SUBJECT. "The Unseen" — Health 12 · armour 1 · speed 6 · Balanced Dagger, Leather Armour — A Grey Assassin: a city killer in plain western dress: dark wool coat to the knee, close hood, gloves, a thin blade held reversed along the forearm. **Nothing wrapped, no veil, nothing eastern about it** -- th... This one a western monastic at a glance -- plain habit, cord belt, hood up, hands inside the sleeves -- and nothing about the stance belongs to a monk. The dagger is not visible and is obviously there Draw this one as a woman of West African appearance, in their forties -- that is fixed, not a suggestion.
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -15180,7 +15180,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/town-guard.webp`
 
 ```text
-SUBJECT. "Town Guard" — Health 10 · speed 3 · Spear, Wooden Shield, Leather Armor, Light Helm — a watchman in a padded coat and an open kettle helm with a spear and a round shield, a town's badge on the shield and nothing else to mark them. Tired rather than fierce Draw this one as a man of North African appearance, past fifty -- that is fixed, not a suggestion.
+SUBJECT. "Town Guard" — Health 10 · speed 3 · Spear, Wooden Shield, Leather Armour, Light Helm — a watchman in a padded coat and an open kettle helm with a spear and a round shield, a town's badge on the shield and nothing else to mark them. Tired rather than fierce Draw this one as a man of North African appearance, past fifty -- that is fixed, not a suggestion.
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -15338,7 +15338,7 @@ and never a white halo.
 File: `tokens/starter-warrior.webp`
 
 ```text
-SUBJECT. "Starter Warrior" — Health 12 · Longsword, Wooden Shield, Leather Armor, Healing Potion
+SUBJECT. "Starter Warrior" — Health 12 · Longsword, Wooden Shield, Leather Armour, Healing Potion
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```

@@ -88,7 +88,7 @@ export function brief(entry) {
     if (st.range) parts.push(`range ${st.range}`);
     /* What the step goes through. Without these the brief printed *Heavy Swing* and *Measure* as
      * the same card, which is exactly what they stopped being. */
-    if (st.ignores) parts.push(`ignores ${st.ignores} armor`);
+    if (st.ignores) parts.push(`ignores ${st.ignores} armour`);
     if (st.ignoresArmour) parts.push("ignores armour");
     if (st.ignoresBlock) parts.push("ignores Block");
     if (st.when?.ignoresArmour) parts.push(`ignores armour vs ${conditionName(st.when.needs)}`);

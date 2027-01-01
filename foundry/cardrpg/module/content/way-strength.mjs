@@ -5,7 +5,7 @@
  */
 
 /**
- * way-cards 3.2. Weight, armor, Block, adjacency and the Wound threshold are the levers the major
+ * way-cards 3.2. Weight, armour, Block, adjacency and the Wound threshold are the levers the major
  * nodes own; these touch them without taking them.
  *
  * The pool can exploit a dropped guard, finish a Frozen target, or reposition a foe into a hazard.

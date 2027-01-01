@@ -1692,7 +1692,7 @@ export const MIND_TACTICS = {
   "The House Helps":
     "Indoors you ignore difficult ground, and you know where every door is before you see it.",
   "The Standing Guard":
-    "Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its "
+    "Once a round, a ward that answers a Cast costs no card and no Stamina. It still spends its "
     + "preparation.",
   "The Terms Are Binding":
     "A condition you have put on an enemy cannot be removed by that enemy's own action.",

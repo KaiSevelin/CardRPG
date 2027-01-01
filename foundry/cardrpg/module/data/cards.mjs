@@ -119,7 +119,7 @@ export function stepField() {
      * software should leave to the table when the card already says so.
      *
      * `permanent` is the odd one and the reason this is not just a boolean: nine steps beginning
-     * *permanent: +1 armor* are not steps at all. They are passive grants wearing a step's
+     * *permanent: +1 armour* are not steps at all. They are passive grants wearing a step's
      * clothes, and naming the timing is what makes that visible.
      */
     timing: pick(CARDRPG.timings),
@@ -1044,7 +1044,7 @@ export class WoundCardData extends foundry.abstract.TypeDataModel {
 }
 
 /**
- * Taint resolves the moment it is drawn: 1 damage ignoring armor, discard, draw a free replacement.
+ * Taint resolves the moment it is drawn: 1 damage ignoring armour, discard, draw a free replacement.
  * One subtype with a flavour field rather than two subtypes; the flavour picks the face.
  */
 export class TaintCardData extends foundry.abstract.TypeDataModel {

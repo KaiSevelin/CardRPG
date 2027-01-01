@@ -190,7 +190,7 @@
       <select name="{{path}}.bonus.requiresTag">
         <option value="">any item</option>
         {{#each config.itemTags}}
-          <option value="{{this}}" {{#if (crEq this ../step.bonus.requiresTag)}}selected{{/if}}>{{this}}</option>
+          <option value="{{this}}" {{#if (crEq this ../step.bonus.requiresTag)}}selected{{/if}}>{{lookup ../config.itemTagWords this}}</option>
         {{/each}}
       </select>
     </label>
@@ -198,7 +198,7 @@
       <select name="{{path}}.bonus.prohibitedTag">
         <option value="">no item refused</option>
         {{#each config.itemTags}}
-          <option value="{{this}}" {{#if (crEq this ../step.bonus.prohibitedTag)}}selected{{/if}}>{{this}}</option>
+          <option value="{{this}}" {{#if (crEq this ../step.bonus.prohibitedTag)}}selected{{/if}}>{{lookup ../config.itemTagWords this}}</option>
         {{/each}}
       </select>
     </label>
@@ -267,7 +267,7 @@
       <label class="cr-step__tick">
         <input type="checkbox" name="{{../path}}.shape.quarantine.tags" value="{{this}}"
                {{#if (crHas ../step.shape.quarantine.tags this)}}checked{{/if}}>
-        {{this}}
+        {{lookup ../config.itemTagWords this}}
       </label>
     {{/each}}
   </div>
@@ -324,7 +324,7 @@
       <select name="{{path}}.requires.tag">
         <option value="">&mdash; anything</option>
         {{#each config.itemTags}}
-          <option value="{{this}}" {{#if (crEq this ../step.requires.tag)}}selected{{/if}}>{{this}}</option>
+          <option value="{{this}}" {{#if (crEq this ../step.requires.tag)}}selected{{/if}}>{{lookup ../config.itemTagWords this}}</option>
         {{/each}}
       </select>
     </label>

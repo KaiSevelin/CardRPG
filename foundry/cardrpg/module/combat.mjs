@@ -650,7 +650,7 @@ export async function onTurnStart(combat, updateData = null) {
 
   /*
    * Conditions that bite at the start of your turn -- Burning and Poisoned -- each for their own
-   * value, defaulting to 1 when nothing printed one (core-rules 7). They meet neither armor nor
+   * value, defaulting to 1 when nothing printed one (core-rules 7). They meet neither armour nor
    * Block, which is why their bands are tight, and they add: a man on fire and poisoned takes both.
    *
    * Driven off the `damagePerTurn` flag rather than by key, so a third one needs no code here.

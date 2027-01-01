@@ -21,7 +21,7 @@ means they go stale the moment a slate moves.
 | **Weight allowance** | carry base + feature bonuses |
 | **Encumbrance tier** | carried vs allowance |
 | **Max health** | health base + *Tough* − 3 when Afflicted |
-| **Armor** | the equipped body slate |
+| **Armour** | the equipped body slate |
 | **Hand size** | base 5 + *Quick* |
 | **Action deck size** | counted from the deck, ignoring Wounds and Taint; at least 12, no maximum |
 | **Exhausted** | stamina at 1: one card a turn and no reactions |
@@ -279,7 +279,7 @@ system's job, not the platform's, and every field needs a tier.
 
 | Tier | Who | Fields |
 |---|---|---|
-| **Table** | Everyone at the table | Name, Way, background. Health and max health, Block, armor. Conditions **with their creator**. Hand **size**, draw / discard / Spent counts. Wound and Taint counts. Rest tokens. Encumbrance state. |
+| **Table** | Everyone at the table | Name, Way, background. Health and max health, Block, armour. Conditions **with their creator**. Hand **size**, draw / discard / Spent counts. Wound and Taint counts. Rest tokens. Encumbrance state. |
 | **Owner** | The player, and the GM | Hand contents, skill hand contents, secret slate contents, fate deck order, cash, carried weight detail, biography |
 | **GM** | The GM, **hidden from the owning player** | What NPCs know about this character, hidden Taint sources, anything planted on them |
 

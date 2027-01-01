@@ -85,7 +85,7 @@ What a first session plays with. Draw these first: ten cards is a playable game.
 |---|---|---|---|
 | ✓ | **Advance** | Move 3 · / Move 2 | `cards/starter/advance.webp` |
 | ✓ | **Draw Steel** | Strike · / Ready | `cards/starter/draw-steel.webp` |
-| ✓ | **Heavy Swing** | Strike +1 ignores 2 armor · / Move 1 | `cards/starter/heavy-swing.webp` |
+| ✓ | **Heavy Swing** | Strike +1 ignores 2 armour · / Move 1 | `cards/starter/heavy-swing.webp` |
 | ✓ | **Lunge** | Move 2, Strike · / Move 1 | `cards/starter/lunge.webp` |
 | ✓ | **Quick Hands** | Use · / Ready | `cards/starter/quick-hands.webp` |
 | ✓ | **Second Wind** | Heal 2 · / Use | `cards/starter/second-wind.webp` |
@@ -174,7 +174,7 @@ Face-up on the table during a fight, which makes them the art players stare at l
 | ✓ | **Envenom** | Strike · Strike; on a hit it carries whatever you carry. | `cards/npc/envenom.webp` |
 | ✓ | **Fade** | Move, Invisible (1) · Move your speed and become Invisible until the end of your next turn. | `cards/npc/fade.webp` |
 | ✓ | **Feed** | Strike, Heal · Strike an adjacent figure and heal what you took out of it. | `cards/npc/feed.webp` |
-| ✓ | **Find the Joint** | Strike ignores 2 armor · Strike where the harness is buckled rather than where it is thickest: ignores 2 armour. | `cards/npc/find-the-joint.webp` |
+| ✓ | **Find the Joint** | Strike ignores 2 armour · Strike where the harness is buckled rather than where it is thickest: ignores 2 armour. | `cards/npc/find-the-joint.webp` |
 | ✓ | **Foul the Air** | No blow. Everything you can reach breathes what you breathe, and resists it or carries it. | `cards/npc/foul-the-air.webp` |
 | ✓ | **Give Ground** | Move · Move your speed away from the nearest enemy. A hurt thing that can leave, does. | `cards/npc/give-ground.webp` |
 | ✓ | **Go Under** | Move · Leave the map. Next round you arrive anywhere you could have walked to. | `cards/npc/go-under.webp` |
@@ -230,7 +230,7 @@ The minor-node cards of a built Way.
 | ✓ | **Covering Shot** | Strike · / Move 1 | `cards/shade/covering-shot.webp` |
 | ✓ | **Cut and Run** | Strike, Move 2 · / Move 1 | `cards/shade/cut-and-run.webp` |
 | ✓ | **Find the Seam** | Strike -1 ignores armour · / Move 1 · Armour does not apply. A point weaker than a plain Strike. | `cards/shade/find-the-seam.webp` |
-| ✓ | **Half-Hilt** | Strike ignores 2 armor · / Move 1 · Reversed grip, straight into the gap. | `cards/shade/half-hilt.webp` |
+| ✓ | **Half-Hilt** | Strike ignores 2 armour · / Move 1 · Reversed grip, straight into the gap. | `cards/shade/half-hilt.webp` |
 | ✓ | **Held for the Knife** | Strike · / Move 1 | `cards/shade/held-for-the-knife.webp` |
 | ✓ | **Inside the Guard** | Move 2 · / Strike -2 ignores Block · Secondary only, after a Strike with the same light blade. Answers no raised shield. | `cards/shade/inside-the-guard.webp` |
 | ✓ | **Light Feet** | Move 3 · / Move 2 · Ignoring difficult ground. | `cards/shade/light-feet.webp` |
@@ -1081,7 +1081,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemie... | `features/tactics/the-long-odds.webp` |
 | ✓ | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mo... | `features/tactics/the-running-commentary.webp` |
 | ✓ | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. · The Tactic of Elemental Magic. A mage standing untouched in the eye of their own blast, ... | `features/tactics/the-sphere-holds.webp` |
-| ✓ | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage hol... | `features/tactics/the-standing-guard.webp` |
+| ✓ | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no Stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage hol... | `features/tactics/the-standing-guard.webp` |
 | ✓ | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and melee attacks against you have disadvantage. · The Tactic of ... | `features/tactics/the-still-point.webp` |
 | ✓ | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. · The Tactic of Demonology. A demonologist's hand pressing a glo... | `features/tactics/the-terms-are-binding.webp` |
 | ✓ | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. · The Tactic of Sessyfyn. A priest with an open hand sweeping sideways like a wave,... | `features/tactics/the-tide-comes-in.webp` |
@@ -1117,7 +1117,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Boots of the Long Step** | Wonder · The soles are never quite worn in the same places twice. · Teleport to any square you can see within 6. | `items/boots-of-the-long-step.webp` |
 | ✓ | **Bottle of Borrowed Pain** | Potion · It does not heal you. It postpones you. | `items/bottle-of-borrowed-pain.webp` |
 | ✓ | **Brewer's Reserve** | Potion · The brewer keeps a cask of it back and will not say what is in it. | `items/brewers-reserve.webp` |
-| ✓ | **Brigandine** | Armor · Blocks Sidestep reactions. · Plates riveted between canvas. Heavy enough that you stop dodging. | `items/brigandine.webp` |
+| ✓ | **Brigandine** | Armour · Blocks Sidestep reactions. · Plates riveted between canvas. Heavy enough that you stop dodging. | `items/brigandine.webp` |
 | ✓ | **Buckler** | Shield · A fist-sized iron plate. Better than the hand behind it. | `items/buckler.webp` |
 | ✓ | **Burst Skin** | Consumable · A seam-split waterskin, kept full. Cheap, heavy, and worth a great deal once. | `items/burst-skin.webp` |
 | ✓ | **Cairn Stone** | Wonder · Set it down and the ground agrees to be taller. | `items/cairn-stone.webp` |
@@ -1166,7 +1166,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Grapnel Bolt** | Ammunition · Crossbow. YOU are pulled to a square adjacent to the target. · Barbed, with fifty feet of silk line. A bolt for closing. | `items/grapnel-bolt.webp` |
 | ✓ | **Grave-cap Extract** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 2 (2), save with Might 5 or Agility 6. · The cap grows on what is under the cairn, not... | `items/grave-cap-extract.webp` |
 | ✓ | **Great Axe** | Weapon · Cheaper than a greatsword and it does not care. | `items/great-axe.webp` |
-| ✓ | **Great Helm** | Armor · Disadvantage on Wits checks and saves while worn. · Safe, and you cannot hear a thing through it. | `items/great-helm.webp` |
+| ✓ | **Great Helm** | Armour · Disadvantage on Wits checks and saves while worn. · Safe, and you cannot hear a thing through it. | `items/great-helm.webp` |
 | ✓ | **Greater Healing Potion** | Potion · Twice the price of the ordinary sort and rather more than twice the work. | `items/greater-healing-potion.webp` |
 | ✓ | **Greater Vessel** | Vessel · A silvered mirror bound by a double braid. | `items/greater-vessel.webp` |
 | ✓ | **Greatsword** | Weapon · Four feet of edge. Both hands, and nothing held back. | `items/greatsword.webp` |
@@ -1190,16 +1190,16 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Knotted Thread** | Ward · Spend during The Last Knot to guard one attempt against The Long Way or It Sets. · Red thread, knotted every finger's width, wound on a peg.... | `items/knotted-thread.webp` |
 | ✓ | **Lance** | Weapon · A couched lance is a horse's weight arriving at one point. Needs the horse. | `items/lance.webp` |
 | ✓ | **Lantern** | Tool · Horn panes and a tallow dip. The squares it lights are not shadowed. | `items/lantern.webp` |
-| ✓ | **Leather Armor** | Armor · Boiled and riveted, and it still smells of the tannery. | `items/leather-armor.webp` |
+| ✓ | **Leather Armour** | Armour · Boiled and riveted, and it still smells of the tannery. | `items/leather-armour.webp` |
 | ✓ | **Lesser Vessel** | Vessel · A small bronze casket with a single seal. | `items/lesser-vessel.webp` |
-| ✓ | **Light Helm** | Armor · An open kettle. You can still hear and still see. | `items/light-helm.webp` |
+| ✓ | **Light Helm** | Armour · An open kettle. You can still hear and still see. | `items/light-helm.webp` |
 | ✓ | **Locked Casket** | Wonder · Holds one secret. Nobody but you may learn it, by any means. · No hinge, no seam, and a keyhole that is not for a key. | `items/locked-casket.webp` |
 | ✓ | **Lockpicks** | Tool · A roll of picks and a torsion wrench, in oiled cloth. | `items/lockpicks.webp` |
 | ✓ | **Longbow** | Weapon · A yew stave taller than the archer. No reload -- that is what you are buying. | `items/longbow.webp` |
 | ✓ | **Longsword** | Weapon · A plain cruciform blade, kept sharp. | `items/longsword.webp` |
 | ✓ | **Loose Cobble** | Wonder · Set it down. The first enemy to enter its square is Off-Balance (1). · It was part of a street once and has not forgiven anyone. | `items/loose-cobble.webp` |
 | ✓ | **Mace** | Weapon · Flanged. It does not cut, which is the point against a man in mail. | `items/mace.webp` |
-| ✓ | **Mail Shirt** | Armor · Riveted rings to the hip. The soldier's compromise for eight hundred years. | `items/mail-shirt.webp` |
+| ✓ | **Mail Shirt** | Armour · Riveted rings to the hip. The soldier's compromise for eight hundred years. | `items/mail-shirt.webp` |
 | ✓ | **Mantle of the Unburdened** | Wonder · You are never Burdened or Overloaded, whatever you carry. · Everything you carry belongs to the cloak while you wear it. | `items/mantle-of-the-unburdened.webp` |
 | ✓ | **Marching Boots** | Make · Difficult ground costs you no more than open ground. · Nailed soles. Rubble and mud stop being a decision. | `items/marching-boots.webp` |
 | ✓ | **Marked Arrowhead** | Wonder · It has not been fired. It does not need to be. · One enemy you can see is Marked (1). | `items/marked-arrowhead.webp` |
@@ -1220,7 +1220,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Pike** | Weapon · Eighteen feet. Magnificent in a line and worthless on your own. | `items/pike.webp` |
 | ✓ | **Pilgrim's Shoes** | Wonder · While you wear them, you hold one more rest token, and a long rest restores it with the others. · Worn by somebody who got where they were... | `items/pilgrims-shoes.webp` |
 | ✓ | **Pilgrim's Token** | Power · Tin, stamped at a shrine. Worth nothing and proof of everything. | `items/pilgrims-token.webp` |
-| ✓ | **Plate** | Armor · Blocks Sidestep reactions. · Steel from the neck to the knee, and nothing short of a ball goes through it. | `items/plate.webp` |
+| ✓ | **Plate** | Armour · Blocks Sidestep reactions. · Steel from the neck to the knee, and nothing short of a ball goes through it. | `items/plate.webp` |
 | ✓ | **Potion of Iron Skin** | Potion · It goes down like filings and sits there like a breastplate. | `items/potion-of-iron-skin.webp` |
 | ✓ | **Potion of Stone** | Potion · Grit in the bottom of the flask, and it settles in you the same way. | `items/potion-of-stone.webp` |
 | ✓ | **Potion of the Bear** | Potion · Thick as honey. You will want both hands to lift the bottle. | `items/potion-of-the-bear.webp` |
@@ -1357,11 +1357,11 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 |---|---|---|---|
 | ✓ | **Alp** | Health 12 · speed 4 · Draining Bite, Tarnkappe — a small hunched night-thing wearing a shabby grey cap pulled low -- the Tarnkappe, and it is the o... | `tokens/alp.webp` |
 | ✓ | **Animated Object** | Health 8 · armour 1 · speed 3 · Claws — a carved oak stool with four crooked feet, caught in mid-stride | `tokens/animated-object.webp` |
-| ✓ | **Armored Slug** | Health 16 · armour 4 · speed 1 · Acid Spray — slow, armoured, and it does not need to reach you | `tokens/armored-slug.webp` |
-| ✓ | **Armored Slug Spitter** | Health 12 · armour 3 · speed 2 · Acid Spray — A Armored Slug: slow, armoured, and it does not need to reach you This one thinner shell, longer reac... | `tokens/armored-slug-spitter.webp` |
+| ✓ | **Armoured Slug** | Health 16 · armour 4 · speed 1 · Acid Spray — slow, armoured, and it does not need to reach you | `tokens/armoured-slug.webp` |
+| ✓ | **Armoured Slug Spitter** | Health 12 · armour 3 · speed 2 · Acid Spray — A Armoured Slug: slow, armoured, and it does not need to reach you This one thinner shell, longer rea... | `tokens/armoured-slug-spitter.webp` |
 | ✓ | **Artillerist** | Health 14 · armour 1 · speed 2 · Matchlock Musket, Brigandine — A Guild Engineer: an engineer caught at the work rather than at the gun: sleeves ro... | `tokens/artillerist.webp` |
 | ✓ | **Baal Fagor** | Health 68 · armour 5 · speed 5 · Burning Grasp, Fire Spray, Demon's Sigil — a demon that became a god: enormous, horned, cracked black hide with fi... | `tokens/baal-fagor.webp` |
-| ✓ | **Bandit** | Health 8 · speed 4 · Arming Sword, Leather Armor — one roadside robber in mismatched gear: a good sword, a bad coat, a hood or a scarf across the f... | `tokens/bandit.webp` |
+| ✓ | **Bandit** | Health 8 · speed 4 · Arming Sword, Leather Armour — one roadside robber in mismatched gear: a good sword, a bad coat, a hood or a scarf across the ... | `tokens/bandit.webp` |
 | ✓ | **Berserker** | Health 14 · speed 5 · Great Axe — bare-armed and unarmoured, a great axe in both hands, hair matted and the pupils wrong. Pelts at the shoulder rat... | `tokens/berserker.webp` |
 | ✓ | **Black Circle** | Health 14 · armour 1 · speed 3 · Arming Sword, Mail Shirt — a plain dark coat over mail, gloves, a flat wide hat, a sheaf of papers in one hand. Re... | `tokens/black-circle.webp` |
 | ✓ | **Blind Worm** | Health 14 · armour 2 · speed 3 · Heavy Mandibles — a thick blind tube of segmented muscle, heavy mandibles at the head end and no eyes anywhere on ... | `tokens/blind-worm.webp` |
@@ -1398,7 +1398,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Goblin Chief** | Health 11 · armour 1 · speed 3 · Goblin Spear, Goblin Shield — A Goblin:  This one kill it and the Cower comes back to everybody else | `tokens/goblin-chief.webp` |
 | ✓ | **Goblin Shaman** | Health 6 · speed 2 · Goblin Fetish — A Goblin:  This one the elves taught it enough glamour to be dangerous and not enough to be free | `tokens/goblin-shaman.webp` |
 | ✓ | **Goblin Warrior** | Health 8 · armour 1 · speed 3 · Goblin Spear, Goblin Shield — A Goblin:  This one the one that does not run: a shield, a shell of discipline, and n... | `tokens/goblin-warrior.webp` |
-| ✓ | **God's Spirit** | Health 14 · armour 1 · speed 4 · Balanced Dagger, Leather Armor — A Black Circle: a plain dark coat over mail, gloves, a flat wide hat, a sheaf of ... | `tokens/gods-spirit.webp` |
+| ✓ | **God's Spirit** | Health 14 · armour 1 · speed 4 · Balanced Dagger, Leather Armour — A Black Circle: a plain dark coat over mail, gloves, a flat wide hat, a sheaf of... | `tokens/gods-spirit.webp` |
 | ✓ | **Grey Assassin** | Health 10 · armour 1 · speed 6 · Balanced Dagger, Blade Venom — a city killer in plain western dress: dark wool coat to the knee, close hood, glove... | `tokens/grey-assassin.webp` |
 | ✓ | **Guild Engineer** | Health 12 · speed 3 · Arquebus, Brigandine — an engineer caught at the work rather than at the gun: sleeves rolled over a leather apron, a cloth ca... | `tokens/guild-engineer.webp` |
 | ✓ | **Highwayman** | Health 10 · speed 6 · Matchlock Pistol, Arming Sword, Brigandine — A Bandit: one roadside robber in mismatched gear: a good sword, a bad coat, a ho... | `tokens/highwayman.webp` |
@@ -1449,7 +1449,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Slitherer Brood** | Health 4 · armour 1 · speed 5 · Mandibles — A Slitherer: a long low body dragging between EIGHT short legs set wide along its sides -- it slithers ... | `tokens/slitherer-brood.webp` |
 | ✓ | **Smash Beetle** | Health 20 · armour 3 · speed 2 · Tail Club — it is here for the wall, and you are in the way of the wall | `tokens/smash-beetle.webp` |
 | ✓ | **Smash Beetle Breaker** | Health 28 · armour 4 · speed 1 · Tail Club — A Smash Beetle: it is here for the wall, and you are in the way of the wall This one bred bigger for t... | `tokens/smash-beetle-breaker.webp` |
-| ✓ | **Smuggler** | Health 10 · speed 4 · Crossbow, Leather Armor — a north-coast sailor turned quiet trader: oilskin, a knitted cap, salt-stained boots, a crossbow he... | `tokens/smuggler.webp` |
+| ✓ | **Smuggler** | Health 10 · speed 4 · Crossbow, Leather Armour — a north-coast sailor turned quiet trader: oilskin, a knitted cap, salt-stained boots, a crossbow h... | `tokens/smuggler.webp` |
 | ✓ | **Stinger** | Health 6 · speed 6 · Sting — it goes for whoever is concentrating | `tokens/stinger.webp` |
 | ✓ | **Stinger Drone** | Health 10 · speed 6 · Acid Spray — A Stinger: it goes for whoever is concentrating This one the sting became a nozzle somewhere in the hive's history | `tokens/stinger-drone.webp` |
 | ✓ | **Strigoi** | Health 28 · armour 2 · speed 4 · Draining Bite — the troubled dead of the Romanian stories: gaunt and upright and almost presentable, dressed as a ... | `tokens/strigoi.webp` |
@@ -1464,9 +1464,9 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **The Purple** | Health 12 · armour 1 · speed 5 · Crossbow, Blade Venom, Serpent's Milk — A Grey Assassin: a city killer in plain western dress: dark wool coat to t... | `tokens/the-purple.webp` |
 | ✓ | **The Queen** | Health 65 · armour 4 · speed 0 · Heavy Mandibles — enormous and rooted to the floor, armoured in overlapping plate like a siege engine, heavy jaws ... | `tokens/the-queen.webp` |
 | ✓ | **The Troll King** | Health 85 · armour 6 · speed 4 · Troll Fists, Thrown Stone — a bergtroll grown past any scale a troll should reach -- a moving ridge of stone-hide ... | `tokens/the-troll-king.webp` |
-| ✓ | **The Unseen** | Health 12 · armour 1 · speed 6 · Balanced Dagger, Leather Armor — A Grey Assassin: a city killer in plain western dress: dark wool coat to the knee... | `tokens/the-unseen.webp` |
+| ✓ | **The Unseen** | Health 12 · armour 1 · speed 6 · Balanced Dagger, Leather Armour — A Grey Assassin: a city killer in plain western dress: dark wool coat to the kne... | `tokens/the-unseen.webp` |
 | ✓ | **The Winter Lady** | Health 65 · armour 4 · speed 5 · Killing Frost, Elf-Bolt — a tall elven woman made of winter: skin the white of old ice with the grey of it underne... | `tokens/the-winter-lady.webp` |
-| ✓ | **Town Guard** | Health 10 · speed 3 · Spear, Wooden Shield, Leather Armor, Light Helm — a watchman in a padded coat and an open kettle helm with a spear and a roun... | `tokens/town-guard.webp` |
+| ✓ | **Town Guard** | Health 10 · speed 3 · Spear, Wooden Shield, Leather Armour, Light Helm — a watchman in a padded coat and an open kettle helm with a spear and a rou... | `tokens/town-guard.webp` |
 | ✓ | **Townsfolk** | Health 4 · speed 3 · Dagger — one ordinary working person of no particular century: apron, patched wool, boots worn down on one side, a basket or a... | `tokens/townsfolk.webp` |
 | ✓ | **Trollkin** | Health 10 · armour 1 · speed 4 · Troll Club — knee-high to a person and broad, grey-brown and leathery, with a troll's nose and a troll's ears on a... | `tokens/trollkin.webp` |
 | ✓ | **Wanderer** | Health 18 · armour 1 · speed 7 · Dagger — a traveller that does not resolve: layered road clothes, a staff, a pack -- and the parts of it furthest ... | `tokens/wanderer.webp` |
@@ -1483,7 +1483,7 @@ The pregenerated character a first session plays. One token, same shape as a cre
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Starter Warrior** | Health 12 · Longsword, Wooden Shield, Leather Armor, Healing Potion | `tokens/starter-warrior.webp` |
+| ✓ | **Starter Warrior** | Health 12 · Longsword, Wooden Shield, Leather Armour, Healing Potion | `tokens/starter-warrior.webp` |
 
 ## Document plates
 

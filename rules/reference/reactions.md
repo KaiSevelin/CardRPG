@@ -12,7 +12,7 @@
 | **Deflect** | a serious hit lands on you | You move the attacker's arm, and one of their own takes the blow instead. Only a blow that would Wound you or drop you to 0 Health, and only onto somebody standing next to them. | a prepared spell |
 | **Sidestep** | an enemy ends its move next to you | Step out of reach as they arrive, by the number the card prints. The attack that was walking toward you never arrives. | 31 cards |
 | **Counter** | an enemy ends its move next to you | Strike the enemy that just arrived using your weapon's Strike value. | 8 cards |
-| **Heckle** | an enemy ends its move next to you | A word, at the moment they close. The enemy that just arrived draws fate with disadvantage, so the attack it came to make is already spoiled. | 14 cards |
+| **Heckle** | an enemy ends its move next to you | A word, at the moment they close. The enemy that just arrived is Heckled until the end of your next turn: every Fate it draws until then has disadvantage, the attack it came to make included. | 14 cards |
 | **Bodyguard** | a blow would drop an adjacent ally | The blow meant for your friend arrives at you instead, when it would drop them. It is settled before any other answer, because stepping in front of somebody has to happen first. | 12 cards |
 | **Mend** | a blow would drop an ally within the spell's reach | The prepared spell's help reaches an ally as a blow is about to drop them rather than on your turn, which is most of what makes it worth a prepared slot. | a prepared spell |
 | **Unmake** | a spell is cast | You have felt this spell before, and that is why you can stop it. | a prepared spell |

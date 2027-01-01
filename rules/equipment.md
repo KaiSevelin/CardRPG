@@ -27,11 +27,11 @@ Armour is subtracted from *every* hit, which makes it the strongest thing in the
 hardest to price. That is why this list runs **1 to 4** and buys the difference with **kilograms**
 rather than coin:
 
-| | Armor | kg | A 40 kg limit means |
+| | Armour | kg | A 40 kg limit means |
 |---|---|---|---|
 | **Leather** | 1 | 5 | nothing; wear it and forget it |
 | **Mail Shirt** | 2 | 9 | a shield and a pack and you are thinking about it |
-| **Brigandine** | 3 | 12 | almost a third of it. **Heavy Armor** (core-rules §10), so no ⚡ Sidestep, which is a rule rather than the price |
+| **Brigandine** | 3 | 12 | almost a third of it. **Heavy Armour** (core-rules §10), so no ⚡ Sidestep, which is a rule rather than the price |
 | **Plate** | 4 | 20 | half your allowance, and **Burdened** is one bad decision away. No ⚡ Sidestep either |
 
 > **Armour's real cost is Burdened, not coin.** Over the limit you are Slowed, and mobility is the
@@ -55,7 +55,7 @@ the reason first written ([analysis §§11–13](../sim/analysis-2026-10-30.md))
   | **3** (Brigandine) | +1, +2, Critical | **6** | 1 to 3 |
   | **4** (Plate) | +2, Critical | **2** | 1 or 2 |
 
-  > **[CORRECTED 2026-11-08] This said *at armor 3 the only thing that lands is a +2 or a Critical
+  > **[CORRECTED 2026-11-08] This said *at armour 3 the only thing that lands is a +2 or a Critical
   > — two cards in twenty*, and that is rung **4**'s figure written against rung 3.** At armour 3
   > the four +1s land as well, so **six** cards in twenty get through, for 1 to 3. One rung off is
   > the difference between *hard to hurt* and *almost impossible to hurt*, and it is the sentence
@@ -73,8 +73,8 @@ the reason first written ([analysis §§11–13](../sim/analysis-2026-10-30.md))
     the game's.** **[MEASURED 2026-12-13]** It has two of them now, and the top rungs are the
     dearest: see *Rungs 3 and 4 have an opponent now* below.
 
-- **The Heavy Armor drawback is free, which is a fault.** Plate wins 100.0% with the ⚡ Sidestep block
-  and 100.0% without it, because at armor 4 nothing can hurt you and so you never needed to dodge.
+- **The Heavy Armour drawback is free, which is a fault.** Plate wins 100.0% with the ⚡ Sidestep block
+  and 100.0% without it, because at armour 4 nothing can hurt you and so you never needed to dodge.
   **A drawback that bites only when the item is weak is not a price** — it costs Brigandine something
   and Plate nothing, which is backwards. (It is at least *charged* now: the engine reads it off a
   field rather than off the sentence on the card.)
@@ -243,8 +243,8 @@ a sword does.
 
 | | Ignores |
 |---|---|
-| **Crossbows** | 1 armor |
-| **Firearms** | **2 armor** |
+| **Crossbows** | 1 armour |
+| **Firearms** | **2 armour** |
 
 Which prices the whole firearm line: they hit hardest, they ignore most, and **every shot costs a
 ⇄ Ready to reload.** That is not a new verb — it is the one four of the sixteen starter cards already
@@ -254,7 +254,7 @@ carry, and a simulated slung weapon showed what the Ready economy is worth
 **[MEASURED] This is the best-confirmed claim on the page** ([analysis §15](../sim/analysis-2026-10-30.md)).
 Against five enemies identical in everything but what they are wearing:
 
-| Against armor 3 | Win rate |
+| Against armour 3 | Win rate |
 |---|---|
 | Longsword and shield | **0.8%** |
 | Longbow | 2.1% |
@@ -288,8 +288,8 @@ discipline the magic schools' prices got.
 | **Longsword** | 1 hand, Back | Heavy, Melee | 1 | 2 | 15 g | 3 | sword specialists |
 | **Greatsword** | 2 hands, Back | Heavy, Melee | 2 | 3 | 40 g | **5** | two-handed specialists |
 | **Great Axe** | 2 hands, Back | Heavy, Melee | 2 | 4 | 30 g | **5** | berserkers |
-| **Mace** | 1 hand, Belt | Heavy, Melee | 1 | 2 | 10 g | 3, **ignores 1 armor** | blunt-weapon specialists |
-| **Warhammer** | 1 hand, Back | Heavy, Melee | 1 | 3 | 25 g | 3, **ignores 2 armor** | blunt-weapon specialists |
+| **Mace** | 1 hand, Belt | Heavy, Melee | 1 | 2 | 10 g | 3, **ignores 1 armour** | blunt-weapon specialists |
+| **Warhammer** | 1 hand, Back | Heavy, Melee | 1 | 3 | 25 g | 3, **ignores 2 armour** | blunt-weapon specialists |
 | **Spear** | 1 hand, Back | Medium, Melee, Thrown | 1 | 2 | 8 g | 3 (adjacent, or range 3 thrown) | formation |
 | **Halberd** | 2 hands, Back | Heavy, Melee | 2 | 3 | 35 g | 4, **reach 2** | polearm specialists |
 | **Pike** | 2 hands | Heavy, Melee | 2 | 4 | 20 g | 3, **reach 3** from **2** — useless adjacent | formation specialists |
@@ -329,8 +329,8 @@ it 1, and that is the floor those three are measured against.
 |---|---|---|---|---|---|---|
 | **Shortbow** | 2 hands, Back | Medium, Ranged | 2 | 1 | 25 g | 2, range 6 |
 | **Longbow** | 2 hands, Back | Heavy, Ranged | 2 | 2 | 50 g | 3, range 10 |
-| **Crossbow** | 2 hands, Back | Medium, Ranged | 2 | 3 | 60 g | 4, range 8, **ignores 1 armor** — ⇄ Ready to reload |
-| **Heavy Crossbow** | 2 hands | Heavy, Ranged | 2 | 5 | 120 g | **5**, range 10, **ignores 1 armor** — ⇄ Ready to reload |
+| **Crossbow** | 2 hands, Back | Medium, Ranged | 2 | 3 | 60 g | 4, range 8, **ignores 1 armour** — ⇄ Ready to reload |
+| **Heavy Crossbow** | 2 hands | Heavy, Ranged | 2 | 5 | 120 g | **5**, range 10, **ignores 1 armour** — ⇄ Ready to reload |
 
 **The longbow is the one that does not reload**, and that is its whole argument against a crossbow
 that hits harder: a bow fires every turn, a crossbow fires every other turn. Against five goblins the
@@ -339,14 +339,14 @@ bow wins; against one armoured knight the crossbow does.
 **[MEASURED] True, and conditional on a feature this page never mentioned**
 ([analysis §14](../sim/analysis-2026-10-30.md)). Expected damage **a turn**, reload included:
 
-| at target armor 2 / 4 | With ✊ Strong | Without it |
+| at target armour 2 / 4 | With ✊ Strong | Without it |
 |---|---|---|
 | **Longbow** | 2.10 / 0.50 | 1.15 / 0.15 |
 | **Crossbow** | 1.53 / 0.60 | 1.53 / 0.60 |
 
 > **The Crossbow is a weapon for a character who is not Strong.** For somebody who is, it does not
 > overtake the longbow until the target wears **Plate**, and then by a tenth of a point; without
-> Strong the crossover comes forward to **armor 2** and by armor 4 the crossbow does four times the
+> Strong the crossover comes forward to **armour 2** and by armour 4 the crossbow does four times the
 > work.
 
 The cause is that **`Heavy` gates Strong's +1**, and a longbow is Heavy for its draw weight while a
@@ -374,10 +374,10 @@ Matchlocks. Loud, slow, and the reason plate stopped being worth its weight. **N
 
 | Weapon | Fits | Tags | Hands | kg | Value | Strike |
 |---|---|---|---|---|---|---|
-| **Matchlock Pistol** | 1 hand, Belt | Medium, Ranged | 1 | 1 | 70 g | 3, range 4, **ignores 2 armor** — ⇄ Ready to reload |
-| **Arquebus** | 2 hands, Back | Heavy, Ranged | 2 | 4 | 90 g | **5**, range 8, **ignores 2 armor** — ⇄ Ready to reload |
-| **Matchlock Musket** | 2 hands | Heavy, Ranged | 2 | 5 | 150 g | **6**, range 12, **ignores 2 armor** — ⇄ Ready to reload |
-| **Culverin** | *not carried* | Heavy, Ranged | 2 | 180 | 900 g | **6**, ✸ Blast 2, range 16, **ignores 2 armor** — two ⇄ Readies to reload |
+| **Matchlock Pistol** | 1 hand, Belt | Medium, Ranged | 1 | 1 | 70 g | 3, range 4, **ignores 2 armour** — ⇄ Ready to reload |
+| **Arquebus** | 2 hands, Back | Heavy, Ranged | 2 | 4 | 90 g | **5**, range 8, **ignores 2 armour** — ⇄ Ready to reload |
+| **Matchlock Musket** | 2 hands | Heavy, Ranged | 2 | 5 | 150 g | **6**, range 12, **ignores 2 armour** — ⇄ Ready to reload |
+| **Culverin** | *not carried* | Heavy, Ranged | 2 | 180 | 900 g | **6**, ✸ Blast 2, range 16, **ignores 2 armour** — two ⇄ Readies to reload |
 
 **The pistol is the one that changes a turn rather than a fight.** One hand, so it goes beside a
 sword — and a Musketeer who fires their arquebus, draws the pistol and fires that is two shots before
@@ -394,23 +394,23 @@ it. Two Readies reload it, one at a time. Its Blast does not care whose side you
 
 | Item | Slot | Tags | kg | Value | Line |
 |---|---|---|---|---|---|
-| **Leather Armor** | Body | Armor, Light | 5 | 20 g | Armor 1 |
-| **Mail Shirt** | Body | Armor, Medium | 9 | 70 g | Armor 1 · **Block 1, first attack** |
-| **Brigandine** | Body | Armor, Heavy | 12 | 140 g | Armor 2 · **Block 1, first attack** · blocks ⚡ Sidestep |
-| **Plate** | Body | Armor, Heavy | 20 | 400 g | Armor 2 · **Block 2, first attack** · blocks ⚡ Sidestep |
+| **Leather Armour** | Body | Armour, Light | 5 | 20 g | Armour 1 |
+| **Mail Shirt** | Body | Armour, Medium | 9 | 70 g | Armour 1 · **Block 1, first attack** |
+| **Brigandine** | Body | Armour, Heavy | 12 | 140 g | Armour 2 · **Block 1, first attack** · blocks ⚡ Sidestep |
+| **Plate** | Body | Armour, Heavy | 20 | 400 g | Armour 2 · **Block 2, first attack** · blocks ⚡ Sidestep |
 | **Buckler** | 1 hand, Belt | Shield, Light | 1 | 6 g | Defend 1 |
 | **Wooden Shield** | 1 hand, Back | Shield, Medium | 3 | 10 g | Strike 1 · Defend 2 |
 | **Kite Shield** | 1 hand, Back | Shield, Medium | 4 | 24 g | Defend 2 · **Defend 3 against Ranged** |
 | **Tower Shield** | 1 hand | Shield, Heavy | 8 | 45 g | Defend 3 · your Move is **halved** while it is in hand |
-| **Light Helm** | Head | Armor | 1 | 15 g | Armor 1 |
-| **Great Helm** | Head | Armor, Heavy | 3 | 40 g | Armor 2 · **disadvantage** on 👁 Wits checks |
+| **Light Helm** | Head | Armour | 1 | 15 g | Armour 1 |
+| **Great Helm** | Head | Armour, Heavy | 3 | 40 g | Armour 2 · **disadvantage** on 👁 Wits checks |
 
-> **[RULED 2026-12-29] Body armour is split into Armor and a first-attack Block.** Armor is always
+> **[RULED 2026-12-29] Body armour is split into Armour and a first-attack Block.** Armour is always
 > on. The **Block** meets the **first attack** of each round: it is up when the fight starts and
 > again at the start of each of your turns, and the first attack that reaches you spends it. It is
 > tied to no Defend and costs no half. It is your own Block, so **Off-Balance keeps it out of a
 > hit** (and it is still there for the next one), and a blow that goes round Block goes round it.
-> The first blow meets all of the plate; the rest meet its Armor.
+> The first blow meets all of the plate; the rest meet its Armour.
 >
 > **[RULED 2026-12-29] Ink and body armour do not add: the higher counts.** The armour Tattoo Magic
 > grants (*Graven Shield*, *Graven Armour*, *The Whole Skin*) is worn in the skin, and plate over it
@@ -676,7 +676,7 @@ works — you can pour one into an unconscious friend.
 | **Draught of Borrowed Dawn** | 120 g | Regain one token and test cumulative [Toxicity](rituals-v0.4.md#borrowed-dawn). |
 | **Draught of Second Breath** | 90 g | **Catch Breath** without spending your turn |
 | **Potion of the Quick Hand** | 110 g | **Every reaction** you take for the rest of this round costs **no stamina** (the card is still spent) |
-| **Potion of Iron Skin** | 120 g | For the fight, **armor +1** |
+| **Potion of Iron Skin** | 120 g | For the fight, **armour +1** |
 | **Greater Healing Potion** | 150 g | **Heal 8** |
 | **Elixir of the Long Night** | 200 g | **+6 temporary Health.** It fades at your next rest |
 
@@ -720,7 +720,7 @@ free, and it is gone whether the shot lands or misses.**
 | Ammunition | Value | For | Does |
 |---|---|---|---|
 | **Blunt Head** | 20 g | bow, crossbow | The target is **Off-Balance (1)**. No save |
-| **Bodkin Points** | 25 g | bow, crossbow | **Ignores 2 armor** |
+| **Bodkin Points** | 25 g | bow, crossbow | **Ignores 2 armour** |
 | **Hollow Bolt** | 30 g | crossbow | Carries one **potion**. Whatever you hit drinks it; an **enemy** spits it out with Might 3 or Agility 4 |
 | **Screaming Shaft** | 35 g | bow | **Dazed (1)**, save Presence 3 or Wits 4 |
 | **Chalked Shaft** | 40 g | bow, crossbow | The target is **Marked (1)**. No save |
@@ -798,10 +798,10 @@ stack with each other on the same roll, and a Wonder never competes with a Tool.
 | Item | Slot | kg | Value | Line |
 |---|---|---|---|---|
 | **Fine Longsword** | 1 hand, Back | 2 | 90 g | **Strike 4**, Defend 1 — the smith's edge is on the blade, not on whoever holds it |
-| **Smith-forged Plate** | Body | 18 | 1200 g | Armor 2 · Block 2, first attack — and **2 kg lighter** than plate, which is the whole craft |
-| **Masterwork Crossbow** | 2 hands, Back | 3 | 300 g | Strike 4, range 8, ignores 1 armor · **reloads on a free hand**, not a Ready |
+| **Smith-forged Plate** | Body | 18 | 1200 g | Armour 2 · Block 2, first attack — and **2 kg lighter** than plate, which is the whole craft |
+| **Masterwork Crossbow** | 2 hands, Back | 3 | 300 g | Strike 4, range 8, ignores 1 armour · **reloads on a free hand**, not a Ready |
 | **Balanced Dagger** | 1 hand, Belt | 0 | 70 g | Strike 3, **adjacent, or range 5 thrown** — a smith's dagger throws further than anyone's arm |
-| **Proofed Mail** | Body | 9 | 320 g | **Armor 2 · Block 1, first attack, at 9 kg** — brigandine's protection at mail's weight, and no Sidestep penalty |
+| **Proofed Mail** | Body | 9 | 320 g | **Armour 2 · Block 1, first attack, at 9 kg** — brigandine's protection at mail's weight, and no Sidestep penalty |
 
 **The masterwork crossbow is the best thing on this page and it is not magic**, which is the point of
 the Make group: it buys back the **Ready**, and a crossbow that fires every turn is a different weapon
@@ -830,7 +830,7 @@ passive entries here cost three times what the active ones do.
 | **Cloak of the Grey** | Cloak | 1 | 500 g | **Drain:** become **Invisible (1)**. *Recharge: combat.* | active |
 | **Amulet of the Mended Thread** | Neck | 0 | 800 g | **Drain:** when you would drop to 0 Health, drop to **1**. *Recharge: long rest.* | active |
 | **Boots of the Long Step** | Feet | 1 | 450 g | **Drain:** teleport to any square you can see within 6. *Recharge: combat.* | active |
-| **Helm of the Watchful** | Head | 2 | 1500 g | Armor 1, you are **never surprised**, and you are **Immune** to **Dazed** while you wear it, including the Dazed that Poisoned brings. | **passive** |
+| **Helm of the Watchful** | Head | 2 | 1500 g | Armour 1, you are **never surprised**, and you are **Immune** to **Dazed** while you wear it, including the Dazed that Poisoned brings. | **passive** |
 | **The Quenched Blade** | 1 hand, Back | 2 | 2000 g | Strike 3 · on a hit, **Burning 1 (1)**. | **passive** |
 
 **The Amulet is The First's miracle for sale**, and it should cost what it costs: *What Does Not Die*
@@ -1011,7 +1011,7 @@ nobody notices until they are wearing Plate and a helm. Six hundred gold for a S
 argument is the right side of fair.
 
 **The Mantle is the counterpart to Plate**, and the pair is the best decision in the catalogue: Plate
-buys 4 armor at 20 kg and makes **Burdened** one bad decision away (§1.2), and the Mantle removes the
+buys 4 armour at 20 kg and makes **Burdened** one bad decision away (§1.2), and the Mantle removes the
 risk for 900 gold. Together they are the Ironclad's build, bought rather than earned — except that the
 Ironclad's Signature *wants* to be Overloaded, so the Mantle would **ruin** them.
 Loot that is wrong for a build is as good a find as loot that is right.
@@ -1569,7 +1569,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   used to carry: as text it was not a rule, and the engine had been subtracting the whole of a
   target's armour while eight items promised otherwise.
 
-  **The ladder could not be priced until ⚡ Sidestep existed.** Heavy Armor's drawback is the loss of
+  **The ladder could not be priced until ⚡ Sidestep existed.** Heavy Armour's drawback is the loss of
   Sidestep reactions (core-rules §10), and Sidestep was a word printed on *Advance* with no
   behaviour anywhere in the simulator — so **every figure this project ever published was measured
   with one of the starter deck's four reactions inert.** Implementing it moved the published
@@ -1657,7 +1657,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   long, and `range` could not say: it meant *"thrown this far"* on a Dagger and *"reaches this far"*
   on a Halberd, told apart only by the words in the verb's own `text`. That is the fourth time this
   project has found a rule living in prose, after `ignores N armor`, the ammunition *For* column and
-  Heavy Armor's Sidestep ban — and this one was doing damage: `resolveAttack` reads `range > 1` as
+  Heavy Armour's Sidestep ban — and this one was doing damage: `resolveAttack` reads `range > 1` as
   *"this is a ranged attack"*, so **a Halberd was taking the ranged-in-melee disadvantage for being
   long**, could not be Parried, and got no advantage against a Prone target. The three reach weapons
   carry `reach` now and no `range`, which takes them out of all three rules.
@@ -1702,7 +1702,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
   is worth a card.
 
   **⚡ Use had no trigger at all** ("any time on another's turn" is not an event), so it was given
-  Brace's: *you take damage*, and it uses a belt item **instead of** reducing. And **Heavy Armor's
+  Brace's: *you take damage*, and it uses a belt item **instead of** reducing. And **Heavy Armour's
   drawback is a field** at last — `blocksReactions` on Brigandine and Plate — which closes the half
   of that `[OPEN]` that was simply unimplemented. The simulator has charged Plate for it since 30
   October; the game handed it back for free.
@@ -1811,7 +1811,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
     still text, and so is *"you may not wear armour"* in [leveling.md](leveling.md) §4. A curse that
     **adds** something is now enforceable; a curse that **forbids** something still needs the HUD.
     Compulsion is the hint at how to close it — it forbids Catch Breath *by being a card in hand*.
-- **[ANSWERED 2026-11-08] Heavy Armor's drawback is free, and it should stop claiming to be a cost.**
+- **[ANSWERED 2026-11-08] Heavy Armour's drawback is free, and it should stop claiming to be a cost.**
   It is a field rather than a sentence — `blocksReactions: ["sidestep"]` on Brigandine and Plate —
   so the engine takes the reaction away, and that half was never the problem. The two candidates
   were *move it onto something armour cannot substitute for (a Move penalty)* or *accept it as
@@ -1836,7 +1836,7 @@ part: the target gets one clean turn, so a poisoner who uses it is betting on th
 
   **`Heavy` does three unrelated jobs now** — the weight class that blocks Sidestep, the
   gate on ✊ Strong's +1, and, since the Sidestep ban became a field, a word that does **not** mean
-  Heavy Armor: a heavy **helm** is heavy armour and is not Heavy Armor, so the field had to be set by
+  Heavy Armour: a heavy **helm** is heavy armour and is not Heavy Armour, so the field had to be set by
   hand on exactly the two body pieces rather than derived from the tag. That is why a longbow collects a melee feature's bonus and a crossbow,
   which a weak person can actually use, collects nothing (§3). Two tags would fix it; whether that
   is worth a tag is the question.

@@ -124,7 +124,7 @@ function labelOf(table, key, localize) {
   const said = localize(label);
   return said === label && /^CARDRPG\./.test(label) ? key : said;
 }
-const tagLabel = tag => tag.charAt(0).toUpperCase() + tag.slice(1);
+const tagLabel = tag => CARDRPG.itemTagLabel(tag);
 const either = words => words.length < 2 ? words.join("")
   : `${words.slice(0, -1).join(", ")} or ${words.at(-1)}`;
 

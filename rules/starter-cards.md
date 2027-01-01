@@ -302,21 +302,21 @@ used to list, its value-3 Way card and its passive senses are retired.
 | Staff of Healing | 2 hands, Back | Arcane, Melee | 2 | 350 g | 1 dmg | ✚ Heal 3, range 2 | 1 | – |
 | Fire Wand | 1 hand, Belt | Arcane | 0 | 300 g | – | 2 dmg, ✸ Blast 1, range 4 | – | – |
 | Wooden Shield | 1 hand, Back | Shield | 3 | 10 g | 1 dmg | – | 2 | – |
-| Leather Armor | Body | Armor | 5 | 20 g | – | – | – | Armor 1 (always on) |
+| Leather Armour | Body | Armour | 5 | 20 g | – | – | – | Armour 1 (always on) |
 | Healing Potion | Belt, 1 hand | Consumable | 0 | 50 g | – | – | – | Heal 4, then discard item |
 | Smoke Bomb | Belt, 1 hand | Consumable | 0 | 40 g | – | – | – | You become Invisible (1) |
 
 **Fits** lists every slot an item will go in; where there is more than one, you choose when you put
 it on (core-rules §4). A potion on your **belt** is free to hang and free to swap, so the potion
 you brought is the potion you can actually drink; held in a **hand** it is a Use with no Ready at
-all, at the price of a hand you are not fighting with. Leather Armor fits one slot and so is never
+all, at the price of a hand you are not fighting with. Leather Armour fits one slot and so is never
 asked about, which is the rule doing its job.
 
 A blade or a shield slings on your **back** for a Ready, and comes off it for nothing — so what you
 sling before the fight is a free swap waiting for you in the middle of one. While it hangs there it
 is carried, not held: no Strike, no Defend, no bonus. The back takes one thing.
 
-A full warrior kit — longsword, shield, leather armor, a potion — comes to **10 kg** against a 40 kg
+A full warrior kit — longsword, shield, leather armour, a potion — comes to **10 kg** against a 40 kg
 limit. The limit is not a constraint on how you equip a character; it is a constraint on what you
 carry *out*. See *Carrying* in the core rules.
 
@@ -347,7 +347,7 @@ these was **named somewhere before it existed**, which is the whole reason it is
 
 | Item | Fits | Tags | kg | Value | Line | Asked for by |
 |---|---|---|---|---|---|---|
-| **Heavy Armor** | Body | Armor | 12 | 60 g | Armor 3 (always on) · blocks ⚡ Sidestep | core-rules §10's **own example** of a blocked icon |
+| **Heavy Armour** | Body | Armour | 12 | 60 g | Armour 3 (always on) · blocks ⚡ Sidestep | core-rules §10's **own example** of a blocked icon |
 | **Arquebus** | 2 hands, Back | Ranged, Heavy | 4 | 90 g | 5 dmg, range 8 — needs a ⇄ Ready to reload **after every shot** | the Musketeer, who *"begins every combat already loaded"* |
 | **Antidote** | Belt, 1 hand | Consumable | 0 | 35 g | Use: ⛓ **Shake Off 2**, Poisoned only | conditions.md §9.1, which calls it *"the item form"* |
 | **Flask of Ink** | Belt, 1 hand | Consumable, Thrown | 0 | 20 g | Use: ✸ Blast 1 at range 3 — ends **Invisible** in it | way-cards §3.6: *"the item version is cheaper and should exist"* |
@@ -366,8 +366,8 @@ the **Preparation** axis that node is filed under.
 3, which you may never put down"* — a node whose whole reward is a piece of gear, which nothing in the
 item list contained.
 
-**Heavy Armor is the oldest of these.** core-rules §10 has used it as its example of an item drawback
-blocking an icon since the icon rules were written, and there was no heavy armor in the game. At 12 kg
+**Heavy Armour is the oldest of these.** core-rules §10 has used it as its example of an item drawback
+blocking an icon since the icon rules were written, and there was no heavy armour in the game. At 12 kg
 it is also the first item that makes **Burdened** a live concern for a 40 kg limit once a shield and a
 pack are on.
 
@@ -375,7 +375,7 @@ pack are on.
 
 ### NPC gear
 
-Tuned separately from player gear (see *NPC gear and the armor rule* in the core rules).
+Tuned separately from player gear (see *NPC gear and the armour rule* in the core rules).
 
 | Item | Slot | Tags | kg | Strike | Defend |
 |---|---|---|---|---|---|
@@ -412,7 +412,7 @@ recharge (see *Active abilities and recharge* in the core rules).
 | Dirty Trick | Strike. Target is Dazed (1) |
 | Throw Rock | Strike at range 4 (1 dmg, ignores item) |
 
-**Goblin stats:** Health 5, Armor 0, equipped: Goblin Spear *or* Goblin Shortbow.
+**Goblin stats:** Health 5, Armour 0, equipped: Goblin Spear *or* Goblin Shortbow.
 **Tactics:** Pack Tactics, Cowardly (spear goblins only — see *Cowardly needs rewriting* in the core rules). **Target priority:** Weakest.
 
 ### Goblin encounters (tested against one starter Warrior)

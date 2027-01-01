@@ -4,7 +4,7 @@
 
 ### The deck everybody starts with
 
-Thirteen cards, plus a second copy of two of them from your occupation and one from your first Way. Play one half or pair a primary and a secondary from different cards.
+Thirteen cards, plus a second copy of two of them from your occupation and one of its own from your first Way. Play one half or pair a primary and a secondary from different cards.
 
 | Card | Primary | Secondary |
 |---|---|---|

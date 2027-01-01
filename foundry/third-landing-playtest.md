@@ -102,7 +102,7 @@ provides cover until Mind's next turn. To try the same spell on an enemy, use a 
 survives the burst or apply Scorch first. The steam remains in the square, so the enemy can use
 that cover while it holds the position. Compare that benefit with letting Burning tick.
 
-For the **guard** trial, Strength replaces two **Strike** cards with **Follow the Verdict** and **Take the Blow**. For a fixed-hand demonstration, move Faith to C3, set Faith to 2 Health, keep Strength at C4, and give the Watcher a Strike against Faith before it runs for the bell. Faith can Judge the Watcher. Strength can leave **Take the Blow** upright to catch a hit that would drop the adjacent ally. A Judged attacker deals 1 less damage to the guard after armor and Block. Replay with a shuffled hand and both characters at full Health to see how often the choice arises during the bell race.
+For the **guard** trial, Strength replaces two **Strike** cards with **Follow the Verdict** and **Take the Blow**. For a fixed-hand demonstration, move Faith to C3, set Faith to 2 Health, keep Strength at C4, and give the Watcher a Strike against Faith before it runs for the bell. Faith can Judge the Watcher. Strength can leave **Take the Blow** upright to catch a hit that would drop the adjacent ally. A Judged attacker deals 1 less damage to the guard after armour and Block. Replay with a shuffled hand and both characters at full Health to see how often the choice arises during the bell race.
 
 For the **steady** trial, Faith starts within reach of the brake at I2 and Strength starts at H2.
 Have the GM apply **Dazed (1)** to Faith before Strength acts. Strength targets Faith and plays the
@@ -166,7 +166,7 @@ Both shots cost one card and 1 Stamina. On a free replay, check whether the ordi
 is worth arming when the Bug arrives first, or whether the pair should race for the brake.
 
 Record one row for each opportunity and compare each pair's results with a shuffled run on the same map where they play their best ordinary actions.
-When comparing damage and control, try a foe with armor, a foe using Block, and a runner near the brake pin. A combo can save the attempt by stopping movement even when it deals little damage.
+When comparing damage and control, try a foe with armour, a foe using Block, and a runner near the brake pin. A combo can save the attempt by stopping movement even when it deals little damage.
 
 | Record | What to note |
 |---|---|
@@ -205,7 +205,7 @@ hand and the partner's named offensive payoff is **8.0%** for Faith–Strength a
 Mind–Shade. A caster who spends the primary on setup may need their partner to take the pin or
 another way to delay the runner.
 
-Use the **2-Health, 0-armor Watcher** as the damage benchmark. With a fresh Fate deck and no
+Use the **2-Health, 0-armour Watcher** as the damage benchmark. With a fresh Fate deck and no
 Block or other modifiers, a plain Longsword Strike drops it **90%** of the time and a Judged
 **Follow the Verdict** drops it **99.5%**. **Take the Shot** also goes from **90%** to **99.5%** from
 a clear square when the Watcher is Marked. If an enemy stays adjacent to the archer, the Mark

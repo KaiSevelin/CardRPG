@@ -23,6 +23,7 @@
 import * as content from "./content.mjs";
 import { expandRoster } from "./monsters.mjs";
 import { CARDRPG } from "./config.mjs";
+import { respelled } from "./respell.mjs";
 import { obedienceSlateName, giftSlateName } from "./rule-slates.mjs";
 
 /**
@@ -838,7 +839,7 @@ for (const shelf of SHELVES) {
 
 /** The picture a creature or a hero is drawn in, by name, or nothing. */
 export function figurePath(name) {
-  return name ? BY_FIGURE.get(name) ?? "" : "";
+  return name ? BY_FIGURE.get(respelled(name)) ?? "" : "";
 }
 
 /**
@@ -853,8 +854,10 @@ export function figurePath(name) {
  */
 export function slatePath(type, name) {
   if (!type || !name) return "";
-  const forged = content.forges(name);
-  return BY_SLATE.get(`${type}:${forged || name}`) ?? "";
+  /* A world built before a name was respelled still holds the old one (respell.mjs). */
+  const named = respelled(name);
+  const forged = content.forges(named);
+  return BY_SLATE.get(`${type}:${forged || named}`) ?? "";
 }
 
 /**

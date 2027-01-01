@@ -4,7 +4,7 @@ One character fights two enemies in an underground passage. Watch what the Warri
 what he keeps for reactions, and when he refills his hand.
 
 **The Warrior** is a starting character: **12 Health**, a **Longsword** (Strike 3, Defend 1), a
-**Wooden Shield** (Defend 2), **Leather Armor** (Armor 1) and a **Healing Potion** on the belt.
+**Wooden Shield** (Defend 2), **Leather Armour** (Armour 1) and a **Healing Potion** on the belt.
 One feature, **Strong**: +1 damage on Strike with Heavy items, and the Longsword is Heavy. The
 action deck is 16 cards and the hand is 5.
 

@@ -9124,7 +9124,7 @@ async function probes(page) {
      * 4. **And the resolver agrees**, which is the half a grep cannot reach: the set the cross
      * writes to has to arrive at `collectBonuses` through two more hands. Asked of the resolver
      * directly with the three sets the tray can hand it, so the comparison is about `using` alone
-     * and not about targeting, fate or armor.
+     * and not about targeting, fate or armour.
      */
     const counted = await page.evaluate(() => {
       const { hero } = LIVE;
@@ -10490,13 +10490,46 @@ async function probes(page) {
    * `slateData` stamps a path on when a slate is created and `resyncArt` repairs one made before
    * its art was drawn -- and both are writes, so both only ever reach the documents in front of
    * them. A world last rebuilt before the items were drawn showed a Dagger with a picture beside
-   * a Leather Armor without one, and nothing in the source said so: the rule was right, the files
+   * a Leather Armour without one, and nothing in the source said so: the rule was right, the files
    * were there, the stamping had simply not happened to that document.
    *
    * `artOf` derives it now, so the question this asks is the honest one: not *was it stamped*,
    * but **does every slate on this character report a picture**. Blanked first, deliberately --
    * a probe that only passes on freshly stamped documents is the probe that missed this.
    */
+  /*
+   * **A world built before armour was respelled.**  [RULED 2027-01-01]
+   *
+   * The seed world's hero carries *Leather Armor*, which is the case itself: a name is a key to a
+   * picture, to setup's own copy and to a creature's decks. The picture is read through the old
+   * name at once, and *Rebuild world content* rewrites the documents so the next lookup is exact.
+   */
+  await probe("a world's old spelling is respelled, and wears its picture before it is", async () => {
+    return page.evaluate(async () => {
+      const { respellWorld } = await import("/systems/cardrpg/module/setup.mjs");
+      const { artOf } = LIVE;
+      const [old] = await Item.createDocuments([{ name: "Leather Armor", type: "item",
+        img: "systems/cardrpg/art/items/leather-armor.webp",
+        system: { kind: "Armor" }, flags: { cardrpg: { cardrpgContent: "probe.Leather Armor" } } }]);
+      const before = artOf(old);
+      try {
+        await respellWorld();
+        const now = game.items.get(old.id);
+        return [
+          ["an old stamp is read as the file it moved to", before, "systems/cardrpg/art/items/leather-armour.webp"],
+          ["the rebuild respells the name", now.name, "Leather Armour"],
+          ["and the picture it was stamped with", now.img, "systems/cardrpg/art/items/leather-armour.webp"],
+          ["and the tag setup finds it by", now.getFlag("cardrpg", "cardrpgContent"), "probe.Leather Armour"],
+          ["and the gear kind", now.system.kind, "Armour"],
+          ["and no world item keeps the old spelling",
+            game.items.filter(i => /Armor\b|Armored/.test(i.name)).map(i => i.name).join(", ") || "none", "none"]
+        ];
+      } finally {
+        await game.items.get(old.id)?.delete();
+      }
+    });
+  });
+
   await probe("a slate with no stamp still finds its picture", async () => {
     return page.evaluate(async () => {
       const { hero, artOf } = LIVE;
@@ -20120,7 +20153,7 @@ async function probes(page) {
             .some(i => said.includes(i.name)), true],
         /*
          * **And it is resolved against the figure that was marked**, which the card names in a
-         * row of its own. Not *the hero lost health*: the starter Warrior wears Leather Armor,
+         * row of its own. Not *the hero lost health*: the starter Warrior wears Leather Armour,
          * a goblin spear is 3, and a fate card of -2 leaves nothing to get through. Zero damage
          * is the armour doing its job, and an assertion that reads it as a failure is an
          * assertion about the dice.
@@ -21019,9 +21052,9 @@ async function probes(page) {
         await graph.syncProjectedSlates(spirit);
         const before = game.messages.size;
         const [leather] = await spirit.createEmbeddedDocuments("Item", [contentDocument(
-          contentEntry("item", "Leather Armor"), { equipped: true, equippedTo: "body" })]);
+          contentEntry("item", "Leather Armour"), { equipped: true, equippedTo: "body" })]);
         await new Promise(r => setTimeout(r, 500));
-        const quietLeather = !said().slice(before).some(line => /Leather Armor/.test(line));
+        const quietLeather = !said().slice(before).some(line => /Leather Armour/.test(line));
         const leatherBreaches = standingBreaches(spirit).filter(b => b.key === "spirit.armour").length;
         await leather.delete();
         const [old] = await spirit.createEmbeddedDocuments("Item", [{ name: "Probe Old Jack", type: "item",
@@ -21030,7 +21063,7 @@ async function probes(page) {
         await old.update({ "system.armor": 2 });
         const oldHeavy = standingBreaches(spirit).filter(b => b.key === "spirit.armour").map(b => b.text).join("");
         return [
-          ["Leather Armor is light", classOf("Leather Armor"), "light"],
+          ["Leather Armour is light", classOf("Leather Armour"), "light"],
           ["Mail Shirt is medium", classOf("Mail Shirt"), "medium"],
           ["Proofed Mail is medium", classOf("Proofed Mail"), "medium"],
           ["Brigandine is heavy", classOf("Brigandine"), "heavy"],

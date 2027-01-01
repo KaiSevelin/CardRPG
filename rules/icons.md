@@ -255,7 +255,7 @@ crowded inventory.
 | Thrown | Thrown spear |
 | Arcane | Spell book |
 | Shield | Griffin shield |
-| Armor | Lamellar |
+| Armour | Lamellar |
 | Consumable | Bottled bolt |
 
 ---

@@ -462,7 +462,7 @@ export const FEATURES = [
  * The pregenerated starter Warrior. Character creation is deferred until after the first playtest,
  * so this is what you play: copy it rather than building one.
  *
- * 12 Health, Leather Armor (armor 1), Longsword, Wooden Shield, a Healing Potion and Strong -- the
+ * 12 Health, Leather Armour (armour 1), Longsword, Wooden Shield, a Healing Potion and Strong -- the
  * same loadout every simulation run used, so the measured win rates apply to it directly.
  */
 export const WARRIOR = {
@@ -474,7 +474,7 @@ export const WARRIOR = {
     rest: { tokens: 1, max: 1 },
     cash: { gold: 20 }
   },
-  equipped: ["Longsword", "Wooden Shield", "Leather Armor", "Healing Potion"],
+  equipped: ["Longsword", "Wooden Shield", "Leather Armour", "Healing Potion"],
   pack: ["Dagger"],
   features: ["Strong"]
 };

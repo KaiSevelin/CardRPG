@@ -1,26 +1,27 @@
 {
-  "_id": "EhyoIGPD9fzIUkME",
-  "_key": "!actors!EhyoIGPD9fzIUkME",
+  "_id": "f16BlccBFKxQkdHH",
+  "_key": "!actors!f16BlccBFKxQkdHH",
   "_stats": {
     "coreVersion": "14.369",
     "systemId": "cardrpg",
     "systemVersion": "0.2.0"
   },
-  "name": "Armored Slug",
+  "name": "Armoured Slug Spitter",
   "type": "npc",
-  "img": "systems/cardrpg/art/tokens/armored-slug.webp",
+  "img": "systems/cardrpg/art/tokens/armoured-slug-spitter.webp",
   "system": {
     "health": {
-      "value": 16,
-      "base": 16
+      "value": 12,
+      "base": 12
     },
-    "kind": "armored-slug",
-    "armorBase": 4,
-    "speed": 1,
+    "kind": "armoured-slug-spitter",
+    "armorBase": 3,
+    "speed": 2,
     "capabilities": [
       "legs",
       "spray",
-      "feral"
+      "feral",
+      "ranged"
     ],
     "signature": {
       "condition": "burning",
@@ -30,12 +31,12 @@
     "tactics": [
       "sniper"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "caster"
   },
   "items": [
     {
-      "_id": "cuPXryqFvD6kqYyT",
-      "_key": "!actors.items!EhyoIGPD9fzIUkME.cuPXryqFvD6kqYyT",
+      "_id": "BeOACi1CPS9Da8M9",
+      "_key": "!actors.items!f16BlccBFKxQkdHH.BeOACi1CPS9Da8M9",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
@@ -70,12 +71,12 @@
   ],
   "prototypeToken": {
     "actorLink": false,
-    "name": "Armored Slug",
+    "name": "Armoured Slug Spitter",
     "width": 1,
     "height": 1,
     "depth": 1,
     "texture": {
-      "src": "systems/cardrpg/art/tokens/armored-slug.webp"
+      "src": "systems/cardrpg/art/tokens/armoured-slug-spitter.webp"
     }
   }
 }

@@ -172,7 +172,7 @@ Checks what can be checked without Foundry: every module parses, the JSON is val
 manifest promises exists, every static i18n key and `TYPES` label resolves, and the content still
 matches the numbers in [../../rules/starter-cards.md](../../rules/starter-cards.md) — deck sizes,
 the fate distribution, that every slate an actor references exists, that NPC gear is flagged so it
-can't leak into player pickers, and that goblin weapons stay at least 2 above hero armor.
+can't leak into player pickers, and that goblin weapons stay at least 2 above hero armour.
 
 Templates are precompiled with real Handlebars, so a broken one fails the run.
 
@@ -274,7 +274,7 @@ unpatched line is gone.
    click is the order they resolve, which is how the rules' "either order" is expressed.
 4. **Target a token** before playing a Strike. Fate is drawn once per action, not per target.
 5. **Play**. The chat card shows the whole chain: item base, card modifier, each feature bonus, the
-   fate card, then armor and Block — including any bonus that was *not* applied because its group
+   fate card, then armour and Block — including any bonus that was *not* applied because its group
    was already used.
 
 An NPC's intent card flips automatically when the first NPC of its type acts, since from that
@@ -286,7 +286,7 @@ moment it is public knowledge anyway.
 (core-rules §10), so faces render from icon keys and there is no image field on an action card. The
 keys are the kebab-case game-icons filenames, which is why the filename doubles as the enum key.
 
-**Nearly every actor stat is derived.** Carried weight, encumbrance, max health, armor, hand size,
+**Nearly every actor stat is derived.** Carried weight, encumbrance, max health, armour, hand size,
 deck size and exhaustion are computed in `prepareDerivedData` from the cards and slates. Store any
 of them and they go stale the moment a slate moves.
 

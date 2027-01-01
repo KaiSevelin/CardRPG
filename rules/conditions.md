@@ -52,10 +52,10 @@ you, and they are timed and written the same way. **Graven**, the tattoo's, is n
 | **Grappled** | `grappled` | luchador | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Silenced** | `silenced` | silenced | Blocks ✦ Cast — casting needs speech. |
 | **Disarmed** | `disarmed` | drop-weapon | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. A natural weapon is never knocked away, so a figure holding nothing else is not Disarmed. |
-| **Burning** | `burning` | fire-silhouette | **Burning N**: N damage at the start of your turn. Meets neither armor nor Block. **Cancels with Wet and Frozen** (§6). |
-| **Exposed** | `exposed` | target-prize | Your **armor counts 0**. Block is untouched &mdash; that is Off-Balance's half. |
+| **Burning** | `burning` | fire-silhouette | **Burning N**: N damage at the start of your turn. Meets neither armour nor Block. **Cancels with Wet and Frozen** (§6). |
+| **Exposed** | `exposed` | target-prize | Your **armour counts 0**. Block is untouched &mdash; that is Off-Balance's half. |
 | **Frozen** | `frozen` | frozen-body | **Frozen N**: your Move values are **reduced by N** after any halving, floor 0; the highest Frozen counts. You still play both halves and keep your reactions. **Cancels with Burning** (§6). |
-| **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armor and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
+| **Poisoned** | `poisoned` | vomiting | **Poisoned N**: you are **Dazed**, and take N damage at the start of your turn, past armour and Block. **N may be 0** — the sickness with nothing behind it. Water does nothing for it. |
 | **Invisible** | `invisible` | invisible | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |
 | **Compelled** | `compelled` | puppet | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. |
 | **Rallied** | `rallied` | rank-2 | **The rally's source**: you carry the bonus it grants while you stay within its reach, renewed at the start of each of your turns. |
@@ -291,7 +291,7 @@ missing, and with it the two numbers divide cleanly:
 
 ### 2.1 Bands
 
-Burning meets **neither armor nor Block** — it is non-action damage
+Burning meets **neither armour nor Block** — it is non-action damage
 ([core-rules.md](core-rules.md) §5), so nothing in the game reduces it. That keeps the band tight:
 
 | Burning | Belongs to |
@@ -617,7 +617,7 @@ cannot fall behind it. A step that Shakes a condition off is not a source of it.
 | **Halted** | *Stopped Cold* (critical deck) · *The Grey Hour* (The Grey) |
 | **Invisible** | *Fade* (creature intent) · *Not Here* (Glamour) · *Open Door* (Wild Magic) · *Smoke and Go* (Shade) · *Smoke Bomb* (item) · *Vanish* (Shade) · *Veil* (Wild Magic) |
 | **Heckled** | every **Heckle** reaction, on an enemy that arrives next to you · *Needle* (Bard) |
-| **Burning** | *Armored Slug* (creature) · *Baal Fagor* (creature) · *Boil* (Blood Magic) · *Djinn* (creature) · *Dragon* (creature) · *Firepot* (item) · *Flesh of the Earth* (Elemental Magic) · *Lindworm* (creature) · *Oil-wrapped Shaft* (item) · *Scorch* (Elemental Magic) · *Striker Pot* (item) · *Terror Fly* (creature) · *The Quenched Blade* (item) |
+| **Burning** | *Armoured Slug* (creature) · *Baal Fagor* (creature) · *Boil* (Blood Magic) · *Djinn* (creature) · *Dragon* (creature) · *Firepot* (item) · *Flesh of the Earth* (Elemental Magic) · *Lindworm* (creature) · *Oil-wrapped Shaft* (item) · *Scorch* (Elemental Magic) · *Striker Pot* (item) · *Terror Fly* (creature) · *The Quenched Blade* (item) |
 | **Poisoned** | *Assassin's Tincture* (item) · *Black Lotus* (item) · *Blade Venom* (item) · *Choke Jar* (item) · *Grave-cap Extract* (item) · *Grey Assassin* (creature) · *Keres* (creature) · *Serpent's Milk* (item) · *Slitherer* (creature) · *Something on the Teeth* (trap deck) · *Stinger* (creature) · *The Cat God* (creature) · *The Kingmaker's Draught* (Poison) · *The Long Dose* (Poison) · *The Quick Dose* (Poison) · *The Second Dose* (The Purple) · *The Shared Cup* (Poison) · *Wither* (Poison) · *Wyvern* (creature) |
 | **Exposed** | *A Strap Gone* (trap deck) · *Prise It Open* (creature intent) · *The Weak Spot* (critical deck) |
 | **Frozen** | *Frost* (Elemental Magic) · *Frost-dipped Bolt* (item) · *The Winter Lady* (creature) |

@@ -563,7 +563,7 @@ export class ItemSlateData extends SlateData {
       slot: oneOf(CARDRPG.slots, { initial: "pack" }),
       /**
        * The OTHER slots this will go in. Content, not state: it says what is physically possible,
-       * which is why a potion can list `hands` and armor lists nothing. Together with `slot` it is
+       * which is why a potion can list `hands` and armour lists nothing. Together with `slot` it is
        * the whole answer to "can this go there" -- there is no separate rule by item type.
        */
       fits: new fields.SetField(oneOf(CARDRPG.slots)),
@@ -578,7 +578,7 @@ export class ItemSlateData extends SlateData {
       /*
        * Reactions this slate takes away while it is worn (core-rules 3).
        *
-       * Heavy Armor's whole drawback was the sentence "Blocks Sidestep reactions." on Brigandine
+       * Heavy Armour's whole drawback was the sentence "Blocks Sidestep reactions." on Brigandine
        * and Plate, and prose is not a rule: nothing in the engine could read it, so the simulator
        * charged Plate for it (combat_sim.py, `heavy_armor`) and the game handed it back for free.
        * That is the same gap `ignores N armor` and the ammunition `For` column each had.
@@ -653,7 +653,7 @@ export class ItemSlateData extends SlateData {
        */
       armorBlock: new fields.NumberField({ required: true, integer: true, min: 0, initial: 0 }),
       /**
-       * How much of this slate's armor has been eaten away, by acid or anything else that spends
+       * How much of this slate's armour has been eaten away, by acid or anything else that spends
        * gear (core-rules 8). Printed `armor` stays what the item IS, so a repair is a reset to 0
        * rather than guesswork about what the number used to be.
        */
@@ -1064,7 +1064,7 @@ export class ItemSlateData extends SlateData {
 
 
   /**
-   * Armor this slate actually gives, after anything that has eaten it. Printed `armor` stays what
+   * Armour this slate actually gives, after anything that has eaten it. Printed `armor` stays what
    * the item IS, so repairing is a reset of `corroded` to 0 rather than guesswork about what the
    * number used to be.
    */

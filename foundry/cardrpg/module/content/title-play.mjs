@@ -205,7 +205,7 @@ export const TITLE_PLAY = [
   { title: "Ward Magic",
     text: "**The answer to other casters.** *Unmake* stops a single Cast on its own, and *The "
       + "Standing Guard* makes the first ward against a Cast each round free of card and "
-      + "stamina -- so you answer a caster without giving up your hand. It spends **Spent**, "
+      + "Stamina -- so you answer a caster without giving up your hand. It spends **Spent**, "
       + "and against an enemy that does not cast it is worth nothing at all." },
   { title: "Household Magic",
     text: "**The day between the fights.** *Hearth and Home* is a camp nobody unfriendly can "

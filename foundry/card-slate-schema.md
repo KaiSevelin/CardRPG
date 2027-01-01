@@ -203,7 +203,7 @@ a timer that survives a reload `-` the card's `duration` is what the table reads
 **The oldest assumption in the game, and nothing ever wrote it down.** A step targets an enemy,
 because the first step anybody wrote was a Strike `-` and **29 steps affect allies** with no way to
 say so. *An ally's next check cannot fail*, *every ally within 2 may play a second secondary*,
-*adjacent allies gain your armor as Block*: the engine could not tell a blessing from an attack.
+*adjacent allies gain your armour as Block*: the engine could not tell a blessing from an attack.
 
 `targets` is on 32 steps now, which is the largest single conversion of these three increments.
 
@@ -577,7 +577,7 @@ One subtype with a flavour field, not two subtypes; the flavour picks the face.
 | `value` | Gold |
 | `verbs` | `strike` / `cast` / `defend` / `use` → `{ value, range?, area?, areaKind?, text? }` |
 | `skill[]` | `{ approaches[], bonus, situation }` — a tool's skill line |
-| `armor` | Flat value, always on (Leather Armor: 1) |
+| `armor` | Flat value, always on (Leather Armour: 1) |
 | `lightRadius` | Dim light radius in squares. Bright light reaches half as far. Set to 0 for ordinary gear. |
 | `lit` | Toggle from the Items tray. A lit item produces light on the map while equipped in a usable slot. |
 | `consumed` | Boolean — gone when used, the far end of the recharge scale |

@@ -781,7 +781,7 @@ exists in core-rules, was written for another reason, and belonged to no node:
 |---|---|
 | **Infantry** | **Adjacency** — the only build in the game that gets better for standing beside someone |
 | **Guardian** | **Block**, and the Defend-primary that covers every attack until your next turn (§3) |
-| **Ironclad** | **Armor and Overloaded** — carrying past the limit on purpose |
+| **Ironclad** | **Armour and Overloaded** — carrying past the limit on purpose |
 | **Artillerist** | **Blast against Aimed**, and cover (§11) |
 | **Tactician** | **Other people's turns** |
 | **Executioner** | **The Wound threshold** — 5 or more damage from a single hit (§8) |
@@ -802,8 +802,8 @@ The two best of these cost nothing to write:
   Wound — a card shuffled into the target's own deck that cannot be played. **Nothing in the game is
   built around crossing that line.** A role whose whole job is to cross it is instantly legible, and
   it is *why* he holds nothing back.
-- **Ironclad owns armor.** Simulation already established that flat armor **cancels** small hits
-  rather than reducing them — at Strike 2 against armor 1, half of every hit is gone before fate is
+- **Ironclad owns armour.** Simulation already established that flat armour **cancels** small hits
+  rather than reducing them — at Strike 2 against armour 1, half of every hit is gone before fate is
   drawn ([design-direction.md](archive/design-direction.md)). A role built on *the many cannot hurt me* is
   mechanically real and already measured, and the price is written on the node: you carry the armoury,
   and **Overloaded** costs 2 stamina for it.
@@ -827,7 +827,7 @@ The two best of these cost nothing to write:
 
 ✱ **Ironclad is new and Vanguard is gone.** Vanguard was *Tempo / first in, and takes what that
 costs*, which is a sentence rather than a cost — "goes first" is initiative, which no node owns and
-which the Tempo axis already covers. **Ironclad replaces it** because armor, weight and Overloaded
+which the Tempo axis already covers. **Ironclad replaces it** because armour, weight and Overloaded
 were three live rules with no node, and they make one build rather than three.
 
 **Street Fighter moves from Reactions to Control**, which fixes two things with one change: it takes
@@ -946,9 +946,9 @@ and were simply wrong.
 > single-string column hid that; a list does not.
 
 **Block is in good shape, and it is the right lever to hand a node.** The division it draws is the
-useful one: **armor is what you wear and Block is what you do.** Armor is flat, permanent and
+useful one: **armour is what you wear and Block is what you do.** Armour is flat, permanent and
 passive; Block comes from a verb, costs a half, and expires. That is exactly what keeps a Guardian
-from being *a fighter with more armor*, which is the failure this Way was most at risk of.
+from being *a fighter with more armour*, which is the failure this Way was most at risk of.
 
 The three durations are the good part, and they were settled by simulation rather than taste:
 

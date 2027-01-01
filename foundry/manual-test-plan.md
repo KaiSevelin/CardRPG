@@ -162,7 +162,7 @@ Three things in this plan are easy to go hunting for in the wrong place.
   no spell is ever among them. A spell is an Item of type *spell* and shows in the tray's **spells**
   pile. **The starter Warrior knows no spells at all** — every scenario that names one starts with
   the prepare macro above.
-- **The Gear tab splits equipped from pack.** The Warrior's Longsword, Wooden Shield, Leather Armor
+- **The Gear tab splits equipped from pack.** The Warrior's Longsword, Wooden Shield, Leather Armour
   and Healing Potion sit in the slot panels at the top, each in its own slot. The **Pack** list
   underneath holds what is not equipped, which is the Dagger and nothing else. *A pack list with one
   item in it is correct.*
@@ -907,7 +907,7 @@ posted no line, so the button could not be told from a broken one.
 
 ## 2g.2 Elite or boss  **[2026-11-24]**
 
-**Do.** Open a goblin's sheet, note its Health, Total armor and the six passives. Tick **Elite or
+**Do.** Open a goblin's sheet, note its Health, Total armour and the six passives. Tick **Elite or
 boss**. Untick it.
 
 **Expect.** Ticked: Health **×1.5 rounded up**, armour **+1**, and every passive **+1**. A note

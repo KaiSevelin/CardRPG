@@ -105,16 +105,16 @@
       }
     },
     {
-      "_id": "zevxs2Qcx8glGaSv",
-      "_key": "!actors.items!7OHUlKoNp6MGIi3J.zevxs2Qcx8glGaSv",
+      "_id": "55OTLLPzZdyZYt54",
+      "_key": "!actors.items!7OHUlKoNp6MGIi3J.55OTLLPzZdyZYt54",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "name": "Leather Armor",
+      "name": "Leather Armour",
       "type": "item",
-      "img": "systems/cardrpg/art/items/leather-armor.webp",
+      "img": "systems/cardrpg/art/items/leather-armour.webp",
       "system": {
         "slot": "body",
         "tags": [
@@ -124,7 +124,7 @@
         "weight": 5,
         "value": 20,
         "armor": 1,
-        "kind": "Armor",
+        "kind": "Armour",
         "blurb": "Boiled and riveted, and it still smells of the tannery.",
         "equipped": true
       }
@@ -147,7 +147,7 @@
         ],
         "weight": 1,
         "value": 15,
-        "kind": "Armor",
+        "kind": "Armour",
         "armor": 1,
         "blurb": "An open kettle. You can still hear and still see.",
         "equipped": true

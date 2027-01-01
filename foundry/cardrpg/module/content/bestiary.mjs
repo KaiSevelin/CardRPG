@@ -184,9 +184,9 @@ export const MONSTERS = [
       + "coming up out of broken ground"
   },
   {
-    name: "Armored Slug", type: "npc",
+    name: "Armoured Slug", type: "npc",
     system: {
-      health: { value: 16, base: 16 }, kind: "armored-slug", armorBase: 4, speed: 1,
+      health: { value: 16, base: 16 }, kind: "armoured-slug", armorBase: 4, speed: 1,
       capabilities: ["legs", "spray", "feral"],
       signature: { condition: "burning", intensity: 1, duration: 2 },
       tactics: ["sniper"], targetPriority: "nearest"
@@ -748,7 +748,7 @@ export const MONSTERS = [
       capabilities: ["legs", "pack", "reach", "shelter", "drilled"],
       tactics: ["shieldWall", "packTactics"], targetPriority: "nearest"
     },
-    equipped: ["Spear", "Wooden Shield", "Leather Armor", "Light Helm"],
+    equipped: ["Spear", "Wooden Shield", "Leather Armour", "Light Helm"],
     note: "paid badly to stand in a doorway, and will do exactly that for as long as it takes",
     look: "a watchman in a padded coat and an open kettle helm with a spear and a round shield, "
       + "a town's badge on the shield and nothing else to mark them. Tired rather than fierce"
@@ -760,7 +760,7 @@ export const MONSTERS = [
       capabilities: ["legs", "pack", "stealth", "wits"],
       tactics: ["ambusher", "packTactics"], targetPriority: "weakest"
     },
-    equipped: ["Arming Sword", "Leather Armor"],
+    equipped: ["Arming Sword", "Leather Armour"],
     note: "the South Road is long and the council that governs it sits a week away",
     look: "one roadside robber in mismatched gear: a good sword, a bad coat, a hood or a scarf "
       + "across the face. Everything worn looks taken off somebody else, because it was"
@@ -885,7 +885,7 @@ export const MONSTERS = [
       capabilities: ["legs", "ranged", "stealth", "wits"],
       tactics: ["sniper", "ambusher"], targetPriority: "caster"
     },
-    equipped: ["Crossbow", "Leather Armor"],
+    equipped: ["Crossbow", "Leather Armour"],
     note: "the Salt Barons are gone and the routes they ran are not, and somebody still runs them",
     look: "a north-coast sailor turned quiet trader: oilskin, a knitted cap, salt-stained boots, "
       + "a crossbow held low and ready. **The figure and the crossbow and nothing else** -- no "
@@ -1382,9 +1382,9 @@ export const VARIANTS = {
         + "nothing trailing"
     }
   ],
-  "armored-slug": [
+  "armoured-slug": [
     {
-      name: "Armored Slug Spitter", kind: "armored-slug-spitter",
+      name: "Armoured Slug Spitter", kind: "armoured-slug-spitter",
       health: -4, armour: -1, speed: 1, caps: ["+ranged"], priority: "caster",
       note: "thinner shell, longer reach of acid: it is here to ruin somebody's concentration"
     }
@@ -1425,7 +1425,7 @@ export const VARIANTS = {
       name: "Skaah Bloated", kind: "skaah-bloated",
       health: 20, armour: -1, speed: -1, caps: ["+spray"], gear: ["Acid Spray"],
       /* What it leaks, so the spray it gained carries something: acid is Burning here, as the
-       * Lindworm's and the Armored Slug's are and as *Flesh of the Earth* is. */
+       * Lindworm's and the Armoured Slug's are and as *Flesh of the Earth* is. */
       signature: { condition: "burning", intensity: 1, duration: 2 },
       note: "full, low and leaking: it is going to come down somewhere"
     }
@@ -1575,7 +1575,7 @@ export const VARIANTS = {
     {
       name: "God's Spirit", kind: "gods-spirit",
       speed: 1, caps: ["+fast", "-commander"], tactics: ["+skirmisher"],
-      gear: ["Balanced Dagger", "Leather Armor"], priority: "weakest",
+      gear: ["Balanced Dagger", "Leather Armour"], priority: "weakest",
       note: "the Eternal Spirit's own secret police, and it does not bring papers",
       look: "where the Black Circle looks like an official, this looks like nobody: ordinary "
         + "travelling clothes, no insignia, no hat, hands empty until they are not. The one in "
@@ -1605,7 +1605,7 @@ export const VARIANTS = {
       signature: null,
       /* [RULED 2026-12-30] Leather is its armour now, so the base it adds to drops by one; and
        * the blade is the Grey's own, since a Dagger struck under the floor every enemy keeps. */
-      gear: ["Balanced Dagger", "Leather Armor"], priority: "caster",
+      gear: ["Balanced Dagger", "Leather Armour"], priority: "caster",
       note: "an order of assassins that walks the church's path, which it considers a distinction",
       look: "a western monastic at a glance -- plain habit, cord belt, hood up, hands inside the "
         + "sleeves -- and nothing about the stance belongs to a monk. The dagger is not visible "

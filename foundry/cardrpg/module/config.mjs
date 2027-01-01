@@ -115,7 +115,7 @@ CARDRPG.effects = {
    */
   tainting: { label: "CARDRPG.Effect.Tainting", icon: "virus" },
   /*
-   * Corrode N: N off the target's armor, until it is repaired. This is how ACID works, and it is
+   * Corrode N: N off the target's armour, until it is repaired. This is how ACID works, and it is
    * the only thing in the game that spends GEAR -- a resource leveling 5a.1 names ("gear you can
    * lose") and nothing implemented.
    */
@@ -846,6 +846,10 @@ CARDRPG.itemTags = [
    * on it. */
   "bare"
 ];
+/** What a tag is called where a player reads it. The stored value keeps its old spelling, so a
+ * world's items stay valid; only the word on the sheet is spelled as the Handbook spells it. */
+CARDRPG.itemTagWords = Object.freeze(Object.fromEntries(CARDRPG.itemTags.map(t => [t, t === "armor" ? "armour" : t])));
+CARDRPG.itemTagLabel = tag => { const word = CARDRPG.itemTagWords[tag] ?? tag; return word.charAt(0).toUpperCase() + word.slice(1); };
 
 /*
  * Which ammunition a ranged weapon takes (core-rules 4, "an arrow is not a ball").
@@ -1316,7 +1320,7 @@ CARDRPG.tactics = {
  *
  * Six values, every one of them a phrase already written on a card rather than a category invented
  * for the table: a Signature that reads *ritual: overnight a ruin becomes a house* is a ritual, and
- * one that reads *permanent: +3 armor* is not a step at all.
+ * one that reads *permanent: +3 armour* is not a step at all.
  */
 /**
  * **How a spell's price is worked out**, for the three that are not a flat number.
@@ -1437,7 +1441,7 @@ CARDRPG.groundEffects = {
  *
  * The oldest assumption in the game, and the one nothing ever wrote down: a step targets an ENEMY,
  * because the first step anybody wrote was a Strike. Twenty-nine steps affect allies and had no way
- * to say so -- *an ally's next check cannot fail*, *adjacent allies gain your armor as Block* --
+ * to say so -- *an ally's next check cannot fail*, *adjacent allies gain your armour as Block* --
  * so the engine could not tell a blessing from an attack.
  *
  * Blank still means one enemy, which is what every card in the game has always meant by saying

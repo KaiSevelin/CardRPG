@@ -372,7 +372,7 @@ export const NODES = [
     grants: {
       gold: 4,
       skill: ["Soldier's Learning", "Set Your Feet"], skillTag: "Soldiering",
-      feature: "Steady", item: ["Repair Kit", "Spear", "Leather Armor"],
+      feature: "Steady", item: ["Repair Kit", "Spear", "Leather Armour"],
       knowHow: "military matters, soldiers and camps"
     },
     lore:
@@ -449,7 +449,7 @@ export const NODES = [
     grants: {
       gold: 4,
       skill: ["Sharp Eyes", "Keep Your Footing"], skillTag: "Caravan Travel",
-      feature: "Alert", item: ["Repair Kit", "Shortbow", "Leather Armor"],
+      feature: "Alert", item: ["Repair Kit", "Shortbow", "Leather Armour"],
       knowHow: "roads, caravans and the country between towns"
     },
     lore:

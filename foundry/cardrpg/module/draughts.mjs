@@ -44,7 +44,7 @@ export function draughtsOn(actor) {
   return (Array.isArray(names) ? names : []).filter(n => DRAUGHTS[n]).map(name => ({ name, ...DRAUGHTS[name] }));
 }
 
-/** One number summed across the potions working on this figure: armor, move, carry or handSize. */
+/** One number summed across the potions working on this figure: armour, move, carry or handSize. */
 export function draughtSum(actor, key) {
   return draughtsOn(actor).reduce((n, d) => n + (d[key] ?? 0), 0);
 }

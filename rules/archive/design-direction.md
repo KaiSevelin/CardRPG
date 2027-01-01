@@ -32,7 +32,7 @@ way — and what a god takes from you turned out to be the better coordinate any
 Strength needed a third answer again. Mind, Shade and Faith each own nouns the engine treats
 specially — spell slots, conditions, gods — while Strength's nouns are **Strike, Defend and Move**,
 which every character has, so its natural reward is more of what everyone already does. The fix was
-to find that Strength is actually the Way with the **most unclaimed mechanics**: armor, Block, weight
+to find that Strength is actually the Way with the **most unclaimed mechanics**: armour, Block, weight
 and Overloaded, the Wound threshold, Blast against Aimed, adjacency. Each role now owns one outright.
 **Brace was the exception that proved the rule** until it was removed on 2026-12-11: it was
 universal and never blocked on purpose, so a node that Braced harder would have been a bigger number
@@ -196,7 +196,7 @@ The combat simulator is the tie-breaker for numbers. Decisions it has already se
 
 | Decision | Why |
 |---|---|
-| Weak enemies' Strike is at least 2 above the heroes' armor | Flat armor cancels small hits instead of reducing them. |
+| Weak enemies' Strike is at least 2 above the heroes' armour | Flat armour cancels small hits instead of reducing them. |
 | NPC gear is tuned separately from player gear | An NPC's weapon value is the knob that sets its threat; it shouldn't track player weapons. |
 | A Defend **primary** blocks every attack until your next turn | A one-shot block lost to the first hit was never worth a primary half. Worth +3.3 points of win rate in the hardest fight. |
 | Strike on a card's **secondary** half is a leveling reward, not a starter card | One such card shortens a fight by about half a round, 2 to 6 points of win rate (re-measured 2026-10-26 and 2026-11-01; it was *most of a round*). It comes from the common pool at −1 (way-cards §3.1). |

@@ -562,7 +562,7 @@ everything character creation hands over.
 
 | | **Mira** — The Core / Street Urchin | **Osric** — Regensburg / Soldier | **Pell** — The Ruby / Card Sharp |
 |---|---|---|---|
-| Gear | Fine Clothes *Presence +1*, **Lockpicks** *Shadow +2*, Dagger | Light Helm, **Repair Kit** *Lore +2*, Spear, Leather Armor | Signet Ring *Presence +1*, **Gaming Set** *Presence +2*, Dagger |
+| Gear | Fine Clothes *Presence +1*, **Lockpicks** *Shadow +2*, Dagger | Light Helm, **Repair Kit** *Lore +2*, Spear, Leather Armour | Signet Ring *Presence +1*, **Gaming Set** *Presence +2*, Dagger |
 | Feature | Light Step *Agility +1* | Steady *(no approach bonus)* | Tough *(no approach bonus)* |
 | Trained | lockpicks | armour and its repair | games of chance |
 

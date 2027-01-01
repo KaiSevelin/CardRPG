@@ -296,7 +296,7 @@ on a hit. **Scorch**, **Frost**, and **Gust** double the magnitude printed on th
 named setup is present.
 
 **A fourth kind exists and is not banded: a reader whose payoff is not a number at all.** *Between
-the Plates* ignores armor, *The Weight of It* sets a target's armor to 0 for everybody,
+the Plates* ignores armour, *The Weight of It* sets a target's armour to 0 for everybody,
 *Grey Judgement* moves an enemy to the end of the round, *Measure of the Debt* pays you Health for
 a kill. These are worth whatever the fight makes them worth — nothing against a goblin, a great deal
 against a knight — so a band cannot price them and only the simulator can. **Write them as prose and
@@ -324,7 +324,7 @@ decides which pile the card lands in: the hand, resolving at once, or the discar
 **Acid is priced in Corrode, and it is the only effect that spends gear** (core-rules §8). It needs
 no condition of its own: what acid does to a person is **Burning**, which even gets the water rule
 right, and what makes acid *acid* is that it eats the armour. **Corrode 1 on a formula, Corrode 2 on
-a monster** — armor behaves like a cliff edge, so one point is already a great deal.
+a monster** — armour behaves like a cliff edge, so one point is already a great deal.
 
 **A dispel is priced in Shake Off, and the half is the cheap part** (core-rules §7,
 [conditions.md](conditions.md) §9.2):
@@ -446,7 +446,7 @@ why the two calls belong to the two Ways built on information and authority, and
 better half of the party mechanic.
 
 The grid is full, every Way has one, and no axis of the uniqueness audit is left starved: between
-them the readers written so far touch damage, saving throws, armor, initiative and Health. **So there
+them the readers written so far touch damage, saving throws, armour, initiative and Health. **So there
 is no fifth.** A candidate would have to fill a hole in that grid rather than merely sound good, and
 an *armour pried open* opening — the obvious suggestion — is already what *Between the Plates* and
 *The Weight of It* do by reading Marked and Judged.
@@ -586,7 +586,7 @@ verbs, so the identity has to be a rule nobody else may touch.
 |---|---|---|
 | **Infantry** | **Shoulder to Shoulder** | Primary: Strike. Every **ally adjacent to you** gains Block 1 until your next turn. |
 | **Guardian** | **The Wall** | Feature: **every Block your own actions raise on you holds until the start of your next turn**, so a Defend secondary lasts as long as a primary; a reaction still answers only the hit it meets (**[RULED 2026-12-27]**). Blocks add for everyone (core-rules §4, **[RULED 2026-12-27]**); this is how long they last. |
-| **Ironclad** | **Nothing Gets Through** | Feature: while you are **Overloaded**, your armor counts **2 more**. The one build that wants to be over the limit. **[RULED 2026-12-29]** It doubled, and plate with a helm doubled past every Strike a creature has. |
+| **Ironclad** | **Nothing Gets Through** | Feature: while you are **Overloaded**, your armour counts **2 more**. The one build that wants to be over the limit. **[RULED 2026-12-29]** It doubled, and plate with a helm doubled past every Strike a creature has. |
 | **Artillerist** | **Ranging Shot** | Primary: a ranged Strike with an **Aimed** area — or **Blast** instead, if you did not Move this turn. |
 | **Tactician** | **On My Call** | Reaction, on an ally's turn: they may play the card in their hand **halves swapped** — its secondary as a primary. |
 | **Executioner** | **Cleave to the Bone** | Feature: when a blow of yours **Wounds a creature**, one **Confusion** goes into its kind's deck, and leaves once drawn (core-rules §8). |
@@ -813,10 +813,10 @@ Formulas, with their strength in brackets. Strength is the slot cost.
 
 | School | Signature | What it is |
 |---|---|---|
-| **Blood Magic** | **Blood Price** (2) | Strike 4 at range 3, ignoring armor. Costs **2 of your own Health**. |
+| **Blood Magic** | **Blood Price** (2) | Strike 4 at range 3, ignoring armour. Costs **2 of your own Health**. |
 | **Necromancy** | **Call the Unquiet** (3) | A corpse within 2 rises and fights for you until the fight ends. |
 | **Elemental Magic** | **Wall of the Sphere** (2) | A 3-square line of your element: cover, and difficult ground, until your next turn. Whoever enters it or starts a turn in it takes the element's condition. |
-| **Poison** | **Wither** (2) | **Poisoned 1 (2)** on one target, save Might 3 or Agility 4 — Dazed, and 1 a turn past armor. |
+| **Poison** | **Wither** (2) | **Poisoned 1 (2)** on one target, save Might 3 or Agility 4 — Dazed, and 1 a turn past armour. |
 | **Glamour** | **Not Here** (2) | You are **Invisible** until you attack or are attacked. |
 | **Tattoo Magic** | **Graven Strength** (1) | A permanent tattoo: **+2 Strike with Heavy items**, never a firearm, in the **Body** group with Strong — and the GM writes down a secret. |
 | **Asceticism** | **Nothing Left to Take** (1) | While your **hand is empty**, you cannot be reduced below 1 Health. |
@@ -1202,7 +1202,7 @@ sight, and their own Blast. Every tactic here is about that.
 | **Asceticism** | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and melee attacks against you have disadvantage. |
 | **Demonology** | **The Terms Are Binding** | A condition you have put on an enemy cannot be removed by that enemy's own action. |
 | **Shadow Magic** | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. |
-| **Ward Magic** | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no stamina. It still spends its preparation. |
+| **Ward Magic** | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no Stamina. It still spends its preparation. |
 | **Household Magic** | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. |
 | **Glamour** | **Never Quite There** | Ranged attacks against you from more than 3 squares have disadvantage. |
 | **Tattoo Magic** | **Nothing to Prepare** | Silenced does not stop you -- your spells are on your skin, not in your mouth. |
@@ -1398,7 +1398,7 @@ handed. The −1 is what keeps it from making plain *Strike* obsolete.
 > having none, and `Armoured Advance` and `Walk It Off` (§3.2) need the same correction.
 >
 > This is the sixth time a document has printed something the engine has no key for: `ignores N
-> armor`, the ammunition *For* column, Heavy Armor's Sidestep ban, `range` doing duty as reach, and
+> armour`, the ammunition *For* column, Heavy Armour's Sidestep ban, `range` doing duty as reach, and
 > the element a Signature was already assuming. The column is the tell every time — prose in a slot that looks mechanical.
 
 **Dig In is the deck's second and last Spent card.** §1.3 caps a 16-card deck at two and the Warrior
@@ -1407,7 +1407,7 @@ branch should offer a third.
 
 ### 3.2 Way of Strength — seventeen cards
 
-Weight, armor, Block, adjacency and the Wound threshold are the levers the **major** nodes own
+Weight, armour, Block, adjacency and the Wound threshold are the levers the **major** nodes own
 ([specializations.md](specializations.md)); these touch them without taking them.
 
 | Card | ▲ Primary | ▼ Secondary | ⚡ Reaction | Cost |
@@ -1426,7 +1426,7 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Set Spear** | 🛡 Defend | 👣 Move 1 | an enemy that arrives next to you takes your Strike | – |
 | **Two-Hand It** | ⚔ Strike +2 — both hands | ⇄ Ready | – | – |
 | **Shoulder the Load** | 👣 Move 2 — your load does not halve this Move | ⇄ Ready | – | – |
-| **Armoured Advance** | 👣 Move 3; your armor counts **+1** until your next turn | 👣 Move 1 | Block | – |
+| **Armoured Advance** | 👣 Move 3; your armour counts **+1** until your next turn | 👣 Move 1 | Block | – |
 | **Pull Them Down** | ⚔ Strike | ⚔ Strike −1 vs a **Prone** or **Grappled** target | – | – |
 | **Beat the Blade** | ⚔ Strike · on a hit, **Disarmed (1)**, save Might 3 or Agility 4 | 👣 Move 1 | – | – |
 | **Roar** | every adjacent enemy is **Compelled (1)**, save Presence 3 or Wits 4 | 👣 Move 1 | – | ⤵ **Burn 1** |
@@ -1435,7 +1435,7 @@ Weight, armor, Block, adjacency and the Wound threshold are the levers the **maj
 | **Call It** | ⚔ Strike | **Forestall** one NPC type (core-rules §3) | – | – |
 
 **Take the Blow** uses the normal Bodyguard trigger. If the attacker is **Judged**, reduce the
-damage transferred to the guard by **1** after the guard's armor and Block. The card still spends
+damage transferred to the guard by **1** after the guard's armour and Block. The card still spends
 one Stamina and goes to the discard when it fires.
 
 > **Overbear may be the strongest card in this document, and the saving throw is what carries it.**
@@ -1489,7 +1489,7 @@ weaker rather than stronger.
 | Card | ▲ Primary | ▼ Secondary | ⚡ Reaction | Cost |
 |---|---|---|---|---|
 | **Call the Shot** | ⚔ Strike | **Marked (1)** on any enemy you can see | – | – |
-| **Between the Plates** | ⚔ Strike — vs **Marked**, ignores armor | 👣 Move 1 | – | – |
+| **Between the Plates** | ⚔ Strike — vs **Marked**, ignores armour | 👣 Move 1 | – | – |
 | **Take the Shot** | ◎ ⚔ Strike +1 — ⊕ vs **Marked** | 👣 Move 2 | – | – |
 | **Held for the Knife** | ⚔ Strike — ⊕ vs **Grappled** | 👣 Move 1 | – | – |
 | **Covering Shot** | ◎ ⚔ Strike. On a hit against **Marked**, one ally adjacent to the enemy may immediately Move 1 | 👣 Move 1 | – | – |
@@ -1520,7 +1520,7 @@ works **at any range**. Strength shoves what it can reach and Faith names what i
 Shade marks across the battlefield — the Way's whole claim on Position, made into one secondary
 half.
 
-**Between the Plates is one of the four unbanded readers** (§1.6). *Ignores armor* is worth a great
+**Between the Plates is one of the four unbanded readers** (§1.6). *Ignores armour* is worth a great
 deal against an ironclad and nothing at all against a goblin, so its value is set by the **target**
 rather than by the card, and no band can price it. **[MEASURED 2026-12-13]** Simulated, it is exactly
 that: 0 against goblins and +11 to +24 against guards in armour 3, where the banded +2 reader is +11
@@ -1723,7 +1723,7 @@ who prepares one has prepared one thing. That is the point of a thesis.
 
 | Formula | Str | Effect |
 |---|---|---|
-| ✦ **Blood Price** | 2 | ⚔ 4 at ◎3, ignoring armor. Costs **2 of your own Health**. |
+| ✦ **Blood Price** | 2 | ⚔ 4 at ◎3, ignoring armour. Costs **2 of your own Health**. |
 | **Open the Vein** | 1 | ◎2 · ⚔ 3, ignoring **Block**. Costs **1 Health**. |
 | **Boil** | 3 | **Burning 3 (2)**, save Might 5 or Agility 6. Costs **2 Health**. |
 | **The Second Heartbeat** | 3 | 🔥 **Spent**: play a **second primary** this turn. Costs **4 Health**. |
@@ -1793,7 +1793,7 @@ on a hit.
 
 | Formula | Str | Effect |
 |---|---|---|
-| ✦ **Wither** | 2 | **Poisoned 1 (2)** on one target, save Might 3 or Agility 4 — Dazed, and 1 a turn past armor. |
+| ✦ **Wither** | 2 | **Poisoned 1 (2)** on one target, save Might 3 or Agility 4 — Dazed, and 1 a turn past armour. |
 | **Slick** | 1 | ◎3 · **Off-Balance (1)**. No save. |
 | **The Quick Dose** | 3 | **Poisoned 2 (2)** on one adjacent target, save Might 5 or Agility 6. |
 | **The Long Dose** | 1 | **Poisoned 0 (3)** on one target at ◎2, save Might 3 or Agility 4. No damage — three rounds of a man who cannot use his off hand. |
@@ -1842,11 +1842,11 @@ no longer is a slot cost, which is the gap below.
 | ✦ **Graven Strength** | 1 | Permanent: **+2 Strike with Heavy items**, never a firearm. Body group, so it does not add to Strong. |
 | **Graven Eye** | 1 | Permanent: you are never surprised. |
 | **Graven Sight** | 1 | Permanent: you may always see the top **two** cards of your draw pile. Seeing only — you may not reorder them (core-rules §8). |
-| **Graven Shield** | 2 | Permanent: **+1 armor**, as ink: ink and worn body armour do not add, the higher counts. |
+| **Graven Shield** | 2 | Permanent: **+1 armour**, as ink: ink and worn body armour do not add, the higher counts. |
 | **Graven Road** | 1 | Permanent: your Move is **never halved** — Slowed, Burdened and Overloaded do not slow you. |
-| **Graven Armour** | 4 | Permanent: **+3 armor**, as ink — and you count as **Burdened** always, whatever you carry. Ink and worn body armour do not add: the higher counts. |
+| **Graven Armour** | 4 | Permanent: **+3 armour**, as ink — and you count as **Burdened** always, whatever you carry. Ink and worn body armour do not add: the higher counts. |
 | **Graven Heart** | 3 | Permanent: **+6 max Health**. The GM writes down a secret worth that much. |
-| **The Whole Skin** | 5 | Permanent, and it is the last thing you ever learn: **+2 Strike, +2 armor** (ink, which does not add to worn body armour), **+4 Health**, and Burning never lands on you. You may never prepare another spell. |
+| **The Whole Skin** | 5 | Permanent, and it is the last thing you ever learn: **+2 Strike, +2 armour** (ink, which does not add to worn body armour), **+4 Health**, and Burning never lands on you. You may never prepare another spell. |
 
 > **[GAP] A tattoo spends its slots permanently, and is never prepared.** The second half is built
 > and the first half is not: the engine charges **nothing** for a tattoo. All seven cards name the
@@ -2161,7 +2161,7 @@ Vax does not spend slots on *The Amber District* so much as agree to take the wh
 |---|---|---|
 | ✦ **The Clean Hand** | 2 | An ally's next check or attack **cannot fail**: a check's worst result is a **Partial**, and an attack's Miss counts as **+0**. One cheaper on a brother or sister in faith. |
 | **Name the Guilty** | 1 | **Judged (1)** on one enemy you can see. No save. |
-| **The Weight of It** | 2 | A **Judged** enemy's armor counts **0** against everyone until your next turn. |
+| **The Weight of It** | 2 | A **Judged** enemy's armour counts **0** against everyone until your next turn. |
 | **The Narrow Path** | 1 | While your action deck is **10 cards or fewer**, your miracles cost **1 slot less** (minimum 1). |
 | **The Clean Field** | 4 | Until your next turn, **no enemy may play a secondary**. |
 | **The Body Made Clean** | 5 | Every ally is healed to full and every condition on them is **Lifted and Shaken off entirely**. Your action deck is **6 cards** for the rest of the day. |
@@ -2352,9 +2352,9 @@ next month.
 |---|---|---|
 | ✦ **The Club and the Line** | 2 | Strike **every adjacent enemy** — no free hand needed, because the club is the symbol. Costs **2 Health**. |
 | **Stand Where I Stand** | 1 | Until your next turn, allies adjacent to you cannot be reduced below 1 Health. Costs **2 Health**. |
-| **The Shield Line** | 2 | Every ally **adjacent to you** gains your armor value as **Block** until your next turn. Costs **1 Health per ally**. |
+| **The Shield Line** | 2 | Every ally **adjacent to you** gains your armour value as **Block** until your next turn. Costs **1 Health per ally**. |
 | **The Line Holds** | 4 | Allies adjacent to you cannot be moved, knocked **Prone** or **Compelled** until your next turn. Costs **2 Health per ally**. |
-| **The Amber District** | 5 | Until the fight ends, every ally adjacent to you shares your armor and your Block — and **damage dealt to them is dealt to you instead**. It will cost enough. |
+| **The Amber District** | 5 | Until the fight ends, every ally adjacent to you shares your armour and your Block — and **damage dealt to them is dealt to you instead**. It will cost enough. |
 
 **Every Vax miracle is about a line of men standing next to each other**, which is what his Position
 axis means, and every one of them is paid for out of the priest's own body. He is the cleric-fighter
@@ -2448,7 +2448,7 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
 |---|---|
 | **Between the Plates** | a reader whose value the target sets rather than the card — the only one of its shape |
 | **Sweep the Leg** | two cards for **Prone**, the strongest condition that is not Unconscious |
-| **The Weight of It** | armor at 0 for the whole party is the biggest swing any strength-2 spell makes, and armor already behaves like a cliff edge |
+| **The Weight of It** | armour at 0 for the whole party is the biggest swing any strength-2 spell makes, and armour already behaves like a cliff edge |
 | **Off-Hand Blow** | the commonest card this game will ever print, so a −1 that is wrong is wrong everywhere |
 
 ---
@@ -2459,7 +2459,7 @@ learns **Follow the Verdict** through **A Just Cause** or takes **Take the Blow*
   fate cards, both applying, is a new distribution and nothing else in the game does it),
   **Cleave to the Bone** (a Confusion into a wounded creature's kind, worth most against a swarm),
   **The Wall** (a Defend secondary lasting as long as a primary, against the measured value of one) and
-  **Nothing Gets Through** (more armor against the cliff-edge behaviour armor already has). §3.7
+  **Nothing Gets Through** (more armour against the cliff-edge behaviour armour already has). §3.7
   names the four minor-node cards with the same claim on a simulator.
 - **[MEASURED 2026-12-14] How a combo actually performs.** Strength's pair (*Shoulder Check* and
   *Hammerblow*), measured in a party against the two plain Strikes it could have been

@@ -46,16 +46,16 @@
 | **Kite Shield** | hands (1h) | – | 4 | 24 | Defend 2 (Defend 3 against Ranged) | Long enough to cover the leg a horseman cannot move. |
 | **Tower Shield** | hands (1h) | – | 8 | 45 | Defend 3 (your Move is halved while it is in hand) | A wall for a man who has decided not to go anywhere. |
 
-### Armors
+### Armours
 
 | Item | Slot | Class | Weight | Gold | What it does | What it is |
 |---|---|---|---|---|---|---|
-| **Leather Armor** | body | Light | 5 | 20 | Armor 1 | Boiled and riveted, and it still smells of the tannery. |
-| **Mail Shirt** | body | Medium | 9 | 70 | Armor 1 | Riveted rings to the hip. The soldier's compromise for eight hundred years. |
-| **Brigandine** | body | Heavy | 12 | 140 | Armor 2. Blocks Sidestep reactions | Plates riveted between canvas. Heavy enough that you stop dodging. |
-| **Plate** | body | Heavy | 20 | 400 | Armor 2. Blocks Sidestep reactions | Steel from the neck to the knee, and nothing short of a ball goes through it. |
-| **Light Helm** | head | – | 1 | 15 | Armor 1 | An open kettle. You can still hear and still see. |
-| **Great Helm** | head | – | 3 | 40 | Armor 2. Disadvantage on Wits checks and saves while worn | Safe, and you cannot hear a thing through it. |
+| **Leather Armour** | body | Light | 5 | 20 | Armour 1 | Boiled and riveted, and it still smells of the tannery. |
+| **Mail Shirt** | body | Medium | 9 | 70 | Armour 1, Block 1 against the first attack each round | Riveted rings to the hip. The soldier's compromise for eight hundred years. |
+| **Brigandine** | body | Heavy | 12 | 140 | Armour 2, Block 1 against the first attack each round. Blocks Sidestep reactions | Plates riveted between canvas. Heavy enough that you stop dodging. |
+| **Plate** | body | Heavy | 20 | 400 | Armour 2, Block 2 against the first attack each round. Blocks Sidestep reactions | Steel from the neck to the knee, and nothing short of a ball goes through it. |
+| **Light Helm** | head | – | 1 | 15 | Armour 1 | An open kettle. You can still hear and still see. |
+| **Great Helm** | head | – | 3 | 40 | Armour 2. Disadvantage on Wits checks and saves while worn | Safe, and you cannot hear a thing through it. |
 
 ### Consumables
 
@@ -119,8 +119,8 @@
 | **Fine Longsword** | hands (1h) | Heavy | 2 | 90 | Strike 4 (reach 1), Defend 1 | A smith's mark near the hilt, and worth asking after. |
 | **Masterwork Crossbow** | hands (2h) | Medium | 3 | 300 | Strike 4 (range 8, ignores 1 armour; reloads on a free hand, not a Ready) | A steel prod and a goat's-foot lever. It reloads in the hand. |
 | **Balanced Dagger** | hands (1h) | Light | 0 | 70 | Strike 3 (adjacent, or range 5 thrown) | Weighted at the tang. It goes where you looked. |
-| **Proofed Mail** | body | Medium | 9 | 320 | Armor 2 | Tested against a bodkin at ten paces and dented, not pierced. |
-| **Smith-forged Plate** | body | Heavy | 18 | 1200 | Armor 2. Blocks Sidestep reactions | Plate fitted to one body, and every plate a little thinner where the body never needed it. |
+| **Proofed Mail** | body | Medium | 9 | 320 | Armour 2, Block 1 against the first attack each round | Tested against a bodkin at ten paces and dented, not pierced. |
+| **Smith-forged Plate** | body | Heavy | 18 | 1200 | Armour 2, Block 2 against the first attack each round. Blocks Sidestep reactions | Plate fitted to one body, and every plate a little thinner where the body never needed it. |
 
 ### Wards
 

@@ -65,7 +65,7 @@ Dropping things is never an action, so you can shed a load at any time. Body arm
 
 ### Three decks to recognise
 
-Your **action deck** gives you options in battle. Your **approach deck** starts with the 13 shared cards. Your occupation adds a second copy of two of them and your first Way one more as you take them on the advancement graph. It holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
+Your **action deck** gives you options in battle. Your **approach deck** starts with the 13 shared cards. Your occupation adds a second copy of two of them and your first Way adds one of its own as you take them on the advancement graph. It holds the approach cards you use in checks and saves. Your **Fate deck** supplies the unexpected. Foundry takes care of moving cards and revealing Fate. In a prompt, choose what to commit before you see the result.
 
 Your hand is the set of cards you can use now. Played cards usually go into a discard pile. A card marked **Spent** stays out until a rest.
 
@@ -184,7 +184,7 @@ Use **Resume save** if you close the board. Finish your save before using Refres
 
 **Who goes when.** As a fight starts, everyone draws one Fate card, and the order it sets holds for the whole fight. The GM can open a fight with a **surprise round**: the side that sprang it acts first, and a figure caught by surprise takes no turn and fires no reaction until that round ends.
 
-Your action hand refills to your action hand size twice a round: at the start of the round and as your own turn begins. Every card in it stands upright again. Levelling can raise your action hand size. If you need a breather, use **Catch Breath** on your turn before you play anything. It takes your whole turn, and you regain **2 stamina**, never above your maximum.
+Your action hand refills to your action hand size twice a round: at the start of the round and as your own turn begins. Every card in it stands upright again. Levelling can raise your action hand size. If you need a breather, use **Catch Breath** on your turn before you play anything. It takes your whole turn, and you regain **2 Stamina**, never above your maximum.
 
 Each card costs one Stamina, and you cannot spend Stamina you do not have. At **0** you play no card and fire no reaction, and the one thing you may still do is Catch Breath.
 
@@ -228,7 +228,7 @@ A defensive reaction (Parry, Block or Use) fires on its own, and only on a **ser
 
 <!-- diagram: arrival -->
 
-**Block** is protection you build with a play. **Armour** comes from what you wear. Check the damage line in chat to see how much protection helped and how much Health you lost.
+**Block** is protection you build with a play. **Armour** comes from what you wear. Mail and heavier body armour also give **Block against the first attack** each round: it is ready when the fight starts and again as each of your turns begins, and the first attack that reaches you spends it. The item prints how much. Check the damage line in chat to see how much protection helped and how much Health you lost.
 
 A **condition** is a marker on you that describes something currently true about you. It can change a draw, limit a choice or give you a benefit. Read the condition on your sheet, especially its duration and how to clear it. Some conditions, such as **Marked**, **Judged**, **Wet** and **Off-Balance**, are **openings**: they do little by themselves, but other cards and Tactics do more against a target that carries one.
 

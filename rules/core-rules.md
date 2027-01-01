@@ -549,7 +549,7 @@ thrown is spent by its own rule.
 
 > **A Shove, a Trip and a Grapple are Strikes that spend their damage.**
 
-Any ⚔ Strike may be played as one of these instead. It hits as normally — draw fate, apply armor,
+Any ⚔ Strike may be played as one of these instead. It hits as normally — draw fate, apply armour,
 everything — but **deals no damage at all**, and does this instead:
 
 | Instead of damage | What happens | Needs |
@@ -621,9 +621,9 @@ What each of these is worth depends entirely on **how much the target's position
 Defend bonuses (a Rally, Warden's Seal) add to the Defend's Block.  **[RULED 2026-12-29]**
 
 **Armour gives Block against the first attack.**  **[RULED 2026-12-29]** Body armour prints two
-numbers: **Armor**, always on, and a **Block** that meets the **first attack** of each round. It is
+numbers: **Armour**, always on, and a **Block** that meets the **first attack** of each round. It is
 up when the fight starts and again at the start of each of your turns, the first attack that
-reaches you spends it, and it is tied to no Defend. Plate is Armor 2 and Block 2: the first blow
+reaches you spends it, and it is tied to no Defend. Plate is Armour 2 and Block 2: the first blow
 meets 4 and the rest meet 2. It is your own Block, so Off-Balance keeps it out of a hit.
 
 How long it lasts depends on how you played it:
@@ -665,7 +665,7 @@ Two different things, and the difference is the whole of why they are named sepa
 
 | | What it beats | Written as |
 |---|---|---|
-| **ignores N armor** | N points of armour. Never Block. | A number: a bodkin finds a gap in plate |
+| **ignores N armour** | N points of armour. Never Block. | A number: a bodkin finds a gap in plate |
 | **ignores armour** | All of it, whatever is worn | *Bring It Down* against a door |
 | **ignores Block** | All Block, and only Block | *Measure*, *Open the Vein* |
 
@@ -699,7 +699,7 @@ the gap. An unconditional version of that card would be a different and much str
 > without `pack` it fought exactly like the Processor Driller. The validator's pin now reads `none`.
 
 > The pair to learn the rule from is *Heavy Swing* and *Measure*. Both are `Strike +1`. The first
-> ignores 2 armor and the second ignores Block, so the first is the answer to plate and the second
+> ignores 2 armour and the second ignores Block, so the first is the answer to plate and the second
 > is the answer to a shield — and which of them is in your hand is a different question against a
 > knight than against a shieldwall. They were the same card until these fields existed.
 
@@ -735,8 +735,8 @@ nobody swaps rings while being stabbed — so there is nothing for Ready to pric
 
 | Slot | Count | Example |
 |---|---|---|
-| Body | 1 | Armor |
-| Cloak | 1 | A cloak over the armor |
+| Body | 1 | Armour |
+| Cloak | 1 | A cloak over the armour |
 | Head | 1 | Helm |
 | Neck | 1 | Amulet |
 | Fingers | 2 | Rings |
@@ -1040,7 +1040,7 @@ already can: **Ward Magic** is a school of eleven formulas built around reaction
 answering a Cast — *Unmake* and *The Mirror* ([way-cards.md](way-cards.md) §3.4). *Unmake* stops a ✦ Cast you have
 survived before, *The Mirror* turns one back on its own caster, *The Standing Ward* stops every Cast
 on the field including yours, and the title feature *The Standing Guard* makes the first ward
-against a Cast each round free: **no card and no stamina**, though it still spends its
+against a Cast each round free: **no card and no Stamina**, though it still spends its
 preparation. **[RULED 2026-12-25]** It used to grant *an extra reaction each round*, which gave
 nothing, because a character has no reactions to count.
 
@@ -1372,7 +1372,7 @@ Always in this order:
 3. **Features** – permanent modifiers (e.g. Strong: +1 on Strike with *Heavy* items).
 4. **Conditions** – temporary modifiers on you or the target.
 5. **Fate** – draw one card from your fate deck and apply it.
-6. **Target's defenses** – subtract armor, then Block (section 4). The result can't go below 0.
+6. **Target's defenses** – subtract armour, then Block (section 4). The result can't go below 0.
    A step may **ignore** either of them; see *Going through, and going round* in section 4.
 
 ### Bonus groups
@@ -2480,7 +2480,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 ```
 
 - **You gain 1 Wound** when any one source takes **5 or more Health** at once or drops you to
-  **0 Health**. Count the Health you actually lose after armor, Block, reactions and any Health
+  **0 Health**. Count the Health you actually lose after armour, Block, reactions and any Health
   floor. This includes hits from Counter and Overwatch. A blow that meets both criteria gives one
   Wound.
 - **[RULED 2026-12-11] Any source, not only a hit.** A condition tick, ground damage, a trap, a fall
@@ -2694,7 +2694,7 @@ shuffled into your own decks, where they clog your hand until you get rid of the
 │ ☣ TAINT               │
 │ When drawn: take 1    │
 │ damage (ignores       │
-│ armor), then discard  │
+│ armour), then discard │
 │ this card and draw a  │
 │ free replacement.     │
 └───────────────────────┘
@@ -2710,13 +2710,13 @@ shuffled into your own decks, where they clog your hand until you get rid of the
   what body Taint is for.
 - The **fast/slow dial** still belongs to Taint, because corruption has the same two speeds: **slow**
   puts the card in your **discard**, where it comes round at a moment nobody chose, and **fast** puts
-  it straight into your **hand**, where it resolves at once for 1 past armor and a hand one card
+  it straight into your **hand**, where it resolves at once for 1 past armour and a hand one card
   short. A curse that strikes you down in the temple and a rot that takes a month are the same card
   in a different pile.
 - **Mind Taint counts.** **[FIXED 2026-12-13]** The engine counted Taint on the action side only, so
   mind Taint in the approach deck never counted toward the threshold. Both decks count now, toward
   Signs of Corruption, as this section always said.
-- **When drawn**, take 1 damage immediately, ignoring armor. Put body Taint in your **action
+- **When drawn**, take 1 damage immediately, ignoring armour. Put body Taint in your **action
   discard** and mind Taint in your **approach discard**, and draw a free replacement.
   **[RULED 2026-12-25]** The engine has drawn one since the approach-card revision, and the
   handbook says so; Taint's price is the damage and the dilution, never a short hand.
@@ -3140,7 +3140,7 @@ subtracted from you.
 
 #### Damage that costs you gear
 
-**Corrode N** takes **N off the target's armor**, and **Blunt N** takes **N off what the target's
+**Corrode N** takes **N off the target's armour**, and **Blunt N** takes **N off what the target's
 weapon strikes for**. Neither comes back on a rest.
 
 Acid needs no condition of its own. What acid does to *you* is already written — **Burning** is the
@@ -3151,12 +3151,12 @@ burn (§7). What acid does that nothing else in the game does is eat your **equi
 > can lose — a mount, a cannon, a shield: ordinary without it, and the GM can take it"* as a
 > resource a specialization may be priced in. Until now nothing in the rules could actually take any.
 
-- It eats the **armour itself**, not your armor score, so the loss follows the armour when it comes
+- It eats the **armour itself**, not your armour score, so the loss follows the armour when it comes
   off and a borrowed breastplate is only as good as its last fight. **Blunt** is the same rule one
   printed number over: it eats the weapon, so it follows the weapon when it changes hands.
 - **Repair is an action, taken in play**: a check at **Lore 4 or Wits 4**, the same 4 as treatment. **[RULED 2026-12-28]**
   No tool is required, and the right one — a Repair Kit, a smith's tools — adds its bonus to either
-  approach. Printed armor says what the item *is*; corrosion is tracked against it, so a repair is a
+  approach. Printed armour says what the item *is*; corrosion is tracked against it, so a repair is a
   reset rather than a memory test. A **Critical** puts back 2; a Success or a paid **Partial** puts
   back 1. A smith and coin still does
   it for anyone who would rather pay than try.
@@ -3187,7 +3187,7 @@ burn (§7). What acid does that nothing else in the game does is eat your **equi
   effect you can dodge by owning junk is not an effect. Best means what it strikes for **now**, so a
   sword already battered below the axe behind it stops being the one that takes the next hit. A
   **tie** goes to whichever is first in your own gear, which is stable and needs no coin flip.
-- **Armor behaves like a cliff edge** — a point of it is worth far more against four goblins with
+- **Armour behaves like a cliff edge** — a point of it is worth far more against four goblins with
   Strike 3 than against one ogre — so Corrode 1 is already a strong effect and **Corrode 2 belongs to
   a monster.**
 
@@ -3827,7 +3827,7 @@ in a new world is a world nobody can find anything in, so the rest arrive one at
 Naga, Div, Estries, Familiars, Incubi/Succubi, Cambion and Imp as names with no description. Nothing
 can be read off a name, so nothing is claimed.
 
-### NPC gear and the armor rule
+### NPC gear and the armour rule
 
 **A creature with no hands still fights with an item.** A mandible, a sting, a tail club and a
 breath are all items with a **`natural`** tag: grown rather than carried, so they cannot be
@@ -3841,16 +3841,16 @@ such as a Goblin Shield or a Mole Pick, is not natural: it can be knocked away o
 
 Tune it with this rule:
 
-> **Keep a weak enemy's Strike value at least 2 above the heroes' armor.**
+> **Keep a weak enemy's Strike value at least 2 above the heroes' armour.**
 
-Armor is subtracted flat from every hit, so against many small attacks it doesn't reduce damage, it *cancels* it. At Strike 2 against armor 1, half of every hit is gone before fate is drawn, and a swarm of enemies is no threat at all. At Strike 3 the same swarm is dangerous. Simulation of the starter Warrior (armor 1) against goblins showed this clearly: at Strike 2 the warrior won every fight losing 2 of 12 Health, and raising goblins to Strike 3 was what made groups of four a real fight.
+Armour is subtracted flat from every hit, so against many small attacks it doesn't reduce damage, it *cancels* it. At Strike 2 against armour 1, half of every hit is gone before fate is drawn, and a swarm of enemies is no threat at all. At Strike 3 the same swarm is dangerous. Simulation of the starter Warrior (armour 1) against goblins showed this clearly: at Strike 2 the warrior won every fight losing 2 of 12 Health, and raising goblins to Strike 3 was what made groups of four a real fight.
 
 **[RULED 2026-12-30] A creature's armour is its base plus what it wears**, the way a hero's is,
 so a human's written armour is split: the kit's share is its armour, and the base is the rest. A
 Holy Shield meets you with 4 -- Plate 2 and a Great Helm 2 over a base of 0 -- and the knight you
 strip of its plate is softer by what you took.
 
-The rule cuts the other way too: a hero who stacks armor turns whole enemy types off. Heavy armor's cost is its weight (equipment.md §3), not the Sidestep it blocks (*Blocked icons*, section 10), and don't let armor climb much past 2 or 3.
+The rule cuts the other way too: a hero who stacks armour turns whole enemy types off. Heavy armour's cost is its weight (equipment.md §3), not the Sidestep it blocks (*Blocked icons*, section 10), and don't let armour climb much past 2 or 3.
 
 ### Tactics
 
@@ -3877,7 +3877,7 @@ Starter list of tactic keywords (to grow over time):
 | **Commander** | When it acts, one ally may Move 1. Allies lose this while it's down. | Focus it down. |
 | **Cowardly** | When half or more of its group is down, the survivors break and flee. | Let them run, or chase for the loot. |
 | **Tainting X** | On hit: the target gains X Taint — disease or corruption (section 8). | Avoid its hits, carry a cure. |
-| **Venomous X** | On hit: **Poisoned X** (section 7) — Dazed, and X a turn past armor. | Kill it first, or carry an antidote. |
+| **Venomous X** | On hit: **Poisoned X** (section 7) — Dazed, and X a turn past armour. | Kill it first, or carry an antidote. |
 
 **[RULED 2026-12-26] Foundry applies every tactic, and the chat line names it.** *Pack Tactics*,
 *Ambusher* (both halves), *Shield Wall*, *Grappler* and *Brute* are a draw, a condition or a push.
@@ -4028,7 +4028,7 @@ Examples:
 | **Grappled** (condition) | 👣 Move |
 | **Silenced** (condition) | ✦ Cast |
 | **Disarmed** (condition) | ⇄ Ready, and ⚔ with the disarmed item |
-| **Heavy Armor** (item rule; its price is the weight) | ⚡ Sidestep reactions |
+| **Heavy Armour** (item rule; its price is the weight) | ⚡ Sidestep reactions |
 
 ---
 
@@ -4096,7 +4096,7 @@ through yours.
 >
 > So the deterrent had to scale with the spell rather than with the coat. It is deliberately
 > **narrow**: nothing an area does to an enemy changes, so this does not become a free armour bypass
-> competing with the eight items that buy *ignores N armor* and pay for it.
+> competing with the eight items that buy *ignores N armour* and pay for it.
 >
 > **And it is worth 2.8 points of the Caster starter deck**, measured at 3000 fights a cell: that
 > chassis reads **+4.8** against the Warrior's deck with the coat applying and **+2.0** with it
@@ -4283,7 +4283,7 @@ secured rope can stop one.
 For a fall, drowning, smoke or exposure, draw **one Fate card** from the affected figure's
 deck when they take the damage. **Add the printed number** to the base damage and stop at 0.
 Miss, Critical and Wild leave the base damage as printed. Their usual deck effects still apply.
-Environmental damage ignores armor and Block. A fall that deals damage leaves the figure Prone.
+Environmental damage ignores armour and Block. A fall that deals damage leaves the figure Prone.
 Use the ordinary Wound and injury rules if the damage drops a figure to 0.
 
 For ongoing danger, tell the players the base damage, when it applies and what ends their
@@ -4685,6 +4685,6 @@ Settled since draft 0.1:
 | Condition timing | Ticks at the end of the **creator's** turn, never on the turn it was applied, so a duration-1 condition always costs the victim exactly one turn (section 7). |
 | How Block works and how long it lasts | Section 4, *Block*. |
 | Stat checks and saving throws | There are no stats. The six **approaches** are the stat line: checks and saves are made by playing approach cards, and each save prints a number per approach. See [players-handbook.md](players-handbook.md) §3 and §4. |
-| How to tune NPC damage against armor | Section 9, *NPC gear and the armor rule*. |
+| How to tune NPC damage against armour | Section 9, *NPC gear and the armour rule*. |
 | Final icon set and card layout | [icons.md](icons.md) lists all 50 icons with their sources; [../foundry/card-layout.md](../foundry/card-layout.md) specifies every face. |
 | Action deck size | At least 12 cards, no maximum (section 8). |

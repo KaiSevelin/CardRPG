@@ -856,7 +856,7 @@ Two-winged creatures with stings. Venomous.
 
 Burrowing worms with a sense for vibration but no sight.
 
-### Armored slugs
+### Armoured slugs
 
 Large slugs that spray acid.
 

@@ -147,7 +147,9 @@ function does(item) {
     if (note) details.push(note);
     stats.push(details.length ? `${head} (${details.join(", ")})` : head);
   }
-  if (item.armor) stats.push(`Armor ${item.armor}`);
+  if (item.armor) stats.push(`Armour ${item.armor}`);
+  /* [RULED 2027-01-01] The second number body armour prints, which the page never showed. */
+  if (item.armorBlock) stats.push(`Block ${item.armorBlock} against the first attack each round`);
   if (item.lightRadius) stats.push(`Light: bright to ${item.lightRadius / 2}, dim to ${item.lightRadius} squares`);
   const b = item.bonus;
   if (b && (b.value || b.range)) {
@@ -714,8 +716,8 @@ export const REACTION_TEXT = {
   sidestep: "Step out of reach as they arrive, by the number the card prints. The attack that was "
     + "walking toward you never arrives.",
   counter: "Strike the enemy that just arrived using your weapon's Strike value.",
-  heckle: "A word, at the moment they close. The enemy that just arrived draws fate with "
-    + "disadvantage, so the attack it came to make is already spoiled.",
+  heckle: "A word, at the moment they close. The enemy that just arrived is Heckled until the end "
+    + "of your next turn: every Fate it draws until then has disadvantage, the attack it came to make included.",
   bodyguard: "The blow meant for your friend arrives at you instead, when it would drop them. It "
     + "is settled before any other answer, because stepping in front of somebody has to happen first.",
   unmake: "You have felt this spell before, and that is why you can stop it.",
@@ -974,7 +976,7 @@ function skillChapter() {
     return out;
   };
   const out = ["### The deck everybody starts with", ""];
-  out.push("Thirteen cards, plus a second copy of two of them from your occupation and one from your first Way. Play one half or pair a primary and a secondary from different cards.", "");
+  out.push("Thirteen cards, plus a second copy of two of them from your occupation and one of its own from your first Way. Play one half or pair a primary and a secondary from different cards.", "");
   out.push(...rows(CONTENT.WARRIOR_SKILLS));
   for (const [title, list] of [
     ["Way of Shade", CONTENT.SHADE_SKILLS],

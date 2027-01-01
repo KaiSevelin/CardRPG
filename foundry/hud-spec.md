@@ -100,7 +100,7 @@ A card must never render as fully dead except a Wound.
 | Card | Behaviour in the tray |
 |---|---|
 | **Wound** | Occupies a hand slot, renders as unplayable, auto-discards at end of turn. |
-| **Taint** | Has no decision attached: resolve on draw (1 damage, ignores armor), discard, draw no replacement. Show a notification, don't prompt. |
+| **Taint** | Has no decision attached: resolve on draw (1 damage, ignores armour), discard, draw no replacement. Show a notification, don't prompt. |
 
 ### 3.3a The round deals the hand  **[CHANGED 2026-11-22]**
 
@@ -191,7 +191,7 @@ Items, Features and Conditions stacked from the top, the Action deck in the bott
 two sides split cleanly: **what you own** on the left, **what you are doing with it** on the right.
 
 A **stack** is one action and everything modifying it: the card half you staged at its base, then
-the slates assigned to that half. **Worn slates never enter a stack** -- armor, a cloak, a ring are
+the slates assigned to that half. **Worn slates never enter a stack** -- armour, a cloak, a ring are
 simply on, like a passive feature, and putting them in a stack implied a choice that was never
 there (core-rules §4). Primary on the left, secondary on the right. A stack stands
 without an action card too, because gear is equipped long before a hand is dealt.

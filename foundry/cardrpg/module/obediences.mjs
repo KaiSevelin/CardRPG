@@ -26,7 +26,7 @@ import { say as sayLine } from "./chat-result.mjs";
  *
  * The vow said *no armour heavier than Leather* and the engine read body armour above Armour 1, so
  * a helm was allowed and *heavier* meant two things. Body armour has a class now. A piece made
- * before it had one -- a world's own copy of Leather Armor, say -- is read by its Armour, the way
+ * before it had one -- a world's own copy of Leather Armour, say -- is read by its Armour, the way
  * the vow was read before, so no old priest wakes up in breach of a word that was not there.
  */
 const LEATHER = 1;

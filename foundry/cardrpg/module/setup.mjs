@@ -30,6 +30,7 @@ import {
 import { STACK_TAG as FLAG, stackFolder, placeForTag } from "./decks/folders.mjs";
 import { itemFolder } from "./item-folders.mjs";
 import { shelfOf } from "./shelves.mjs";
+import { respelled, RESPELLED_KINDS } from "./respell.mjs";
 /**
  * **What setup last built into a stack**, which is the field that lets a re-run tell a content
  * change from a game in progress.
@@ -275,6 +276,47 @@ async function resyncArt(want) {
 }
 
 /**
+ * **A world's documents, brought to the names the content spells now.**  [RULED 2027-01-01]
+ *
+ * respell.mjs keeps the list. Run first, before anything is looked up, because setup finds a
+ * world's own copy by a tag that holds the name and a creature's decks by a tag that holds its
+ * kind: left alone, *Leather Armor* would be passed over and a second *Leather Armour* made beside
+ * it. Only the fields that carry a name, a kind or a picture are touched, and only where an old
+ * spelling is actually in them, so a world that never held one is not written to at all.
+ */
+export async function respellWorld() {
+  const change = (doc, fields) => {
+    const update = {};
+    for (const key of fields) {
+      const was = foundry.utils.getProperty(doc, key);
+      const now = respelled(was);
+      if (now !== was) update[key] = now;
+    }
+    const kind = doc.documentName === "Item" ? RESPELLED_KINDS[doc.system?.kind] : null;
+    if (kind) update["system.kind"] = kind;
+    return Object.keys(update).length ? { _id: doc.id, ...update } : null;
+  };
+  const slate = ["name", "img", `flags.cardrpg.${FLAG}`];
+  const figure = [...slate, "system.kind", "prototypeToken.name", "prototypeToken.texture.src"];
+  let respelledCount = 0;
+  const apply = async (updates, write) => {
+    const some = updates.filter(Boolean);
+    if (some.length) { await write(some); respelledCount += some.length; }
+  };
+  await apply(game.items.contents.map(d => change(d, slate)), u => Item.updateDocuments(u));
+  await apply(game.actors.contents.map(d => change(d, figure)), u => Actor.updateDocuments(u));
+  await apply(game.cards.contents.map(d => change(d, slate)), u => Cards.updateDocuments(u));
+  for (const owner of game.actors.contents) {
+    await apply(owner.items.contents.map(d => change(d, slate)), u => owner.updateEmbeddedDocuments("Item", u));
+  }
+  for (const scene of game.scenes.contents) {
+    await apply(scene.tokens.contents.map(d => change(d, ["name", "texture.src"])),
+      u => scene.updateEmbeddedDocuments("Token", u));
+  }
+  return respelledCount;
+}
+
+/**
  * Create the starter Warrior, the goblins, their decks and all the slates.
  *
  * **Safe to run twice, and worth running twice.** Anything already stamped is found rather than
@@ -295,6 +337,8 @@ export async function createStarterContent() {
   const made = { cards: 0, actors: 0, slates: 0, reused: 0, decks: 0, pictures: 0 };
   for (const key of Object.keys(resynced)) resynced[key].length = 0;
   const note = msg => console.log(`Card RPG | ${msg}`);
+  const respelledDocs = await respellWorld();
+  if (respelledDocs) note(`${respelledDocs} documents brought to the names the content spells now`);
 
   /* --- the Warrior's six Cards documents ---------------------------------
    * Discard and Spent must be separate piles: Catch Breath shuffles the discard back, and Spent

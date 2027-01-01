@@ -69,16 +69,16 @@
       }
     },
     {
-      "_id": "1zzzfEX1aeGIvgdz",
-      "_key": "!actors.items!Ns47fdJBoV0xf2ZI.1zzzfEX1aeGIvgdz",
+      "_id": "1y29PFqrFFr1ECNR",
+      "_key": "!actors.items!Ns47fdJBoV0xf2ZI.1y29PFqrFFr1ECNR",
       "_stats": {
         "coreVersion": "14.369",
         "systemId": "cardrpg",
         "systemVersion": "0.2.0"
       },
-      "name": "Leather Armor",
+      "name": "Leather Armour",
       "type": "item",
-      "img": "systems/cardrpg/art/items/leather-armor.webp",
+      "img": "systems/cardrpg/art/items/leather-armour.webp",
       "system": {
         "slot": "body",
         "tags": [
@@ -88,7 +88,7 @@
         "weight": 5,
         "value": 20,
         "armor": 1,
-        "kind": "Armor",
+        "kind": "Armour",
         "blurb": "Boiled and riveted, and it still smells of the tannery.",
         "equipped": true
       }

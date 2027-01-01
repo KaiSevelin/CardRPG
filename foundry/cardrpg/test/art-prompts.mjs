@@ -897,12 +897,12 @@ const KIND_MOTIF = {
   Consumable: "used up in the open: cloth, wax or powder, half gone",
   Ammunition: "one round out of the bundle, its point drawn sharply",
   /*
-   * **Weapon, Armor and Shield are deliberately absent, and the first draft had all three.**
+   * **Weapon, Armour and Shield are deliberately absent, and the first draft had all three.**
    *
    * Reading `kind` first is right where the kind is finer than the tags. For these three it is
    * coarser: twenty weapons carry `melee`, `ranged`, `heavy`, `light` and `thrown` between them,
    * and a single `Weapon` sentence put all twenty-three under one direction -- a 23-piece cluster
-   * where there had been none, the exact fault this table was written to fix. Armor and Shield
+   * where there had been none, the exact fault this table was written to fix. Armour and Shield
    * would only have repeated what `TAG_MOTIF` already says in the same words.
    *
    * So they fall through to the tags, which is the finer table for them. Most specific wins is
@@ -1001,7 +1001,7 @@ const MATERIAL = {
 };
 const FAMILY = {
   Potion: "vessel", Poison: "vessel", Consumable: "vessel",
-  Ammunition: "ammunition", Weapon: "edge", Armor: "plate", Shield: "plate"
+  Ammunition: "ammunition", Weapon: "edge", Armour: "plate", Shield: "plate"
 };
 /*
  * **Unless the price is not a statement about the material.**  **[CHANGED 2026-12-10]**
@@ -2239,7 +2239,7 @@ export const DIRECTION = {
    *
    * The motif reads the STEPS, and a step is a mechanic: four cards that move three squares are
    * the same card to it. What separates them is in the names and in the rules line underneath --
-   * *ignoring difficult ground*, *your armor counts +1*, *sidestep 2*, *ignoring figures* -- and
+   * *ignoring difficult ground*, *your armour counts +1*, *sidestep 2*, *ignoring figures* -- and
    * the first audit of this set established that rules text is not a picture. So each of the four
    * gets a different body part, a different crop and a different verb, and the cluster is gone.
    */

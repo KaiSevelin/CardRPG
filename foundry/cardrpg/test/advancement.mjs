@@ -306,7 +306,7 @@ test("two co-owners buying the same node receive the starter card and item copie
   assert.deepEqual(actor.system.nodes, ["root", "origin.core", "background.soldier"]);
   assert.equal(cards("Soldier's Learning", "skill").length, 2);
   assert.equal(cards("Set Your Feet", "skill").length, 2);
-  for (const name of ["Steady", "Repair Kit", "Spear", "Leather Armor"]) {
+  for (const name of ["Steady", "Repair Kit", "Spear", "Leather Armour"]) {
     assert.equal(items(name).length, 1, name);
   }
   assert.deepEqual(network.attemptedWrites, []);
@@ -579,7 +579,7 @@ test("concurrent occupation purchases deliver the named starter skill copies onc
   assert.equal(cards("Soldier's Learning", "skill").length, 2);
   assert.equal(cards("Set Your Feet", "skill").length, 2);
   assert.equal(items("Steady", "feature").length, 1);
-  for (const name of ["Repair Kit", "Spear", "Leather Armor"]) {
+  for (const name of ["Repair Kit", "Spear", "Leather Armour"]) {
     assert.equal(items(name, "item").length, 1);
   }
 
@@ -608,7 +608,7 @@ test("an origin and an occupation pay their starting gold once, and a repair onl
 
 test("repair leaves ambiguous legacy starter skill copies alone", async t => {
   const { actor, cards, seedCard, seedItem } = fixture(t, ["origin.core", "background.soldier"]);
-  for (const name of ["Fine Clothes", "Repair Kit", "Spear", "Leather Armor"]) seedItem(name);
+  for (const name of ["Fine Clothes", "Repair Kit", "Spear", "Leather Armour"]) seedItem(name);
   seedItem("Steady", "feature");
   seedCard("Soldier's Learning", "skill");
   seedCard("Set Your Feet", "skill");
@@ -657,7 +657,7 @@ test("retry recovers an interrupted delivery even when a reward document already
   await takeNode(actor, "background.soldier");
   assert.equal(items("Spear", "item").length, 1);
   assert.equal(items("Repair Kit", "item").length, 1);
-  assert.equal(items("Leather Armor", "item").length, 1);
+  assert.equal(items("Leather Armour", "item").length, 1);
   assert.equal(items("Steady", "feature").length, 1);
   assert.equal(cards("Set Your Feet", "skill").length, 2);
   assert.equal(cards("Soldier's Learning", "skill").length, 1);

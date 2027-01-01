@@ -2,7 +2,7 @@
  * Actor data models.
  *
  * The governing principle (foundry/actor-schema.md): store the minimum, derive the rest. Carried
- * weight, encumbrance, max health, armor, hand size, deck size and exhaustion are all computed from
+ * weight, encumbrance, max health, armour, hand size, deck size and exhaustion are all computed from
  * cards and slates. Store any of them and they go stale the moment a slate moves.
  */
 
@@ -795,7 +795,7 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
     };
 
     /*
-     * --- armor, from every WORN slot, after anything that has eaten it
+     * --- armour, from every WORN slot, after anything that has eaten it
      *
      * `worn` rather than `=== "body"`: a helmet in the head slot contributed nothing whatever it
      * said, which made five of the ten slots unusable for armour and is why nothing had ever been
