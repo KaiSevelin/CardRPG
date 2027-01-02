@@ -546,6 +546,9 @@ export const INTENTS = [
      */
     name: "Rattle", needs: ["terrify"],
     text: "Strike, and the target discards one card out of their hand — their choice.",
+    /* The discard the text names and the engine leaves to the table, said as data so the goblin
+     * reading (tuning.mjs) can count it. */
+    rider: "discard",
     sequence: [{ verb: "strike" }]
   },
   {

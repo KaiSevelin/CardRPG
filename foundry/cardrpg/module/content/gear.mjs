@@ -2337,5 +2337,17 @@ export const NATURAL_WEAPONS = [
     name: "Nip", slot: "hands", hands: 0, tags: ["melee", "natural", "light"],
     weight: 0, value: 0, npcGear: true, kind: "Natural",
     verbs: { strike: verb(1) }
+  },
+  /*
+   * **What a caster strikes with when it is not casting.**  [RULED 2027-01-02]
+   *
+   * The common pool's Strike cards are in every deck, and a Shade or an Elf held six of them with
+   * nothing to strike with: each one stopped at *has no strike line* and the turn was lost. A weak
+   * blow keeps the magic the reason to fear it, and keeps the deck playable.
+   */
+  {
+    name: "Uncanny Touch", slot: "hands", hands: 0, tags: ["melee", "natural", "light"],
+    weight: 0, value: 0, npcGear: true, kind: "Natural",
+    verbs: { strike: verb(2) }
   }
 ];

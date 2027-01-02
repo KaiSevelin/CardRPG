@@ -1754,6 +1754,10 @@ export const DIRECTION = {
     + "and the cracks between them inked near-black, widest across the palm. Drawn from the "
     + "wrist and no further -- no arm, no body -- and the heat in the splits is bare paper "
     + "rather than a colour or a glow",
+  "items/natural/uncanny-touch":
+    "a long-fingered hand that is not quite a person's, reaching out of the dark at the edge of "
+    + "the frame to touch rather than to strike: no weapon and no nails to speak of, and the air "
+    + "bending faintly around the fingertips as they close",
   "items/natural/nip":
     "a small mouth of needle teeth already closed on something and not letting go. The least "
     + "dangerous weapon in the game: too small to kill anybody, close enough that the grip fills "

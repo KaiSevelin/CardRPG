@@ -18,7 +18,7 @@ import { CARDRPG } from "./config.mjs";
 import { ROSTER, VARIANTS } from "./content.mjs";
 import { applyTunings, expandRoster } from "./monsters.mjs";
 import { tuningsFor, latentFor, outsideNature, nameProblem, kindKey, profileOf, impact,
-  gearFromCatalogue, baseKindOf, rosterBase, ordinaryGear } from "./tuning.mjs";
+  gearFromCatalogue, baseKindOf, rosterBase, ordinaryGear, lostVerbs } from "./tuning.mjs";
 import { contentEntry, contentDocument, CATALOGUE } from "./catalogue.mjs";
 import { creatureDecks } from "./setup.mjs";
 import { esc } from "./chat-result.mjs";
@@ -107,6 +107,18 @@ export function impactFor(base, names) {
   const tunings = pickTunings(base.kind, names);
   const after = applyTunings(base.creature, tunings, { name: "tuned", kind: "tuned" });
   return impact(profileOf(base.creature, base.lookup), profileOf(after, base.lookup), { label });
+}
+
+/**
+ * **The warning when a tuning leaves cards with nothing to play them**, or "" when it does not.
+ * [RULED 2027-01-02] Said, not refused: a GM may want a disarmed guard.
+ */
+export function unplayableFor(base, tunings) {
+  const after = applyTunings(base.creature, tunings, { name: "tuned", kind: "tuned" });
+  const lost = lostVerbs(profileOf(base.creature, base.lookup), profileOf(after, base.lookup));
+  const say = { strike: "Nothing left to strike with: its Strike cards will do nothing.",
+    cast: "Nothing left to cast through: its Cast cards will do nothing." };
+  return lost.map(verb => say[verb]).join(" ");
 }
 
 /** What the sheet says to the GM about a tuned creature: base, tunings, and what is outside it. */
@@ -292,6 +304,7 @@ export async function openTuner(actor) {
       <button type="button" class="cr-tune__new">New tuning…</button>
       <p class="cr-tune__impact" data-impact></p>
       <p class="cr-tune__outside cr-warn" data-outside></p>
+      <p class="cr-tune__unplayable cr-warn" data-unplayable></p>
       <label>Name <input type="text" name="name" value="${esc(inPlace ? actor.name : suggest(base.preset))}"></label>
     </div>`;
   let again = false;
@@ -310,6 +323,7 @@ export async function openTuner(actor) {
           .map(o => o.field === "gear" ? o.key : label(o.key));
         form.querySelector("[data-outside]").textContent = outside.length
           ? `Outside its nature: ${outside.join(", ")}` : "";
+        form.querySelector("[data-unplayable]").textContent = unplayableFor(base, pickTunings(base.kind, names));
         if (!named) form.querySelector("input[name=name]").value = suggest(names);
       };
       form.querySelector("input[name=name]").addEventListener("input", () => { named = true; });
@@ -393,6 +407,7 @@ export async function editTuning(actor, base = baseOf(actor)) {
       <label>Note <input type="text" name="note" placeholder="what has changed about it"></label>
       <p class="cr-tune__impact" data-impact></p>
       <p class="cr-tune__outside cr-warn" data-outside></p>
+      <p class="cr-tune__unplayable cr-warn" data-unplayable></p>
     </div>`;
   const read = form => {
     const f = new FormData(form);
@@ -420,6 +435,7 @@ export async function editTuning(actor, base = baseOf(actor)) {
           impact(profileOf(base.creature, base.lookup), profileOf(after, base.lookup), { label }).text;
         const outside = outsideNature(base.kind, [tuning], base.creature).map(o => o.field === "gear" ? o.key : label(o.key));
         form.querySelector("[data-outside]").textContent = outside.length ? `Outside its nature: ${outside.join(", ")}` : "";
+        form.querySelector("[data-unplayable]").textContent = unplayableFor(base, [tuning]);
       };
       form.addEventListener("change", update);
       form.addEventListener("input", update);

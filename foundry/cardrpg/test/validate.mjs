@@ -6368,7 +6368,7 @@ check("and every one of them resolves",
 const everyGearEntry = [...content.ITEMS, ...content.NPC_GEAR, ...content.NATURAL_WEAPONS];
 const tagVocabulary = new Set(CARDRPG.itemTags);
 const slotVocabulary = new Set(Object.keys(CARDRPG.slots));
-check("gear entries the vocabulary sweep read", everyGearEntry.length, 225); /* +1 on 2026-12-27: the Parrying Dagger. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("gear entries the vocabulary sweep read", everyGearEntry.length, 226); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 check("tags no vocabulary has",
   [...new Set(everyGearEntry.flatMap(i => (i.tags ?? []).filter(t => !tagVocabulary.has(t))))]
     .sort().join(", ") || "none", "none");
@@ -11140,7 +11140,7 @@ const artable = (await import("../module/art.mjs")).SHELVES.flatMap(s => s.list 
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
 /* [RULED 2026-12-13] Smith and Jeweller: four nodes off the Guild Floor and their two tools. */
-check("pieces of content that take art", artable.length, 1023); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("pieces of content that take art", artable.length, 1024); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-27: The Turned Blade. */ /* +1 on 2026-12-25: Immune, and Knotted Thread. */ /* +1 on 2026-12-13: Goad, the enrage intent, and its `rage` step field. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /*
  * **The four items that are content without being commissions, and the item each one wears.**
  *
@@ -11705,7 +11705,7 @@ const { artIn: artInLive, backOf: backOfLive } = await import("../module/decks.m
 /* Every piece the game can hand Foundry a path for, which is all of them: kept as the denominator
  * the three states below have to add up to, and no longer printed as progress. */
 check("pieces the game has a path for", artable.filter(e => artInLive(e)).length
-  + backs.filter(([k]) => backOfLive(k)).length, 1034); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+  + backs.filter(([k]) => backOfLive(k)).length, 1035); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31: four Tactics cut. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /*
  * **And every path the game hands Foundry names a file that is there.**
  *
@@ -11731,7 +11731,7 @@ const pathless = [
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("art paths the game would hand Foundry", artable.length + backs.length, 1034); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("art paths the game would hand Foundry", artable.length + backs.length, 1035); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /*
  * **The brief's progress line used to be the total, and nobody noticed for months.**
  *
@@ -12090,7 +12090,7 @@ const leaked = briefs.flatMap(text =>
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("briefs the check actually read", briefs.length, 1023); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("briefs the check actually read", briefs.length, 1024); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 check("keys that leaked into the brief",
   leaked.length ? [...new Set(leaked)].join(", ") : "none", "none");
 /*
@@ -15150,7 +15150,7 @@ const rows = faceRows;
  * +1 the same day: *No Worse Than That*, the first per-character luck (core-rules 6).
  * +2 the same day: *Small Hands*, once Shadow turned out to have a body half after all, and
  * *Seen Worse*, the first slate that refuses an intruder (core-rules 8). */
-check("file paths in the brief", rows.length, 1023); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("file paths in the brief", rows.length, 1024); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-31: Upkeep. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* -4 on 2026-12-31. */ /* +1 on 2026-12-27: Anchored. */ /* +74 on 2026-12-27: the slates the nodes keep -- twenty Obediences and gifts, fifty-four Tactics. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /* And the backs, whose path is the slug of their KEY rather than of their printed label. */
 const backPaths = [...artList.matchAll(/\| `(backs\/[^`]+)` \|/g)].map(m => m[1]);
 check("back paths in the brief", backPaths.length, backs.length);
@@ -16320,7 +16320,7 @@ const quarantineReach = shapes.map(s =>
  * at all. It is `hands` now, like every other shield in the book, and the quarantine reaches it.
  */
 check("items each shape step's quarantine reaches", quarantineReach.join(" "),
-  "The Borrowed Body:83"); /* +1 on 2026-12-27: the Parrying Dagger. */
+  "The Borrowed Body:84"); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +1 on 2026-12-27: the Parrying Dagger. */
 /* And none of them reaches nothing, which `quarantines` returning false for everything would
  * produce while every field was still filled in. */
 check("quarantines that match no item at all",
@@ -16534,7 +16534,8 @@ check("and what each one holds",
   /* features 38 on 2026-12-27: Two Blades. */
   /* items 250 on 2026-12-27: the Parrying Dagger. */
   /* features 49 on 2027-01-01: the four titles with no Tactic each grant one. */
-  "creatures:119 characters:1 items:254 features:49 spells:179 injuries:14 signatures:31 "
+  /* items 255 on 2027-01-02: Uncanny Touch. */
+  "creatures:119 characters:1 items:255 features:49 spells:179 injuries:14 signatures:31 "
   /* macros 1 to 4 on 2026-12-21: Table Board, Insert challenge link and Insert save link. */
   /* opposition 14 to 17 and challenges 41 to 75 on 2026-12-21: three decks, twenty-three common
    * challenges and the eleven folders they are shelved in. opposition 17 to 23 and challenges 75 to
@@ -16588,7 +16589,7 @@ const everyPackChild = planned.flatMap(p => p.docs.flatMap(d => d.items ?? d.car
 /* +7 on 2026-12-23: six decks, one for each kind of check, and the lock split three ways. */
 /* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. 750 the same day: the folders
  * the gear, features and spells are filed in. */
-check("documents the stamp sweep read", everyPackDoc.length, 767); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("documents the stamp sweep read", everyPackDoc.length, 768); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /* +1 on 2026-12-11: the *Risen Corpse*, which The Risen Rank and Call the Unquiet raise (B14). */
 /* +1 on 2026-12-11: *Bare-Knuckle*, the Street Fighter's fist (rules review B15). */
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
@@ -16597,7 +16598,7 @@ check("documents the stamp sweep read", everyPackDoc.length, 767); /* +4 on 2027
 /* +8 the same day: six intents and two Way cards. */
 /* +18 on 2026-12-21: the Wilderness, Pursuit and Bargaining decks. */
 /* +36 on 2026-12-23: Tumblers, Brute Force, Cipher, Trap, Climb and Current, six cards each. */
-check("and children beneath them", everyPackChild.length, 620);
+check("and children beneath them", everyPackChild.length, 630); /* +10 on 2027-01-02: the ten creatures given something to strike or cast with. */
 
 /*
  * **A bonus with no group stacks with everything, so every one of them is a ruling.**
@@ -17212,7 +17213,7 @@ for (const p of planned) {
 }
 /* +43 on 2026-12-23: the six decks of a kind of check, their 36 cards and one challenge more. */
 /* 1308 on 2026-12-27: Treat a Serious Wound left the Common shelf. */
-check("documents the text sweep read", storedDocs.length, 1324); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("documents the text sweep read", storedDocs.length, 1335); /* +11 on 2027-01-02: Uncanny Touch, and the ten creatures given something to strike or cast with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /* The count is what moves when a rule is written onto a kind of document for the first time, so
  * it is printed by kind: a drop would be silent and a new home for one should not be. */
 /* Item/feature 31 to 34 on 2026-12-27: the three tattoos print a rule line of their own. */
@@ -17324,7 +17325,7 @@ check("pack sources that disagree with the content",
 /* A comparison that read no files would report "none" for a repository with no packs at all. */
 check("documents the comparison actually read",
   /* 699 on 2026-12-27: Treat a Serious Wound left the Common shelf. 750: the item folders. */
-  planned.reduce((n, p) => n + p.docs.length, 0), 767); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+  planned.reduce((n, p) => n + p.docs.length, 0), 768); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 
 /*
  * **An id is a promise.** A world that imports a creature keeps the pack's id, and so does every
@@ -17360,7 +17361,7 @@ check("ids that are not the hash of their key, malformed, or shared",
 /* +2 on 2026-12-01: *Foul the Air* and *Bear It Down*. */
 /* +43 on 2026-12-23, the same documents and cards. */
 /* 1319 on 2026-12-27: Treat a Serious Wound left the Common shelf. 1370: the item folders. */
-check("ids the rule actually read", everyId.size, 1387); /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
+check("ids the rule actually read", everyId.size, 1398); /* +11 on 2027-01-02: Uncanny Touch, and the ten creatures given something to strike or cast with. */ /* +4 on 2027-01-01: Empty Hands, Two Rooms Ago, The Cold Is Kept, The Slow Measure. */ /* +1 on 2026-12-27: the Parrying Dagger. */ /* +6 on 2026-12-27: Bulwark, A Knife in Each Hand, Master's Bench, Light Fingers, Dressed for It, Pilgrim's Bundle. */ /* +1 on 2026-12-27: Two Blades, the first extended group. */ /* +1 on 2026-12-29: Riding, the Seat's feature. */ /* +3 on 2026-12-29: the Culverin, Smith-forged Plate and Ritual Supplies. */
 /* The hash itself, asked rather than shared: sixteen characters of the right alphabet, and the
  * same answer twice for the same key. */
 check("an id is sixteen characters", packs.id16("items:Longsword").length, 16);
@@ -19521,6 +19522,19 @@ section("tuning: a GM tunes a kind, names it, and reads its worth in goblins");
       monsters.intentKind({ kind: "queen--dread", tuned: { base: "queen", tunings: ["Dread"] } }, content.VARIANTS),
       monsters.intentKind({ kind: "x", tuned: { base: "skaah", tunings: ["Skaah Bloated", "Punctured"] } }, content.VARIANTS)].join(","),
     "true,queen,skaah-bloated");
+  check("no creature but a mount holds a card it has nothing to play with",
+    (() => { const dead = [];
+      for (const c of monsters.expandRoster(content.ROSTER, content.VARIANTS)
+        .filter(c => !c.system.capabilities.includes("mount"))) {
+        const p = tuning.profileOf(c);
+        for (const card of p.deck) for (const step of card.sequence ?? [])
+          if ((step.verb === "strike" || step.verb === "cast") && !(p[step.verb] > 0)) dead.push(`${c.name}: ${card.name}`);
+      }
+      return [...new Set(dead)].join(", ") || "none"; })(), "none");
+  check("and the tuning dialogs warn when a tuning takes the last of either away",
+    (src("module/tune.mjs").match(/\[data-unplayable\]"\)\.textContent = unplayableFor\(/g) ?? []).length, 2);
+  check("the reading counts Rattle's discard, and says about the same inside the band",
+    [content.INTENTS.find(c => c.name === "Rattle")?.rider, tuning.ABOUT_THE_SAME].join(","), "discard,5");
   check("the GM guide says how to tune a creature",
     /## Tune a creature/.test(fs.readFileSync(path.join(root, "../../rules/gm/table-board.md"), "utf8")), true);
 }
@@ -30282,10 +30296,13 @@ check("and the Knight's The Lance needs the mount",
   JSON.stringify(content.STRENGTH_POOL?.find?.(c => c.name === "The Lance")?.primary?.[1]?.requires
     ?? [...Object.values(content)].flat().find(c => c?.name === "The Lance" && c?.primary)?.primary?.[1]?.requires),
   JSON.stringify({ mounted: true }));
+/* [RULED 2027-01-02] None any more: the nine that fought only by casting held the common pool's
+ * Strike cards with nothing to strike with, and each one stopped at *has no strike line*. They
+ * carry a weak blow now -- their own line's weapon, a dagger, or an Uncanny Touch -- and the
+ * magic is still the reason to fear them. */
 check("and the ones that fight by casting",
-  everyCreature.filter(c => !ridden(c) && strikeOf(c) === 0).map(c => c.name).sort().join(", "),
-  "Elf, Gnome, Goblin Shaman, Little Folk, Mole Man Priest, Nature Spirit, Shade, Tempter, "
-  + "Watcher");
+  everyCreature.filter(c => !ridden(c) && strikeOf(c) === 0).map(c => c.name).sort().join(", ") || "none",
+  "none");
 /* core-rules 9's tuning rule: a weak enemy's Strike stays at least 2 above the heroes' armour, and
  * the starter Warrior wears 1 -- so what strikes for less than 3 is what is not there to fight:
  * workers, carriers, watchers, familiars, the townsfolk, and the few whose venom or spell is the
@@ -30293,8 +30310,10 @@ check("and the ones that fight by casting",
 check("creatures that strike for less than three",
   everyCreature.filter(c => strikeOf(c) > 0 && strikeOf(c) < 3)
     .map(c => c.name).sort().join(", "),
-  "Changeling, Cultist, Doomfly, Familiar, Illusory Servant, Imp, Mummer, Processor, Scrip, Scrip Watcher, "
-  + "Skaah, Stinger, Sweeper Carrier, Townsfolk, Wanderer");
+  /* [RULED 2027-01-02] The casters joined with the weak blow they were given: the spell is the threat. */
+  "Changeling, Cultist, Doomfly, Elf, Familiar, Gnome, Illusory Servant, Imp, Little Folk, Mummer, "
+  + "Nature Spirit, Processor, Scrip, Scrip Watcher, Shade, Skaah, Stinger, Sweeper Carrier, Tempter, "
+  + "Townsfolk, Wanderer, Watcher");
 check("and the rule they are the exception to",
   /Keep a weak enemy's Strike value at least 2 above the heroes' armour/.test(coreRules)
     ? "yes" : "no", "yes");
@@ -30352,7 +30371,7 @@ check("and the largest thing of any kind",
  * and the tag is on the item from the start so that the day somebody writes the rule, a dragon does
  * not drop its teeth.
  */
-check("natural weapons", content.NATURAL_WEAPONS.length, 19);
+check("natural weapons", content.NATURAL_WEAPONS.length, 20); /* +1 on 2027-01-02: Uncanny Touch, what a caster strikes with. */
 check("every one of them tagged as grown rather than carried",
   content.NATURAL_WEAPONS.filter(w => !w.tags.includes("natural")).map(w => w.name).join(", ")
     || "none", "none");

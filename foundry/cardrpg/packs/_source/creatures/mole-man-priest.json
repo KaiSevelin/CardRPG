@@ -42,6 +42,37 @@
   },
   "items": [
     {
+      "_id": "WD4BVKBVjo3mmn7k",
+      "_key": "!actors.items!znDZRzSzqChzD6nY.WD4BVKBVjo3mmn7k",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Mole Pick",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/npc/mole-pick.webp",
+      "system": {
+        "slot": "hands",
+        "hands": 1,
+        "tags": [
+          "melee",
+          "heavy"
+        ],
+        "weight": 2,
+        "value": 0,
+        "npcGear": true,
+        "kind": "Weapon",
+        "verbs": {
+          "strike": {
+            "value": 4,
+            "ignores": 1
+          }
+        },
+        "equipped": true
+      }
+    },
+    {
       "_id": "ZZEOAVQM9HKnDbv9",
       "_key": "!actors.items!znDZRzSzqChzD6nY.ZZEOAVQM9HKnDbv9",
       "_stats": {

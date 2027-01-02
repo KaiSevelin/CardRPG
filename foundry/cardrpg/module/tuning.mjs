@@ -196,7 +196,10 @@ export function profileOf(creature, lookup = gearFromCatalogue) {
     ranged: caps.includes("ranged") || caps.includes("spray"),
     deck: deckFor(caps, INTENTS, intentKind(system, VARIANTS), { signature: system.signature?.condition ?? "" }),
     caps: [...capsOf(caps, { signature: system.signature?.condition ?? "" })],
-    tactics: system.tactics ?? []
+    tactics: system.tactics ?? [],
+    signature: system.signature?.condition
+      ? { condition: system.signature.condition, intensity: system.signature.intensity ?? 0,
+        duration: system.signature.duration ?? 0 } : null
   };
 }
 
@@ -212,6 +215,8 @@ function cardDamage(card, profile) {
     }
     if (step.condition || step.signature || (step.verb === "strike" && step.rage)) total += WEIGH.conditionValue;
   }
+  /* A rider the text names and the table carries out -- Rattle's discard -- is worth a condition. */
+  if (card.rider) total += WEIGH.conditionValue;
   return total;
 }
 
@@ -240,7 +245,7 @@ export function weigh(profile) {
   const perTurn = cards.length ? cards.reduce((n, card) => n + cardDamage(card, profile), 0) / cards.length : 0;
   const damage = perTurn * (profile.ranged ? WEIGH.rangedUptime : 1);
   const weight = hits * damage * (1 + WEIGH.extraReaction * (profile.reactions - 1));
-  return { hits, damage, weight };
+  return { hits, damage, weight, stopped };
 }
 
 const GOBLIN_WEIGHT = () => weigh(profileOf(rosterBase("goblin"))).weight;
@@ -259,9 +264,21 @@ export function worthInGoblins(profile) {
 const round1 = n => Math.round(n * 10) / 10;
 const plain = n => String(round1(n)).replace(/\.0$/, "");
 
+/** Within this much either way, the reading says *about the same*: it is good to a few percent. */
+export const ABOUT_THE_SAME = 5;
+
 /**
  * **The hint the dialog prints**: worth before and after, the change as a percentage, the one or
  * two reasons it moved, and what changed that the reading does not price.
+ *
+ * **[RULED 2027-01-02]** Four things it says rather than misread:
+ * - a change inside `ABOUT_THE_SAME` percent reads *about the same*, because the bow fight the
+ *   constants were set against reads 5.4 goblins where it measured 5.6;
+ * - a change to the creature's own condition -- its strength or how long it lasts -- is named
+ *   under *not priced*, since every condition counts the same;
+ * - armour past what a starting hero's blow gets through is said, because the reading's hero
+ *   always does at least one and armour beyond that point adds nothing to it;
+ * - a creature that deals nothing itself, a Skaah, is said to, not read as no goblins at all.
  *
  * `label` turns a capability or tactic key into its name; the suite passes none and reads keys.
  */
@@ -277,15 +294,31 @@ export function impact(before, after, { label = key => key } = {}) {
   if (damage) reasons.push(damage > 0 ? `deals ${plain(damage)} more a turn` : `deals ${plain(-damage)} less a turn`);
   const reactions = after.reactions - before.reactions;
   if (reactions) reasons.push(reactions > 0 ? "one more reaction" : "one reaction fewer");
+  const floor = WEIGH.heroBlow - 1;
+  if (b.stopped > a.stopped && b.stopped > floor) reasons.push("armour past what a starting hero gets through");
 
   const changed = (x, y) => [...x.filter(k => !y.includes(k)), ...y.filter(k => !x.includes(k))];
   const unpriced = [
     ...changed(before.caps, after.caps).filter(k => UNPRICED_CAPS.includes(k)),
     ...changed(before.tactics, after.tactics)
-  ].map(label).filter((name, i, all) => all.indexOf(name) === i);
+  ].map(label);
+  if (JSON.stringify(before.signature ?? null) !== JSON.stringify(after.signature ?? null)) unpriced.push("its condition");
+  const named = unpriced.filter((name, i, all) => all.indexOf(name) === i);
   const sign = percent > 0 ? "+" : "";
-  const text = `≈ ${plain(from)} → ${plain(to)} goblins (${sign}${percent}%)`
-    + reasons.map(r => ` · ${r}`).join("")
-    + (unpriced.length ? ` · not priced: ${unpriced.join(", ")}` : "");
-  return { from, to, percent, reasons, unpriced, text };
+  const head = !a.damage && !b.damage ? "deals nothing itself, so it is not read in goblins"
+    : Math.abs(percent) < ABOUT_THE_SAME ? `≈ ${plain(to)} goblins, about the same`
+      : `≈ ${plain(from)} → ${plain(to)} goblins (${sign}${percent}%)`;
+  const text = head + reasons.map(r => ` · ${r}`).join("")
+    + (named.length ? ` · not priced: ${named.join(", ")}` : "");
+  return { from, to, percent, reasons, unpriced: named, text };
+}
+
+/**
+ * **What the tuned creature can no longer play**: `strike` or `cast`, where its base had an item
+ * for it, its deck still calls for it, and the tuning took the last such item away. The dialog
+ * warns, because a card with nothing to play it stops at *has no strike line* and wastes the turn.
+ */
+export function lostVerbs(before, after) {
+  return ["strike", "cast"].filter(verb => before[verb] > 0 && !(after[verb] > 0)
+    && after.deck.some(card => (card.sequence ?? []).some(step => step.verb === verb)));
 }

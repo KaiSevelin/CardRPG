@@ -481,7 +481,7 @@ export const MONSTERS = [
        * a strigoi walks the village dead out after it, it does not drill them into a line. */
       tactics: ["ambusher"], targetPriority: "caster"
     },
-    equipped: ["Draining Bite"],
+    equipped: ["Draining Bite", "Grave Candle"],
     note: "it went home first, which is how the village knew. The others followed it out",
     look: "the troubled dead of the Romanian stories: gaunt and upright and almost presentable, "
       + "dressed as a living person of standing, with too-long nails and a mouth that does not "
@@ -560,7 +560,7 @@ export const MONSTERS = [
       capabilities: ["legs", "stealth", "caster", "wits"],
       tactics: ["ambusher"], targetPriority: "caster"
     },
-    equipped: ["Grave Candle"],
+    equipped: ["Grave Candle", "Uncanny Touch"],
     note: "the part that stayed, and it has been repeating one evening for a very long time",
     look: "barely there: the shape of a person in thin grey wash, the edges losing themselves "
       + "into the paper, carrying a single guttering candle that is the most solid thing in the "
@@ -582,7 +582,7 @@ export const MONSTERS = [
       capabilities: ["legs", "caster", "stealth", "wits"],
       tactics: ["ambusher", "skirmisher"], targetPriority: "caster"
     },
-    equipped: ["Elf-Bolt"],
+    equipped: ["Elf-Bolt", "Uncanny Touch"],
     note: "they were dancing where the grass is flat, and you walked through the middle of it",
     look: "an alva of the Nordic kind, not a tall archer: slight, pale and barefoot in a thin "
       + "shift, hair unbound, drawn mid-step as if still dancing and only half attending to you. "
@@ -598,7 +598,7 @@ export const MONSTERS = [
       capabilities: ["legs", "caster", "wits"],
       tactics: ["ambusher"], targetPriority: "nearest"
     },
-    equipped: ["Elf-Bolt"],
+    equipped: ["Elf-Bolt", "Uncanny Touch"],
     note: "the farm is its farm. Somebody forgot the porridge and now the byre is a problem",
     look: "a tomte: knee-high, old-man-faced, grey homespun and a red knitted cap, with a beard "
       + "far too long for the body under it. Carries itself like the owner of the place. "
@@ -613,7 +613,7 @@ export const MONSTERS = [
        * have been the same creature twice. They are many and they move -- a skirmisher. */
       tactics: ["skirmisher"], targetPriority: "weakest"
     },
-    equipped: ["Elf-Bolt"],
+    equipped: ["Elf-Bolt", "Uncanny Touch"],
     note: "de underjordiska: they live under the floor you are standing on and they were here first",
     look: "one of the vattar, the underground people: small, grey and earthen, dressed like a "
       + "poor farmer of no particular century, with a flat look and no expression to read. "
@@ -627,7 +627,7 @@ export const MONSTERS = [
       capabilities: ["legs", "caster", "wits"],
       tactics: ["skirmisher", "ambusher"], targetPriority: "caster"
     },
-    equipped: ["Elf-Bolt"],
+    equipped: ["Elf-Bolt", "Uncanny Touch"],
     note: "a ra: the forest or the lake has an owner, and you have been taking without asking",
     look: "a skogsra: from the front a tall woman made of the wood -- bark-grained skin, moss in "
       + "the hair, eyes like a deer's -- and from any other angle hollow, the back open like a "
@@ -646,7 +646,7 @@ export const MONSTERS = [
     system: {
       rest: { tokens: 2, max: 2 }, approachBenefit: "advantage",
       health: { value: 50, base: 50 }, kind: "dragon", armorBase: 5, speed: 6,
-      capabilities: ["flight", "spray", "brute", "caster", "wits"],
+      capabilities: ["flight", "spray", "brute", "wits"],
       signature: { condition: "burning", intensity: 3, duration: 2 },
       tactics: ["brute"], targetPriority: "nearest"
     },
@@ -941,7 +941,7 @@ export const MONSTERS = [
       capabilities: ["flight", "caster", "commander", "wits"],
       tactics: ["sniper"], targetPriority: "caster"
     },
-    equipped: ["Demon's Sigil"],
+    equipped: ["Demon's Sigil", "Uncanny Touch"],
     note: "a Grigori: it was set to watch and it came down instead, and it has been here since",
     look: "tall, still and frontal, with far too many eyes -- down the arms, across the chest, "
       + "open in the wings. Not bestial and not beautiful: a watching thing in the shape of a "
@@ -971,7 +971,7 @@ export const MONSTERS = [
       approachProfile: "demon",
       tactics: ["ambusher"], targetPriority: "caster"
     },
-    equipped: ["Demon's Sigil"],
+    equipped: ["Demon's Sigil", "Dagger"],
     note: "it has not asked you for anything yet, and it will not ask for the thing it wants",
     look: "immaculate and entirely at ease: good clothes a century out of date, hands open and "
       + "empty, a slight pleasant expression. Nothing visibly wrong until you look for a shadow "
@@ -1289,7 +1289,7 @@ export const VARIANTS = {
       /* `terrify` is what makes it the one goblin that reaches a player's hand: the glamour the
        * elves taught it is half a curse and half a fright, and *Rattle* is the fright. */
       health: 1, speed: -1, caps: ["+caster", "+terrify"], tactics: ["+tainting"],
-      gear: ["Goblin Fetish"], priority: "weakest",
+      gear: ["Goblin Spear", "Goblin Fetish"], priority: "weakest",
       signature: { condition: "cursed", duration: 2 },
       note: "the elves taught it enough glamour to be dangerous and not enough to be free"
     },
@@ -1455,12 +1455,13 @@ export const VARIANTS = {
     },
     {
       name: "Mole Man Priest", kind: "mole-man-priest",
-      health: 2, speed: -1, caps: ["+caster"], gear: ["Dark Lantern"], priority: "weakest",
+      health: 2, speed: -1, caps: ["+caster"], gear: ["Mole Pick", "Dark Lantern"], priority: "weakest",
       tactics: ["+tainting"],
       signature: { condition: "cursed", duration: 2 },
       note: "the Queen of the Dark grants to those who go deep enough, and it has",
-      look: "carries a DARK LANTERN and nothing else: a shuttered lantern in one hand, one slit "
-        + "open. No staff, no rod, no crook -- both arms and both hands whole and unpierced"
+      look: "carries a DARK LANTERN held up, and a pick at its belt: a shuttered lantern in one "
+        + "hand, one slit open, the pick hung out of the way. No staff, no rod, no crook -- both arms "
+        + "and both hands whole and unpierced"
     }
   ],
   burrower: [

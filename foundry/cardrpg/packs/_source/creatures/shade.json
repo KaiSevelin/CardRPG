@@ -58,6 +58,37 @@
         },
         "equipped": true
       }
+    },
+    {
+      "_id": "OmaIGNZkTbNhBTcz",
+      "_key": "!actors.items!hFnCZ1mCpyjvDv9J.OmaIGNZkTbNhBTcz",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Uncanny Touch",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/natural/uncanny-touch.webp",
+      "system": {
+        "slot": "hands",
+        "hands": 0,
+        "tags": [
+          "melee",
+          "natural",
+          "light"
+        ],
+        "weight": 0,
+        "value": 0,
+        "npcGear": true,
+        "kind": "Natural",
+        "verbs": {
+          "strike": {
+            "value": 2
+          }
+        },
+        "equipped": true
+      }
     }
   ],
   "prototypeToken": {

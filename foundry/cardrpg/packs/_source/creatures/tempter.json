@@ -67,6 +67,44 @@
         },
         "equipped": true
       }
+    },
+    {
+      "_id": "amlLyDLBaF1QL30c",
+      "_key": "!actors.items!3u1qddiCKALZZILG.amlLyDLBaF1QL30c",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Dagger",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/dagger.webp",
+      "system": {
+        "ammo": "blade",
+        "slot": "hands",
+        "fits": [
+          "belt"
+        ],
+        "hands": 1,
+        "tags": [
+          "light",
+          "melee",
+          "thrown",
+          "brace"
+        ],
+        "weight": 0,
+        "value": 2,
+        "kind": "Weapon",
+        "blurb": "Short, quick, and easy to hide.",
+        "verbs": {
+          "strike": {
+            "value": 2,
+            "range": 3,
+            "text": "adjacent, or range 3 thrown"
+          }
+        },
+        "equipped": true
+      }
     }
   ],
   "prototypeToken": {

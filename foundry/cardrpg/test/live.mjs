@@ -1029,11 +1029,17 @@ async function raceOriginClaims(page, otherPage, actorId, clients) {
    * **Read once the winner's item has arrived here.**  [FIXED 2027-01-01] When the other session
    * wins, its item is created there and reaches this page a moment later; read at once, the full
    * suite saw no item at all. So the read waits for one, and a second would still be counted.
+   *
+   * **And read on the page that won.**  [FIXED 2027-01-02] Under the full suite's load the item
+   * took longer than the wait to cross from one session to the other, and the count read nothing
+   * where the engine had granted exactly one. The winner created its item before its claim
+   * returned, so its own page has it without a crossing; the wait stays as a backstop.
    */
-  const state = await page.evaluate(async id => {
+  const reader = fiord === true ? otherPage : page;
+  const state = await reader.evaluate(async id => {
     const actor = game.actors.get(id);
     const copies = name => actor.items.filter(item => item.name === name).length;
-    await LIVE.until(() => copies("Fine Clothes") + copies("Lantern") >= 1);
+    await LIVE.until(() => copies("Fine Clothes") + copies("Lantern") >= 1, { tries: 200 });
     await new Promise(resolve => setTimeout(resolve, 250));
     return {
       core: actor.system.nodes.includes("origin.core"), fiord: actor.system.nodes.includes("origin.fiord"),
@@ -25844,6 +25850,7 @@ async function probes(page) {
           ["and names what it does not price", /not priced: Flight/.test(hint), true],
           ["and the dialog says what is outside its nature", form.querySelector("[data-outside]").textContent,
             "Outside its nature: Flight"],
+          ["and warns of nothing to play with when nothing is lost", form.querySelector("[data-unplayable]")?.textContent, ""],
           ["the suggested name is the base's with its tunings", form.querySelector("input[name=name]").value,
             "Town Guard (Veteran, Winged Watch)"]);
         form.querySelector("input[name=name]").value = "Town Guard on the Wall";
@@ -25881,6 +25888,10 @@ async function probes(page) {
           ["and the wings and Stoop are gone", deckNames().includes("Stoop"), false],
           ["and nothing is outside its nature", T.summary(tuned)?.outside, ""],
           ["and its Health follows", tuned.system.health.base, 13]);
+        const { unplayableFor, baseOf } = await import("/systems/cardrpg/module/tune.mjs");
+        rows.push(["a tuning that takes the guard's spear and shield is warned of",
+          unplayableFor(baseOf(guard), [{ name: "Disarmed", gearEdit: ["-Spear", "-Wooden Shield"] }]),
+          "Nothing left to strike with: its Strike cards will do nothing."]);
         const { rebuilt, missing } = await T.refresh();
         rows.push(["the rebuild pass rebuilds it from its recipe", rebuilt >= 1 && !missing.includes(tuned.name), true]);
 

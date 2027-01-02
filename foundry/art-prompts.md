@@ -1,6 +1,6 @@
 # Art prompts
 
-**1034 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
+**1035 prompts**, one per piece in [the art list](art-list.md), in the style the six-flavour test picked: **brush and ink wash**. Generated from the game's own content by `cardrpg/test/art-prompts.mjs` — regenerate it rather than editing it.
 
 It walks the same `GROUPS` the art list walks, by importing it rather than copying it, so the two files cannot disagree about what exists.
 
@@ -27,7 +27,7 @@ So the numbers are gone from the capsules and the picture is in their place: **t
 
 ## Deck backs
 
-**Draw these first.** 11 pictures against 1023 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
+**Draw these first.** 11 pictures against 1024 faces, and they are what a table looks at all evening, since a deck is face down from the first second of play.
 
 ### The capsule — paste this once
 
@@ -13747,7 +13747,7 @@ MADE OF. 0gp -- plain iron, barely better than a tool.
 
 ## Natural weapons
 
-**19 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/natural/`.
+**20 prompts.** **2:3, 1024 × 1536.** Files go under `cardrpg/art/items/natural/`.
 
 Grown rather than carried: a mandible, a sting, a tail club. It cannot be disarmed because it is part of a body, and the picture should make that obvious.
 
@@ -14033,6 +14033,16 @@ File: `items/natural/tusks.webp`
 SUBJECT. "Tusks" — Natural
 
 Draw two curved tusks worn smooth along their undersides by digging, swung upward from below with soil still coming off them.
+```
+
+### Uncanny Touch
+
+File: `items/natural/uncanny-touch.webp`
+
+```text
+SUBJECT. "Uncanny Touch" — Natural
+
+Draw a long-fingered hand that is not quite a person's, reaching out of the dark at the edge of the frame to touch rather than to strike: no weapon and no nails to speak of, and the air bending faintly around the fingertips as they close.
 ```
 
 ## Creature tokens
@@ -14368,7 +14378,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/elf.webp`
 
 ```text
-SUBJECT. "Elf" — Health 16 · armour 1 · speed 5 · Elf-Bolt — an alva of the Nordic kind, not a tall archer: slight, pale and barefoot in a thin shift, hair unbound, drawn mid-step as if still dancing and only half attending to you. **The whole figure glitters** -- a fine dust of light caught on the skin, the hair and the shift, as though it had been rolled in frost or crushed glass, and the air immediately around it sparkles too. Beautiful and slightly wrong in the proportions. No armour, ...
+SUBJECT. "Elf" — Health 16 · armour 1 · speed 5 · Elf-Bolt, Uncanny Touch — an alva of the Nordic kind, not a tall archer: slight, pale and barefoot in a thin shift, hair unbound, drawn mid-step as if still dancing and only half attending to you. **The whole figure glitters** -- a fine dust of light caught on the skin, the hair and the shift, as though it had been rolled in frost or crushed glass, and the air immediately around it sparkles too. Beautiful and slightly wrong in the proportio...
 
 The whole creature, three-quarter from above, filling the square on full transparency. The unbound hair is the one dark mass in the picture, inked in near-black and not washed, and the eyes are dark; the glitter is light left on the paper rather than a colour laid on it. The drawn line stays near-black the whole way round however pale the alva inside it is.
 ```
@@ -14488,7 +14498,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/gnome.webp`
 
 ```text
-SUBJECT. "Gnome" — Health 14 · armour 1 · speed 3 · Elf-Bolt — a tomte: knee-high, old-man-faced, grey homespun and a red knitted cap, with a beard far too long for the body under it. Carries itself like the owner of the place. Enormously strong for its size, which should show in the hands and the stance
+SUBJECT. "Gnome" — Health 14 · armour 1 · speed 3 · Elf-Bolt, Uncanny Touch — a tomte: knee-high, old-man-faced, grey homespun and a red knitted cap, with a beard far too long for the body under it. Carries itself like the owner of the place. Enormously strong for its size, which should show in the hands and the stance
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -14528,7 +14538,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/goblin-shaman.webp`
 
 ```text
-SUBJECT. "Goblin Shaman" — Health 6 · speed 2 · Goblin Fetish — A Goblin:  This one the elves taught it enough glamour to be dangerous and not enough to be free
+SUBJECT. "Goblin Shaman" — Health 6 · speed 2 · Goblin Spear, Goblin Fetish — A Goblin:  This one the elves taught it enough glamour to be dangerous and not enough to be free
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -14658,7 +14668,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/little-folk.webp`
 
 ```text
-SUBJECT. "Little Folk" — Health 10 · armour 1 · speed 4 · Elf-Bolt — one of the vattar, the underground people: small, grey and earthen, dressed like a poor farmer of no particular century, with a flat look and no expression to read. Drawn half out of the ground: never fully in the open, and never in company -- one figure and no second one anywhere
+SUBJECT. "Little Folk" — Health 10 · armour 1 · speed 4 · Elf-Bolt, Uncanny Touch — one of the vattar, the underground people: small, grey and earthen, dressed like a poor farmer of no particular century, with a flat look and no expression to read. Drawn half out of the ground: never fully in the open, and never in company -- one figure and no second one anywhere
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -14778,7 +14788,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/mole-man-priest.webp`
 
 ```text
-SUBJECT. "Mole Man Priest" — Health 10 · armour 1 · speed 2 · Dark Lantern — A Mole Man: followers of the Queen of the Dark, and the only burrower that carries a tool This one carries a DARK LANTERN and nothing else: a shuttered lantern in one hand, one slit open. No staff, no rod, no crook -- both arms and both hands whole and unpierced
+SUBJECT. "Mole Man Priest" — Health 10 · armour 1 · speed 2 · Mole Pick, Dark Lantern — A Mole Man: followers of the Queen of the Dark, and the only burrower that carries a tool This one carries a DARK LANTERN held up, and a pick at its belt: a shuttered lantern in one hand, one slit open, the pick hung out of the way. No staff, no rod, no crook -- both arms and both hands whole and unpierced
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -14828,7 +14838,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/nature-spirit.webp`
 
 ```text
-SUBJECT. "Nature Spirit" — Health 20 · armour 1 · speed 5 · Elf-Bolt — a skogsra: from the front a tall woman made of the wood -- bark-grained skin, moss in the hair, eyes like a deer's -- and from any other angle hollow, the back open like a rotted trunk. Draw her turning, so both are true at once. That hollow is the whole point
+SUBJECT. "Nature Spirit" — Health 20 · armour 1 · speed 5 · Elf-Bolt, Uncanny Touch — a skogsra: from the front a tall woman made of the wood -- bark-grained skin, moss in the hair, eyes like a deer's -- and from any other angle hollow, the back open like a rotted trunk. Draw her turning, so both are true at once. That hollow is the whole point
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -14988,7 +14998,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/shade.webp`
 
 ```text
-SUBJECT. "Shade" — Health 10 · speed 5 · Grave Candle — barely there: the shape of a person in thin grey wash, the edges losing themselves into the paper, carrying a single guttering candle that is the most solid thing in the picture. No chains, no skull, no sheet -- just somebody almost rubbed out
+SUBJECT. "Shade" — Health 10 · speed 5 · Grave Candle, Uncanny Touch — barely there: the shape of a person in thin grey wash, the edges losing themselves into the paper, carrying a single guttering candle that is the most solid thing in the picture. No chains, no skull, no sheet -- just somebody almost rubbed out
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -15088,7 +15098,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/strigoi.webp`
 
 ```text
-SUBJECT. "Strigoi" — Health 28 · armour 2 · speed 4 · Draining Bite — the troubled dead of the Romanian stories: gaunt and upright and almost presentable, dressed as a living person of standing, with too-long nails and a mouth that does not close properly. It does not shamble. It arrives
+SUBJECT. "Strigoi" — Health 28 · armour 2 · speed 4 · Draining Bite, Grave Candle — the troubled dead of the Romanian stories: gaunt and upright and almost presentable, dressed as a living person of standing, with too-long nails and a mouth that does not close properly. It does not shamble. It arrives
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -15128,7 +15138,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/tempter.webp`
 
 ```text
-SUBJECT. "Tempter" — Health 20 · armour 1 · speed 4 · Demon's Sigil — immaculate and entirely at ease: good clothes a century out of date, hands open and empty, a slight pleasant expression. Nothing visibly wrong until you look for a shadow and find it pointing the wrong way
+SUBJECT. "Tempter" — Health 20 · armour 1 · speed 4 · Demon's Sigil, Dagger — immaculate and entirely at ease: good clothes a century out of date, hands open and empty, a slight pleasant expression. Nothing visibly wrong until you look for a shadow and find it pointing the wrong way
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```
@@ -15288,7 +15298,7 @@ The whole creature, three-quarter from above, filling the square on full transpa
 File: `tokens/watcher.webp`
 
 ```text
-SUBJECT. "Watcher" — Health 26 · armour 2 · speed 5 · Demon's Sigil — tall, still and frontal, with far too many eyes -- down the arms, across the chest, open in the wings. Not bestial and not beautiful: a watching thing in the shape of a person, drawn facing the viewer dead-on, which nothing else in the set does
+SUBJECT. "Watcher" — Health 26 · armour 2 · speed 5 · Demon's Sigil, Uncanny Touch — tall, still and frontal, with far too many eyes -- down the arms, across the chest, open in the wings. Not bestial and not beautiful: a watching thing in the shape of a person, drawn facing the viewer dead-on, which nothing else in the set does
 
 The whole creature, three-quarter from above, filling the square on full transparency.
 ```

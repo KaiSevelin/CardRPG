@@ -1,6 +1,6 @@
 # Art list
 
-**1034 pieces**, of which **1034** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1035 pieces**, of which **1035** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -51,7 +51,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 
 ## Deck backs — draw these first
 
-**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1023 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
+**A back is one picture per deck, not one per card**, and it does one job: it says which deck a face-down card came from. 11 pictures against 1024 faces — and these are what a table looks at all evening, since a deck is face down from the first second of play.
 
 **11 pieces**, 11 wired up. Same 2:3 and 640 × 960 as a face, and **no safe area**: nothing is printed over a back, so the whole card is yours.
 
@@ -1327,7 +1327,7 @@ Tuned separately from player gear and never offered in a player's picker.
 
 A mandible, a sting, a tail club and a breath are items like any other — grown rather than carried, which is what the `natural` tag means and why none of them can be disarmed or looted. They sit on a creature's sheet, so they want the same picture an item wants.
 
-**19 pieces**, 19 wired up. Suggested path: `cardrpg/art/items/natural/`
+**20 pieces**, 20 wired up. Suggested path: `cardrpg/art/items/natural/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -1350,6 +1350,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Thrown Stone** | Natural | `items/natural/thrown-stone.webp` |
 | ✓ | **Troll Fists** | Natural | `items/natural/troll-fists.webp` |
 | ✓ | **Tusks** | Natural | `items/natural/tusks.webp` |
+| ✓ | **Uncanny Touch** | Natural | `items/natural/uncanny-touch.webp` |
 
 ## Creature tokens
 
@@ -1384,7 +1385,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Draugr** | Health 30 · armour 3 · speed 3 · Grave-Cold Hands — a barrow-dweller: a corpse swollen far past the size it was alive, hel-bla -- the blue-black of... | `tokens/draugr.webp` |
 | ✓ | **Ecstatic** | Health 14 · speed 5 · Warhammer — A Flagellant: stripped to the shoulders under a rough habit, back and shoulders a mess of old and new scourging, ... | `tokens/ecstatic.webp` |
 | ✓ | **Elemental Servant** | Health 12 · armour 1 · speed 4 · Claws — a twisting figure of river water and round stones, foam at its shoulders | `tokens/elemental-servant.webp` |
-| ✓ | **Elf** | Health 16 · armour 1 · speed 5 · Elf-Bolt — an alva of the Nordic kind, not a tall archer: slight, pale and barefoot in a thin shift, hair unbound,... | `tokens/elf.webp` |
+| ✓ | **Elf** | Health 16 · armour 1 · speed 5 · Elf-Bolt, Uncanny Touch — an alva of the Nordic kind, not a tall archer: slight, pale and barefoot in a thin shift... | `tokens/elf.webp` |
 | ✓ | **Estrie** | Health 16 · armour 1 · speed 6 · Draining Bite — a woman at a glance and not on a second look: hair unbound and far too long, moving as though in w... | `tokens/estrie.webp` |
 | ✓ | **Fahlas** | Health 60 · armour 4 · speed 4 · Grave Candle, Arming Sword — a human king who did not stop: court dress four centuries out of fashion and perfectl... | `tokens/fahlas.webp` |
 | ✓ | **Familiar** | Health 6 · speed 5 · Nip — a hare, and anatomically exactly a hare: **four legs, no more and no fewer**, every limb and joint where a hare's belong... | `tokens/familiar.webp` |
@@ -1396,11 +1397,11 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Flat Bug Shieldline** | Health 7 · armour 2 · speed 2 · Mandibles — A Flat Bug: a low broad arachnid plated front to back, EIGHT legs splayed under a flat shell. No goblin... | `tokens/flat-bug-shieldline.webp` |
 | ✓ | **Forest Troll** | Health 20 · armour 2 · speed 4 · Troll Fists — a skogstroll: long-limbed and hunched, hide like wet bark with lichen in the seams, a cow's tail it ... | `tokens/forest-troll.webp` |
 | ✓ | **Gheul** | Health 14 · armour 1 · speed 5 · Draining Bite — a graveyard demon: man-high and man-shaped and wrong in every joint, grey skin drawn tight over th... | `tokens/gheul.webp` |
-| ✓ | **Gnome** | Health 14 · armour 1 · speed 3 · Elf-Bolt — a tomte: knee-high, old-man-faced, grey homespun and a red knitted cap, with a beard far too long for t... | `tokens/gnome.webp` |
+| ✓ | **Gnome** | Health 14 · armour 1 · speed 3 · Elf-Bolt, Uncanny Touch — a tomte: knee-high, old-man-faced, grey homespun and a red knitted cap, with a beard far... | `tokens/gnome.webp` |
 | ✓ | **Goblin** | Health 5 · speed 3 · Goblin Spear | `tokens/goblin.webp` |
 | ✓ | **Goblin Archer** | Health 5 · speed 3 · Goblin Shortbow — A Goblin:  This one it earns Loose by being able to shoot, which the spearman cannot | `tokens/goblin-archer.webp` |
 | ✓ | **Goblin Chief** | Health 11 · armour 1 · speed 3 · Goblin Spear, Goblin Shield — A Goblin:  This one kill it and the Cower comes back to everybody else | `tokens/goblin-chief.webp` |
-| ✓ | **Goblin Shaman** | Health 6 · speed 2 · Goblin Fetish — A Goblin:  This one the elves taught it enough glamour to be dangerous and not enough to be free | `tokens/goblin-shaman.webp` |
+| ✓ | **Goblin Shaman** | Health 6 · speed 2 · Goblin Spear, Goblin Fetish — A Goblin:  This one the elves taught it enough glamour to be dangerous and not enough to be free | `tokens/goblin-shaman.webp` |
 | ✓ | **Goblin Warrior** | Health 8 · armour 1 · speed 3 · Goblin Spear, Goblin Shield — A Goblin:  This one the one that does not run: a shield, a shell of discipline, and n... | `tokens/goblin-warrior.webp` |
 | ✓ | **God's Spirit** | Health 14 · armour 1 · speed 4 · Balanced Dagger, Leather Armour — A Black Circle: a plain dark coat over mail, gloves, a flat wide hat, a sheaf of... | `tokens/gods-spirit.webp` |
 | ✓ | **Grey Assassin** | Health 10 · armour 1 · speed 6 · Balanced Dagger, Blade Venom — a city killer in plain western dress: dark wool coat to the knee, close hood, glove... | `tokens/grey-assassin.webp` |
@@ -1413,7 +1414,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Incubus** | Health 18 · armour 1 · speed 5 · Demon's Sigil, Draining Bite — beautiful and subtly over-designed -- the proportions a shade too even, the hair to... | `tokens/incubus.webp` |
 | ✓ | **Keres** | Health 8 · speed 6 · Claws — one Greek death-spirit: a dark ragged woman, gaunt, bloodied to the elbow, teeth bared, stooping low over the ground t... | `tokens/keres.webp` |
 | ✓ | **Lindworm** | Health 34 · armour 3 · speed 4 · Dragon Jaws, Acid Spray — a wingless serpent-dragon of the Nordic kind: a long heavy body with ONE pair of foreleg... | `tokens/lindworm.webp` |
-| ✓ | **Little Folk** | Health 10 · armour 1 · speed 4 · Elf-Bolt — one of the vattar, the underground people: small, grey and earthen, dressed like a poor farmer of no pa... | `tokens/little-folk.webp` |
+| ✓ | **Little Folk** | Health 10 · armour 1 · speed 4 · Elf-Bolt, Uncanny Touch — one of the vattar, the underground people: small, grey and earthen, dressed like a poor ... | `tokens/little-folk.webp` |
 | ✓ | **Lugat** | Health 22 · armour 2 · speed 3 · Draining Bite — the Albanian kind: bloated and tight-skinned, still wound in its shroud with the wrapping split, m... | `tokens/lugat.webp` |
 | ✓ | **Mantiss** | Health 12 · armour 2 · speed 4 · Grasping Claws — EIGHT legs, the front pair long and folded like a mantis's and the other six walking. Upright ove... | `tokens/mantiss.webp` |
 | ✓ | **Mantiss Veteran** | Health 18 · armour 3 · speed 4 · Grasping Claws — A Mantiss: EIGHT legs, the front pair long and folded like a mantis's and the other six walking. ... | `tokens/mantiss-veteran.webp` |
@@ -1425,12 +1426,12 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Mole Beast Tusker** | Health 30 · armour 3 · speed 3 · Tusks — A Mole Beast: a true mole, enlarged: a barrel of muscle with a pink snout, tiny buried eyes and huge outwa... | `tokens/mole-beast-tusker.webp` |
 | ✓ | **Mole Man** | Health 8 · armour 1 · speed 3 · Mole Pick — followers of the Queen of the Dark, and the only burrower that carries a tool | `tokens/mole-man.webp` |
 | ✓ | **Mole Man Digger** | Health 8 · armour 1 · speed 3 · Mole Pick — A Mole Man: followers of the Queen of the Dark, and the only burrower that carries a tool This one carr... | `tokens/mole-man-digger.webp` |
-| ✓ | **Mole Man Priest** | Health 10 · armour 1 · speed 2 · Dark Lantern — A Mole Man: followers of the Queen of the Dark, and the only burrower that carries a tool This one ... | `tokens/mole-man-priest.webp` |
+| ✓ | **Mole Man Priest** | Health 10 · armour 1 · speed 2 · Mole Pick, Dark Lantern — A Mole Man: followers of the Queen of the Dark, and the only burrower that carries a too... | `tokens/mole-man-priest.webp` |
 | ✓ | **Mother Longhand** | Health 72 · armour 4 · speed 5 · Grasping Claws, Elf-Bolt — a ra grown enormous and wrong: the bark-and-moss body of a skogsra on a frame three tim... | `tokens/mother-longhand.webp` |
 | ✓ | **Mountain Troll** | Health 34 · armour 4 · speed 2 · Troll Fists, Thrown Stone — a bergtroll: a hunched mass of grey stone-hide with lichen and moss growing on its bac... | `tokens/mountain-troll.webp` |
 | ✓ | **Mummer** | Health 8 · speed 5 · Dagger — one reveller in a carved animal mask -- a goat, horns and all -- over ordinary festival clothes, with ribbons at the ... | `tokens/mummer.webp` |
 | ✓ | **Naga** | Health 30 · armour 3 · speed 4 · Crushing Coils, Demon's Sigil — serpent from the waist down and something close to human above, with a hood of sca... | `tokens/naga.webp` |
-| ✓ | **Nature Spirit** | Health 20 · armour 1 · speed 5 · Elf-Bolt — a skogsra: from the front a tall woman made of the wood -- bark-grained skin, moss in the hair, eyes li... | `tokens/nature-spirit.webp` |
+| ✓ | **Nature Spirit** | Health 20 · armour 1 · speed 5 · Elf-Bolt, Uncanny Touch — a skogsra: from the front a tall woman made of the wood -- bark-grained skin, moss in th... | `tokens/nature-spirit.webp` |
 | ✓ | **Pincer** | Health 25 · armour 3 · speed 4 · Grasping Claws — generals, intelligent, armoured: it takes somebody out of the fight rather than down | `tokens/pincer.webp` |
 | ✓ | **Pincer Marshal** | Health 35 · armour 4 · speed 4 · Grasping Claws — A Pincer: generals, intelligent, armoured: it takes somebody out of the fight rather than down Th... | `tokens/pincer-marshal.webp` |
 | ✓ | **Processor** | Health 4 · armour 1 · speed 3 · Nip — a single worker, unarmoured and unarmed, built for carrying rather than fighting: a low six-legged body with ... | `tokens/processor.webp` |
@@ -1446,7 +1447,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Scrip** | Health 2 · speed 6 · Nip — small and quick on EIGHT thin legs, more eye than body -- a cluster of eyes over a trunk barely bigger than a fist. One ... | `tokens/scrip.webp` |
 | ✓ | **Scrip Watcher** | Health 2 · speed 7 · Nip — A Scrip: small and quick on EIGHT thin legs, more eye than body -- a cluster of eyes over a trunk barely bigger than a f... | `tokens/scrip-watcher.webp` |
 | ✓ | **Sea Serpent** | Health 40 · armour 3 · speed 6 · Crushing Coils, Dragon Jaws — a vast limbless water-worm, drawn as a series of humps breaking a flat surface with ... | `tokens/sea-serpent.webp` |
-| ✓ | **Shade** | Health 10 · speed 5 · Grave Candle — barely there: the shape of a person in thin grey wash, the edges losing themselves into the paper, carrying a ... | `tokens/shade.webp` |
+| ✓ | **Shade** | Health 10 · speed 5 · Grave Candle, Uncanny Touch — barely there: the shape of a person in thin grey wash, the edges losing themselves into the pap... | `tokens/shade.webp` |
 | ✓ | **Skaah** | Health 40 · armour 2 · speed 4 · Nip — a drop ship: balloon-like, gigantic, and full of something worse | `tokens/skaah.webp` |
 | ✓ | **Skaah Bloated** | Health 60 · armour 1 · speed 3 · Acid Spray — A Skaah: a drop ship: balloon-like, gigantic, and full of something worse This one full, low and leak... | `tokens/skaah-bloated.webp` |
 | ✓ | **Slitherer** | Health 7 · armour 1 · speed 4 · Mandibles — a long low body dragging between EIGHT short legs set wide along its sides -- it slithers because the b... | `tokens/slitherer.webp` |
@@ -1456,11 +1457,11 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Smuggler** | Health 10 · speed 4 · Crossbow, Leather Armour — a north-coast sailor turned quiet trader: oilskin, a knitted cap, salt-stained boots, a crossbow h... | `tokens/smuggler.webp` |
 | ✓ | **Stinger** | Health 6 · speed 6 · Sting — it goes for whoever is concentrating | `tokens/stinger.webp` |
 | ✓ | **Stinger Drone** | Health 10 · speed 6 · Acid Spray — A Stinger: it goes for whoever is concentrating This one the sting became a nozzle somewhere in the hive's history | `tokens/stinger-drone.webp` |
-| ✓ | **Strigoi** | Health 28 · armour 2 · speed 4 · Draining Bite — the troubled dead of the Romanian stories: gaunt and upright and almost presentable, dressed as a ... | `tokens/strigoi.webp` |
+| ✓ | **Strigoi** | Health 28 · armour 2 · speed 4 · Draining Bite, Grave Candle — the troubled dead of the Romanian stories: gaunt and upright and almost presentable,... | `tokens/strigoi.webp` |
 | ✓ | **Sweeper** | Health 8 · armour 1 · speed 7 · Claws — EIGHT legs folded tight under four wings. Not a bird and not a bat: the wings are thin and veined off a seg... | `tokens/sweeper.webp` |
 | ✓ | **Sweeper Carrier** | Health 12 · armour 1 · speed 6 · Nip — A Sweeper: EIGHT legs folded tight under four wings. Not a bird and not a bat: the wings are thin and veined... | `tokens/sweeper-carrier.webp` |
 | ✓ | **Sweeper Diver** | Health 6 · armour 1 · speed 9 · Claws — A Sweeper: EIGHT legs folded tight under four wings. Not a bird and not a bat: the wings are thin and veine... | `tokens/sweeper-diver.webp` |
-| ✓ | **Tempter** | Health 20 · armour 1 · speed 4 · Demon's Sigil — immaculate and entirely at ease: good clothes a century out of date, hands open and empty, a sligh... | `tokens/tempter.webp` |
+| ✓ | **Tempter** | Health 20 · armour 1 · speed 4 · Demon's Sigil, Dagger — immaculate and entirely at ease: good clothes a century out of date, hands open and empty,... | `tokens/tempter.webp` |
 | ✓ | **Terror Fly** | Health 18 · armour 2 · speed 6 · Fire Spray — captains, and the first thing in the roster that burns ground | `tokens/terror-fly.webp` |
 | ✓ | **Terror Fly Torch** | Health 14 · armour 2 · speed 6 · Fire Spray — A Terror Fly: captains, and the first thing in the roster that burns ground This one all the fire and... | `tokens/terror-fly-torch.webp` |
 | ✓ | **The Cat God** | Health 55 · armour 4 · speed 9 · Grasping Claws — a cat the size of a cart horse and in no way a lion: the exact proportions and indifference of a ... | `tokens/the-cat-god.webp` |
@@ -1476,7 +1477,7 @@ A mandible, a sting, a tail club and a breath are items like any other — grown
 | ✓ | **Wanderer** | Health 18 · armour 1 · speed 7 · Dagger — a traveller that does not resolve: layered road clothes, a staff, a pack -- and the parts of it furthest ... | `tokens/wanderer.webp` |
 | ✓ | **Warhorse** | Health 24 · armour 1 · speed 6 — a heavy grey destrier in a quilted caparison, feathered hooves planted, head high | `tokens/warhorse.webp` |
 | ✓ | **Watch Sergeant** | Health 14 · armour 1 · speed 3 · Halberd, Mail Shirt, Light Helm — A Town Guard: a watchman in a padded coat and an open kettle helm with a spear a... | `tokens/watch-sergeant.webp` |
-| ✓ | **Watcher** | Health 26 · armour 2 · speed 5 · Demon's Sigil — tall, still and frontal, with far too many eyes -- down the arms, across the chest, open in the wi... | `tokens/watcher.webp` |
+| ✓ | **Watcher** | Health 26 · armour 2 · speed 5 · Demon's Sigil, Uncanny Touch — tall, still and frontal, with far too many eyes -- down the arms, across the chest,... | `tokens/watcher.webp` |
 | ✓ | **Wyvern** | Health 22 · armour 2 · speed 8 · Claws — a two-legged winged worm, hawk-sized rather than dragon-sized: wings and hind legs and nothing else, built... | `tokens/wyvern.webp` |
 
 ## The starter Warrior

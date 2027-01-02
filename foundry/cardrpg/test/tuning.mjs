@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import * as content from "../module/content.mjs";
 import { applyTunings, applyVariant, expandRoster, intentKind } from "../module/monsters.mjs";
 import { tuningsFor, latentFor, outsideNature, nameProblem, kindKey, profileOf, weigh,
-  worthInGoblins, impact, baseKindOf, rosterBase } from "../module/tuning.mjs";
+  worthInGoblins, impact, baseKindOf, rosterBase, lostVerbs, ABOUT_THE_SAME } from "../module/tuning.mjs";
 import { CATALOGUE } from "../module/catalogue.mjs";
 
 const roster = expandRoster(content.ROSTER, content.VARIANTS);
@@ -190,4 +190,65 @@ test("a tuned kind keeps the cards kept for the creature it was made from", () =
   assert.equal(intentKind(tunedBloated.system, content.VARIANTS), "skaah-bloated");
   assert.equal(intentKind(creature("Skaah Bloated").system, content.VARIANTS), "skaah-bloated");
   assert.equal(intentKind(guard.system, content.VARIANTS), "town-guard");
+});
+
+/* [RULED 2027-01-02] A creature that never takes a turn of its own -- a mount -- is the one
+ * exception: its deck is never played. */
+test("no creature in the roster holds a card it has nothing to play with", () => {
+  const verbsOf = c => c.equipped.map(n => CATALOGUE.find(e => e.kind === "item" && e.definition?.name === n)?.definition?.verbs ?? {});
+  const dead = [];
+  for (const c of roster.filter(c => !c.system.capabilities.includes("mount"))) {
+    const verbs = verbsOf(c);
+    for (const card of profileOf(c).deck) for (const step of card.sequence ?? []) {
+      if ((step.verb === "strike" || step.verb === "cast") && !verbs.some(v => v[step.verb])) dead.push(`${c.name}: ${card.name}`);
+    }
+  }
+  assert.deepEqual([...new Set(dead)], []);
+});
+
+/* The shield bashes, so the spear alone is not the guard's last weapon. */
+test("taking a guard's last weapon is warned of, and taking one of two is not", () => {
+  const base = profileOf(guard);
+  const bare = profileOf(applyTunings(guard, [{ name: "Disarmed", gearEdit: ["-Spear", "-Wooden Shield"] }], { name: "D", kind: "d" }));
+  assert.deepEqual(lostVerbs(base, bare), ["strike"]);
+  const spearless = profileOf(applyTunings(guard, [{ name: "S", gearEdit: ["-Spear"] }], { name: "S", kind: "s" }));
+  assert.deepEqual(lostVerbs(base, spearless), []);
+});
+
+test("Rattle's discard is counted like a condition", () => {
+  const rattle = content.INTENTS.find(c => c.name === "Rattle");
+  assert.equal(rattle.rider, "discard");
+  const queen = rosterBase("queen");
+  const dread = profileOf(applyTunings(queen, [tuningsFor("queen").find(t => t.name === "Dread")], { name: "D", kind: "tuned" }));
+  const unridden = { ...dread, deck: dread.deck.map(c => c.name === "Rattle" ? { ...c, rider: undefined } : c) };
+  assert.ok(weigh(dread).damage > weigh(unridden).damage);
+});
+
+test("a small change reads about the same, and a large one in percent", () => {
+  const spider = rosterBase("rush-spider");
+  const lamed = impact(profileOf(spider), profileOf(applyTunings(spider, [tuningsFor("rush-spider").find(t => t.name === "Lamed")], { name: "L", kind: "tuned" })));
+  assert.ok(Math.abs(lamed.percent) < ABOUT_THE_SAME);
+  assert.match(lamed.text, /^≈ \S+ goblins, about the same/);
+  const elite = impact(profileOf(guard), profileOf(applyTunings(guard, [tuning("Elite")], { name: "E", kind: "e" })));
+  assert.match(elite.text, /^≈ \S+ → \S+ goblins \(\+\d+%\)/);
+});
+
+test("a change to its own condition is named as not priced", () => {
+  const fly = rosterBase("terror-fly");
+  const blazing = impact(profileOf(fly), profileOf(applyTunings(fly, [tuningsFor("terror-fly").find(t => t.name === "Blazing")], { name: "B", kind: "tuned" })));
+  assert.ok(blazing.unpriced.includes("its condition"), blazing.text);
+});
+
+test("armour past what a hero gets through is said", () => {
+  const merc = creature("Mercenary");
+  const plated = impact(profileOf(merc), profileOf(applyTunings(merc, [{ name: "P", gear: ["Halberd", "Plate", "Great Helm"] }], { name: "P", kind: "tuned" })));
+  assert.ok(plated.reasons.includes("armour past what a starting hero gets through"), plated.text);
+  const vet = impact(profileOf(guard), profileOf(applyTunings(guard, [tuning("Veteran")], { name: "V", kind: "v" })));
+  assert.ok(!vet.reasons.includes("armour past what a starting hero gets through"), vet.text);
+});
+
+test("a creature that deals nothing itself says so", () => {
+  const skaah = rosterBase("skaah");
+  const over = impact(profileOf(skaah), profileOf(applyTunings(skaah, [tuningsFor("skaah").find(t => t.name === "Over-Filled")], { name: "O", kind: "tuned" })));
+  assert.match(over.text, /^deals nothing itself, so it is not read in goblins · lasts \S+ more hits/);
 });

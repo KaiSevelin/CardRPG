@@ -43,6 +43,39 @@
   },
   "items": [
     {
+      "_id": "FTiAp4aJXgGbTjK1",
+      "_key": "!actors.items!tGR9Zsyn2W3RnEUk.FTiAp4aJXgGbTjK1",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Goblin Spear",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/npc/goblin-spear.webp",
+      "system": {
+        "slot": "hands",
+        "fits": [
+          "back"
+        ],
+        "hands": 1,
+        "tags": [
+          "melee",
+          "medium"
+        ],
+        "weight": 2,
+        "value": 0,
+        "npcGear": true,
+        "kind": "Weapon",
+        "verbs": {
+          "strike": {
+            "value": 3
+          }
+        },
+        "equipped": true
+      }
+    },
+    {
       "_id": "OqC6Bl36IHGIQ2If",
       "_key": "!actors.items!tGR9Zsyn2W3RnEUk.OqC6Bl36IHGIQ2If",
       "_stats": {

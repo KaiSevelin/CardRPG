@@ -61,6 +61,36 @@
         },
         "equipped": true
       }
+    },
+    {
+      "_id": "bOL7HHcQDy6fivkO",
+      "_key": "!actors.items!7asF2kK1diAsQipN.bOL7HHcQDy6fivkO",
+      "_stats": {
+        "coreVersion": "14.369",
+        "systemId": "cardrpg",
+        "systemVersion": "0.2.0"
+      },
+      "name": "Grave Candle",
+      "type": "item",
+      "img": "systems/cardrpg/art/items/npc/grave-candle.webp",
+      "system": {
+        "slot": "hands",
+        "hands": 1,
+        "tags": [
+          "arcane"
+        ],
+        "weight": 0,
+        "value": 0,
+        "npcGear": true,
+        "kind": "Focus",
+        "verbs": {
+          "cast": {
+            "value": 4,
+            "range": 4
+          }
+        },
+        "equipped": true
+      }
     }
   ],
   "prototypeToken": {

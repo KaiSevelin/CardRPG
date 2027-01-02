@@ -63,7 +63,9 @@ On an NPC sheet choose the deck profile, Focus and hand size. A typical creature
 To make a fight harder or easier, tune the creatures in it. Open a creature's sheet and click **Tune…**.
 
 1. Tick the tunings you want. **Elite**, **Boss** and **Weak** fit every creature. Below them are the creature's own variants and tunings. Every creature has at least one of each kind, a boost and a weakening, such as the Town Guard's *Veteran* and *Green Recruit* or the Alp's *Nightmare-Rider* and *Capless*. Tunings stack in the order listed.
-2. Read the line under the list. It says what the creature is worth in goblins before and after, how much that changed and why, for example that it lasts longer or deals more a turn. Anything the reading does not price, such as flight or a tactic, is named instead, and reads as no change or nearly none. It is a quick guide, measured against a starting hero, not a verdict.
+2. Read the line under the list. It says what the creature is worth in goblins before and after, how much that changed and why, for example that it lasts longer or deals more a turn. Anything the reading does not price, such as flight, a tactic or a stronger condition, is named instead. A change of a few percent reads *about the same*, because the reading is not finer than that. It also says when armour goes past what a starting hero can get through, and when a creature deals nothing itself, such as a Skaah, which carries others. It is a quick guide, measured against a starting hero, not a verdict.
+
+A warning appears if your tunings take away a creature's last weapon or the last thing it casts through, since its Strike or Cast cards would then do nothing. You can still go ahead.
 3. Name the result and click **Create tuned kind**. The name must be new: no other creature, yours or the system's, may have it.
 
 The tuned kind appears next to the original in the Actors sidebar. It has its own intent deck and intent card, and shares its base's Fate deck. Untuned creatures are unchanged, so both can fight side by side. Open **Tune…** on a tuned kind to change its tunings in place.
