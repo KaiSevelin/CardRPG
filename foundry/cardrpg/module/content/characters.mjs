@@ -360,12 +360,12 @@ export const FEATURES = [
    */
   {
     name: "Seen Worse",
-    text: "You take one less Fear card. Whatever this is, you have stood in front of worse.",
+    text: "Every dose of Fear you take is one card smaller. Whatever this is, you have stood in front of worse.",
     steels: "fear"
   },
   {
     name: "No Worse Than That",
-    text: "Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is.",
+    text: "Your −2 Fate card reads as ±0. Your luck has a floor, and that is where it is.",
     fate: { softens: -2 }
   },
   /*

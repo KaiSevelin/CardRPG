@@ -62,12 +62,12 @@ export const FAITH_SIGNATURES = [
   },
   {
     name: "The Tide Knows", kind: "spell", node: "faith.sessyfyn", strength: 2, source: "Sessyfyn",
-    needs: ["two fate draws that both apply"],
+    needs: ["two Fate draws that both apply"],
     description: "<p>The sea is not fair, and today it is on your side.</p>",
     /* [2026-12-30] *Keeps both* said nothing about what two cards come to: their values add,
      * and a Miss or a Critical on either is the draw's. */
     effect: { range: 3, targets: "oneAlly",
-    text: "the ally draws fate twice on their next action: both cards' values add together, "
+    text: "the ally draws Fate twice on their next action: both cards' values add together, "
       + "and a Miss or a Critical on either counts" }
   },
   {
@@ -297,7 +297,7 @@ export const FAITH_CARDS = [
     name: "The Long Prayer", reaction: "bodyguard", copies: 1, pool: "faith", needs: [],
     primary: [{ verb: "cast" }, { condition: "blessed", duration: 1, range: 2, targets: "oneAlly" }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: "
+    text: "One ally within 2 is Blessed: a Critical in their Fate deck until it is drawn. No save: "
       + "nobody resists being prayed for."
   },
   {
@@ -356,7 +356,7 @@ export const FAITH_POOL = [
   },
   {
     name: "A Word for You", strength: 1, pool: "faith", source: "The Eternal Spirit", needs: [],
-    description: "<p>Blessed: a temporary Critical in their fate deck, until it is drawn. The "
+    description: "<p>Blessed: a temporary Critical in their Fate deck, until it is drawn. The "
       + "spirit says one word, and the next thing they try goes right.</p>",
     effect: { range: 3, condition: "blessed" }
   },
@@ -711,23 +711,23 @@ export const FAITH_POOL = [
      */
     reactionPriority: 60,  /* nothing of it reaches the engine yet, so it goes behind the four */
     needs: ["a reaction trigger on an ally's turn",
-      "a fate redraw an ally must keep the second of",
+      "a Fate redraw an ally must keep the second of",
       "a condition charged as a price on the caster"],
     description: "<p>The sea is not fair. They draw again and must keep the second card, and a "
       + "Miss joins your own deck for having asked.</p>",
     effect: {
       range: 3,
       timing: "reaction", targets: "oneAlly",
-      text: "an ally redraws a fate card and keeps the second. The Cursed is yours"
+      text: "an ally redraws a Fate card and keeps the second. The Cursed is yours"
     }
   },
   {
     name: "The Spring Tide", strength: 4, pool: "faith", source: "Sessyfyn",
-    needs: ["two fate draws that both apply"],
+    needs: ["two Fate draws that both apply"],
     description: "<p>For a round the whole party has the tide with them: every draw doubled, and "
       + "all of it counts.</p>",
     effect: { targets: "everyAlly",
-    text: "until your next turn every ally draws fate twice on each action: both cards' values "
+    text: "until your next turn every ally draws Fate twice on each action: both cards' values "
       + "add together, and a Miss or a Critical on either counts" }
   },
   {
@@ -737,9 +737,9 @@ export const FAITH_POOL = [
      * obviously correct.
      */
     name: "The Sea Decides", strength: 5, pool: "faith", source: "Sessyfyn",
-    needs: ["one fate deck shared by the whole field"],
+    needs: ["one Fate deck shared by the whole field"],
     description: "<p>For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done.</p>",
-    effect: { text: "shuffle every fate deck on the field into one; everyone draws from it" }
+    effect: { text: "shuffle every Fate deck on the field into one; everyone draws from it" }
   },
 
   /*
@@ -996,7 +996,7 @@ export const FAITH_POOL = [
     effect: { range: 1, saves: { wits: 7, agility: 8 },
       /* [RULED 2026-12-29] Not a boss: an Elite or boss survives it, Wounded and halved. */
       text: "an enemy unaware of you, one that has not yet acted this fight, is dead on a failed "
-        + "save. No fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health" }
+        + "save. No Fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health" }
   },
 
   /*
@@ -1142,7 +1142,7 @@ export const FAITH_TACTICS = {
     "The reductions of reactions that answer a hit on you are halved, rounded down -- and so are "
     + "those of reactions that answer your Strike against an enemy you moved toward this turn.",
   "Nobody Remembers Your Face":
-    "The first attack an enemy makes on you each fight draws fate with disadvantage.",
+    "The first enemy attack on you each fight draws Fate with disadvantage.",
   "Alone and Unafraid":
     "While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you.",
   "Roots":

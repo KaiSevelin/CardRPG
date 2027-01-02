@@ -61,9 +61,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Guardian** | Reactions | a slot kept free | The Wall | **The Door.** An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop them getting past. |
 | **Ironclad** | Deck shape | weight | Nothing Gets Through | **Immovable.** Forced movement never moves you. |
 | **Artillerist** | Position | ground | Ranging Shot | **Ranging.** If you did not Move this turn, your ranged attacks ignore cover. |
-| **Tactician** | Support | halves | On My Call | **The Call.** At the start of a round, name a square. The first ally to end a move there draws fate with advantage on their next attack. |
+| **Tactician** | Support | halves | On My Call | **The Call.** At the start of a round, name a square. The first ally to end a move there draws Fate with advantage on their next attack. |
 | **Knight** | Position | gear you can lose | The Lance | **The Charge.** If you moved 3 or more squares in a straight line this turn, the reductions of reactions that answer your Strike are halved, rounded down. |
-| **Berserker** | Deck shape | Spent | Red Mist | **Forward Only.** Your Strikes draw fate with advantage, and so does every attack against you. |
+| **Berserker** | Deck shape | Spent | Red Mist | **Forward Only.** Your Strikes draw Fate with advantage, and so does every attack against you. |
 | **Musketeer** | Preparation | range | Loaded Before the Bell | **The Firing Step.** Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | Control | a weapon's value | Get a Grip | **The Alley.** While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
 | **Bodyguard** | Reactions | ground | Interpose | **Never Leave Them.** When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand and one Stamina. |
@@ -152,11 +152,11 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **Assassin** | Tempo | Spent | One Opening | **From Behind.** You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. |
 | **Cutpurse** | Position | a slot kept free | Up the Sleeve | No Tactic; **Empty Hands.** While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a watcher, a crowd. |
 | **Burglar** | Preparation | weight | The Kit | **Through the Window.** You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
-| **Archer** | Position | range | Loose and Step | **Overwatch.** An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand and one Stamina. |
+| **Archer** | Position | range | Loose and Step | **Overwatch.** Any upright card in your hand can fire as Overwatch: an enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: that card and one Stamina. |
 | **Trapmaker** | Preparation | a turn spent early | Set | No Tactic; the skill tag Trapcraft; **Two Rooms Ago.** When a fight starts and you are not surprised, you may place one trap, as Set does, on a square next to you before the first round. |
 | **Acrobat** | Position | weight | Over and Past | **Never Cornered.** Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand and one Stamina. If that takes you out of the attacker's reach, the attack misses you. |
-| **Bard** | Reactions | someone else's turn | Needle | **The Running Commentary.** An enemy within 3 of you that would draw fate with advantage draws normally instead. |
-| **Gambler** | Deck shape | the fate deck | Double or Nothing | **The Long Odds.** While two or more enemies are adjacent to you, you draw fate with advantage. |
+| **Bard** | Reactions | someone else's turn | Needle | **The Running Commentary.** An enemy within 3 of you that would draw Fate with advantage draws normally instead. |
+| **Gambler** | Deck shape | the Fate deck | Double or Nothing | **The Long Odds.** While two or more enemies are adjacent to you, you draw Fate with advantage. |
 | **Half-mage** | Preparation | spell slots | One Trick | **One Hand Free.** Casting never needs a hand free. |
 
 #### What each Signature does, and what the build is for
@@ -197,13 +197,13 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Never where the blow lands.** *Over and Past* moves you through enemy squares, and *Never Cornered* steps you aside as a reaction before damage is worked out, once a round, so a blow that can no longer reach you misses. It spends **weight**: this is all Move, which means no armour worth the name.
 
-**Bard** -- ***Needle*** (card): At range 3 applies Heckled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Heckle. Heckled: the target draws fate with disadvantage.
+**Bard** -- ***Needle*** (card): At range 3 applies Heckled (1) (save with Wits 4 or Presence 3) · Move 1 · ⚡ Heckle. Heckled: the target draws Fate with disadvantage.
 
-**Takes the enemy's luck away.** The Signature Heckles a target in range, so it draws fate with disadvantage, and *The Running Commentary* strips advantage from every enemy near you, so no enemy near you ever draws well. It spends **someone else's turn**, and the build deals no damage at all: it changes what other people's draws do.
+**Takes the enemy's luck away.** The Signature Heckles a target in range, so it draws Fate with disadvantage, and *The Running Commentary* strips advantage from every enemy near you, so no enemy near you ever draws well. It spends **someone else's turn**, and the build deals no damage at all: it changes what other people's draws do.
 
-**Gambler** -- ***Double or Nothing*** (card): Strike · Move 1 · ⚡ Heckle. Draw two fate cards -- both apply, added together. Variance, not advantage.
+**Gambler** -- ***Double or Nothing*** (card): Strike · Move 1 · ⚡ Heckle. Draw two Fate cards -- both apply, added together. Variance, not advantage.
 
-**Variance, chosen deliberately.** *Double or Nothing* draws two fate cards and adds **both**, which is a wider spread rather than a better one, and *The Long Odds* gives you advantage precisely while more than one enemy is on you. It spends **the fate deck**: the card that can double a blow can halve it, and it will.
+**Variance, chosen deliberately.** *Double or Nothing* draws two Fate cards and adds **both**, which is a wider spread rather than a better one, and *The Long Odds* gives you advantage precisely while more than one enemy is on you. It spends **the Fate deck**: the card that can double a blow can halve it, and it will.
 
 **Half-mage** -- ***One Trick*** (feature): Your formulas come from more than one school: a blade-fighter's handful, each learned where it worked.
 
@@ -290,7 +290,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Slow, and certain.** *Wither* Poisons: damage every turn that armour does not stop, and the target is Dazed while it lasts. Preparing a dose spends **Focus**, so every dose makes the rest of the day's checks harder. *The Slow Measure* makes every Poisoned you inflict last a round longer.
 
-**Shadow Magic** -- ***Step Through*** (spell): strength 2 · teleport to any shadowed square you can see · 1 Wild card into your Fate deck. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept.
+**Shadow Magic** -- ***Step Through*** (spell): strength 2 · teleport to any shadowed square you can see · 1 Wild card into your Fate deck. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your Fate deck, and it does not leave until you have slept.
 
 **Arrives, and cannot be shot.** *Step Through* crosses to any shadowed square you can see, and *At Home in the Dark* means enemies who are not close cannot target you while you stand in shadow. It spends **a Wild until you sleep**, one for each cast, and a Wild is not a Miss: the action resolves at its plain value and the table draws Wild Magic instead.
 
@@ -342,9 +342,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 | **The Eternal Spirit** | Reactions | weight | Breath of the Spirit | **Where the Air Goes.** An item or a card you use to heal or help reaches any ally you can see, ignoring cover and range. |
 | **Vax** | Position | Health | The Club and the Line | **The Line of Vax.** While two or more allies are adjacent to you, each of you is in cover against ranged attacks. |
 | **The First** | Deck shape | spell slots | The Long Night | **What Is Left.** At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
-| **Sessyfyn** | Support | the fate deck | The Tide Knows | **The Tide Comes In.** At the start of each round, move any one willing ally 1 square. |
+| **Sessyfyn** | Support | the Fate deck | The Tide Knows | **The Tide Comes In.** At the start of each round, move any one willing ally 1 square. |
 | **Valtor** | Tempo | Burn | The Drum | **The Drum Does Not Stop.** The reductions of reactions that answer a hit on you are halved, rounded down -- and so are those of reactions that answer your Strike against an enemy you moved toward this turn. |
-| **Fagar** | Control | Spent | The Borrowed Face | **Nobody Remembers Your Face.** The first attack an enemy makes on you each fight draws fate with disadvantage. |
+| **Fagar** | Control | Spent | The Borrowed Face | **Nobody Remembers Your Face.** The first enemy attack on you each fight draws Fate with disadvantage. |
 | **Vulpet** | Preparation | an ally | The Outcast's Due | **Alone and Unafraid.** While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | Support | a turn spent early | Out of Barren Ground | **Roots.** A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. |
 | **The Grey** | Reactions | range | The Silent Hour | **Close Enough to Touch.** Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival sets off deals half damage, rounded down. |
@@ -373,9 +373,9 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **Lives off other people.** *The Long Night* drains Health from an adjacent living target and gives it to you, Health you take rather than buy, and *What Is Left* lets you keep acting after you fall, until the round ends. It spends **spell slots**, and it only works with something alive within reach.
 
-**Sessyfyn** -- ***The Tide Knows*** (spell): strength 2 · At range 3 (one ally) · the ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts. The sea is not fair, and today it is on your side.
+**Sessyfyn** -- ***The Tide Knows*** (spell): strength 2 · At range 3 (one ally) · the ally draws Fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts. The sea is not fair, and today it is on your side.
 
-**Other people's luck, and other people's feet.** *The Tide Knows* has an ally draw fate twice and keep both, and *The Tide Comes In* moves a willing ally a square at the start of every round for free. It spends **the fate deck**: the sea is not fair, and what you hand out comes off your own draws.
+**Other people's luck, and other people's feet.** *The Tide Knows* has an ally draw Fate twice and keep both, and *The Tide Comes In* moves a willing ally a square at the start of every round for free. It spends **the Fate deck**: the sea is not fair, and what you hand out comes off your own draws.
 
 **Valtor** -- ***The Drum*** (spell): strength 1 · your next Strike this turn is +3. It starts somewhere behind you and it is already in your arms.
 
@@ -397,7 +397,7 @@ Walking into a Way is not yet a specialization, so these four carry no Signature
 
 **A knife at arm's length.** *The Silent Hour* is a reaction that Dazes an adjacent enemy and cancels its secondary unless it saves, and *Close Enough to Touch* makes stepping next to an enemy ignore difficult ground and halve the Strike it sets off. It spends **range**: every part of the title happens at arm's length, which is where the danger is.
 
-**The Purple** -- ***The First Taste*** (spell): strength 2 · Tainting 2 at range 1 · 1 body Taint. Tainting on one adjacent enemy, and Taint for you. You are the first to taste it, always.
+**The Purple** -- ***The First Taste*** (spell): strength 2 · Tainting 2 at range 1 · 1 Body Taint. Tainting on one adjacent enemy, and Taint for you. You are the first to taste it, always.
 
 **Rot, and you taste it first.** *The First Taste* puts Tainting into one adjacent enemy's own deck, and *The Cup Passes* takes the Taint meant for an ally beside you. It spends **Taint**: Body Taint into you on the first miracle of every fight, and enough of it shows as Signs of Corruption.
 

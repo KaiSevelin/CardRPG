@@ -54,7 +54,7 @@ export async function drawWildMagic(actor) {
       + `the action resolves at its plain value, and the magic surges &mdash; `
       + `<strong>${card ? cardName(card) : "nothing left"}</strong>`
       + (card?.system?.line ? `: ${card.system.line}` : "")
-      + `.</p><p class="cr-note">The Wild card stays in the fate deck.</p></div>`
+      + `.</p><p class="cr-note">The Wild card stays in the Fate deck.</p></div>`
   });
   return card ?? null;
 }

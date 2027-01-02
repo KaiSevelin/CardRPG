@@ -11,7 +11,7 @@ A row that ends *The table applies this.* is one Foundry does not run yet: the G
 | **The Long Calling** | 3 nights (ritual) | – | One greater name attends and will bargain. Nights of chalk, salt and the right name said correctly. It does not touch you. What it asks for is the GM's and it is never small. *The table applies this.* |
 | **The Lesser Name** | 1 | – | **At range 3 applies Compelled (1) (save with Wits 4 or Presence 3).** One of its smaller names, said out loud. For a round the thing that hears it is Compelled: it can spend its primary on nobody but you. The debt grows by as much as a small name is worth. |
 | **Terms** | 1 | Out of combat | One honest answer about what it wants from you. Out of combat: one question to whatever you are indebted to, about what it wants. It answers honestly, because honesty costs it nothing. |
-| **The Borrowed Hand** | 2 | 1 mind Taint | **Cast 4 base damage (ignores Block) at range 4.** Something reaches through for exactly as long as a blow takes, round a shield rather than through it, and the hand is not yours, which is the entire legal defence and has never once worked. |
+| **The Borrowed Hand** | 2 | 1 Mind Taint | **Cast 4 base damage (ignores Block) at range 4.** Something reaches through for exactly as long as a blow takes, round a shield rather than through it, and the hand is not yours, which is the entire legal defence and has never once worked. |
 | **The Binding Circle** | 2 | – | **At range 3 applies Grappled (2) (save with Lore 5 or Presence 6).** Chalk, salt and a name. What is inside it is Grappled and does not leave it. A hold is a contract, and a contract wants attending. |
 | **Sever the Bond** | 3 | – | **At range 4.** Target a controller within 4. On a failed save with Presence 5 or Wits 6, remove Controlling. The creature remains independent. The leash between a controller and what it holds, cut. What was held stays free. |
 | **The True Name** | 3 | – | **(ignores cover) at range 4 applies Compelled (3) (save with Wits 6 or Presence 5).** The name it carried before it was ever on the Third Side. The creature you name is Compelled: it can spend its primary on nobody but you, and then it remembers that you know. The debt doubles. |
@@ -77,10 +77,10 @@ A row that ends *The table applies this.* is one Foundry does not run yet: the G
 | **A Clear Head** | 1 | – | **Shake Off 1 at range 3 (reduce Dazed duration).** And they may play a secondary this turn even if they already have. You say the thing they needed to hear, and they come back to themselves in time to do something about it. *The table applies this.* |
 | **Illusory Servant** | 2 | – | **At range 2.** A pale duplicate steps out of your shadow within 2. It has 1 Health and lasts three rounds. Another you, a little paler. A touch ends it, and it does not stay long. |
 | **Wrong Face** | 2 | – | **Cast → Dazed (2) (save with Wits 5 or Lore 6).** Your face is briefly somebody they were not expecting, and they spend a while working out what they are looking at. |
-| **The Evil Eye** | 2 | – | **At range 3 applies Cursed (save with Wits 3 or Lore 4).** A temporary Miss in their fate deck, until it is drawn. Somebody, somewhere, is wishing them ill, and the cards agree. |
+| **The Evil Eye** | 2 | – | **At range 3 applies Cursed (save with Wits 3 or Lore 4).** A temporary Miss in their Fate deck, until it is drawn. Somebody, somewhere, is wishing them ill, and the cards agree. |
 | **Not Here** | 2 | – | **(yourself) applies Invisible (1).** Until you Strike or Cast at someone. You are standing exactly where you are standing. Nobody can be told so. *The table applies this.* |
 | **The Face of a Friend** | 3 | – | **At range 3 (one enemy).** One enemy treats you as an ally -- it will not attack you and will take a hit for you -- until you attack it. And when you do attack it, it will remember everything. *The table applies this.* |
-| **The Crowded Room** | 4 | – | Until your next turn every enemy attacks a random figure in reach, chosen by a fate draw. For one round nobody can tell who is who, and the fate deck decides who swings at whom. It is as likely to help them as you. *The table applies this.* |
+| **The Crowded Room** | 4 | – | Until your next turn every enemy attacks a random figure in reach, chosen by a Fate draw. For one round nobody can tell who is who, and the Fate deck decides who swings at whom. It is as likely to help them as you. *The table applies this.* |
 | **The Long Masquerade** | 5 | Out of combat | You and your whole party appear to be other people for a day. Out of combat. Only magic sees through it, and most places have none. |
 
 ### Blood Magic
@@ -145,8 +145,8 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Longer Shadow** | 1 | 1 Wild card into your Fate deck | **Leaving shadowed ground on the squares next to you (until the end of the round).** The dark you are standing in reaches one square further, all the way round, which is enough to make the next formula work. |
 | **The Long Step** | 1 | 1 Wild card into your Fate deck | **Move +4.** Through anything, if you begin and end in shadow. Through whatever is in between, so long as both ends are dark. The shadow you leave and the shadow you arrive in are the same shadow. *The table applies this.* |
 | **Cast No Shadow** | 2 | 1 Wild card into your Fate deck | Until your next turn nothing further than 1 square away can target you. For one round you are only there if they are standing next to you. Archers and casters are simply out of the conversation. *The table applies this.* |
-| **Step Through** | 2 | 1 Wild card into your Fate deck | Teleport to any shadowed square you can see. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept. |
-| **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Marked targets).** Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep. |
+| **Step Through** | 2 | 1 Wild card into your Fate deck | Teleport to any shadowed square you can see. You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your Fate deck, and it does not leave until you have slept. |
+| **Trade Places** | 2 | 1 Wild card into your Fate deck | **Swap Places at range 4 (save with Might 3 or Agility 4) (save with Might 5 or Agility 6 against Marked targets).** Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your Fate deck until you sleep. |
 | **The Borrowed Dark** | 3 | 1 Wild card into your Fate deck | **Leaving shadowed ground over the whole map (until the end of the round).** Every square on the map, dark at once, for your allies as much as for you, and for anyone else who knows what to do with it. |
 | **The Shadow Road** | 4 | 1 Wild card into your Fate deck | **In an area of 1 (you and allies in range).** You and every ally within 1 teleport to any shadowed square on the map. You take them with you. The whole front rank arrives behind the enemy line at once, and that can win a fight outright. *The table applies this.* |
 | **Become the Shadow** | 5 | 5 Wild cards into your Fate deck | For three rounds you are in every shadow at once: Strike from any shadowed square, and nothing can target you. Not in a shadow: in all of them. You can reach anything standing in the dark. *The table applies this.* |
@@ -189,7 +189,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **Rupture** | 2 | – | **Cast (1 base damage per active condition) at range 3.** Every condition stays in place: it is the fuel, not the cost. |
 | **The Reading** | 2 | – | **Read 3.** A few cards down somebody else's luck. Never your own, a diviner who could stack their own deck would be a damage school wearing a robe. |
 | **The Long Look** | 3 | Out of combat | One true answer about the next scene, and the GM writes a prophecy. A prophecy you do not get to read. The price is the better half of the formula. |
-| **The Open Book** | 4 | – | **(every ally) Read 2.** Every ally draws fate with advantage. For a round the whole party is lucky and you can see why: a few cards down each of their decks. *The table applies this.* |
+| **The Open Book** | 4 | – | **(every ally) Read 2.** Every ally draws Fate with advantage. For a round the whole party is lucky and you can see why: a few cards down each of their decks. *The table applies this.* |
 | **The Whole Thread** | 5 | Before the fight | **(when the next fight starts, the enemy's intent cards are shown to you, in order).** Before it starts. The GM lays the enemy's whole fight out in front of you, and a diviner who leans on this often is in a story they no longer steer. |
 
 ### The Eternal God
@@ -210,7 +210,7 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **Lay On** | 1 | – | **Heal 2 at range 3.** Hands, without the touch: the air between you carries it. |
-| **A Word for You** | 1 | – | **At range 3 applies Blessed.** Blessed: a temporary Critical in their fate deck, until it is drawn. The spirit says one word, and the next thing they try goes right. |
+| **A Word for You** | 1 | – | **At range 3 applies Blessed.** Blessed: a temporary Critical in their Fate deck, until it is drawn. The spirit says one word, and the next thing they try goes right. |
 | **A Word Withdrawn** | 1 | – | **Lift at range 3 (remove Blessed).** Or Cursed. The marker and the card both: a blessing withdrawn is a Critical taken back out of the deck, and a curse withdrawn is a Miss. It works on anybody, including the enemy you blessed by mistake. |
 | **Bear It for Them** | 2 | Reaction (a blow would drop an ally) | **At range 3 (one ally).** Move one condition off an ally and onto yourself. Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would. *The table applies this.* |
 | **Breath of the Spirit** | 2 | Reaction (a blow would drop an ally) | **Heal 3 (ignores cover) at any range.** The spirit drifts through all the air, so distance is not a question for it. |
@@ -223,10 +223,10 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 |---|---|---|---|
 | **The Sea Takes Back** | 1 | – | **Cast 1 base damage at range 3 (against Wet targets, +4 damage).** A Cast that lands far harder on a Wet target: the water already on them remembers where it came from. |
 | **Undertow** | 2 | – | **Cast in Blast 2 at range 3 → Wet (1).** Every target is moved 1 square you choose. Wet as well. The water takes them where it was going anyway. |
-| **The Turning Tide** | 2 | Reaction (a blow would drop an ally) | **At range 3 (one ally).** An ally redraws a fate card and keeps the second. The Cursed is yours. The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked. *The table applies this.* |
-| **The Tide Knows** | 2 | – | **At range 3 (one ally).** The ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts. The sea is not fair, and today it is on your side. *The table applies this.* |
-| **The Spring Tide** | 4 | – | **(every ally).** Until your next turn every ally draws fate twice on each action: both cards' values add together, and a Miss or a Critical on either counts. For a round the whole party has the tide with them: every draw doubled, and all of it counts. *The table applies this.* |
-| **The Sea Decides** | 5 | – | Shuffle every fate deck on the field into one; everyone draws from it. For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done. *The table applies this.* |
+| **The Turning Tide** | 2 | Reaction (a blow would drop an ally) | **At range 3 (one ally).** An ally redraws a Fate card and keeps the second. The Cursed is yours. The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked. *The table applies this.* |
+| **The Tide Knows** | 2 | – | **At range 3 (one ally).** The ally draws Fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts. The sea is not fair, and today it is on your side. *The table applies this.* |
+| **The Spring Tide** | 4 | – | **(every ally).** Until your next turn every ally draws Fate twice on each action: both cards' values add together, and a Miss or a Critical on either counts. For a round the whole party has the tide with them: every draw doubled, and all of it counts. *The table applies this.* |
+| **The Sea Decides** | 5 | – | Shuffle every Fate deck on the field into one; everyone draws from it. For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done. *The table applies this.* |
 
 ### Valtor
 
@@ -280,18 +280,18 @@ preparing cost: it is the ladder, and a spell slot spent for good.
 | **The Close Work** | 2 | Reaction (a serious hit lands on you) | Adjacent: an enemy's Strike hits the nearest other enemy instead. You move his arm. The man behind him takes it, and neither of them understands what happened. |
 | **The Silent Hour** | 2 | Reaction | **At range 1 applies Dazed (1) (save with Wits 4 or Presence 3).** Reaction, adjacent only: an enemy is Dazed and its secondary does not happen. Close enough to touch, which is where the knife is. |
 | **The Grey Hour** | 4 | Reaction | **At range 1 applies Halted (1) (save with Lore 5 or Presence 6).** Its whole turn does not happen. Not interrupted, it simply never took place, and the round moves on without it. |
-| **The Silent Knife** | 5 | – | **At range 1 (save with Agility 8 or Wits 7).** An enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health. That is what a god of the silent approach has instead of a spell. *The table applies this.* |
+| **The Silent Knife** | 5 | – | **At range 1 (save with Agility 8 or Wits 7).** An enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No Fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health. That is what a god of the silent approach has instead of a spell. *The table applies this.* |
 
 ### The Purple
 
 | Spell | Strength | Timing and costs | What it does |
 |---|---|---|---|
 | **The Second Dose** | 1 | – | **At range 1 applies Poisoned 1 (2) (save with Might 3 or Agility 4) (double the condition intensity against Poisoned targets).** The second dose is the one that was meant. |
-| **Taste of the Rot** | 1 | 1 body Taint | **Cast 1 base damage at range 1 → Off-Balance (1).** One adjacent enemy, hurt and thrown off balance, no save. The god is paid whether or not it worked. |
+| **Taste of the Rot** | 1 | 1 Body Taint | **Cast 1 base damage at range 1 → Off-Balance (1).** One adjacent enemy, hurt and thrown off balance, no save. The god is paid whether or not it worked. |
 | **The Brewer's Tithe** | 2 | – | **Tainting 2.** Slow: a disease, not a poison. Still there next week, which is the distinction the whole cult is built on. |
-| **The First Taste** | 2 | 1 body Taint | **Tainting 2 at range 1.** Tainting on one adjacent enemy, and Taint for you. You are the first to taste it, always. |
+| **The First Taste** | 2 | 1 Body Taint | **Tainting 2 at range 1.** Tainting on one adjacent enemy, and Taint for you. You are the first to taste it, always. |
 | **The Poisoned Well** | 4 | – | **Tainting 1 in Blast 3.** A stretch of it, fast. Everything standing in the water carries it away. |
-| **The Slow Failure** | 5 | 2 body Taint | **Tainting 3.** Tainting on them and Taint on you, enough, with the first taste, to bring Signs of Corruption. |
+| **The Slow Failure** | 5 | 2 Body Taint | **Tainting 3.** Tainting on them and Taint on you, enough, with the first taste, to bring Signs of Corruption. |
 
 ### The Yellow
 

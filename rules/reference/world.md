@@ -747,9 +747,9 @@ through, so one owed after the fight is not taken; the rest always are.
 | God                       | Lends for three rounds | Takes when it leaves                                      |
 | ------------------------- | ---------------------- | --------------------------------------------------------- |
 | **The Winter Lady**       | ✦ Cast +3              | your voice: **Silenced** for 2 rounds                     |
-| **The Queen of the Dark** | Strike +3              | a little of the dark: **1 mind Taint**                    |
+| **The Queen of the Dark** | Strike +3              | a little of the dark: **1 Mind Taint**                    |
 | **The Troll King**        | Strike +4              | flesh: **1 Wound**                                        |
-| **Baal Fagor**            | ✦ Cast +4              | his due: **1 body Taint**                                 |
+| **Baal Fagor**            | ✦ Cast +4              | his due: **1 Body Taint**                                 |
 | **The Land Jelly**        | ✦ Cast +3              | your wits for a while: **Dazed** for 2 rounds             |
 | **The Cat God**           | Strike +3              | its own time: **Slowed** for 2 rounds                     |
 | **Fahlas**                | ✦ Cast +3              | some of your life: **4 Health**, ignoring armour          |

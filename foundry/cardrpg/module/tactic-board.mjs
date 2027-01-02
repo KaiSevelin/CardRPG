@@ -168,7 +168,7 @@ async function makeTheCall(combat, combatant, round) {
   if (!square) return;
   await actor.setFlag("cardrpg", "theCall", { combat: combat.id, round, x: square.x, y: square.y });
   await say(actor, `<strong>${actor.name}</strong> calls a square (<em>${ruleName("theCall")}</em>): the `
-    + "first ally to end a move there draws fate with advantage on their next attack.");
+    + "first ally to end a move there draws Fate with advantage on their next attack.");
 }
 
 /** An ally ended a walk: if it is on a square a Tactician called this round, the call is theirs. */
@@ -183,7 +183,7 @@ export async function answerCall(mover, square) {
     if (call.x !== square.x || call.y !== square.y || !allied(figureOf(c), mover)) continue;
     await caller.setFlag("cardrpg", "theCall", null);
     await mover.setFlag("cardrpg", "calledUp", { combat: combat.id, by: caller.name });
-    await say(mover, `<strong>${mover.name}</strong> reaches the square ${caller.name} called, and draws fate `
+    await say(mover, `<strong>${mover.name}</strong> reaches the square ${caller.name} called, and draws Fate `
       + `with advantage on their next attack (<em>${ruleName("theCall")}</em>).`);
     return caller;
   }

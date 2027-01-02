@@ -134,8 +134,8 @@
 | **Loose and Step** | Shoot, and be a square away by the time they look. | Strike (needs a Ranged item), then Move 1 | Move 1 | Sidestep | 1 |
 | **Set** | Leave something on the ground for whoever comes next. *Place a trap on an adjacent square.* | Ready → Slowed (2) | Ready | Overwatch | 1 |
 | **Over and Past** | Their line is not a wall if you simply go through it. *You may move through enemy squares.* | Move 3 | Move 1 | Sidestep | 1 |
-| **Needle** | A word in the right ear, and every draw comes up short. *Heckled: the target draws fate with disadvantage.* | At range 3 applies Heckled (1) (save with Wits 4 or Presence 3) | Move 1 | Heckle | 1 |
-| **Double or Nothing** | Two fate cards, both of them counting, which is weather and not advantage. *Draw two fate cards -- both apply, added together. Variance, not advantage.* | Strike | Move 1 | Heckle | 1 |
+| **Needle** | A word in the right ear, and every draw comes up short. *Heckled: the target draws Fate with disadvantage.* | At range 3 applies Heckled (1) (save with Wits 4 or Presence 3) | Move 1 | Heckle | 1 |
+| **Double or Nothing** | Two Fate cards, both of them counting, which is weather and not advantage. *Draw two Fate cards -- both apply, added together. Variance, not advantage.* | Strike | Move 1 | Heckle | 1 |
 
 ### Way of Mind
 
@@ -163,7 +163,7 @@
 | **The Office** | The hours are kept whether or not anybody is listening. *The hours are kept whether or not anything is asked of them.* | Cast +1 | Defend | Parry | 1 |
 | **The Arm Across** | One hand raised for the god, one arm across the man beside you. *The Block goes to each adjacent ally. You are busy.* | Cast, then Block 1 to each adjacent ally | Move 1 | Bodyguard | 1 |
 | **The Vow Spoken** | Said out loud, in front of everyone, and it costs what it costs. *Burn 1 on the vow, or spend the card on the mending. Not both.* | Cast +2. Burn 1 | Heal 2. Spent | Heckle | 1 |
-| **The Long Prayer** | Someone else's name in it, said long enough that it sticks to them. *One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being prayed for.* | Cast, then At range 2 (one ally) applies Blessed (1) | Move 1 | Bodyguard | 1 |
+| **The Long Prayer** | Someone else's name in it, said long enough that it sticks to them. *One ally within 2 is Blessed: a Critical in their Fate deck until it is drawn. No save: nobody resists being prayed for.* | Cast, then At range 2 (one ally) applies Blessed (1) | Move 1 | Bodyguard | 1 |
 | **Nothing Between** | They are behind the wall. The wall is not in the conversation. *Cover is a fact about the field, not about the god. Answers none of it.* | Cast -1 (ignores cover) | Move 1 | Block | 1 |
 | **Answer the Call** | The blow was meant for somebody else. You were closer. *Somebody is owed, and the Way is what they ask.* | Cast | Ready | Bodyguard | 1 |
 | **Bear It for Them** | You take what is on them onto yourself, entire. *Whatever is on them is on you instead, at its full duration. The Spirit's priests can do this, and they would.* | – | – | Mend | 1 |

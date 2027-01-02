@@ -146,13 +146,13 @@ export const TITLE_PLAY = [
       + "means no armour worth the name." },
   { title: "Bard",
     text: "**Takes the enemy's luck away.** The Signature Heckles a target in range, so it draws "
-      + "fate with disadvantage, and *The Running Commentary* strips advantage from every enemy "
+      + "Fate with disadvantage, and *The Running Commentary* strips advantage from every enemy "
       + "near you, so no enemy near you ever draws well. It spends **someone else's turn**, and "
       + "the build deals no damage at all: it changes what other people's draws do." },
   { title: "Gambler",
-    text: "**Variance, chosen deliberately.** *Double or Nothing* draws two fate cards and adds "
+    text: "**Variance, chosen deliberately.** *Double or Nothing* draws two Fate cards and adds "
       + "**both**, which is a wider spread rather than a better one, and *The Long Odds* gives "
-      + "you advantage precisely while more than one enemy is on you. It spends **the fate "
+      + "you advantage precisely while more than one enemy is on you. It spends **the Fate "
       + "deck**: the card that can double a blow can halve it, and it will." },
   { title: "Half-mage",
     text: "**A sword that casts.** *One Trick* brings formulas from more than one school, picked "
@@ -256,8 +256,8 @@ export const TITLE_PLAY = [
       + "works with something alive within reach." },
   { title: "Sessyfyn",
     text: "**Other people's luck, and other people's feet.** *The Tide Knows* has an ally draw "
-      + "fate twice and keep both, and *The Tide Comes In* moves a willing ally a square at the "
-      + "start of every round for free. It spends **the fate deck**: the sea is not fair, and "
+      + "Fate twice and keep both, and *The Tide Comes In* moves a willing ally a square at the "
+      + "start of every round for free. It spends **the Fate deck**: the sea is not fair, and "
       + "what you hand out comes off your own draws." },
   { title: "Valtor",
     text: "**Forward, and nothing else.** *The Drum* puts a large bonus on your next Strike this "

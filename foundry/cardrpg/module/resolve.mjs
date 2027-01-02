@@ -592,10 +592,15 @@ export function taintFlavour(slate) {
   return slate?.system?.kind === "miracle" ? "body" : "mind";
 }
 
+/** Mind Taint and Body Taint, as the handbook writes them: the flavour is stored lower case. */
+function titleCase(word = "") {
+  return word ? word[0].toUpperCase() + word.slice(1) : "";
+}
+
 /** The purses a cast is paid out of, in the order the message says them. */
 const PURSES = [
   ["health", n => `${n} Health`],
-  ["taint", (n, price) => `${n} ${price.flavour} Taint`],
+  ["taint", (n, price) => `${n} ${titleCase(price.flavour)} Taint`],
   ["strain", n => `Burn ${n}`]
 ];
 
@@ -668,7 +673,7 @@ export function priceWords(price) {
     if (n) words.push(say(n, price) + phrase);
   }
   if (price?.wilds) {
-    words.push(`${price.wilds} Wild ${price.wilds === 1 ? "card" : "cards"} into the fate deck`);
+    words.push(`${price.wilds} Wild ${price.wilds === 1 ? "card" : "cards"} into the Fate deck`);
   }
   return words;
 }
@@ -1584,7 +1589,7 @@ export async function liftCondition(actor, { target, key }) {
   }
 
   await sayAs(actor, `<strong>${target.name}</strong>: ${label} <strong>lifted</strong>`
-      + (pulled ? `, and ${pulled} temporary card out of the fate deck` : "") + `.`);
+      + (pulled ? `, and ${pulled} temporary card out of the Fate deck` : "") + `.`);
   return { key, pulled };
 }
 
@@ -1809,7 +1814,7 @@ export async function resolveTaint(actor,
   const dealt = 0;
   if (!quiet) {
     await sayAs(actor, `<strong>${target.name}</strong>: Tainting <strong>${n}</strong> `
-        + `&mdash; ${n} ${flavour} Taint into the ${fast ? "hand" : "discard"}`
+        + `&mdash; ${n} ${titleCase(flavour)} Taint into the ${fast ? "hand" : "discard"}`
         + (dealt ? `, resolving at once for <strong>${dealt}</strong> past armour` : "")
         + `.`);
   }
@@ -1852,7 +1857,7 @@ export async function bindTaintFor(actor, spell) {
     source: spell.name, school: spell.source ?? "", quiet: true, bound: true });
   if (!paid) return 0;
   await sayAs(actor, `<strong>${actor.name}</strong> learns <em>${spell.name}</em>, `
-      + `and pays for it: ${owed} bound Taint (mind), which no cure lifts.`);
+      + `and pays for it: ${owed} bound Mind Taint, which no cure lifts.`);
   return owed;
 }
 
@@ -2090,7 +2095,7 @@ export async function resolveHex(actor, { amount = 1, target, source = "a hex" }
   // The source is what makes it liftable: a dealt Miss has one and the deck's own Miss does not.
   const made = await addFate(target, { special: "miss", count: n, temporary: false, source });
   await sayAs(actor, `<strong>${target.name}</strong>: Hex <strong>${n}</strong> `
-      + `&mdash; ${made} permanent Miss ${made === 1 ? "card" : "cards"} shuffled into the fate `
+      + `&mdash; ${made} permanent Miss ${made === 1 ? "card" : "cards"} shuffled into the Fate `
       + `deck. Only a cure or an Unbinding takes one out.`);
   return { amount: made };
 }
@@ -2283,7 +2288,7 @@ export async function liftInjury(actor, injury) {
   const name = injury.name;
   await injury.delete();
   const cards = pulled ? ` ${pulled} ${kind} card${pulled === 1 ? "" : "s"} gone.` : "";
-  const misses = unhexed ? ` ${unhexed} Miss gone from the fate deck.` : "";
+  const misses = unhexed ? ` ${unhexed} Miss gone from the Fate deck.` : "";
   await sayAs(actor, `<strong>${actor.name}</strong>: `
       + `<strong>${how}</strong> lifts <strong>${name}</strong>.${cards}${misses}`);
   return true;
@@ -3930,7 +3935,7 @@ export async function heckle(actor, enemy, option) {
     "system.conditions": [...existing, { key: "heckled", duration: 1, creatorId: actor.id }]
   });
   await sayAs(actor, `<strong>${actor.name}</strong> heckles `
-      + `<strong>${enemy.name}</strong>: it draws fate with disadvantage.`);
+      + `<strong>${enemy.name}</strong>: it draws Fate with disadvantage.`);
   return { key: "heckle", card: option.card };
 }
 
@@ -4021,14 +4026,14 @@ export async function resolveRead(actor, { step = {}, targets = [] } = {}) {
    * combination too, so this is the backstop and not the check. */
   const rule = READ_DECKS[step.readDeck ?? ""];
   if (!rule) {
-    ui.notifications?.warn("This Read does not say whose fate deck it looks at.");
+    ui.notifications?.warn("This Read does not say whose Fate deck it looks at.");
     return [];
   }
   const found = rule(actor, targets, step);
   if (!found.length) {
     ui.notifications?.info(step.readDeck === "target"
-      ? "Target whose fate deck you are reading."
-      : "No fate deck here to read.");
+      ? "Target whose Fate deck you are reading."
+      : "No Fate deck here to read.");
     return [];
   }
 
@@ -4051,7 +4056,7 @@ async function pickDeck(found) {
   if (found.length === 1) return found[0];
   const pick = await foundry.applications.api.DialogV2.wait({
     window: { title: game.i18n.localize("CARDRPG.Read.Title") },
-    content: `<div class="cardrpg"><p>Whose fate deck do you read?</p></div>`,
+    content: `<div class="cardrpg"><p>Whose Fate deck do you read?</p></div>`,
     buttons: [
       ...found.map(f => ({ action: f.stack.id, label: f.whose })),
       { action: "cancel", label: "None", callback: () => null }
@@ -4077,7 +4082,7 @@ async function readOneDeck(actor, { stack, whose }, n) {
   await orderDeck(stack);
   const seen = topOf(stack, n);
   if (!seen.length) {
-    ui.notifications?.info(`${whose}'s fate deck has nothing left to read.`);
+    ui.notifications?.info(`${whose}'s Fate deck has nothing left to read.`);
     return null;
   }
   const names = seen.map(card => esc(cardName(card)));
@@ -4093,7 +4098,7 @@ async function readOneDeck(actor, { stack, whose }, n) {
     const picked = await foundry.applications.api.DialogV2.wait({
       window: { title: `${game.i18n.localize("CARDRPG.Read.Title")} ${seen.length}` },
       content: `<div class="cardrpg cr-read"><p class="cr-note">`
-        + `The top of ${esc(whose)}'s fate deck, top first. Number them however you want them to `
+        + `The top of ${esc(whose)}'s Fate deck, top first. Number them however you want them to `
         + `come off: 1 is the next card drawn.</p>`
         + `<ul class="cr-read__cards">${slots}</ul></div>`,
       buttons: [
@@ -4125,11 +4130,11 @@ async function readOneDeck(actor, { stack, whose }, n) {
     speaker: ChatMessage.getSpeaker({ actor }),
     whisper: ChatMessage.getWhisperRecipients("GM").concat(game.user.id),
     content: `<div class="cardrpg"><p><strong>${actor.name}</strong> reads `
-      + `<strong>${seen.length}</strong> off <strong>${esc(whose)}</strong>'s fate deck: `
+      + `<strong>${seen.length}</strong> off <strong>${esc(whose)}</strong>'s Fate deck: `
       + `${inOrder.join(", ")}</p></div>`
   });
   await sayAs(actor, `<strong>${actor.name}</strong> reads `
-      + `<strong>${seen.length}</strong> off <strong>${esc(whose)}</strong>'s fate deck.`);
+      + `<strong>${seen.length}</strong> off <strong>${esc(whose)}</strong>'s Fate deck.`);
   return { whose, names, order };
 }
 
@@ -5675,7 +5680,7 @@ async function attackCard(actor, info) {
       + `<strong>&plusmn;0</strong>.</p>`);
   }
   if (fate.reshuffled) parts.push(`<p class="cr-note">Fate deck reshuffled.</p>`);
-  if (fate.temporary) parts.push(`<p class="cr-note">${fate.temporary} temporary fate card removed.</p>`);
+  if (fate.temporary) parts.push(`<p class="cr-note">${fate.temporary} temporary Fate card removed.</p>`);
 
   /*
    * **Outcome first**  [CHANGED 2026-12-24]: *Hit*, *Miss* or *Critical* in large type, then the
@@ -6613,8 +6618,8 @@ export async function resolveCondition(actor, {
         const went = await addFateCards(target, { special: fateCard, temporary: true });
         const label = game.i18n.localize(CARDRPG.fateSpecials[fateCard].label);
         line += went
-          ? ` &mdash; a temporary ${label} joins the fate deck`
-          : " &mdash; but there is no fate deck to shuffle it into";
+          ? ` &mdash; a temporary ${label} joins the Fate deck`
+          : " &mdash; but there is no Fate deck to shuffle it into";
       }
     }
     if (poisonCaster && landed?.key==="poisoned") {

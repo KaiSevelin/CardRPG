@@ -171,7 +171,7 @@ export const CARD_BLURBS = {
   "Set": "Leave something on the ground for whoever comes next.",
   "Over and Past": "Their line is not a wall if you simply go through it.",
   "Needle": "A word in the right ear, and every draw comes up short.",
-  "Double or Nothing": "Two fate cards, both of them counting, which is weather and not advantage.",
+  "Double or Nothing": "Two Fate cards, both of them counting, which is weather and not advantage.",
 
   /* --- the Way cards --------------------------------------------------------- */
   "Set Spear": "Brace the butt in the dirt and let them run onto it.",

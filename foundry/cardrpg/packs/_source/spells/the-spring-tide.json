@@ -15,7 +15,7 @@
     "description": "<p>For a round the whole party has the tide with them: every draw doubled, and all of it counts.</p>",
     "effect": {
       "targets": "everyAlly",
-      "text": "until your next turn every ally draws fate twice on each action: both cards' values add together, and a Miss or a Critical on either counts"
+      "text": "until your next turn every ally draws Fate twice on each action: both cards' values add together, and a Miss or a Critical on either counts"
     },
     "kind": "miracle",
     "prepared": false

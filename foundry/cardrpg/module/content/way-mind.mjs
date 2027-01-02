@@ -666,7 +666,7 @@ export const MIND_POOL = [
   {
     name: "The Evil Eye", strength: 2, pool: "mind", source: "Glamour",
     needs: [],
-    description: "<p>A temporary Miss in their fate deck, until it is drawn. Somebody, somewhere, "
+    description: "<p>A temporary Miss in their Fate deck, until it is drawn. Somebody, somewhere, "
       + "is wishing them ill, and the cards agree.</p>",
     effect: { range: 3, condition: "cursed", saves: { wits: 3, lore: 4 } }
   },
@@ -713,11 +713,11 @@ export const MIND_POOL = [
   {
     name: "The Crowded Room", strength: 4, pool: "mind", source: "Glamour",
     needs: ["an enemy that attacks its own side"],
-    description: "<p>For one round nobody can tell who is who, and the fate deck decides who "
+    description: "<p>For one round nobody can tell who is who, and the Fate deck decides who "
       + "swings at whom. It is as likely to help them as you.</p>",
     effect: {
       text: "until your next turn every enemy attacks a random figure in reach, chosen by a "
-        + "fate draw"
+        + "Fate draw"
     }
   },
   {
@@ -1413,7 +1413,7 @@ export const MIND_POOL = [
       duration: 1, read: 2, readDeck: "all",
       targets: "everyAlly",
       /* The advantage is the half that is still prose, and the gap above names it. */
-      text: "every ally draws fate with advantage"
+      text: "every ally draws Fate with advantage"
     }
   },
   {

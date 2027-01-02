@@ -29,8 +29,8 @@ Features that share a group do not add together, and nor does a feature with an 
 | **Alert** | – | You draw with advantage on initiative. |
 | **Riding** | – | You fight from the saddle as well as on foot. Without this feature, attacks you make while mounted draw Fate with disadvantage. |
 | **Packhorse** | – | +20 kg carry allowance. |
-| **Seen Worse** | – | You take one less Fear card. Whatever this is, you have stood in front of worse. |
-| **No Worse Than That** | – | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. |
+| **Seen Worse** | – | Every dose of Fear you take is one card smaller. Whatever this is, you have stood in front of worse. |
+| **No Worse Than That** | – | Your −2 Fate card reads as ±0. Your luck has a floor, and that is where it is. |
 | **Two Blades** | – | A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one, as a Parrying Dagger does. Neither may be Heavy, and a shield never joins. |
 | **Bulwark** | – | A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy, and a weapon never joins. |
 | **A Knife in Each Hand** | – | Two knives, one in each fist. When both weapons in your Strike are Light, the second adds its own Strike line, stabbed or thrown. Nothing Medium or Heavy joins. |

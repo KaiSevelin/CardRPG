@@ -3112,16 +3112,16 @@ export class CardRPGTray extends HandlebarsApplicationMixin(ApplicationV2) {
       states: [
         {
           mode: -1, label: game.i18n.localize("CARDRPG.Edge.Disadvantage"), on: mode < 0,
-          tip: "Draw two fate cards and take the worse. The GM hands this out, and a player can "
+          tip: "Draw two Fate cards and take the worse. The GM hands this out, and a player can "
             + "take it on themselves for a reckless plan."
         },
         {
           mode: 0, label: game.i18n.localize("CARDRPG.Edge.Normal"), on: mode === 0,
-          tip: "One fate card. Clears whatever was claimed."
+          tip: "One Fate card. Clears whatever was claimed."
         },
         {
           mode: 1, label: game.i18n.localize("CARDRPG.Edge.Advantage"), on: mode > 0,
-          tip: "Draw two fate cards and take the better. Claim it for a good plan, the ground "
+          tip: "Draw two Fate cards and take the better. Claim it for a good plan, the ground "
             + "you are on, or a training that fits — then say which."
         }
       ],

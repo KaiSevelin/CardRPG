@@ -69,7 +69,7 @@ The girl cannot hear you over the river. You tell the GM, “I tie my belt to th
 
 1. Find the challenge card on the board, above the two stacks where your action cards go in a fight. A single check is a challenge with one stage. Longer challenges show the stage you are on and how many failures you can afford.
 2. Tell the table how you go about it. The GM describes what you notice. Listen for clues about which approaches might work.
-3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your features, your conditions and any item whose line names no situation join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit, unless the task is a set procedure such as treating a Wound, which publishes its numbers. Foundry then reveals them and draws Fate once for the attempt.
+3. Click a half on a card in your hand. It goes into the Primary or the Secondary stack. Add the other half from a second card if you like. Your conditions, and any feature or item whose line names no situation, join the stack by themselves. Then click **Attempt**. The approaches that work and their difficulties stay hidden until you commit, unless the task is a set procedure such as treating a Wound, which publishes its numbers. Foundry then reveals them and draws Fate once for the attempt.
 4. Every card costs Focus, and Focus only comes back with a rest, so spend it with care.
 
 With nothing called, you can still play your cards. Put one or two halves in the stacks and click **Check**. No difficulty is set: Foundry draws Fate as usual, chat shows your totals, and the GM says what they achieve.
@@ -200,7 +200,7 @@ A defensive reaction (Parry, Block or Use) fires on its own, and only on a **ser
 
 **Block** is protection you build with a play. **Armour** comes from what you wear. Mail and heavier body armour also give **Block against the first attack** each round: it is ready when the fight starts and again as each of your turns begins, and the first attack that reaches you spends it. The item prints how much. Check the damage line in chat to see how much protection helped and how much Health you lost.
 
-A **condition** is a marker on you that describes something currently true about you. It can change a draw, limit a choice or give you a benefit. Read the condition on your sheet, especially its duration and how to clear it. Some conditions, such as **Marked**, **Judged**, **Wet** and **Off-Balance**, are **openings**: they do little by themselves, but other cards and Tactics do more against a target that carries one.
+A **condition** is a marker on you that describes something currently true about you. It can change a draw, limit a choice or give you a benefit. Read the condition on your sheet, especially its duration and how to clear it. A condition counts down at the end of each turn of whoever put it on you, so one that lasts a round stays until the end of their next turn. Some conditions, such as **Marked**, **Judged**, **Wet** and **Off-Balance**, are **openings**: they do little by themselves, but other cards and Tactics do more against a target that carries one.
 
 - **Burning** hurts while it lasts. If your card says **Shake Off 2**, remove two rounds from the last condition put on you that it can shorten.
 - **Rallied** gives you a benefit while you stay within the rally’s reach. Step away and it can run out.
@@ -210,13 +210,13 @@ A **condition** is a marker on you that describes something currently true about
 
 ### Health, wounds and Taint
 
-You normally start with 12 Health. Losing **5 or more Health at once**, from a blow, a fall or anything else, takes a Wound. Dropping to zero takes one too, never two for one blow, and an injury draw, which can leave a lasting injury, and you fall unconscious and start **dying**. At the start of each of your turns, draw one Fate card: a **Miss** means death, a **Critical** wakes you with 1 Health, and anything else leaves you down. An adjacent companion stabilises you by playing the primary half of any action card on you; then you stop drawing. Outside a fight there are no dying draws: dropping to zero leaves you stabilised at once, and a fight that ends while you are still dying stabilises you too. A stabilised character wakes with 1 Health when the fight ends or the GM ends the scene. Healing wakes you sooner. Damage while dying kills you, and damage while stabilised starts the dying again.
+You normally start with 12 Health. Losing **5 or more Health at once**, from a blow, a fall or anything else, takes a Wound. Dropping to 0 Health also takes a Wound, never two for one blow, and an injury draw that can leave a lasting injury. You fall unconscious and start **dying**. At the start of each of your turns, draw one Fate card: a **Miss** means death, a **Critical** wakes you with 1 Health, and anything else leaves you down. An adjacent companion stabilises you by playing the primary half of any action card on you; then you stop drawing. Outside a fight there are no dying draws: dropping to zero leaves you stabilised at once, and a fight that ends while you are still dying stabilises you too. A stabilised character wakes with 1 Health when the fight ends or the GM ends the scene. Healing wakes you sooner. Damage while dying kills you, and damage while stabilised starts the dying again.
 
 Wounds and Taint put unwanted cards into your decks. Each goes into the discard pile. A **Wound** goes into the action deck. When you draw it, it fills a slot in your hand and can't be played; discard it at the end of your turn. **Body Taint** goes into the action deck and **Mind Taint** into the approach deck. When you draw a Taint, take one damage ignoring armour, discard it and draw a free replacement. Other cards arrive the same way: **Fear** moves you a square away from the nearest enemy and then leaves your deck, **Rage** strikes the nearest ally in reach, and **Compulsion** sits in your hand and stops you catching your breath. A long rest removes one Rage and one Compulsion. Each card says what it does when you draw it.
 
 **Treat a Wound** with a Healer’s Kit. Ask the GM to start treatment, then choose Lore 4 to find the right remedy or Agility 4 to stitch the wound. You need the kit either way, and it adds one to whichever you play. A success or Partial heals one Wound. Each patient gets one attempt between long rests, even if a different healer takes over.
 
-At three Taint cards across your decks, add **Signs of Corruption** once. This condition carries no Health penalty. A Cleansing Draught removes one random unbound Taint card and leaves the sign in place. The **Cleansing** ritual heals it when you choose to remove all unbound Taint. Bound cards follow their own release rules.
+At three Taint cards across your decks, add **Signs of Corruption** once. This condition carries no Health penalty. A Cleansing Draught removes one random unbound Taint card and leaves the sign in place. The **Cleansing** ritual heals it when you choose to remove all unbound Taint. Some formulas cost a **bound** Taint when you learn them. It stays in your deck for good: no cure, Cleansing or Forgetting lifts it.
 
 ### When to rest
 
@@ -251,7 +251,7 @@ Open the recipe or grimoire page. Agree who will read, who will help, and what t
 - **When a stage begins**, spend the listed ingredients. Pay missed sleep and strenuous costs together on its first attempt. Keep your implements. Give offerings on success. A strenuous stage costs an extra token for the lead or for everyone, as the recipe states. Retrying that stage does not charge its fixed costs again.
 - **Keep working.** Nobody can rest during a ritual. Every participant pays one token for each missed night of sleep. An interruption after **Begin Ritual** means failure. A participant interrupts it by leaving the site, falling unconscious, abandoning the work to fight, failing to pay a cost or failing a concentration save. If combat begins, spend each turn maintaining the ritual. You can make saves but cannot react. Whenever you lose Health, from any source including a cost you pay, Foundry asks you to save to keep concentrating: **Presence 3 or Wits 4**, or **Presence 5 or Wits 6** if you lost five or more at once. If a token’s two would reach, a token keeps the ritual going. Otherwise a failure ends it.
 
-A **Draught of Borrowed Dawn** potion can restore one token between tests. There is no dose limit. Each dose raises Toxicity by one, to a maximum of three, and draws Fate. Check the risk in the prompt before you drink. A bad draw can add Mind Taint, and a Miss adds a Wound as well. A long rest clears Toxicity.
+A **Draught of Borrowed Dawn** potion can restore one token between checks. There is no dose limit. Each dose raises Toxicity by one, to a maximum of three, and draws Fate. Check the risk in the prompt before you drink. A bad draw can add Mind Taint, and a Miss adds a Wound as well. A long rest clears Toxicity.
 
 **Copy Recipe** uses one check for the entire text. Bring writing tools, a folio, ink and an hour per stage of the original. You must understand the language you write. If you cannot read the original, a translator who shares a language with you must supply the second card. Ask the GM if your Copy Recipe tag gives you advantage. A Partial produces a reliable copy. A failure spoils the copy and leaves the original intact.
 
@@ -353,7 +353,7 @@ Start as **Sworn**. Read the obligations of a creed or order before you promise 
 
 A scar has started to dictate how you fight. A card you dread keeps finding its way back to your hand. Here you can spend a level to begin letting go.
 
-After entering Oblivion, **Forgetting** removes an eligible action or approach card. Each deck must keep at least twelve. The **injury road** (*Set It Down* onwards) lifts a permanent injury and its associated cards. Two kinds of card can't be forgotten. Bound Taint and cards tied to a lasting injury follow their own release rules. Obligations remain. Oblivion grants no title.
+After entering Oblivion, **Forgetting** removes an eligible action or approach card. Each deck must keep at least twelve. The **injury road** (*Set It Down* onwards) lifts a permanent injury and its associated cards. Two kinds of card can't be forgotten: bound Taint, and the cards of a lasting injury, which leave with the injury. Obligations remain. Oblivion grants no title.
 
 ## 10. Advanced tactics
 
@@ -376,6 +376,8 @@ You have a useful card for the rope and one token left. If you play both halves 
 Where you stand changes what a blow or a shot can do. Foundry works out most of it, and the chat card says what applied.
 
 A ranged attack at a target in **cover** has disadvantage. Cover is something low in the way, such as a crate, a cart or a parapet, or other **figures** standing in the line, friend or foe. Shoot down from **high ground** and figures stop covering your target, though the crate still does. Close in instead: a melee Strike at an adjacent target ignores cover. A wall is not cover. You cannot shoot through it, and chat says so if you try.
+
+Shooting with an enemy next to you is hard. A ranged or area attack, or a Cast at somebody, draws Fate with **disadvantage** while an enemy is adjacent to you. A Cast that only puts on a condition gives its target **advantage** on the save instead. Step away first, or let a friend draw the enemy off.
 
 Some enemies fight in formation. A **Shield Wall** covers the figures beside it only from the shield's side, so send somebody round to the far side, or use an area attack, which comes over the shields.
 

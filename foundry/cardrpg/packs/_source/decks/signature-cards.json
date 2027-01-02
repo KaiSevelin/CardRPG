@@ -341,7 +341,7 @@
         ],
         "reaction": "heckle",
         "costs": {},
-        "text": "Heckled: the target draws fate with disadvantage."
+        "text": "Heckled: the target draws Fate with disadvantage."
       }
     },
     {
@@ -380,7 +380,7 @@
         "reaction": "heckle",
         "costs": {},
         "gmRules": true,
-        "text": "Draw two fate cards -- both apply, added together. Variance, not advantage."
+        "text": "Draw two Fate cards -- both apply, added together. Variance, not advantage."
       }
     },
     {

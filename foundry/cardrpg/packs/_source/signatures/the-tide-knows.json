@@ -16,7 +16,7 @@
     "effect": {
       "range": 3,
       "targets": "oneAlly",
-      "text": "the ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts"
+      "text": "the ally draws Fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts"
     },
     "kind": "miracle",
     "prepared": false

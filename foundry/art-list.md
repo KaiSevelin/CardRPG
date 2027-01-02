@@ -1,6 +1,6 @@
 # Art list
 
-**1034 pieces**, of which **1030** are drawn and **4** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
+**1034 pieces**, of which **1034** are drawn and **0** still to shoot. Generated from the game's own content by `test/art-list.mjs` — regenerate it rather than editing it, or it will disagree with the game the first time somebody adds a card. **Drawn means the file is on the disk**, not that the game knows where it would go: every piece in content knows that, so the older count was always the total.
 
 ## What to supply
 
@@ -58,7 +58,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 | | Deck | What it is for | File |
 |---|---|---|---|
 | ✓ | **The action deck** | Face down in front of every player, all game. Cards from the common pool and all four Ways mix in one deck, so this is NOT a Way's back -- the deck is yours, not Shade's. | `backs/action.webp` |
-| ✓ | **The fate deck** | The back players see most: it is shuffled and face down by design, and that is what makes a thin deck a risk rather than a lookup. Twenty cards, drawn from constantly. | `backs/fate.webp` |
+| ✓ | **The Fate deck** | The back players see most: it is shuffled and face down by design, and that is what makes a thin deck a risk rather than a lookup. Twenty cards, drawn from constantly. | `backs/fate.webp` |
 | ✓ | **The ritual twist deck** | Drawn when a ritual goes wrong, and a ritual is days of work on something that does not want to be undone. Where the twist back is a fork branching outward, this is a line that has been drawn back on itself: a single stroke that leaves the bottom edge, rises, and returns to the same edge a little to one side -- a loop that does not close, with open paper inside it and around it. The subject is that it comes BACK. No knot, no spiral, no star, no candle, no circle of runes and nothing that could be read as a summoning diagram; the price of a ritual is never a monster arriving. One stroke, and the gap where it fails to close is the whole of it. | `backs/ritual.webp` |
 | ✓ | **The approach deck** | What you do when you are NOT fighting: climbing, listening, lifting, picking a lock, talking someone round. **No weapon of any kind on this one** -- no blade, no point, no hilt, no arrowhead. A hand, a key, an eye, a knot, a lens: the tools of a scene. It has to read as clearly NOT the action deck at a glance, since both are face down in front of the same player. | `backs/skill.webp` |
 | ✓ | **The item deck** | Your gear, face down. **A strap through a plain square buckle, seen flat and from the front**, the tongue centred and the strap running off both top and bottom edges. A buckle is the one thing every carried object in this game has in common and it is bilaterally symmetrical by construction. **No weapon, no blade, no pack, no pile of loot** -- one fastening, drawn large, with bare paper either side of it. | `backs/item.webp` |
@@ -66,7 +66,7 @@ Anything under `icons/svg/` is ignored on purpose: that is Foundry's own placeho
 | ✓ | **The condition deck** | What has been put on you, and what will wear off. **A plain open iron band -- a collar or a manacle -- hinged at the bottom centre and standing open**, the two halves rising symmetrically and not quite meeting at the top. Open, because a condition ends. **No chain, no lock, no key, no wrist and no neck in it** -- the band alone, and the gap at the top is the subject. | `backs/condition.webp` |
 | ✓ | **The spell deck** | A caster's book, and the few pages of it ready today. **A closed book seen square from the fore-edge, spine away, so the picture is the page block itself** -- the stacked edges of the leaves drawn as fine horizontal lines, with three ribbon markers hanging from the middle of the block, the centre one longest. Symmetrical about the middle ribbon. **No cover decoration, no clasp, no strap, no buckle** (that is the item deck's device), and **no star, no pentagram, no rune, no candle and no hand** -- paper, thread and nothing else, with bare paper either side of the block. | `backs/spell.webp` |
 | ✓ | **The twist deck** | The GM's deck, and the only one on their side of the table. Drawn when something goes partly wrong, so the back is a promise of a complication rather than a threat: **a fork** -- one line arriving and leaving as two, mirrored left to right, with open paper around it. No knot, no spiral, no coil: nothing that fills its own space or turns rather than mirrors. Not a weapon and not a monster -- the price of a Partial is never an attack. | `backs/twist.webp` |
-| ✓ | **The Wild Magic deck** | Drawn only when a Wild comes out of a fate deck, so its back is a promise that something strange is about to happen. | `backs/wild.webp` |
+| ✓ | **The Wild Magic deck** | Drawn only when a Wild comes out of a Fate deck, so its back is a promise that something strange is about to happen. | `backs/wild.webp` |
 | ✓ | **Intent, any creature** | The back on every creature's intent deck in the game. A face-down intent says *this thing is about to act*, and which thing it is is already on the table in front of you -- so the back carries the threat rather than the species. | `backs/npc.webp` |
 
 **Wound and Taint have no back of their own, deliberately.** Both go *into* the action deck, and a Wound you could see coming would not be a Wound — they wear the action back like everything else in there, which is the whole threat.
@@ -308,7 +308,7 @@ The minor-node cards of a built Way: the office kept, the vow spoken, the arm pu
 | ✓ | **Answer the Call** | Cast · / Ready · Somebody is owed, and the Way is what they ask. | `cards/faith/answer-the-call.webp` |
 | ✓ | **Nothing Between** | Cast -1 · / Move 1 · Cover is a fact about the field, not about the god. Answers none of it. | `cards/faith/nothing-between.webp` |
 | ✓ | **The Arm Across** | Cast, Block 1 area 1 · / Move 1 · The Block goes to each adjacent ally. You are busy. | `cards/faith/the-arm-across.webp` |
-| ✓ | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being... | `cards/faith/the-long-prayer.webp` |
+| ✓ | **The Long Prayer** | Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their Fate deck until it is drawn. No save: nobody resists being... | `cards/faith/the-long-prayer.webp` |
 | ✓ | **The Office** | Cast +1 · / Defend · The hours are kept whether or not anything is asked of them. | `cards/faith/the-office.webp` |
 | ✓ | **The Vow Spoken** | Cast +2 · / Heal 2 · Burn 1 on the vow, or spend the card on the mending. Not both. | `cards/faith/the-vow-spoken.webp` |
 
@@ -400,13 +400,13 @@ Turned face up in front of four people who have been working toward this for a s
 | | Name | What it is | File |
 |---|---|---|---|
 | ✓ | **Backlash** | The subject takes 2 damage, ignoring armour. If the subject cannot take damage, the lead takes it. | `cards/ritual/backlash.webp` |
-| ✓ | **Deeper** | The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test. | `cards/ritual/deeper.webp` |
+| ✓ | **Deeper** | The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that check. | `cards/ritual/deeper.webp` |
 | ✓ | **It Answers** | An unwanted power learns who called and where. It can act on that knowledge. The intended visitor still answers a successful call, and on a failed ... | `cards/ritual/it-answers.webp` |
 | ✓ | **It Sets** | The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand. | `cards/ritual/it-sets.webp` |
 | ✓ | **Not Alone** | Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound, bes... | `cards/ritual/not-alone.webp` |
 | ✓ | **Residue** | The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it. | `cards/ritual/residue.webp` |
 | ✓ | **Spoiled** | Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or witho... | `cards/ritual/spoiled.webp` |
-| ✓ | **The Long Way** | Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any... | `cards/ritual/the-long-way.webp` |
+| ✓ | **The Long Way** | Use a different method on the next ritual check. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces an... | `cards/ritual/the-long-way.webp` |
 
 ## The critical deck
 
@@ -547,7 +547,7 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Executioner** | Executioner · Tempo / halves — One blow, delivered correctly, to something that is already finished. The Executioner is the most unpleasant title o... | `nodes/title/executioner.webp` |
 | ✓ | **Fagar** | Fagar · Control / Spent — The borrowed face. Fagar is the Five's god of the ones who are not noticed, and the priesthood is deliberately difficult ... | `nodes/title/fagar.webp` |
 | ✓ | **Flagellant** | Flagellant · Tempo / a permanent Wild — Past caring. The Flagellant is the order the others are embarrassed by and the one that arrives when a town... | `nodes/title/flagellant.webp` |
-| ✓ | **Gambler** | Gambler · Deck shape / the fate deck — The player who has read the fate deck and knows what is left in it. A gambler is not reckless -- reckless is... | `nodes/title/gambler.webp` |
+| ✓ | **Gambler** | Gambler · Deck shape / the Fate deck — The player who has read the Fate deck and knows what is left in it. A gambler is not reckless -- reckless is... | `nodes/title/gambler.webp` |
 | ✓ | **Gladiator** | Gladiator · Reactions / Health — A fighter whose job is to be watched. The Gladiator plays to a crowd that may be an actual crowd or may be two peo... | `nodes/title/gladiator.webp` |
 | ✓ | **Glamour** | Glamour · Control / an elven debt — Elven work, done by somebody who is not one. Glamour is not illusion exactly -- it is the question of whether y... | `nodes/title/glamour.webp` |
 | ✓ | **Guardian** | Guardian · Reactions / a slot kept free — Standing in a doorway. The Guardian is not a defender of people but of a *place*, and the difference is t... | `nodes/title/guardian.webp` |
@@ -561,7 +561,7 @@ Turned face up in front of four people who have been working toward this for a s
 | ✓ | **Necromancy** | Necromancy · Preparation / a bound Taint — Saag et Haar's export. Raising the dead is cheaper than the alternative in sacrifices, which is the near... | `nodes/title/necromancy.webp` |
 | ✓ | **Poison** | Poison · Control / Focus — Patience, chemistry and somebody else's timetable. A poisoner is not in the fight; a poisoner arranged the fight three d... | `nodes/title/poison.webp` |
 | ✓ | **Scout** | Scout · Support / being alone — The one who is already a mile ahead and has been since dawn. A scout is not a sneak: the job is to see and come bac... | `nodes/title/scout.webp` |
-| ✓ | **Sessyfyn** | Sessyfyn · Support / the fate deck — One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is tide, catch and the se... | `nodes/title/sessyfyn.webp` |
+| ✓ | **Sessyfyn** | Sessyfyn · Support / the Fate deck — One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is tide, catch and the se... | `nodes/title/sessyfyn.webp` |
 | ✓ | **Shadow Magic** | Shadow Magic · Position / a Wild until you sleep — Stepping through. Shadow magic is the school that moves you, and it pays in your own luck. | `nodes/title/shadow-magic.webp` |
 | ✓ | **Shieldsworn** | Shieldsworn · Support / ground — The order that stands in front. The Shieldsworn are hired by districts that cannot field soldiers and trusted by p... | `nodes/title/shieldsworn.webp` |
 | ✓ | **Spiritualism** | Spiritualism · Preparation / a pact — Asking something. Spiritualism is not a technique but a negotiation, and the thing on the other end has its o... | `nodes/title/spiritualism.webp` |
@@ -610,10 +610,10 @@ A title's own piece of content, and what its node wears in the levelling graph.
 
 | | Name | What it is | File |
 |---|---|---|---|
-| ✓ | **Double or Nothing** | Strike · / Move 1 · Draw two fate cards -- both apply, added together. Variance, not advantage. | `signatures/shade/double-or-nothing.webp` |
+| ✓ | **Double or Nothing** | Strike · / Move 1 · Draw two Fate cards -- both apply, added together. Variance, not advantage. | `signatures/shade/double-or-nothing.webp` |
 | ✓ | **Loose and Step** | Strike, Move 1 · / Move 1 | `signatures/shade/loose-and-step.webp` |
 | ✓ | **Named** | Strike · / Marked (1) · Against a Marked enemy, your Parry also Strikes for 1. | `signatures/shade/named.webp` |
-| ✓ | **Needle** | range 3 Heckled (1) · / Move 1 · Heckled: the target draws fate with disadvantage. | `signatures/shade/needle.webp` |
+| ✓ | **Needle** | range 3 Heckled (1) · / Move 1 · Heckled: the target draws Fate with disadvantage. | `signatures/shade/needle.webp` |
 | ✓ | **One Opening** | Strike · / Move 1 · Against a target that carries an opening or has not acted yet this fight, the damage is doubled. | `signatures/shade/one-opening.webp` |
 | ✓ | **One Trick** | Your formulas come from more than one school: a blade-fighter's handful, each learned where it worked. | `signatures/shade/one-trick.webp` |
 | ✓ | **Over and Past** | Move 3 · / Move 1 · You may move through enemy squares. | `signatures/shade/over-and-past.webp` |
@@ -688,7 +688,7 @@ A god's first and defining miracle.
 | ✓ | **The Rumour** | strength 2 · one enemy type acts as though a named lie were true, for as long as you spend a secondary each round on it | `signatures/faith/the-rumour.webp` |
 | ✓ | **The Scourge** | Strike +2 · / Move 2 · Burn 1, paid before the blow lands. The drums, the dance and the whip make the same argument: pay first, strike harder. | `signatures/faith/the-scourge.webp` |
 | ✓ | **The Silent Hour** | strength 2 · range 1 Dazed (1) | `signatures/faith/the-silent-hour.webp` |
-| ✓ | **The Tide Knows** | strength 2 · range 3 the ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts | `signatures/faith/the-tide-knows.webp` |
+| ✓ | **The Tide Knows** | strength 2 · range 3 the ally draws Fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts | `signatures/faith/the-tide-knows.webp` |
 | ✓ | **The Writ** | range 6 Judged (2) · / Move 1 · No save, at range 6. Being named is not something you resist, and the whole field may act on it. | `signatures/faith/the-writ.webp` |
 
 ## Formulas — Elemental
@@ -770,7 +770,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Broken Word** | strength 5 · one spell or miracle is unlearned by its caster for the rest of the day | `spells/mind/the-broken-word.webp` |
 | ✓ | **The Clean Pot** | one day's rations for the party | `spells/mind/the-clean-pot.webp` |
 | ✓ | **The Cold Word** | strength 1 · a Burning that would land on you does not | `spells/mind/the-cold-word.webp` |
-| ✓ | **The Crowded Room** | strength 4 · until your next turn every enemy attacks a random figure in reach, chosen by a fate draw | `spells/mind/the-crowded-room.webp` |
+| ✓ | **The Crowded Room** | strength 4 · until your next turn every enemy attacks a random figure in reach, chosen by a Fate draw | `spells/mind/the-crowded-room.webp` |
 | ✓ | **The Door Home** | Open a passage between two doors you have opened before. Recover after three long rests. | `spells/mind/the-door-home.webp` |
 | ✓ | **The Empty Deck** | strength 4 · you cannot be harmed at all | `spells/mind/the-empty-deck.webp` |
 | ✓ | **The Evil Eye** | strength 2 · range 3 Cursed | `spells/mind/the-evil-eye.webp` |
@@ -797,7 +797,7 @@ Blood Magic and Spiritualism, handed over by minor nodes.
 | ✓ | **The Mirror** | strength 3 · a Cast aimed at you resolves against its own caster | `spells/mind/the-mirror.webp` |
 | ✓ | **The Night Chart** | one question about the days ahead, answered as far as it is settled | `spells/mind/the-night-chart.webp` |
 | ✓ | **The Nine Names** | strength 1 · a minor god names who here it is angry with | `spells/mind/the-nine-names.webp` |
-| ✓ | **The Open Book** | strength 4 · every ally draws fate with advantage | `spells/mind/the-open-book.webp` |
+| ✓ | **The Open Book** | strength 4 · every ally draws Fate with advantage | `spells/mind/the-open-book.webp` |
 | ✓ | **The Open Door** | strength 4 · Cast range 2 area 2 | `spells/mind/the-open-door.webp` |
 | ✓ | **The Quick Dose** | strength 3 · Cast range 1 Poisoned 2 (2) | `spells/mind/the-quick-dose.webp` |
 | ✓ | **The Quiet Ground** | one burial ground: nothing in it rises or answers | `spells/mind/the-quiet-ground.webp` |
@@ -868,17 +868,17 @@ Twelve gods' lesser miracles, handed over by minor nodes.
 | ✓ | **The Outcast's Road** | the party cannot be tracked or asked after while they keep walking | `spells/faith/the-outcasts-road.webp` |
 | ✓ | **The Planted Word** | strength 1 · one enemy type cannot play reactions, for as long as you spend a secondary each round | `spells/faith/the-planted-word.webp` |
 | ✓ | **The Poisoned Well** | strength 4 · Tainting 1 blast 3 fast | `spells/faith/the-poisoned-well.webp` |
-| ✓ | **The Sea Decides** | strength 5 · shuffle every fate deck on the field into one; everyone draws from it | `spells/faith/the-sea-decides.webp` |
+| ✓ | **The Sea Decides** | strength 5 · shuffle every Fate deck on the field into one; everyone draws from it | `spells/faith/the-sea-decides.webp` |
 | ✓ | **The Sea Takes Back** | strength 1 · Cast +1 range 3 | `spells/faith/the-sea-takes-back.webp` |
 | ✓ | **The Second Dose** | strength 1 · range 1 Poisoned 1 (2) | `spells/faith/the-second-dose.webp` |
 | ✓ | **The Second Face** | strength 1 · read one enemy's intent card for this round before anyone acts | `spells/faith/the-second-face.webp` |
 | ✓ | **The Second Thought** | strength 1 · range 3 Dazed (1) | `spells/faith/the-second-thought.webp` |
 | ✓ | **The Shield Line** | strength 2 · range 1 adjacent allies gain your armour as Block · costs 1 Health | `spells/faith/the-shield-line.webp` |
-| ✓ | **The Silent Knife** | strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw. An Elite or a boss is ... | `spells/faith/the-silent-knife.webp` |
+| ✓ | **The Silent Knife** | strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No Fate draw. An Elite or a boss is ... | `spells/faith/the-silent-knife.webp` |
 | ✓ | **The Slow Failure** | strength 5 · Tainting 3 · costs 2 Taint | `spells/faith/the-slow-failure.webp` |
 | ✓ | **The Slow Mercy** | strength 3 · range 3 healed to full | `spells/faith/the-slow-mercy.webp` |
-| ✓ | **The Spring Tide** | strength 4 · until your next turn every ally draws fate twice on each action: both cards' values add together, and a Miss or a Critical on either c... | `spells/faith/the-spring-tide.webp` |
-| ✓ | **The Turning Tide** | strength 2 · range 3 an ally redraws a fate card and keeps the second. The Cursed is yours | `spells/faith/the-turning-tide.webp` |
+| ✓ | **The Spring Tide** | strength 4 · until your next turn every ally draws Fate twice on each action: both cards' values add together, and a Miss or a Critical on either c... | `spells/faith/the-spring-tide.webp` |
+| ✓ | **The Turning Tide** | strength 2 · range 3 an ally redraws a Fate card and keeps the second. The Cursed is yours | `spells/faith/the-turning-tide.webp` |
 | ✓ | **The Unnamed Grave** | one burial nobody can find, name or ask after | `spells/faith/the-unnamed-grave.webp` |
 | ✓ | **The War Drum** | strength 4 · area 2 every ally within 2 plays one extra primary, now · costs 3 Burn | `spells/faith/the-war-drum.webp` |
 | ✓ | **The Washing of the Dead** | one body laid properly: nothing of them walks or answers | `spells/faith/the-washing-of-the-dead.webp` |
@@ -965,7 +965,7 @@ So each of these is **the thing that compensates, the thing that no longer works
 
 Always on, so a feature's picture is on the sheet for the character's whole life.
 
-**36 pieces**, 32 wired up. Suggested path: `cardrpg/art/features/`
+**36 pieces**, 36 wired up. Suggested path: `cardrpg/art/features/`
 
 | | Name | What it is | File |
 |---|---|---|---|
@@ -976,7 +976,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Bare-Knuckle** | Your bare-handed Strike is 1 rather than 0. You have done this in the street before. | `features/bare-knuckle.webp` |
 | ✓ | **Bulwark** | A second shield in your other hand joins your Defend and your Block, adding its own Defend line. Neither shield may be Heavy, and a weapon never jo... | `features/bulwark.webp` |
 | ✓ | **Dressed for It** | Good cloth, a ring on the hand, and the bearing to wear them. On a Presence check two marks of station speak for you together, and both are counted. | `features/dressed-for-it.webp` |
-|   | **Empty Hands** | While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a watcher, a crowd. | `features/empty-hands.webp` |
+| ✓ | **Empty Hands** | While one of your hands is empty, gain +2 Shadow on obstacles that are people: a mark, a watcher, a crowd. | `features/empty-hands.webp` |
 | ✓ | **Good Aim** | +2 range on Ranged and Thrown items. | `features/good-aim.webp` |
 | ✓ | **Good Name** | +1 on Presence checks and saves. People have heard of you, and most of it was good. | `features/good-name.webp` |
 | ✓ | **Heavy Bones** | +1 on Might checks and saves. Not practice -- there is simply more of you than of other people. | `features/heavy-bones.webp` |
@@ -985,25 +985,25 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Lore Mastery** | +1 on Lore checks and saves. Somebody has written this down, and you have read them. | `features/well-read.webp` |
 | ✓ | **Master's Bench** | Your bench is laid out before the work begins. On a Lore or Wits check a second tool lies ready beside the first, and its bonus counts as well. | `features/masters-bench.webp` |
 | ✓ | **Might Mastery** | +1 on Might checks and saves. Lifting, breaking, and not letting go. | `features/hard-hands.webp` |
-| ✓ | **No Worse Than That** | Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is. | `features/no-worse-than-that.webp` |
+| ✓ | **No Worse Than That** | Your −2 Fate card reads as ±0. Your luck has a floor, and that is where it is. | `features/no-worse-than-that.webp` |
 | ✓ | **Packhorse** | +20 kg carry allowance. | `features/packhorse.webp` |
 | ✓ | **Pilgrim's Bundle** | A token on a cord and a symbol in the fist, carried down the same road. On a Lore check the two are held up together, and the second's blessing cou... | `features/pilgrims-bundle.webp` |
 | ✓ | **Presence Mastery** | +1 on Presence checks and saves. You have said this before, to a worse room. | `features/well-spoken.webp` |
 | ✓ | **Quick** | Action hand size +1, max Stamina -1. | `features/quick.webp` |
 | ✓ | **Riding** | You fight from the saddle as well as on foot. Without this feature, attacks you make while mounted draw Fate with disadvantage. | `features/riding.webp` |
 | ✓ | **Ritual Magic** | +1 to every ritual check you lead, including mundane stages. | `features/ritual-magic.webp` |
-| ✓ | **Seen Worse** | You take one less Fear card. Whatever this is, you have stood in front of worse. | `features/seen-worse.webp` |
+| ✓ | **Seen Worse** | Every dose of Fear you take is one card smaller. Whatever this is, you have stood in front of worse. | `features/seen-worse.webp` |
 | ✓ | **Shadow Mastery** | +1 on Shadow checks and saves. Slowly is quietly, and you have the patience for it. | `features/quiet-worker.webp` |
 | ✓ | **Sharp Ears** | +1 on Wits checks and saves. You heard it through a door, and you were not listening. | `features/sharp-ears.webp` |
 | ✓ | **Small Hands** | +1 on Shadow checks and saves. Narrow fingers, and a wrist that goes where it is pointed. | `features/small-hands.webp` |
 | ✓ | **Steady** | Once per fight, the next time you would become Dazed, you don't -- even the Dazed that comes with Poisoned, which still lands and still hurts. · Dr... | `features/steady.webp` |
 | ✓ | **Strong** | +1 damage on Strike with Heavy items, but not with a firearm. | `features/strong.webp` |
-|   | **The Cold Is Kept** | The Taint your formulas bind does not count towards Signs of Corruption. | `features/the-cold-is-kept.webp` |
+| ✓ | **The Cold Is Kept** | The Taint your formulas bind does not count towards Signs of Corruption. | `features/the-cold-is-kept.webp` |
 | ✓ | **The Marshal's Line** | You and every ally within 1 are Rallied: Defend +1. A Marshal stands in the line. | `features/the-marshals-line.webp` |
-|   | **The Slow Measure** | Poisoned that you inflict lasts one round longer. | `features/the-slow-measure.webp` |
+| ✓ | **The Slow Measure** | Poisoned that you inflict lasts one round longer. | `features/the-slow-measure.webp` |
 | ✓ | **Tough** | +4 max Health. | `features/tough.webp` |
 | ✓ | **Two Blades** | A Light weapon in your other hand joins your Strike and adds its own Strike line, and joins your Parry with its Defend line if it has one, as a Par... | `features/two-blades.webp` |
-|   | **Two Rooms Ago** | When a fight starts and you are not surprised, you may place one trap, as Set does, on a square next to you before the first round. | `features/two-rooms-ago.webp` |
+| ✓ | **Two Rooms Ago** | When a fight starts and you are not surprised, you may place one trap, as Set does, on a square next to you before the first round. | `features/two-rooms-ago.webp` |
 | ✓ | **Wits Mastery** | +1 on Wits checks and saves. You notice the thing that is about to happen. | `features/quick-eye.webp` |
 
 ## Obediences and gifts
@@ -1017,9 +1017,9 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Anchorite's Obedience** | At each long rest, three approach cards chosen at random are set aside until the next one. The cloister keeps them. · A narrow cell window onto a c... | `features/vows/anchorites-obedience.webp` |
 | ✓ | **Brendan's Obedience** | Nothing he gives arrives on the turn you ask for it: every miracle resolves at the start of your next turn at the earliest. · A sealed letter propp... | `features/vows/brendans-obedience.webp` |
 | ✓ | **Fagar's Obedience** | Each miracle may be cast once per fight. A trick works once. · A carnival mask left on a stone ledge after the show, the ribbon cut, a scatter of t... | `features/vows/fagars-obedience.webp` |
-| ✓ | **Flagellant's Obedience** | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate ca... | `features/vows/flagellants-obedience.webp` |
+| ✓ | **Flagellant's Obedience** | One Wild stays in your Fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate ca... | `features/vows/flagellants-obedience.webp` |
 | ✓ | **Inquisitor's Obedience** | You hold one thing about every ally that the others do not know, and the order may ask you for it. · A small locked iron box with a closed ledger b... | `features/vows/inquisitors-obedience.webp` |
-| ✓ | **Sessyfyn's Obedience** | A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. · A gambler's tray holding exactly two cards turned face down, o... | `features/vows/sessyfyns-obedience.webp` |
+| ✓ | **Sessyfyn's Obedience** | A permanent Miss AND a permanent Critical in your Fate deck. Not one or the other. · A gambler's tray holding exactly two cards turned face down, o... | `features/vows/sessyfyns-obedience.webp` |
 | ✓ | **Shieldsworn's Obedience** | You may not give ground: while an ally is nearer the nearest enemy than you are, you may not end a move farther from that enemy. · A round shield p... | `features/vows/shieldsworns-obedience.webp` |
 | ✓ | **Solidarity** | His miracles cast on a brother or sister in faith, another who holds Solidarity, keep their preparation: the miracle is not spent. · Two plain clay... | `features/vows/solidarity.webp` |
 | ✓ | **The Eternal God's Obedience** | Your action deck holds no more than 12 cards. Swearing forgets action cards until 12 remain, and each new action card afterwards replaces one. · A ... | `features/vows/the-eternal-gods-obedience.webp` |
@@ -1047,7 +1047,7 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Already Seen** | You are never surprised, and at the start of any round you may swap your place in the initiative order with a willing ally's. · The Tactic of Divin... | `features/tactics/already-seen.webp` |
 | ✓ | **At Home in the Dark** | While you stand in a shadowed square, enemies more than 2 squares away cannot target you at all. · The Tactic of Shadow Magic. A shadow mage half m... | `features/tactics/at-home-in-the-dark.webp` |
 | ✓ | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival sets off deals half damage, rounded down. · The Tacti... | `features/tactics/close-enough-to-touch.webp` |
-| ✓ | **Forward Only** | Your Strikes draw fate with advantage, and so does every attack against you. · The Tactic of Berserker. A berserker wading forward between two enem... | `features/tactics/forward-only.webp` |
+| ✓ | **Forward Only** | Your Strikes draw Fate with advantage, and so does every attack against you. · The Tactic of Berserker. A berserker wading forward between two enem... | `features/tactics/forward-only.webp` |
 | ✓ | **From Behind** | You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. · The Tactic of Assassin. A hand on a... | `features/tactics/from-behind.webp` |
 | ✓ | **Furthest Forward** | In a fight's first round you act before every enemy. If the fight opens with a surprise round, you act first in that round instead, whichever side ... | `features/tactics/furthest-forward.webp` |
 | ✓ | **Immovable** | Forced movement never moves you. · The Tactic of Ironclad. An armoured figure with heels dug into the ground, a charging beast's horns broken again... | `features/tactics/immovable.webp` |
@@ -1060,18 +1060,18 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **Nobody Falls Beside You** | Forced movement never moves an ally adjacent to you, and an enemy adjacent to you has disadvantage against that ally. · The Tactic of Shieldsworn. ... | `features/tactics/nobody-falls-beside-you.webp` |
 | ✓ | **Nobody Knows Where You Are** | Ranged attacks and Casts against you have disadvantage if you have moved since the round began. · The Tactic of The Yellow. A yellow-scarfed figure... | `features/tactics/nobody-knows-where-you-are.webp` |
 | ✓ | **Nobody Lies Twice** | When an enemy carrying an opening you put there answers your attack with a reaction, its reduction is halved, rounded down. · The Tactic of Inquisi... | `features/tactics/nobody-lies-twice.webp` |
-| ✓ | **Nobody Remembers Your Face** | The first attack an enemy makes on you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood i... | `features/tactics/nobody-remembers-your-face.webp` |
+| ✓ | **Nobody Remembers Your Face** | The first enemy attack on you each fight draws Fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd... | `features/tactics/nobody-remembers-your-face.webp` |
 | ✓ | **Nothing Is Scrap** | Corrode on your armour and Blunt on your weapons, and on those of an ally adjacent to you, are repaired at the end of a fight with no check and no ... | `features/tactics/nothing-is-scrap.webp` |
 | ✓ | **Nothing to Prepare** | Silenced does not stop you -- your spells are on your skin, not in your mouth. · The Tactic of Tattoo Magic. A tattooed mage with both hands grippi... | `features/tactics/nothing-to-prepare.webp` |
 | ✓ | **One at a Time** | While exactly one enemy is adjacent to you, you have advantage against it. · The Tactic of Duellist. A duellist side-on in a narrow passage, sword ... | `features/tactics/one-at-a-time.webp` |
 | ✓ | **One Hand Free** | Casting never needs a hand free. · The Tactic of Half-mage. A half-mage with a sword in one hand and a shield in the other, sparks of a spell flari... | `features/tactics/one-hand-free.webp` |
-| ✓ | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand and one ... | `features/tactics/overwatch.webp` |
+| ✓ | **Overwatch** | Any upright card in your hand can fire as Overwatch: an enemy that walks into the ground you are watching takes a Strike as a reaction, paid like a... | `features/tactics/overwatch.webp` |
 | ✓ | **Past Caring** | While your Health is half or less you cannot be Compelled or Heckled, and your Strikes have advantage. · The Tactic of Flagellant. A bloodied flage... | `features/tactics/past-caring.webp` |
 | ✓ | **Ranging** | If you did not Move this turn, your ranged attacks ignore cover. · The Tactic of Artillerist. An artillerist sighting down a long barrel from behin... | `features/tactics/ranging.webp` |
 | ✓ | **Roots** | A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. · The Tactic of Bren... | `features/tactics/roots.webp` |
 | ✓ | **Something Is Always Listening** | An enemy within 6 of you is never Invisible to you. · The Tactic of Spiritualism. A spiritualist with eyes closed and head tilted, faint pale wisps... | `features/tactics/something-is-always-listening.webp` |
 | ✓ | **The Alley** | While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. · The Tactic of Stre... | `features/tactics/the-alley.webp` |
-| ✓ | **The Call** | At the start of a round, name a square. The first ally to end a move there draws fate with advantage on their next attack. · The Tactic of Tacticia... | `features/tactics/the-call.webp` |
+| ✓ | **The Call** | At the start of a round, name a square. The first ally to end a move there draws Fate with advantage on their next attack. · The Tactic of Tacticia... | `features/tactics/the-call.webp` |
 | ✓ | **The Charge** | If you moved 3 or more squares in a straight line this turn, the reductions of reactions that answer your Strike are halved, rounded down. · The Ta... | `features/tactics/the-charge.webp` |
 | ✓ | **The Crowd Wants Blood** | Your Parry and Block fire on every hit an adjacent enemy lands on you, serious or not. · The Tactic of Gladiator. A gladiator in the sand with arms... | `features/tactics/the-crowd-wants-blood.webp` |
 | ✓ | **The Cup Passes** | Taint another figure would put on an ally adjacent to you comes to you instead. · The Tactic of The Purple. A priest drinking from a dark cup while... | `features/tactics/the-cup-passes.webp` |
@@ -1082,8 +1082,8 @@ Always on, so a feature's picture is on the sheet for the character's whole life
 | ✓ | **The House Helps** | Indoors you ignore difficult ground, and you know where every door is before you see it. · The Tactic of Household Magic. A household mage striding... | `features/tactics/the-house-helps.webp` |
 | ✓ | **The Line** | While an ally is adjacent to you, forced movement never moves either of you. · The Tactic of Infantry. Two soldiers shoulder to shoulder with shiel... | `features/tactics/the-line.webp` |
 | ✓ | **The Line of Vax** | While two or more allies are adjacent to you, each of you is in cover against ranged attacks. · The Tactic of Vax. Three warriors back to back arou... | `features/tactics/the-line-of-vax.webp` |
-| ✓ | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemie... | `features/tactics/the-long-odds.webp` |
-| ✓ | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mo... | `features/tactics/the-running-commentary.webp` |
+| ✓ | **The Long Odds** | While two or more enemies are adjacent to you, you draw Fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemie... | `features/tactics/the-long-odds.webp` |
+| ✓ | **The Running Commentary** | An enemy within 3 of you that would draw Fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mo... | `features/tactics/the-running-commentary.webp` |
 | ✓ | **The Sphere Holds** | Your own Blast spares you alone, whatever the card says. · The Tactic of Elemental Magic. A mage standing untouched in the eye of their own blast, ... | `features/tactics/the-sphere-holds.webp` |
 | ✓ | **The Standing Guard** | Once a round, a ward that answers a Cast costs no card and no Stamina. It still spends its preparation. · The Tactic of Ward Magic. A ward mage hol... | `features/tactics/the-standing-guard.webp` |
 | ✓ | **The Still Point** | If you have not Moved since your last turn began, forced movement never moves you and melee attacks against you have disadvantage. · The Tactic of ... | `features/tactics/the-still-point.webp` |
@@ -1163,7 +1163,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Focus Pendant** | Power · Jeweller's work. The stone is not the point; the setting is. | `items/focus-pendant.webp` |
 | ✓ | **Frost-dipped Bolt** | Ammunition · Crossbow. Frozen 1 (1) on a hit, or Frozen 2 (1) if the target is already Frozen. · Cold enough that the quiver frosts around it. | `items/frost-dipped-bolt.webp` |
 | ✓ | **Gag of the Nine** | Wonder · Nine knots in a cord. Somebody counted them out loud, once. · One enemy within 3 is Silenced (1), save with Lore 3 or Presence 4. | `items/gag-of-the-nine.webp` |
-| ✓ | **Gambler's Coin** | Wonder · It lands how you need it to, which is not the same as how you want it to. · Read 3 on your own fate deck. | `items/gamblers-coin.webp` |
+| ✓ | **Gambler's Coin** | Wonder · It lands how you need it to, which is not the same as how you want it to. · Read 3 on your own Fate deck. | `items/gamblers-coin.webp` |
 | ✓ | **Gaming Set** | Station · Dice, a board and a cup. Soldiers will tell a stranger anything over it. | `items/gaming-set.webp` |
 | ✓ | **Gauntlet of the Open Palm** | Wonder · Beautifully made, and it will not close. | `items/gauntlet-of-the-open-palm.webp` |
 | ✓ | **Gorget of the Turned Blade** | Wonder · While worn, The Turned Blade, a Block 3 reaction card, is in your deck. · Three old cuts in it, none of them deep. | `items/gorget-of-the-turned-blade.webp` |
@@ -1243,7 +1243,7 @@ The largest group and the least urgent: an item is named on a sheet far more oft
 | ✓ | **Screaming Shaft** | Ammunition · Bow. Dazed (1), save with Presence 3 or Wits 4. · Bored through so the air goes through it wrong. | `items/screaming-shaft.webp` |
 | ✓ | **Serpent's Milk** | Poison · Apply with a Ready. Next Strike that hits: Poisoned 0 (2) -- no damage, two rounds without a secondary. · Milked, strained and kept cold. ... | `items/serpents-milk.webp` |
 | ✓ | **Serpent's Tooth Ring** | Wonder · A fang set as a stone, still wet at the root. · One adjacent enemy is Poisoned 1 (2). | `items/serpents-tooth-ring.webp` |
-| ✓ | **Sessyfyn's Tear** | Relic · Obligation: a permanent Miss AND a permanent Critical in your fate deck. · Seawater that has not dried in four hundred years. · Any one fat... | `items/sessyfyns-tear.webp` |
+| ✓ | **Sessyfyn's Tear** | Relic · Obligation: a permanent Miss AND a permanent Critical in your Fate deck. · Seawater that has not dried in four hundred years. · Any one Fat... | `items/sessyfyns-tear.webp` |
 | ✓ | **Shortbow** | Weapon · Horn and sinew, strung short for close country. | `items/shortbow.webp` |
 | ✓ | **Signet Ring** | Station · A house, a seal, and somebody who will answer for you. | `items/signet-ring.webp` |
 | ✓ | **Silvered Head** | Ammunition · Bow or crossbow. You may target an Invisible enemy you have seen this fight. · Silver remembers what it was aimed at. | `items/silvered-head.webp` |

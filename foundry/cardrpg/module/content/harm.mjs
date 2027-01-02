@@ -128,7 +128,7 @@ export const INJURIES = [
   /* --- Curse: somebody did this on purpose, so the ritual has to name them. --- */
   {
     name: "Hexed Blood", category: "curse",
-    text: "A permanent Miss in your fate deck. It survives every reshuffle.",
+    text: "A permanent Miss in your Fate deck. It survives every reshuffle.",
     takes: { fateMiss: 1 },
     /* Measured at -3.5 win rate against the published encounters: five Wounds' worth. */
     description: "<p>Somewhere in every draw of yours, a card that was never on your side. "
@@ -264,13 +264,13 @@ export const RITUAL_TWISTS = [
   { name: "Residue", copies: 3, ward: "The Silver Sieve",
     cost: "The subject gains 1 Mind Taint. If the subject has no approach deck, the lead gains it." },
   { name: "Deeper", copies: 3, ward: "The Ashen Skin",
-    cost: "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test." },
+    cost: "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that check." },
   { name: "Spoiled", copies: 3, ward: "The Silver Sieve",
     cost: "Spend a spare ingredient or replenish it before the next stage. An outsider may fetch it while the group keeps working. On the final stage or without ingredients, the lead takes a Doubt instead." },
   { name: "Not Alone", copies: 3, ward: "The Hushed Bell",
     cost: "Another participant takes a Doubt. If the lead works alone, they take it. On a failed invocation a different visitor arrives, free and unbound, beside the intended one if It Answers was drawn too." },
   { name: "The Long Way", copies: 3, ward: "The Last Knot",
-    cost: "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty." },
+    cost: "Use a different method on the next ritual check. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty." },
   { name: "It Sets", copies: 1, ward: "The Last Knot",
     cost: "The site is bound against further rituals until the party completes a task named by the GM. The current working and its result stand." }
 ];

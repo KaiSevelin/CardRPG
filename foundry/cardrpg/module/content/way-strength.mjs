@@ -502,7 +502,7 @@ export const STRENGTH_TACTICS = {
   "Immovable": "Forced movement never moves you.",
   "Ranging": "If you did not Move this turn, your ranged attacks ignore cover.",
   "The Call":
-    "At the start of a round, name a square. The first ally to end a move there draws fate with "
+    "At the start of a round, name a square. The first ally to end a move there draws Fate with "
     + "advantage on their next attack.",
   "No Second Thought":
     "When an enemy drops to 0 Health from your Strike, Move 1 at once.",
@@ -512,7 +512,7 @@ export const STRENGTH_TACTICS = {
     + "answer your Strike are halved, rounded down.",
   /* [RULED 2026-12-31] More damage, less protection, and nothing else. */
   "Forward Only":
-    "Your Strikes draw fate with advantage, and so does every attack against you.",
+    "Your Strikes draw Fate with advantage, and so does every attack against you.",
   "The Firing Step":
     "Your ranged attacks never take the ranged-in-melee penalty.",
   "The Crowd Wants Blood":

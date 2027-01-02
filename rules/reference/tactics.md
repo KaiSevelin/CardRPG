@@ -64,7 +64,7 @@ slot, or into their pack if the belt is full. They can use it later as normal.
 ### Spend a condition or keep it in play
 
 **Armour and Block come off separately, and both can go.** Exposed puts armour at 0, Off-Balance
-puts Block at 0. A figure carrying both has nothing between the fate card and their Health. They
+puts Block at 0. A figure carrying both has nothing between the Fate card and their Health. They
 are a pair in what they strip, not in what they are: Off-Balance is an **opening**, there for the
 next card to spend, and Exposed is a condition that simply holds until its turn runs out.
 

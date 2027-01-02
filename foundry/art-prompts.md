@@ -87,12 +87,12 @@ SUBJECT. A deck back for **The action deck**. Face down in front of every player
 A design rather than a scene: one central device, near-symmetrical, legible upside down, and unmistakable beside the other 10 in this set.
 ```
 
-#### The fate deck
+#### The Fate deck
 
 File: `backs/fate.webp`
 
 ```text
-SUBJECT. A deck back for **The fate deck**. The back players see most: it is shuffled and face down by design, and that is what makes a thin deck a risk rather than a lookup. Twenty cards, drawn from constantly.
+SUBJECT. A deck back for **The Fate deck**. The back players see most: it is shuffled and face down by design, and that is what makes a thin deck a risk rather than a lookup. Twenty cards, drawn from constantly.
 
 A design rather than a scene: one central device, near-symmetrical, legible upside down, and unmistakable beside the other 10 in this set.
 ```
@@ -172,7 +172,7 @@ A design rather than a scene: one central device, near-symmetrical, legible upsi
 File: `backs/wild.webp`
 
 ```text
-SUBJECT. A deck back for **The Wild Magic deck**. Drawn only when a Wild comes out of a fate deck, so its back is a promise that something strange is about to happen.
+SUBJECT. A deck back for **The Wild Magic deck**. Drawn only when a Wild comes out of a Fate deck, so its back is a promise that something strange is about to happen.
 
 A design rather than a scene: one central device, near-symmetrical, legible upside down, and unmistakable beside the other 10 in this set.
 ```
@@ -2777,7 +2777,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of S
 File: `cards/faith/the-long-prayer.webp`
 
 ```text
-SUBJECT. "The Long Prayer" — Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their fate deck until it is drawn. No save: nobody resists being prayed for.
+SUBJECT. "The Long Prayer" — Cast, range 2 Blessed (1) · / Move 1 · One ally within 2 is Blessed: a Critical in their Fate deck until it is drawn. No save: nobody resists being prayed for.
 
 Draw a shape held in the air between the hands, half-finished and still forming; light that chose someone.
 
@@ -5161,7 +5161,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `nodes/title/gambler.webp`
 
 ```text
-SUBJECT. "Gambler" — Gambler · Deck shape / the fate deck — The player who has read the fate deck and knows what is left in it. A gambler is not reckless -- reckless is what it looks like from outside.
+SUBJECT. "Gambler" — Gambler · Deck shape / the Fate deck — The player who has read the Fate deck and knows what is left in it. A gambler is not reckless -- reckless is what it looks like from outside.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5329,7 +5329,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Lev
 File: `nodes/title/sessyfyn.webp`
 
 ```text
-SUBJECT. "Sessyfyn" — Sessyfyn · Support / the fate deck — One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is tide, catch and the sea's own arithmetic.
+SUBJECT. "Sessyfyn" — Sessyfyn · Support / the Fate deck — One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is tide, catch and the sea's own arithmetic.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -5882,7 +5882,7 @@ Use the full range, both ends of it:
 File: `signatures/shade/double-or-nothing.webp`
 
 ```text
-SUBJECT. "Double or Nothing" — Strike · / Move 1 · Draw two fate cards -- both apply, added together. Variance, not advantage.
+SUBJECT. "Double or Nothing" — Strike · / Move 1 · Draw two Fate cards -- both apply, added together. Variance, not advantage.
 
 Draw the instant a blow lands, the weapon already through -- never wound up, never posing.
 
@@ -5918,7 +5918,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of G
 File: `signatures/shade/needle.webp`
 
 ```text
-SUBJECT. "Needle" — range 3 Heckled (1) · / Move 1 · Heckled: the target draws fate with disadvantage.
+SUBJECT. "Needle" — range 3 Heckled (1) · / Move 1 · Heckled: the target draws Fate with disadvantage.
 
 Draw attention pulled the wrong way.
 
@@ -6809,7 +6809,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of M
 File: `signatures/faith/the-tide-knows.webp`
 
 ```text
-SUBJECT. "The Tide Knows" — strength 2 · range 3 the ally draws fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts
+SUBJECT. "The Tide Knows" — strength 2 · range 3 the ally draws Fate twice on their next action: both cards' values add together, and a Miss or a Critical on either counts
 
 The sea is not fair, and today it is on your side.
 
@@ -7102,7 +7102,7 @@ File: `spells/shadow/step-through.webp`
 ```text
 SUBJECT. "Step Through" — strength 2 · teleport to any shadowed square you can see
 
-You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your fate deck, and it does not leave until you have slept.
+You are in the shadow, and then you are in another one. Every reach into the dark leaves something of the dark in you: a Wild card joins your Fate deck, and it does not leave until you have slept.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7114,7 +7114,7 @@ File: `spells/shadow/trade-places.webp`
 ```text
 SUBJECT. "Trade Places" — strength 2 · SwapPlaces range 4
 
-Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep.
+Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your Fate deck until you sleep.
 
 Draw two figures exchanging places, landing 4 squares from the one who threw it, against a target already Marked -- singled out of a crowd.
 ```
@@ -7731,9 +7731,9 @@ Draw a dying wick flame bending back toward a soot-black clay lamp, with a fraye
 File: `spells/mind/the-crowded-room.webp`
 
 ```text
-SUBJECT. "The Crowded Room" — strength 4 · until your next turn every enemy attacks a random figure in reach, chosen by a fate draw
+SUBJECT. "The Crowded Room" — strength 4 · until your next turn every enemy attacks a random figure in reach, chosen by a Fate draw
 
-For one round nobody can tell who is who, and the fate deck decides who swings at whom. It is as likely to help them as you.
+For one round nobody can tell who is who, and the Fate deck decides who swings at whom. It is as likely to help them as you.
 
 Draw that line literally: the one moment it describes, and nothing else in frame.
 ```
@@ -7769,7 +7769,7 @@ File: `spells/mind/the-evil-eye.webp`
 ```text
 SUBJECT. "The Evil Eye" — strength 2 · range 3 Cursed
 
-A temporary Miss in their fate deck, until it is drawn. Somebody, somewhere, is wishing them ill, and the cards agree.
+A temporary Miss in their Fate deck, until it is drawn. Somebody, somewhere, is wishing them ill, and the cards agree.
 
 Draw a shadow that chose someone.
 ```
@@ -8055,7 +8055,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/mind/the-open-book.webp`
 
 ```text
-SUBJECT. "The Open Book" — strength 4 · every ally draws fate with advantage
+SUBJECT. "The Open Book" — strength 4 · every ally draws Fate with advantage
 
 For a round the whole party is lucky and you can see why: a few cards down each of their decks.
 
@@ -8458,7 +8458,7 @@ File: `spells/faith/a-word-for-you.webp`
 ```text
 SUBJECT. "A Word for You" — strength 1 · range 3 Blessed
 
-Blessed: a temporary Critical in their fate deck, until it is drawn. The spirit says one word, and the next thing they try goes right.
+Blessed: a temporary Critical in their Fate deck, until it is drawn. The spirit says one word, and the next thing they try goes right.
 
 Draw light that chose someone.
 ```
@@ -8884,7 +8884,7 @@ Draw the wrongness spreading, reaching everything around at once.
 File: `spells/faith/the-sea-decides.webp`
 
 ```text
-SUBJECT. "The Sea Decides" — strength 5 · shuffle every fate deck on the field into one; everyone draws from it
+SUBJECT. "The Sea Decides" — strength 5 · shuffle every Fate deck on the field into one; everyone draws from it
 
 For the rest of the fight nobody has their own luck, which is the fairest thing the sea has ever done.
 
@@ -8956,7 +8956,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-silent-knife.webp`
 
 ```text
-SUBJECT. "The Silent Knife" — strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health
+SUBJECT. "The Silent Knife" — strength 5 · range 1 an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No Fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health
 
 That is what a god of the silent approach has instead of a spell.
 
@@ -8992,7 +8992,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-spring-tide.webp`
 
 ```text
-SUBJECT. "The Spring Tide" — strength 4 · until your next turn every ally draws fate twice on each action: both cards' values add together, and a Miss or a Critical on either counts
+SUBJECT. "The Spring Tide" — strength 4 · until your next turn every ally draws Fate twice on each action: both cards' values add together, and a Miss or a Critical on either counts
 
 For a round the whole party has the tide with them: every draw doubled, and all of it counts.
 
@@ -9004,7 +9004,7 @@ Draw that line literally: the one moment it describes, and nothing else in frame
 File: `spells/faith/the-turning-tide.webp`
 
 ```text
-SUBJECT. "The Turning Tide" — strength 2 · range 3 an ally redraws a fate card and keeps the second. The Cursed is yours
+SUBJECT. "The Turning Tide" — strength 2 · range 3 an ally redraws a Fate card and keeps the second. The Cursed is yours
 
 The sea is not fair. They draw again and must keep the second card, and a Miss joins your own deck for having asked.
 
@@ -10066,7 +10066,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Ger
 File: `features/no-worse-than-that.webp`
 
 ```text
-SUBJECT. "No Worse Than That" — Your −2 fate card reads as ±0. Your luck has a floor, and that is where it is.
+SUBJECT. "No Worse Than That" — Your −2 Fate card reads as ±0. Your luck has a floor, and that is where it is.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10150,7 +10150,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/seen-worse.webp`
 
 ```text
-SUBJECT. "Seen Worse" — You take one less Fear card. Whatever this is, you have stood in front of worse.
+SUBJECT. "Seen Worse" — Every dose of Fear you take is one card smaller. Whatever this is, you have stood in front of worse.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10426,7 +10426,7 @@ Draw what the vow costs or gives and never the god or the priest -- one object, 
 File: `features/vows/flagellants-obedience.webp`
 
 ```text
-SUBJECT. "Flagellant's Obedience" — One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate card stitched to the wall with red thread, face hidden.
+SUBJECT. "Flagellant's Obedience" — One Wild stays in your Fate deck for good. An ecstasy is not a thing you put down. · A knotted scourge hanging from a peg, and below it one fate card stitched to the wall with red thread, face hidden.
 
 Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
 ```
@@ -10446,7 +10446,7 @@ Draw what the vow costs or gives and never the god or the priest -- one object, 
 File: `features/vows/sessyfyns-obedience.webp`
 
 ```text
-SUBJECT. "Sessyfyn's Obedience" — A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. · A gambler's tray holding exactly two cards turned face down, one edged in black and one edged in gold, a coin balanced on its rim between them.
+SUBJECT. "Sessyfyn's Obedience" — A permanent Miss AND a permanent Critical in your Fate deck. Not one or the other. · A gambler's tray holding exactly two cards turned face down, one edged in black and one edged in gold, a coin balanced on its rim between them.
 
 Draw what the vow costs or gives and never the god or the priest -- one object, one place or one mark, with no figure, no face and no deity in frame.
 ```
@@ -10734,7 +10734,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/tactics/forward-only.webp`
 
 ```text
-SUBJECT. "Forward Only" — Your Strikes draw fate with advantage, and so does every attack against you. · The Tactic of Berserker. A berserker wading forward between two enemies, chest to the blades, no step back in him.
+SUBJECT. "Forward Only" — Your Strikes draw Fate with advantage, and so does every attack against you. · The Tactic of Berserker. A berserker wading forward between two enemies, chest to the blades, no step back in him.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10890,7 +10890,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Nor
 File: `features/tactics/nobody-remembers-your-face.webp`
 
 ```text
-SUBJECT. "Nobody Remembers Your Face" — The first attack an enemy makes on you each fight draws fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd, the first enemy to find them squinting as if at a stranger.
+SUBJECT. "Nobody Remembers Your Face" — The first enemy attack on you each fight draws Fate with disadvantage. · The Tactic of Fagar. A cloaked figure turning away under a hood in a crowd, the first enemy to find them squinting as if at a stranger.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -10950,7 +10950,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of N
 File: `features/tactics/overwatch.webp`
 
 ```text
-SUBJECT. "Overwatch" — An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand and one Stamina. · The Tactic of Archer. An archer kneeling with an arrow nocked and the bow half drawn, eyes fixed on an empty stretch of ground, waiting for it to fill.
+SUBJECT. "Overwatch" — Any upright card in your hand can fire as Overwatch: an enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: that card and one Stamina. · The Tactic of Archer. An archer kneeling with an arrow nocked and the bow half drawn, eyes fixed on an empty stretch of ground, waiting for it to fill.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11022,7 +11022,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of C
 File: `features/tactics/the-call.webp`
 
 ```text
-SUBJECT. "The Call" — At the start of a round, name a square. The first ally to end a move there draws fate with advantage on their next attack. · The Tactic of Tactician. A tactician's arm thrust out, pointing at one marked square on a battlefield, allies' heads turning to follow the finger.
+SUBJECT. "The Call" — At the start of a round, name a square. The first ally to end a move there draws Fate with advantage on their next attack. · The Tactic of Tactician. A tactician's arm thrust out, pointing at one marked square on a battlefield, allies' heads turning to follow the finger.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11154,7 +11154,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a woman of H
 File: `features/tactics/the-long-odds.webp`
 
 ```text
-SUBJECT. "The Long Odds" — While two or more enemies are adjacent to you, you draw fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemies, coin flicked high in the air between them.
+SUBJECT. "The Long Odds" — While two or more enemies are adjacent to you, you draw Fate with advantage. · The Tactic of Gambler. A gambler grinning between two closing enemies, coin flicked high in the air between them.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -11166,7 +11166,7 @@ WHO IS IN IT. If a face or any bare skin shows here, that person is a man of Med
 File: `features/tactics/the-running-commentary.webp`
 
 ```text
-SUBJECT. "The Running Commentary" — An enemy within 3 of you that would draw fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mouth open in a jeer, an enemy archer's aim faltering as he glances over.
+SUBJECT. "The Running Commentary" — An enemy within 3 of you that would draw Fate with advantage draws normally instead. · The Tactic of Bard. A bard leaning on a post with a lute, mouth open in a jeer, an enemy archer's aim faltering as he glances over.
 
 Draw the quality itself as one human moment -- the person it describes, caught in the second that proves it. No object held up, no symbol, no emblem.
 
@@ -12068,7 +12068,7 @@ Draw hung on a cord and drawn hanging, turned off square.
 File: `items/gamblers-coin.webp`
 
 ```text
-SUBJECT. "Gambler's Coin" — Wonder · It lands how you need it to, which is not the same as how you want it to. · Read 3 on your own fate deck.
+SUBJECT. "Gambler's Coin" — Wonder · It lands how you need it to, which is not the same as how you want it to. · Read 3 on your own Fate deck.
 
 Draw one hand's worth of object, drawn close and large.
 ```
@@ -12982,7 +12982,7 @@ Draw one hand's worth of object, drawn close and large.
 File: `items/sessyfyns-tear.webp`
 
 ```text
-SUBJECT. "Sessyfyn's Tear" — Relic · Obligation: a permanent Miss AND a permanent Critical in your fate deck. · Seawater that has not dried in four hundred years. · Any one fate draw on the field is drawn again.
+SUBJECT. "Sessyfyn's Tear" — Relic · Obligation: a permanent Miss AND a permanent Critical in your Fate deck. · Seawater that has not dried in four hundred years. · Any one Fate draw on the field is drawn again.
 
 Draw worn through at the one spot a thumb has found.
 ```

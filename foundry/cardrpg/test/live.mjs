@@ -6680,7 +6680,16 @@ async function probes(page) {
         const closed = await game.cardrpg.sceneUse.close(region);
         const receipts = region.behaviors.size;
         await game.cardrpg.sceneUse.reset(region);
+        /*
+         * **Wait for the new round's deal before making the race's cards.**  **[FOUND 2027-01-02]**
+         * The round refills this hand, and with nothing left to draw the refill shuffles the
+         * discard back. Under a full run's load that deal could land after the race, taking the
+         * winning card out of the discard again (0, want 1). The flag is set once the deal is done.
+         */
+        const dealtBefore = actor.getFlag("cardrpg", "dealtAt");
         await game.combat.nextRound();
+        if (!await LIVE.until(() => actor.getFlag("cardrpg", "dealtAt") !== dealtBefore, { tries: 200 }))
+          throw new Error("the new round never dealt the hand");
         const hand = LIVE.deckOf(actor, "actionHand");
         const [a, b] = await LIVE.createInOrder("name", hand, "Card", ["Quick Hands", "Second Wind"]
           .map(name => LIVE.actionCardData(LIVE.content.WARRIOR_DECK.find(card => card.name === name))));
@@ -23163,11 +23172,11 @@ async function probes(page) {
       await r.payToCast(hero, firstTaste);
       await pause();
       const bodyAfter = taintIn("actionDiscard").length;
-      const tasteSaid = /1 body Taint/.test(said());
+      const tasteSaid = /1 Body Taint/.test(said());
       await r.payToCast(hero, borrowed);
       await pause();
       const mindAfter = taintIn("skillDiscard").length;
-      const handSaid = /1 mind Taint/.test(said());
+      const handSaid = /1 Mind Taint/.test(said());
       /* The card's own source, so a Taint in a pile can be traced to the spell that put it there. */
       const sourced = taintIn("actionDiscard").some(c => c.system.source === "The First Taste");
 
@@ -25457,7 +25466,7 @@ async function probes(page) {
     });
     return [
       ["it says there was no fate deck to draw an injury from",
-        /no fate deck to draw an injury from/.test(said), true],
+        /no Fate deck to draw an injury from/.test(said), true],
       ["and names the cure rather than the symptom", /never wired up/.test(said), true],
       /* And not nothing, which is what it said before. */
       ["and it is not silent", said.length > 0, true],

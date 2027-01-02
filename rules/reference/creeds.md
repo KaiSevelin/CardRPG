@@ -8,7 +8,7 @@ Swear to one of these and the rest of this pantheon stays open to you. Take two 
 
 | God | Obedience |
 |---|---|
-| **Sessyfyn** | A permanent Miss AND a permanent Critical in your fate deck. Not one or the other. |
+| **Sessyfyn** | A permanent Miss AND a permanent Critical in your Fate deck. Not one or the other. |
 | **Valtor** | Every miracle you cast costs Burn 1 more than it prints. |
 | **Fagar** | Each miracle may be cast once per fight. A trick works once. |
 | **Vulpet** | You may not accept help: no ally may Heal you, take a hit for you, or Shake a condition off you. |
@@ -44,6 +44,6 @@ An order is sworn separately and carries a rule of its own, so a priest in an or
 | **Inquisitor** | You hold one thing about every ally that the others do not know, and the order may ask you for it. |
 | **Shieldsworn** | You may not give ground: while an ally is nearer the nearest enemy than you are, you may not end a move farther from that enemy. |
 | **Anchorite** | At each long rest, three approach cards chosen at random are set aside until the next one. The cloister keeps them. |
-| **Flagellant** | One Wild stays in your fate deck for good. An ecstasy is not a thing you put down. |
+| **Flagellant** | One Wild stays in your Fate deck for good. An ecstasy is not a thing you put down. |
 
 <!-- /generated: creeds -->

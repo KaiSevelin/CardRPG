@@ -11,7 +11,7 @@
   "img": "systems/cardrpg/art/features/seen-worse.webp",
   "system": {
     "steels": "fear",
-    "text": "You take one less Fear card. Whatever this is, you have stood in front of worse."
+    "text": "Every dose of Fear you take is one card smaller. Whatever this is, you have stood in front of worse."
   },
   "folder": "EFvJ1BagdaFC5iq4"
 }

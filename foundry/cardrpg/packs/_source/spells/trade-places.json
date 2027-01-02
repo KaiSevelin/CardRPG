@@ -13,7 +13,7 @@
     "strength": 2,
     "source": "Shadow Magic",
     "wilds": 1,
-    "description": "<p>Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep.</p>",
+    "description": "<p>Swap places with a figure you can see on your own level. A willing ally simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save harder. Both figures must fit, and either one being immovable prevents the swap. Each arrival can spring a trap. Casting adds a Wild to your Fate deck until you sleep.</p>",
     "effect": {
       "verb": "swapPlaces",
       "range": 4,

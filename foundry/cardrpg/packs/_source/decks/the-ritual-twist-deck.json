@@ -232,7 +232,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test.",
+        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that check.",
         "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
@@ -251,7 +251,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test.",
+        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that check.",
         "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
@@ -270,7 +270,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that test.",
+        "cost": "The lead suffers disadvantage on their next check, even if it takes place after the ritual. Remove this effect after that check.",
         "ward": "The Ashen Skin",
         "pressure": 0,
         "gives": false
@@ -403,7 +403,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
+        "cost": "Use a different method on the next ritual check. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
         "ward": "The Last Knot",
         "pressure": 0,
         "gives": false
@@ -422,7 +422,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
+        "cost": "Use a different method on the next ritual check. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
         "ward": "The Last Knot",
         "pressure": 0,
         "gives": false
@@ -441,7 +441,7 @@
       "type": "twist",
       "img": "systems/cardrpg/art/backs/twist.webp",
       "system": {
-        "cost": "Use a different method on the next ritual test. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
+        "cost": "Use a different method on the next ritual check. If none is possible, take disadvantage instead. When the rite ends, an hour of cleanup replaces any unused penalty.",
         "ward": "The Last Knot",
         "pressure": 0,
         "gives": false

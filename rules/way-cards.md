@@ -1159,9 +1159,9 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | **Guardian** | **The Door** | An enemy that begins its move adjacent to you ends that move as soon as it enters another square adjacent to you. You do not pin them; you stop them getting past. |
 | **Ironclad** | **Immovable** | Forced movement never moves you. |
 | **Artillerist** | **Ranging** | If you did not Move this turn, your ranged attacks ignore cover. |
-| **Tactician** | **The Call** | At the start of a round, name a square. The first ally to end a move there draws fate with advantage on their next attack. |
+| **Tactician** | **The Call** | At the start of a round, name a square. The first ally to end a move there draws Fate with advantage on their next attack. |
 | **Knight** | **The Charge** | If you moved 3 or more squares in a straight line this turn, the reductions of reactions that answer your Strike are halved, rounded down. |
-| **Berserker** | **Forward Only** | Your Strikes draw fate with advantage, and so does every attack against you. |
+| **Berserker** | **Forward Only** | Your Strikes draw Fate with advantage, and so does every attack against you. |
 | **Musketeer** | **The Firing Step** | Your ranged attacks never take the ranged-in-melee penalty. |
 | **Street Fighter** | **The Alley** | While both your hands are empty, an enemy adjacent to you may not leave the squares adjacent to you except by forced movement. |
 | **Bodyguard** | **Never Leave Them** | When an ally adjacent to you moves away, you may Move 1 as a reaction to follow, paid like any reaction: one upright card from your hand and one Stamina. |
@@ -1179,10 +1179,10 @@ its own shot, and the Tactic's shot never spends a card that is answering with i
 | **Duellist** | **One at a Time** | While exactly one enemy is adjacent to you, you have advantage against it. |
 | **Assassin** | **From Behind** | You have advantage against an enemy while one of your allies stands adjacent to it, on its far side from you. |
 | **Burglar** | **Through the Window** | You ignore difficult ground, and no enemy blocks your movement in a square that holds an obstacle. |
-| **Archer** | **Overwatch** | An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: one upright card from your hand and one Stamina. |
+| **Archer** | **Overwatch** | Any upright card in your hand can fire as Overwatch: an enemy that walks into the ground you are watching takes a Strike as a reaction, paid like any reaction: that card and one Stamina. |
 | **Acrobat** | **Never Cornered** | Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like any reaction: one upright card from your hand and one Stamina. If that takes you out of the attacker's reach, the attack misses you. |
-| **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw fate with advantage draws normally instead. |
-| **Gambler** | **The Long Odds** | While two or more enemies are adjacent to you, you draw fate with advantage. |
+| **Bard** | **The Running Commentary** | An enemy within 3 of you that would draw Fate with advantage draws normally instead. |
+| **Gambler** | **The Long Odds** | While two or more enemies are adjacent to you, you draw Fate with advantage. |
 | **Half-mage** | **One Hand Free** | Casting never needs a hand free. |
 
 <!-- /generated: tactics-shade -->
@@ -1236,7 +1236,7 @@ Each is shaped by the god's **Obedience** (§3.5), because a priest's tactics ar
 | **The First** | **What Is Left** | At 0 Health you take your Wound as you fall, then keep acting as though at 1 until the end of that round: you are not unconscious, you make no dying draw and damage cannot kill you. Then you start dying, unless you have been healed. |
 | **Sessyfyn** | **The Tide Comes In** | At the start of each round, move any one willing ally 1 square. |
 | **Valtor** | **The Drum Does Not Stop** | The reductions of reactions that answer a hit on you are halved, rounded down -- and so are those of reactions that answer your Strike against an enemy you moved toward this turn. |
-| **Fagar** | **Nobody Remembers Your Face** | The first attack an enemy makes on you each fight draws fate with disadvantage. |
+| **Fagar** | **Nobody Remembers Your Face** | The first enemy attack on you each fight draws Fate with disadvantage. |
 | **Vulpet** | **Alone and Unafraid** | While no ally is within 2, you cannot be Compelled and enemies have disadvantage against you. |
 | **Brendan** | **Roots** | A square you have stood in for a whole round is difficult ground for your enemies, and forced movement never moves you off it. |
 | **The Grey** | **Close Enough to Touch** | Moving into a square adjacent to an enemy ignores difficult ground, and a Strike your arrival sets off deals half damage, rounded down. |

@@ -3593,8 +3593,8 @@ check("and it is read off the intruder table",
 check("and the turn is refused where every path passes",
   /const card = deadIntent\(actor\);/.test(canActSource)
     && /const refused = cannotAct\(actor, \{ half \}\);/.test(resolveSource) ? "yes" : "no", "yes");
-check("and so is one with no fate deck to draw an injury from",
-  /has no fate deck `\s*\n\s*\+ `to draw an injury from/.test(harmSource) ? "yes" : "no",
+check("and so is one with no Fate deck to draw an injury from",
+  /has no Fate deck `\s*\n\s*\+ `to draw an injury from/.test(harmSource) ? "yes" : "no",
   "yes");
 /*
  * **The injury draw is not behind the Wound landing.**  **[FIXED 2026-11-26]**
@@ -12672,8 +12672,8 @@ const costRows = [
   ["The Last Drop", "2 Health"],
   ["The Quick Dose", "3 Focus per copy prepared"],
   ["Trade Places", "1 Wild card into your Fate deck"],
-  ["The First Taste", "1 body Taint"],
-  ["The Borrowed Hand", "1 mind Taint"],
+  ["The First Taste", "1 Body Taint"],
+  ["The Borrowed Hand", "1 Mind Taint"],
   ["Valtor's Own", "Discard your action hand"]
 ];
 check("additional spell costs are shown in their own column",
@@ -14198,7 +14198,7 @@ check("and the reaction table says how far the lane reaches",
 /* 2026-12-13: ruled a reaction like any other, so the wording is the price now, not *once a round
  * without a card*. */
 check("the Archer's Tactic agrees with the mechanism",
-  /takes a Strike as a reaction, paid like "\s*\+ "any reaction: one upright card from your hand and one Stamina/
+  /Any upright card in your hand can fire as Overwatch: an enemy that walks into the ground you are "\s*\+ "watching takes a Strike as a reaction, paid like any reaction: that card and one Stamina/
     .test(contentSource) ? "yes" : "no", "yes");
 /*
  * Against `contentCode` and not `contentSource`: the comment above this block quotes the old
@@ -18897,7 +18897,7 @@ section("thirty-fifth sweep: a modifier against reactions, never a wall");
   const tacticText = name => graph.ALL_TACTICS[name];
   check("Forward Only is advantage both ways and nothing else",
     [tacticText("Forward Only"), JSON.stringify(nodes.find(n => n.title === "Berserker")?.tacticGrants)].join(" | "),
-    'Your Strikes draw fate with advantage, and so does every attack against you. | {"rules":["forwardOnly"]}');
+    'Your Strikes draw Fate with advantage, and so does every attack against you. | {"rules":["forwardOnly"]}');
   check("no Tactic says a reaction cannot answer",
     Object.entries(graph.ALL_TACTICS).filter(([, t]) => /cannot be answered|no reaction/i.test(t)).map(([n]) => n).join(", ") || "none", "none");
   check("The Charge, The Drum and Nobody Lies Twice halve the reduction, rounded down",
@@ -19982,9 +19982,9 @@ section("thirty-sixth sweep: every Tactic played, and no wall left");
   check("Never Quite There and Nobody Remembers Your Face say what is played",
     [said36("Never Quite There"), said36("Nobody Remembers Your Face")].join(" | "),
     "Ranged attacks against you from more than 3 squares have disadvantage. | "
-      + "The first attack an enemy makes on you each fight draws fate with disadvantage.");
+      + "The first enemy attack on you each fight draws Fate with disadvantage.");
   check("The Call, Never Leave Them and Already Seen say what is played",
-    [said36("The Call").endsWith("draws fate with advantage on their next attack."),
+    [said36("The Call").endsWith("draws Fate with advantage on their next attack."),
       said36("Never Leave Them").startsWith("When an ally adjacent to you moves away,")].join(","), "true,true");
   check("the rules say how the GM calls a surprise in Foundry, and why the walls came down",
     [coreDoc.includes("the GM picks *Opens with surprise* on the combat tracker before starting the fight"),
@@ -28415,7 +28415,7 @@ const wildAt = resolveSource.indexOf('special: "wild", count: price.wilds');
 check("both ends of the order were found", refusalAt >= 0 && wildAt >= 0, true);
 check("the Health is refused before either price is paid", refusalAt < wildAt, true);
 check("and one message names every price",
-  /\$\{price\.wilds\} Wild \$\{price\.wilds === 1 \? "card" : "cards"\} into the fate deck/
+  /\$\{price\.wilds\} Wild \$\{price\.wilds === 1 \? "card" : "cards"\} into the Fate deck/
     .test(resolveSource) ? "yes" : "no", "yes");
 /* And does not promise "for good", which is true of one formula in seven. */
 /* Located first: an indexOf that found nothing is -1, and `slice(-1)` is the last character of
@@ -28651,13 +28651,13 @@ check("and where each of them lands", taintKinds.join(" | "),
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(sp => `${sp.name}: ${price.priceWords(price.spellPrice(caster(7), slateOf(sp))).join(" + ")}`);
   check("what the Taint and the Burn charge", flat.join(" | "),
-    "All at Once: Burn 2 | Taste of the Rot: 1 body Taint | The Borrowed Hand: 1 mind Taint | The First Taste: 1 body Taint | "
-    + "The Slow Failure: 2 body Taint | The War Drum: Burn 3");
+    "All at Once: Burn 2 | Taste of the Rot: 1 Body Taint | The Borrowed Hand: 1 Mind Taint | The First Taste: 1 Body Taint | "
+    + "The Slow Failure: 2 Body Taint | The War Drum: Burn 3");
   /* Both prices on one spell, which no card writes and the engine must still be able to say. */
   check("two purses at once",
     price.priceWords(price.spellPrice(caster(7),
       { system: { cost: { health: 2, taint: 1 }, wilds: 3, kind: "formula" } })).join(" + "),
-    "2 Health + 1 mind Taint + 3 Wild cards into the fate deck");
+    "2 Health + 1 Mind Taint + 3 Wild cards into the Fate deck");
 
   /* Who a step covers, which is the question the price and the heal now ask once between them. */
   check("a heal that names allies lands on them, not the caster",
@@ -29396,12 +29396,12 @@ check("and the engine takes what it finds rather than refusing",
 check("who knows is the player, and the rules say so",
   /Saying what you saw is a decision at the table, not a rule/.test(readRule) ? "yes" : "no", "yes");
 check("and the cards are whispered",
-  /whisper: ChatMessage\.getWhisperRecipients\("GM"\)\.concat\(game\.user\.id\)[\s\S]{0,400}?fate deck:/
+  /whisper: ChatMessage\.getWhisperRecipients\("GM"\)\.concat\(game\.user\.id\)[\s\S]{0,400}?Fate deck:/
     .test(resolveSource) ? "yes" : "no", "yes");
 /* And the table is told that a Read happened, which is not the same as being told what it found:
  * a secret nobody knows was taken is a secret the table cannot play against. */
 check("and the table is told a Read happened",
-  /reads `\s*\n\s*\+ `<strong>\$\{seen\.length\}<\/strong> off <strong>\$\{esc\(whose\)\}<\/strong>'s fate deck\.`\)/
+  /reads `\s*\n\s*\+ `<strong>\$\{seen\.length\}<\/strong> off <strong>\$\{esc\(whose\)\}<\/strong>'s Fate deck\.`\)/
     .test(resolveSource) ? "yes" : "no", "yes");
 /* The fence needs no code, and that is worth stating: a Miss or a Critical already reshuffles. */
 check("the reshuffle is the fence, and the rules say so",

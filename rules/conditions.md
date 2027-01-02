@@ -47,7 +47,7 @@ you, and they are timed and written the same way. **Graven**, the tattoo's, is n
 | **Stunned** | `stunned` | brain-freeze | You can't play reactions. |
 | **Imbued** | `imbued` | electric | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does &mdash; and then the god takes its price. |
 | **Halted** | `halted` | hourglass | **Your turn does not happen.** Not interrupted &mdash; it never took place, and the round moves on without you. |
-| **Heckled** | `heckled` | thumb-down | You draw fate with **disadvantage**. |
+| **Heckled** | `heckled` | thumb-down | You draw Fate with **disadvantage**. |
 | **Prone** | `prone` | falling | Melee Strikes against you have advantage. Ends when its duration runs out, or sooner when you stand up: the first Move you play while Prone spends one of its squares on standing, and Foundry takes Prone off. |
 | **Grappled** | `grappled` | luchador | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Silenced** | `silenced` | silenced | Blocks ✦ Cast — casting needs speech. |
@@ -211,8 +211,8 @@ No duration: they last until the card they put in the deck is drawn
 
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
-| **Blessed** | `blessed` | aura | Shuffles a temporary **Critical** into the fate deck. Removed when drawn, or **Lifted** (§9.3). |
-| **Cursed** | `cursed` | imprisoned | Shuffles a temporary **Miss** into the fate deck. Removed when drawn, or **Lifted** (§9.3). |
+| **Blessed** | `blessed` | aura | Shuffles a temporary **Critical** into the Fate deck. Removed when drawn, or **Lifted** (§9.3). |
+| **Cursed** | `cursed` | imprisoned | Shuffles a temporary **Miss** into the Fate deck. Removed when drawn, or **Lifted** (§9.3). |
 
 **NPC fate decks are per *type***, so these are worth inversely what there are of the thing: a Miss
 in a deck five goblins share is four-fifths wasted, and a Miss in a lone ogre's twenty is coming for
@@ -242,7 +242,7 @@ controller's concentration, Health above 0, or taking your secondary back. Grave
 | Condition | Key | Icon | Effect |
 |---|---|---|---|
 | **Signs of Corruption** | `signsOfCorruption` | aura | A persistent sign of accumulated Taint. No Health penalty. |
-| **Controlling** | `controlling` | aura | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
+| **Controlling** | `controlling` | aura | Direct one creature in combat. Damage can call for a concentration save. Losing concentration returns it to the GM. |
 | **Toxicity** | `toxicity` | vomiting | **Toxicity 1–3** tracks doses of Borrowed Dawn. A completed long rest clears it. See [rituals](rituals-v0.4.md). |
 | **Unconscious** | `unconscious` | knockout | At 0 Health. Prone, unable to act or react. Characters keep their initiative place for dying draws (§8). |
 | **Graven** | `graven` | aura | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
@@ -580,7 +580,7 @@ the tray: the price and the effect are two separate steps.
 | **Graven** | advisory | the bonus it carries is read by `collectBonuses`, grouped under `graven` so two tattoos on the same verb cap each other |
 | **Imbued** | advisory | the same reader, grouped under `imbued`: the bonus rides on the condition instance, because what a god lends is the bargain's business and not the word's |
 | **Halted** | **yes** | `refusesAction` refuses every Strike, Cast, Defend, heal, Use and check, in the resolver rather than the tray. **It does not skip the turn in initiative** — whose turn it is stays the GM's to run; it makes the turn do nothing, which is what the condition says |
-| **Heckled** | **yes** | the fate draw reads it, the same way Invisible is read &mdash; **both** fate draws since 2026-11-15. This row was true of attacks and false of skill checks for as long as it had been written: the flag was read inside `advantageFor`, which only `resolveAttack` calls, so the one check a heckle exists to spoil never noticed it. `conditionSway` is the reader now and `resolveCheck` asks it too |
+| **Heckled** | **yes** | the Fate draw reads it, the same way Invisible is read &mdash; **both** fate draws since 2026-11-15. This row was true of attacks and false of skill checks for as long as it had been written: the flag was read inside `advantageFor`, which only `resolveAttack` calls, so the one check a heckle exists to spoil never noticed it. `conditionSway` is the reader now and `resolveCheck` asks it too |
 | **Slowed** | **yes, on the face** | the printed Move is halved — Move itself is never resolved, figures are moved by hand |
 | **Grappled** / **Silenced** / **Disarmed** | **yes** | via `blocks` → blocked icons; since 2026-12-27 Disarmed records the item it knocked away (`item` on the condition) and the tray and `resolveAttack` refuse a Strike with it |
 | **Exposed**, **Off-Balance** | **yes, on the sheet** | the derived `armor` and `blockNow` read **0**, so the number a player reads is the number the attack meets &mdash; the same decision Slowed makes about a printed Move |
@@ -588,9 +588,9 @@ the tray: the price and the effect are two separate steps.
 | **Poisoned**'s Dazed | **yes** | the same `blocksSecondary` flag Dazed uses, so it cost no code |
 | **Immune** | **yes** | derived from the items in use, the potions drunk, the Tactic, the features, the prepared spells whose state holds and the conditions that keep one off (`immunities` on the character); `resolveCondition` refuses the named condition with a line in chat, and `noSecondary` waives it and what `carries` it |
 | **Prone** | **yes** | melee advantage, and standing up: the first Move played while Prone is charged one square and takes Prone off **[BUILT 2026-12-31]** |
-| **Invisible** | **yes** | a reaction shot holds as well **[2026-12-27]**: an Overwatch or a Counter (a set spear) at an Invisible enemy is not fired, the chat says so, and nothing is spent. `resolveAttack` refuses a single target that carries it, naming the condition, **before the fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
+| **Invisible** | **yes** | a reaction shot holds as well **[2026-12-27]**: an Overwatch or a Counter (a set spear) at an Invisible enemy is not fired, the chat says so, and nothing is spent. `resolveAttack` refuses a single target that carries it, naming the condition, **before the Fate draw and before anything is paid**; an **area** is exempt, which is the rule's own exception. The *Silvered Head*'s `seesInvisible` is read at the same line and is the one thing that buys past it. Until 2026-11-28 this row read *partial* and described the opposite behaviour &mdash; advantage to the attacker, targeting untouched. On a **check** it still reaches **Shadow only** (`advantageOn`), and a list narrows an **attack** to nothing as well: being unseen does nothing for recalling a genealogy, forcing a door, or swinging a sword. **Disadvantage is not narrowed this way**, because Heckled does not say where it hurts |
 | **Compelled** | **yes, for a character** **[2026-12-27]** | the tray refuses a primary that neither Strikes or Casts at the compeller nor moves; a creature's tray tells the GM whom its attack goes at |
-| **Blessed** / **Cursed** | **yes** | applying one shuffles a temporary Critical or Miss into the target's fate deck, off the `temporaryFate` flag; `drawFate` has always removed it when drawn |
+| **Blessed** / **Cursed** | **yes** | applying one shuffles a temporary Critical or Miss into the target's Fate deck, off the `temporaryFate` flag; `drawFate` has always removed it when drawn |
 | **Burdened** / **Overloaded** | **yes** | derived from weight every time the sheet recomputes; since 2026-12-27 `disadvantageOn` gives Agility and Shadow checks disadvantage (`conditionSway`) |
 | the four **openings** | **yes** | a combo clause reads them in the damage line, the fate draw and the saving throw |
 

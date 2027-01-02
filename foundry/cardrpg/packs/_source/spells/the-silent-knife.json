@@ -19,7 +19,7 @@
         "wits": 7,
         "agility": 8
       },
-      "text": "an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health"
+      "text": "an enemy unaware of you, one that has not yet acted this fight, is dead on a failed save. No Fate draw. An Elite or a boss is not killed: it takes a Wound and loses half its Health"
     },
     "kind": "miracle",
     "prepared": false

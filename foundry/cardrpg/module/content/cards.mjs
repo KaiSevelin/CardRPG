@@ -838,7 +838,7 @@ export const DECK_BACKS = {
       + "Ways mix in one deck, so this is NOT a Way's back -- the deck is yours, not Shade's."
   },
   fate: {
-    label: "The fate deck",
+    label: "The Fate deck",
     art: "",
     note: "The back players see most: it is shuffled and face down by design, and that is what "
       + "makes a thin deck a risk rather than a lookup. Twenty cards, drawn from constantly."
@@ -989,7 +989,7 @@ export const DECK_BACKS = {
   wild: {
     label: "The Wild Magic deck",
     art: "",
-    note: "Drawn only when a Wild comes out of a fate deck, so its back is a promise that "
+    note: "Drawn only when a Wild comes out of a Fate deck, so its back is a promise that "
       + "something strange is about to happen."
   },
   /*

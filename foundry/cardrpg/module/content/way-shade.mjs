@@ -435,14 +435,14 @@ export const SHADE_SIGNATURES = [
     primary: [{ condition: "heckled", duration: 1, range: 3, saves: { presence: 3, wits: 4 } }],
     secondary: [{ verb: "move", param: 1 }],
     reaction: "heckle",
-    text: "Heckled: the target draws fate with disadvantage."
+    text: "Heckled: the target draws Fate with disadvantage."
   },
   {
     name: "Double or Nothing", reaction: "heckle", kind: "card", node: "shade.gambler",
-    needs: ["two fate draws that both apply"],
+    needs: ["two Fate draws that both apply"],
     primary: [{ verb: "strike" }],
     secondary: [{ verb: "move", param: 1 }],
-    text: "Draw two fate cards -- both apply, added together. Variance, not advantage."
+    text: "Draw two Fate cards -- both apply, added together. Variance, not advantage."
   },
   {
     /*
@@ -493,17 +493,17 @@ export const TACTICS = {
    * decision this rule exists to create.
    */
   "Overwatch":
-    "An enemy that walks into the ground you are watching takes a Strike as a reaction, paid like "
-    + "any reaction: one upright card from your hand and one Stamina.",
+    "Any upright card in your hand can fire as Overwatch: an enemy that walks into the ground you are "
+    + "watching takes a Strike as a reaction, paid like any reaction: that card and one Stamina.",
   /* [RULED 2026-12-30] Once a round: a step out of reach answers any blade, so it is rationed. */
   "Never Cornered":
     "Once a round, when you are attacked, you may Move 1 as a reaction before damage is worked out, paid like "
     + "any reaction: one upright card from your hand and one Stamina. If that takes you out of the attacker's "
     + "reach, the attack misses you.",
   "The Running Commentary":
-    "An enemy within 3 of you that would draw fate with advantage draws normally instead.",
+    "An enemy within 3 of you that would draw Fate with advantage draws normally instead.",
   "The Long Odds":
-    "While two or more enemies are adjacent to you, you draw fate with advantage.",
+    "While two or more enemies are adjacent to you, you draw Fate with advantage.",
   "One Hand Free":
     "Casting never needs a hand free."
 };

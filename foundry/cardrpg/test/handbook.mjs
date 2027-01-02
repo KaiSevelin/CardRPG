@@ -311,7 +311,7 @@ function spellCosts(spell) {
   const amounts = [];
   const perAlly = cost.scale === "perAlly" ? ` ${say(CARDRPG.costScales.perAlly)}` : "";
   if (cost.health) amounts.push(`${cost.health} Health${perAlly}`);
-  if (cost.taint) amounts.push(`${cost.taint} ${kind === "miracle" ? "body" : "mind"} Taint${perAlly}`);
+  if (cost.taint) amounts.push(`${cost.taint} ${kind === "miracle" ? "Body" : "Mind"} Taint${perAlly}`);
   if (cost.strain) amounts.push(cost.scale === "wholeHand" ? "Discard your action hand" : `Burn ${cost.strain}${perAlly}`);
   if (cost.focus) amounts.push(cost.focus+" Focus per copy prepared");
   if (wilds) amounts.push(`${plural(wilds, "Wild card")} into your Fate deck`);
@@ -756,7 +756,10 @@ function reactionRows() {
     label: say(rule.label),
     when: rule?.when ? say(rule.when) : triggerLabel(rule?.trigger ?? "hit"),
     text: REACTION_TEXT[key] ?? "",
-    on: rule?.spell ? "a prepared spell" : plural(carriers.get(key) ?? 0, "card")
+    on: rule?.spell ? "a prepared spell" : [plural(carriers.get(key) ?? 0, "card"),
+      /* A Tactic that hands over the reaction without a card printing it: the Archer's Overwatch. */
+      ...CONTENT.NODES.filter(n => n.title && [n.tacticGrants?.reaction ?? []].flat().includes(key))
+        .map(n => `the ${n.title}'s Tactic`)].join(", and ")
   }));
 }
 

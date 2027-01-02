@@ -994,13 +994,13 @@ export const NODES = [
   },
   {
     id: "shade.gambler", name: "Gambler", after: ["shade.duellist.cards"],
-    title: "Gambler", axis: "Deck shape", resource: "the fate deck",
+    title: "Gambler", axis: "Deck shape", resource: "the Fate deck",
     signature: "Double or Nothing", tactic: "The Long Odds",
     tacticGrants: { rules: ["longOdds"] },
     grants: { card: "Double or Nothing" },
     lore:
-      "The player who has read the fate deck and knows what is left in it. A gambler is not "
-      + "reckless -- reckless is what it looks like from outside.\n\n**The fate deck** is the "
+      "The player who has read the Fate deck and knows what is left in it. A gambler is not "
+      + "reckless -- reckless is what it looks like from outside.\n\n**The Fate deck** is the "
       + "resource, and this title treats the game's own randomiser as something to be "
       + "spent. Double or nothing is an honest name: the losses are real and they are supposed to be."
   },
@@ -1900,7 +1900,7 @@ export const NODES = [
     grants: { slotLimit: 1, spell: "Step Through" },
     lore:
       "Stepping through. Shadow magic is the school that moves you, and it pays in your own "
-      + "luck.\n\n**A Wild** joins your fate deck every time you cast, and stays until you have "
+      + "luck.\n\n**A Wild** joins your Fate deck every time you cast, and stays until you have "
       + "slept. The more you reach in a day the stranger your luck gets, and a night puts it "
       + "back -- all but *Become the Shadow*, whose five Wilds are for good, which is the "
       + "costliest promise anyone makes in this game."
@@ -2281,15 +2281,15 @@ export const NODES = [
   {
     id: "faith.sessyfyn", name: "Sessyfyn", after: ["faith.calling"], title: "Sessyfyn",
     exclusive: "faith", creed: "five",
-    axis: "Support", resource: "the fate deck",
+    axis: "Support", resource: "the Fate deck",
     signature: "The Tide Knows", tactic: "The Tide Comes In",
     tacticGrants: { rules: ["tide"] },
-    obedience: "A permanent Miss AND a permanent Critical in your fate deck. Not one or the other.",
+    obedience: "A permanent Miss AND a permanent Critical in your Fate deck. Not one or the other.",
     /* [RULED 2026-12-26] Put in the deck as the vow is sworn (graph.mjs, `fate`). */
     grants: { slotLimit: 1, spell: "The Tide Knows", fate: ["miss", "crit"] },
     lore:
       "One of the Five, strongest in the Fiord where the old faith never gave way. Sessyfyn is "
-      + "tide, catch and the sea's own arithmetic.\n\nYou spend **the fate deck** -- a god who "
+      + "tide, catch and the sea's own arithmetic.\n\nYou spend **the Fate deck** -- a god who "
       + "touches the randomiser, which is a fisher's theology exactly: the tide knows, you do not, "
       + "and the tide comes in whatever anybody has decided."
   },
@@ -2684,7 +2684,7 @@ export const NODES = [
     axis: "Tempo", resource: "a permanent Wild",
     signature: "The Scourge", tactic: "Past Caring",
     tacticGrants: { rules: ["pastCaring"] },
-    obedience: "One Wild stays in your fate deck for good. An ecstasy is not a thing you put "
+    obedience: "One Wild stays in your Fate deck for good. An ecstasy is not a thing you put "
       + "down.",
     /* [RULED 2026-12-26] Put in the deck as the vow is sworn (graph.mjs, `fate`). */
     grants: { slotLimit: 1, card: "The Scourge", fate: "wild" },

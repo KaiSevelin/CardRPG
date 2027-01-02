@@ -16,10 +16,10 @@
     "blurb": "Seawater that has not dried in four hundred years.",
     "group": "wonder",
     "active": {
-      "text": "Any one fate draw on the field is drawn again.",
+      "text": "Any one Fate draw on the field is drawn again.",
       "boundary": "combat"
     },
-    "text": "Obligation: a permanent Miss AND a permanent Critical in your fate deck."
+    "text": "Obligation: a permanent Miss AND a permanent Critical in your Fate deck."
   },
   "folder": "mwfoNSTxFlsj8SUp"
 }

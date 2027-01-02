@@ -431,7 +431,7 @@ uniqueness is a sibling property and a flat list cannot be checked at all:
   └─ DUELLIST      (Reactions   / halves)
      ├─ ACROBAT    (Position    / weight)
      ├─ BARD       (Reactions   / someone else's turn)
-     ├─ GAMBLER    (Deck shape  / the fate deck)
+     ├─ GAMBLER    (Deck shape  / the Fate deck)
      └─ HALF-MAGE  (Preparation / spell slots)
 ```
 
@@ -443,7 +443,7 @@ original strict form of the writing rule and not only the relaxed one:
 | Thief, Scout, Duellist | Control, Support, Reactions | a slot, being alone, halves |
 | Assassin, Cutpurse, Burglar | Tempo, Position, Preparation | Spent, a slot kept free, weight |
 | Archer, Trapmaker | Position, Preparation | range, a turn spent early |
-| Acrobat, Bard, Gambler, Half-mage | Position, Reactions, Deck shape, Preparation | weight, someone else's turn, the fate deck, spell slots |
+| Acrobat, Bard, Gambler, Half-mage | Position, Reactions, Deck shape, Preparation | weight, someone else's turn, the Fate deck, spell slots |
 
 Two repeats are left in, deliberately, and both are instructive:
 

@@ -245,7 +245,7 @@ export async function resolveInjury(target, { mode = 0, cause = "" } = {}) {
   if (!deckOf(target, "fate")) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: target }),
-      content: `<div class="cardrpg"><p><strong>${target.name}</strong> fell, and has no fate deck `
+      content: `<div class="cardrpg"><p><strong>${target.name}</strong> fell, and has no Fate deck `
         + `to draw an injury from.</p><p class="cr-note">The GM reads it. Its card stacks were `
         + `never wired up. Re-saving the creature, or rebuilding world content from the system `
         + `settings, gives it them.</p></div>`

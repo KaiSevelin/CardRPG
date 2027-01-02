@@ -14,7 +14,7 @@ for 3 out to range 6.
 
 <!-- diagram: passage -->
 
-**Initiative.** Everyone draws one fate card, once for the whole fight. The Archer draws **+2**,
+**Initiative.** Everyone draws one Fate card, once for the whole fight. The Archer draws **+2**,
 the Goblin **+1**, the Warrior **−1**. The order is **Archer, Goblin, Warrior**, and it holds for
 the rest of the fight. Acting last is a bad draw and it is going to cost him.
 
@@ -27,14 +27,14 @@ The intents are **Close In** for the goblin kind and **Loose** for the archer ki
 the initiative order drawn above, which is why the Archer goes first and the Warrior goes last.
 
 **1. The Archer** plays *Loose*: Strike at the weapon's range. The Warrior is exactly six squares
-away and the bow reaches six. Shortbow **3**, fate **+0**, total **3**. The Warrior's armour takes
+away and the bow reaches six. Shortbow **3**, Fate **+0**, total **3**. The Warrior's armour takes
 1, so **2 damage**. Warrior at **10**.
 
 Nothing in the Warrior's hand is asked about it. A reaction fires only on a **serious** hit, and 2
 is neither a Wound nor enough to drop him.
 
 **2. The Goblin** plays *Close In*: move your speed, then Strike. It is already adjacent, so it
-moves nothing. Spear **3**, fate **+1**, total **4**. Armour takes 1, so **3 damage**. Warrior at
+moves nothing. Spear **3**, Fate **+1**, total **4**. Armour takes 1, so **3 damage**. Warrior at
 **7**. Still not serious.
 
 **3. The Warrior** refills to five and holds *Strike, Strike, Heavy Swing, Shield Up, Advance*.
@@ -66,12 +66,12 @@ whose reaction can answer a hit will fire, and what they take off adds up, so an
 and *Lunge* would Parry beside the shield and be gone before his own turn. He turns *Strike*,
 *Lunge* and *Quick Hands* sideways and leaves **Shield Up** and *Advance* standing.
 
-**1. The Archer** looses again: **3**, fate **−1**, total **2**. Armour takes 1, so **1 damage**.
+**1. The Archer** looses again: **3**, Fate **−1**, total **2**. Armour takes 1, so **1 damage**.
 Warrior at **6**.
 
 **2. The Goblin** plays *Find the Joint*: Strike where the harness is buckled rather than where
 it is thickest, **ignoring 2 armour**. The Warrior's armour is 1, so all of it counts for nothing.
-Spear **3**, fate **+2**, total **5**, and no armour stands in the way: **5 incoming**.
+Spear **3**, Fate **+2**, total **5**, and no armour stands in the way: **5 incoming**.
 
 **That is a Wound**, and a Wound is serious, so the upright cards answer. **Shield Up** reacts
 with a **Block**: the Wooden Shield's Defend is 2, so it takes **2** off. **3 damage** gets through,
@@ -87,10 +87,10 @@ why the cards you want for your own turn go sideways first.
 **3. The Warrior** refills to five: *Strike, Advance, Lunge, Quick Hands, Second Wind*.
 
 - **Primary: Strike** at the Goblin, on 1 Health. Base **3** plus **1** for Strong is **4**, and
-  the fate card is a **Critical**. So he draws from the critical deck and turns up **Full
-  Force**: double the damage, **8**. The goblin is down. The fate deck shuffles, because a
+  the Fate card is a **Critical**. So he draws from the critical deck and turns up **Full
+  Force**: double the damage, **8**. The goblin is down. The Fate deck shuffles, because a
   Critical always does.
-- **Secondary: Second Wind**, for its **Use**, the Healing Potion. Use **4**, fate **+0**,
+- **Secondary: Second Wind**, for its **Use**, the Healing Potion. Use **4**, Fate **+0**,
   **4 Health back**, and the potion is spent doing it. Warrior at **7**.
 
 *Second Wind* is printed **Spent** on its primary and he played the secondary, so it is only

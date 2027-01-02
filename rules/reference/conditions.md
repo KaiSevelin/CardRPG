@@ -5,12 +5,12 @@
 | Condition | Effect |
 |---|---|
 | **Anchored** | **Forced movement never moves you**, and you are **Immune to Prone and Compelled** while it lasts. |
-| **Blessed** | Shuffles a temporary **Critical** into the fate deck. Removed when drawn, or **Lifted**. |
+| **Blessed** | Shuffles a temporary **Critical** into the Fate deck. Removed when drawn, or **Lifted**. |
 | **Burdened** | Over your carry limit: Slowed, and disadvantage on 🌀 Agility and 🌑 Shadow checks. |
 | **Burning** | **Burning N**: N damage at the start of your turn. Meets neither armour nor Block. **Cancels with Wet and Frozen**. |
 | **Compelled** | Your **primary** must Strike or Cast at whoever compelled you; if you cannot reach them, it must move you toward them, and if no primary can do either, you may still play a secondary. |
-| **Controlling** | Direct one creature in combat. Damage tests Presence or Wits. Losing concentration returns it to the GM. |
-| **Cursed** | Shuffles a temporary **Miss** into the fate deck. Removed when drawn, or **Lifted**. |
+| **Controlling** | Direct one creature in combat. Damage can call for a concentration save. Losing concentration returns it to the GM. |
+| **Cursed** | Shuffles a temporary **Miss** into the Fate deck. Removed when drawn, or **Lifted**. |
 | **Dazed** | You can't play a secondary. |
 | **Disarmed** | Blocks ⇄ Ready, and ⚔ with the item it knocked away. You can still fight with what is left in your other hand, or with your fists. A natural weapon is never knocked away, so a figure holding nothing else is not Disarmed. |
 | **Exposed** | Your **armour counts 0**. Block is untouched — that is Off-Balance's half. |
@@ -18,7 +18,7 @@
 | **Grappled** | Blocks 👣 Move, and the ⚡ Sidestep reaction. |
 | **Graven** | **Ink in your skin.** It carries the bonus the tattoo grants, and nothing takes it off. |
 | **Halted** | **Your turn does not happen.** Not interrupted — it never took place, and the round moves on without you. |
-| **Heckled** | You draw fate with **disadvantage**. |
+| **Heckled** | You draw Fate with **disadvantage**. |
 | **Imbued** | **A minor god's power, on loan.** It carries the bonus the named god lends, and it ends when the god's time does — and then the god takes its price. |
 | **Immune** | Names one condition that an item, a potion, a Tactic, a feature, a prepared spell or Anchored keeps off you. That condition is **refused** when something tries to put it on you, and a condition that carries it loses that half and keeps the rest: Immune to Dazed means Poisoned still hurts and no longer costs your secondary. |
 | **Invisible** | **Enemies cannot target you.** An **area** still reaches you. **Advantage on 🌑 Shadow** checks and saves. Ends early if you Strike or Cast at an enemy. |

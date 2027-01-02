@@ -92,13 +92,13 @@ export const MINOR_GODS = [
     price: "your voice: Silenced for 2 rounds" },
   { name: "Queen of the Dark", note: "",
     lends: { verb: "strike", value: 3 }, takes: { taint: "mind" },
-    price: "a little of the dark: 1 mind Taint" },
+    price: "a little of the dark: 1 Mind Taint" },
   { name: "The Troll King", note: "essentially all trolls follow him",
     lends: { verb: "strike", value: 4 }, takes: { wound: true },
     price: "flesh: 1 Wound" },
   { name: "Baal Fagor", note: "the Soot Club try to summon him",
     lends: { verb: "cast", value: 4 }, takes: { taint: "body" },
-    price: "his due: 1 body Taint" },
+    price: "his due: 1 Body Taint" },
   { name: "The Land Jelly", note: "the Dancers use drugs to speak with it",
     lends: { verb: "cast", value: 3 }, takes: { condition: "dazed", duration: 2 },
     price: "your wits for a while: Dazed for 2 rounds" },
@@ -233,7 +233,7 @@ export const SHADOW_FORMULAS = [
     wilds: 1,
     needs: [],
     description: "<p>You are in the shadow, and then you are in another one. Every reach into the "
-      + "dark leaves something of the dark in you: a <strong>Wild</strong> card joins your fate "
+      + "dark leaves something of the dark in you: a <strong>Wild</strong> card joins your Fate "
       + "deck, and it does not leave until you have slept.</p>",
     effect: { text: "teleport to any shadowed square you can see" }
   },
@@ -243,7 +243,7 @@ export const SHADOW_FORMULAS = [
     description: "<p>Swap places with a figure you can see on your own level. A willing ally "
       + "simply swaps; an enemy swaps only on a failed save, and a Marked enemy finds the save "
       + "harder. Both figures must fit, and either one being immovable prevents the swap. Each "
-      + "arrival can spring a trap. Casting adds a Wild to your fate deck until you sleep.</p>",
+      + "arrival can spring a trap. Casting adds a Wild to your Fate deck until you sleep.</p>",
     effect: { verb: "swapPlaces", range: 4, saves: { might: 3, agility: 4 }, when: { needs: "marked", saves: { might: 5, agility: 6 } } }
   }
 ];

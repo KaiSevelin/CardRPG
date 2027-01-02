@@ -19,7 +19,7 @@
       "range": 3,
       "timing": "reaction",
       "targets": "oneAlly",
-      "text": "an ally redraws a fate card and keeps the second. The Cursed is yours"
+      "text": "an ally redraws a Fate card and keeps the second. The Cursed is yours"
     },
     "kind": "miracle",
     "prepared": false

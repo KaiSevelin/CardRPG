@@ -1440,7 +1440,7 @@ export const ITEMS = [
     /* The one thing in the game that reads its holder's OWN fate deck, and it says so in prose on
      * purpose: `readDeck` is a Card field and this is an Item, and the enum dropped `own` when
      * Divination lost it (*the seer is blind to themselves*). A coin is not a prophecy. */
-    active: { text: "Read 3 on your own fate deck.", boundary: "combat" }
+    active: { text: "Read 3 on your own Fate deck.", boundary: "combat" }
   },
 
   /* ---- greater wonders: 800 to 2000 gold ---- */
@@ -1514,8 +1514,8 @@ export const ITEMS = [
     kind: "Relic", group: "wonder",
     // Charges the goddess's own obedience, which way-cards 3.5 asks of her priests.
     blurb: "Seawater that has not dried in four hundred years.",
-    active: { text: "Any one fate draw on the field is drawn again.", boundary: "combat" },
-    text: "Obligation: a permanent Miss AND a permanent Critical in your fate deck."
+    active: { text: "Any one Fate draw on the field is drawn again.", boundary: "combat" },
+    text: "Obligation: a permanent Miss AND a permanent Critical in your Fate deck."
   },
   {
     name: "The Black Lantern", slot: "hands", hands: 1, weight: 2, value: 3500,

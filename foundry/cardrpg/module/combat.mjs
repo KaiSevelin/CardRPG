@@ -105,7 +105,7 @@ export class CardRPGCombat extends Combat {
     const { first, ambush, moved } = await this.#layFirstRound(sorted);
     const order = sorted.map((c, i) => `${i + 1}. ${c.name} (${keys.get(c.id).join("/")})`);
     await ChatMessage.create({
-      content: `<p><strong>Initiative</strong>, drawn from fate:</p><p>${order.join("<br>")}</p>`
+      content: `<p><strong>Initiative</strong>, drawn from Fate:</p><p>${order.join("<br>")}</p>`
         + this.#firstRoundLines(sorted, first, ambush, moved)
     });
 
