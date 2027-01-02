@@ -28,7 +28,13 @@
       "brute",
       "commander"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "mercenary",
+      "tunings": [
+        "Mercenary Captain"
+      ]
+    }
   },
   "items": [
     {

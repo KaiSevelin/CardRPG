@@ -28,7 +28,13 @@
       "ambusher",
       "skirmisher"
     ],
-    "targetPriority": "caster"
+    "targetPriority": "caster",
+    "tuned": {
+      "base": "bandit",
+      "tunings": [
+        "Highwayman"
+      ]
+    }
   },
   "items": [
     {

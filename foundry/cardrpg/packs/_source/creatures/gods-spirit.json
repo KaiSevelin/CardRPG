@@ -27,7 +27,13 @@
       "ambusher",
       "skirmisher"
     ],
-    "targetPriority": "weakest"
+    "targetPriority": "weakest",
+    "tuned": {
+      "base": "black-circle",
+      "tunings": [
+        "God's Spirit"
+      ]
+    }
   },
   "items": [
     {

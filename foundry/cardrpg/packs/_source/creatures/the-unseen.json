@@ -27,7 +27,13 @@
     "tactics": [
       "ambusher"
     ],
-    "targetPriority": "caster"
+    "targetPriority": "caster",
+    "tuned": {
+      "base": "grey-assassin",
+      "tunings": [
+        "The Unseen"
+      ]
+    }
   },
   "items": [
     {

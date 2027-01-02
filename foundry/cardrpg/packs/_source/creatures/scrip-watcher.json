@@ -28,7 +28,13 @@
       "skirmisher",
       "ambusher"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "scrip",
+      "tunings": [
+        "Scrip Watcher"
+      ]
+    }
   },
   "items": [
     {

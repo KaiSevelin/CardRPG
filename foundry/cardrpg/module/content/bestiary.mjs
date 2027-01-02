@@ -1640,6 +1640,76 @@ export const VARIANTS = {
 
 
 /**
+ * **Tunings: a named change a GM can put on a kind, to make it a harder or an easier fight.**
+ * **[RULED 2027-01-02]**
+ *
+ * A tuning is written exactly as a variant is -- offsets for Health, armour and speed, `+` and `-`
+ * for capabilities and tactics, a replacement for gear, priority and the signature -- plus whether
+ * it is a **boost** or a **weakening**. Every variant above already is one: *Goblin Archer* is the
+ * goblin tuned by *Goblin Archer*. These are the ones that are not a named creature of their own,
+ * and a GM makes more at the table (tune.mjs), which the world keeps beside these.
+ *
+ * Tuning makes a **tuned kind**, with its own deck and intent card, and keeps the recipe rather
+ * than the result, so correcting a base corrects every kind tuned from it. Tunings stack in the
+ * order they are listed.
+ */
+export const TUNINGS = {
+  "town-guard": [
+    {
+      name: "Veteran", direction: "boost",
+      health: 3, caps: ["+wits"], gear: ["Spear", "Wooden Shield", "Mail Shirt", "Light Helm"],
+      note: "years on the same gate, and a mail shirt bought out of them"
+    },
+    {
+      name: "Green Recruit", direction: "weaken",
+      health: -2, caps: ["-drilled"], tactics: ["+cowardly"],
+      note: "a month in a borrowed coat, and never yet asked to stand"
+    },
+    {
+      name: "Night Shift", direction: "weaken",
+      health: -1, speed: -1, tactics: ["-packTactics"],
+      note: "the end of a long watch, and nobody looking out for anybody"
+    }
+  ]
+};
+
+/**
+ * **Tunings that fit every kind**, because they change how much of a creature there is rather than
+ * what it is. Elite and Boss are the two ticks on the sheet, so a tuning that sets one is the same
+ * statement; Weak is Elite's mirror, and like Elite its Health is a share, so it means the same to
+ * a goblin and a troll king. It leaves armour alone: most armour is worn, and a worn mail shirt is
+ * no thinner on a starving guard.
+ */
+export const GENERAL_TUNINGS = [
+  { name: "Elite", direction: "boost", elite: true,
+    note: "more of it: Health half again, armour and saves one better, one more reaction" },
+  { name: "Boss", direction: "boost", boss: true,
+    note: "one more reaction a round, and nothing else" },
+  { name: "Weak", direction: "weaken", healthShare: 0.75,
+    note: "hurt, starved or young: a quarter of its Health gone" }
+];
+
+/**
+ * **What a kind could plausibly gain: its latent traits.**  **[RULED 2027-01-02]**
+ *
+ * A tuning may take anything away, and it adds from this list first: what the tuning editor offers
+ * under **Fits**. Anything else is still allowed and offered under **Outside its nature**, and the
+ * creature carries a GM-only mark saying so -- a guard with wings is a choice, not a slip.
+ *
+ * A kind's latent traits are the ones listed here, **plus whatever its own variants and tunings
+ * add**, which are in its nature by being written, plus what its base already has. People can also
+ * pick up any ordinary weapon, shield or armour (tuning.mjs). Shipped tunings keep to the list, and
+ * the suite checks that they do.
+ */
+export const LATENT = {
+  "town-guard": {
+    caps: ["commander", "ranged", "wits"],
+    tactics: ["bodyguard", "commander"],
+    signatures: []
+  }
+};
+
+/**
  * The creatures that are people.
  *
  * **Named here because the art layer has to ask, and because the answer is not derivable.** A

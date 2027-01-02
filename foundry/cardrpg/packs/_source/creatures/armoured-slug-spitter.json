@@ -31,7 +31,13 @@
     "tactics": [
       "sniper"
     ],
-    "targetPriority": "caster"
+    "targetPriority": "caster",
+    "tuned": {
+      "base": "armoured-slug",
+      "tunings": [
+        "Armoured Slug Spitter"
+      ]
+    }
   },
   "items": [
     {

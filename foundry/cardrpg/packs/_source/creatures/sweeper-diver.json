@@ -27,7 +27,13 @@
       "skirmisher",
       "ambusher"
     ],
-    "targetPriority": "caster"
+    "targetPriority": "caster",
+    "tuned": {
+      "base": "sweeper",
+      "tunings": [
+        "Sweeper Diver"
+      ]
+    }
   },
   "items": [
     {

@@ -30,6 +30,12 @@
       "condition": "burning",
       "intensity": 3,
       "duration": 2
+    },
+    "tuned": {
+      "base": "terror-fly",
+      "tunings": [
+        "Terror Fly Torch"
+      ]
     }
   },
   "items": [

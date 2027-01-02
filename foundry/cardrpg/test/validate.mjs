@@ -162,8 +162,9 @@ check("modules using CARDRPG without importing it",
  * 42 the same day: `checks.mjs` no longer does, its call and challenge tracks having gone. */
 /* 43 since 2026-12-30: `priority.mjs` reads `targetPriorities` to name the one it aims by.
  * 44 since 2027-01-01: `titles.mjs` reads `ways` to name the Way a title belongs to. */
-/* 45 since 2027-01-01: `tactic-board.mjs` reads `groundEffects` to name the trap Two Rooms Ago lays. */
-check("modules that use it at all", importers, 45);
+/* 45 since 2027-01-01: `tactic-board.mjs` reads `groundEffects` to name the trap Two Rooms Ago lays.
+ * 46 since 2027-01-02: `tune.mjs` reads `capabilities`, `tactics` and `conditions` to name them. */
+check("modules that use it at all", importers, 46);
 
 /*
  * **The vendored cytoscape carries a patch, and the patch has to still be there.**
@@ -6633,6 +6634,8 @@ const LOADS_ANYWHERE = ["twist-costs", "arrival-gm", "can-act", "steps", "extend
   "respell",
   /* [RULED 2027-01-01] A title announced and listed: reads the graph, posts only when called. */
   "titles",
+  /* [RULED 2027-01-02] Tuning a kind: pure arithmetic, and the table's dialog, called on demand. */
+  "tuning", "tune",
   /* [RULED 2026-12-29] A spell that comes round each turn of a fight: flags and chat, when called. */
   "repeats",
   /* [BUILT 2026-12-27] This turn's Moves: a flag read and written only when called. */
@@ -19471,6 +19474,50 @@ section("structural sweep: one door for a step, a turn, a check and a timing");
 }
 
 /*
+ * **Tuning a kind.**  [RULED 2027-01-02]
+ *
+ * A GM makes a kind harder or easier with named tunings, written as variants are and stacked in
+ * order; the result is a tuned kind of its own with the recipe on it. A kind's latent traits are
+ * what the editor offers first, and anything else is allowed and marked. The hint is a reading in
+ * goblins, not a simulation. The arithmetic is held by test/tuning.mjs; this holds the wiring.
+ */
+section("tuning: a GM tunes a kind, names it, and reads its worth in goblins");
+{
+  const src = rel => fs.readFileSync(path.join(root, rel), "utf8");
+  const tuning = await import("../module/tuning.mjs");
+  const npc = src("templates/actor-npc.hbs");
+  check("the sheet's Tune button is the GM's alone",
+    /\{\{#if isGM\}\}\s*\{\{!--[\s\S]*?--\}\}\s*<button type="button" data-action="tune"/.test(npc), true);
+  check("and the sheet names what it was tuned from, and what is outside its nature",
+    [/data-tuned/.test(npc), /Outside its nature: \{\{tuning\.outside\}\}/.test(npc),
+      /tuning: game\.user\.isGM \? tunedSummary\(actor\) : null/.test(src("module/sheets.mjs"))].join(","),
+    "true,true,true");
+  check("Rebuild world content rebuilds every tuned kind, and says which it could not",
+    [/\(await import\("\.\/tune\.mjs"\)\)\.refreshTuned\(\)/.test(setupSource),
+      /Every tuned kind is rebuilt/.test(setupSource),
+      /Not rebuilt, because a tuning it names is gone/.test(setupSource)].join(","), "true,true,true");
+  check("a tuned kind draws its base line's Fate deck",
+    /const tunedFrom = system\.tuned\?\.base \|\| "";/.test(setupSource), true);
+  check("the world keeps the GM's tunings in one setting",
+    /game\.settings\.register\(NS, SETTING, \{ scope: "world", config: false, type: Object, default: \{\} \}\)/
+      .test(src("module/tune.mjs")) && /registerTuningSettings\(\);/.test(entrySource), true);
+  check("a tuning's name and a tuned kind's name are both held to being new",
+    [/nameProblem\(tuning\.name, \{ taken, keep: replacing, what: "tuning" \}\)/.test(src("module/tune.mjs")),
+      /nameProblem\(name, \{ taken: creatureNames\(\), what: "creature" \}\)/.test(src("module/tune.mjs"))].join(","),
+    "true,true");
+  check("the general tunings", content.GENERAL_TUNINGS.map(t => `${t.name} ${t.direction}`).join(" | "),
+    "Elite boost | Boss boost | Weak weaken");
+  check("every pack creature that is a variant carries its base and its own name as its recipe",
+    monsters.expandRoster(content.ROSTER, content.VARIANTS).filter(c => c.system.tuned?.base)
+      .filter(c => c.system.tuned.tunings[0] !== c.name).map(c => c.name).join(", ") || "none", "none");
+  check("the reading's bow fight is the measured one, near enough",
+    (() => { const w = n => tuning.worthInGoblins(tuning.profileOf(monsters.expandRoster(content.ROSTER, content.VARIANTS)
+      .find(c => c.name === n))); const f = 2 * w("Goblin") + 2 * w("Goblin Archer"); return f > 5 && f < 6; })(), true);
+  check("the GM guide says how to tune a creature",
+    /## Tune a creature/.test(fs.readFileSync(path.join(root, "../../rules/gm/table-board.md"), "utf8")), true);
+}
+
+/*
  * **The forty-sixth sweep: a title is said, and kept where it can be read.**  [RULED 2027-01-01]
  *
  * Taking a title posted nothing, and the sheet named every title on one line and nothing else
@@ -22610,7 +22657,8 @@ const api = [...new Set([...apiBlock.matchAll(/^\s{4}([a-zA-Z]+):/gm)].map(m => 
  * **And one longer since 2026-11-24**: `cleanse`. A Cleansing is a downtime challenge the GM runs,
  * so the engine owes it the payout and not a button -- a button would say the software had decided
  * the challenge was won. The same arrangement `liftInjury` has had since rituals were built. */
-check("the macro API", api.join(", "), "control, challenges, config, sceneUse, hazards, dying, openTray, levelUp, createCharacter, cleanse");
+/* And `tuning` since 2027-01-02: the Tune dialog and everything behind it, for a macro as for the sheet. */
+check("the macro API", api.join(", "), "control, challenges, config, sceneUse, hazards, dying, openTray, levelUp, createCharacter, tuning, cleanse");
 /*
  * **The bare members, listed rather than measured.**  [FIXED 2026-11-13]
  *
@@ -30757,8 +30805,9 @@ check("and the fate deck on the base",
   /tag: `\$\{baseKind\}\.fate`/.test(buildCreatureBody) ? "yes" : "no", "yes");
 /* A kind the roster has never heard of is its own base, which is right: nothing can be a variant
  * of a creature the content does not describe. */
+/* [RULED 2027-01-02] ...unless it was tuned from one, when it is its base's line as a variant is. */
 check("and an unknown kind is its own base",
-  /const baseKind = base\?\.system\.kind \?\? kind;/.test(buildCreatureBody) ? "yes" : "no",
+  /const baseKind = base\?\.system\.kind \?\? \(tunedFrom \|\| kind\);/.test(buildCreatureBody) ? "yes" : "no",
   "yes");
 check("and every variant gets its own intent, because kind owns it",
   /`\$\{kind\}\.deck`/.test(buildCreatureBody) ? "yes" : "no", "yes");

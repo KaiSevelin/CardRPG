@@ -30,7 +30,13 @@
       "ambusher",
       "packTactics"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "smuggler",
+      "tunings": [
+        "Salt Baron"
+      ]
+    }
   },
   "items": [
     {

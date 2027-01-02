@@ -32,6 +32,12 @@
       "condition": "burning",
       "intensity": 1,
       "duration": 2
+    },
+    "tuned": {
+      "base": "skaah",
+      "tunings": [
+        "Skaah Bloated"
+      ]
     }
   },
   "items": [

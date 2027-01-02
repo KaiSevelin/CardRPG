@@ -3149,3 +3149,16 @@ a.cr-enriched { cursor: pointer; white-space: nowrap; }
 .cardrpg .cr-title-card__art { display: block; width: 100%; max-height: 12rem; object-fit: cover; border-radius: 4px; margin: 0.3em 0; }
 /* [RULED 2027-01-01] The sheet's titles: each one a row, its parts wrapping under the name. */
 .cr-titles .cr-titles__row { flex-wrap: wrap; }
+
+/* [RULED 2027-01-02] Tune: the GM's dialog and the note on a tuned creature's sheet (tune.mjs). */
+.cr-tune .cr-tune__list { list-style: none; margin: 0 0 0.5rem; padding: 0; max-height: 18rem; overflow-y: auto; }
+.cr-tune .cr-tune__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; padding: 0.2rem 0; }
+.cr-tune .cr-tune__row .cr-note { flex-basis: 100%; margin-left: 1.5rem; }
+.cr-tune .cr-tune__dir { font-size: 0.8em; opacity: 0.8; }
+.cr-tune .cr-tune__dir--weaken { font-style: italic; }
+.cr-tune .cr-tune__forget { flex: 0 0 auto; margin-left: auto; width: auto; }
+.cr-tune .cr-tune__impact { font-weight: bold; }
+.cr-tune .cr-tune__numbers { display: flex; gap: 0.5rem; }
+.cr-tune .cr-tune__remove { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; margin-bottom: 0.5rem; }
+.cr-tune select[multiple] { width: 100%; }
+.cardrpg .cr-tuned .cr-tuned__outside { color: var(--cr-warn, #8a3b12); }

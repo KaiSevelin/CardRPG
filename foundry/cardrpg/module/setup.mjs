@@ -796,10 +796,13 @@ export async function creatureDecks(name, system = {}, fallbackKey = "") {
   const kind = system.kind || fallbackKey || name;
   /* The base a variant hangs off, for the shared fate deck. A kind the roster has never heard of
    * is its own base, which is right: nothing else can be a variant of it. */
+  /* [RULED 2027-01-02] A tuned kind is its base's line as a variant is: a Veteran guard draws
+   * from the Town Guard's fate deck (tune.mjs). */
+  const tunedFrom = system.tuned?.base || "";
   const base = ROSTER.find(r => (VARIANTS[r.system.kind] ?? []).some(v => v.kind === kind))
-    ?? ROSTER.find(r => r.system.kind === kind)
+    ?? ROSTER.find(r => r.system.kind === (tunedFrom || kind))
     ?? null;
-  const baseKind = base?.system.kind ?? kind;
+  const baseKind = base?.system.kind ?? (tunedFrom || kind);
   const baseName = base?.name ?? name;
 
   const npcBack = backOf(`npc.${kind}`) || backOf("npc");
@@ -1082,6 +1085,8 @@ export async function rebuildWorldContent() {
       + "<li><strong>An item, feature or spell that already exists keeps its text.</strong> Only "
       + "its picture is repaired, so wording changed in a release will not reach a world that "
       + "already has that slate.</li>"
+      + "<li><strong>Every tuned kind is rebuilt</strong> from its base and its tunings, so a "
+      + "correction to a base reaches the kinds tuned from it.</li>"
       + "</ul>"
       + "<p>Run it outside combat.</p>",
     yes: { label: "Rebuild", icon: "fa-solid fa-arrows-rotate" },
@@ -1096,6 +1101,11 @@ export async function rebuildWorldContent() {
   /* `createStarterContent` returns nothing when it refuses, and it has already said why. */
   if (!r) return;
   r.cards = await refreshPrintedCards();
+  /* [RULED 2027-01-02] Tuned kinds, from their recipe. Loaded here because tune.mjs imports this
+   * file for the stacks it makes. */
+  const tuned = await (await import("./tune.mjs")).refreshTuned();
+  r.tuned = tuned.rebuilt;
+  r.untuned = tuned.missing;
 
   /*
    * **The report is a dialog and not only a toast**, because the one line a GM needs to act on is
@@ -1108,7 +1118,8 @@ export async function rebuildWorldContent() {
     ["Slates already here and reused", r.reused],
     ["Slates given the picture they were missing", r.pictures],
     ["Decks brought in line with the content", r.rebuilt.length],
-    ["Cards overwritten with what the system prints now", r.cards]
+    ["Cards overwritten with what the system prints now", r.cards],
+    ["Tuned kinds rebuilt from their base", r.tuned]
   ].filter(([, n]) => n);
   await DialogV2.prompt({
     window: { title: "Card RPG: Rebuild world content" },
@@ -1118,6 +1129,8 @@ export async function rebuildWorldContent() {
         : "<li>Nothing to do: this world already matches the content.</li>")
       + "</ul>"
       + (r.rebuilt.length ? `<p>Updated: ${r.rebuilt.join(", ")}.</p>` : "")
+      + (r.untuned.length ? `<p><strong>Not rebuilt, because a tuning it names is gone:</strong> `
+        + `${r.untuned.join(", ")}.</p>` : "")
       + (r.held.length
         ? "<p><strong>Left alone, because cards are still out in play:</strong> "
           + `${r.held.join(", ")}. End the combat and run this again to update them.</p>`

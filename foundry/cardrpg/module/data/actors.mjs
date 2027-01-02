@@ -1397,6 +1397,16 @@ export class NpcData extends foundry.abstract.TypeDataModel {
       /* [RULED 2026-12-30] A boss reacts once more a round (core-rules 9) and is otherwise the
        * creature it is: the roster marks the legends, and the GM can tick any other. */
       boss: new fields.BooleanField({ initial: false }),
+      /*
+       * **[RULED 2027-01-02] What this kind was tuned from, and by which tunings, in order.** The
+       * recipe rather than the result, so the Tune dialog opens on what it was made of and a
+       * correction to the base reaches it when it is rebuilt (tune.mjs, tuning.mjs). Blank on a
+       * creature nobody tuned; a variant carries its base and its own name.
+       */
+      tuned: new fields.SchemaField({
+        base: new fields.StringField({ required: true, blank: true, initial: "" }),
+        tunings: new fields.ArrayField(new fields.StringField())
+      }),
       conditions: conditionField(),
       notes: new fields.HTMLField()
     };

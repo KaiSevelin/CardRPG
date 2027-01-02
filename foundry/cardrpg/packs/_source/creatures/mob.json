@@ -26,7 +26,13 @@
     "tactics": [
       "packTactics"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "townsfolk",
+      "tunings": [
+        "Mob"
+      ]
+    }
   },
   "items": [
     {

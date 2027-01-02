@@ -28,7 +28,13 @@
       "bodyguard",
       "commander"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "holy-shield",
+      "tunings": [
+        "Holy Sword"
+      ]
+    }
   },
   "items": [
     {

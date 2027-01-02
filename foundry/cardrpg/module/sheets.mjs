@@ -17,6 +17,7 @@ import { heldTitles } from "./titles.mjs";
  * one answer to "what does this card say", for the deck list the Deck tab grew. */
 import { artOf, isIntruder, intruderLine, deckOf, cardName, cardLine, available } from "./decks.mjs";
 import { isSole } from "./monsters.mjs";
+import { openTuner, tunedSummary } from "./tune.mjs";
 import { chargesLeft } from "./charges.mjs";
 /* What a spell costs, asked of the one routine that charges it: the sheet and the card in the tray
  * must not be able to quote different bills for the same cast. See `spellPrice`. */
@@ -974,7 +975,9 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       toggleTactic: NpcSheet.#onToggleTactic,
       editSlate: NpcSheet.#onEditSlate,
       /* The HUD runs a monster now, and this sheet used to be where the HUD sent you instead. */
-      openTray: NpcSheet.#onOpenTray
+      openTray: NpcSheet.#onOpenTray,
+      /* [RULED 2027-01-02] Harder or easier, and still itself: the GM's Tune dialog (tune.mjs). */
+      tune: NpcSheet.#onTune
     }
   };
 
@@ -992,6 +995,8 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       system,
       config: CARDRPG,
       isGM: game.user.isGM,
+      /* What it was tuned from, by what, and what is outside its nature: the GM's alone. */
+      tuning: game.user.isGM ? tunedSummary(actor) : null,
       challengeLinks: game.user.isGM ? await (await import("./challenges/gm.mjs")).npcReferences(actor) : [],
       conditions: describeConditions(system),
       gear: actor.items.filter(i => i.type === "item"),
@@ -1022,6 +1027,10 @@ export class NpcSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   static #onOpenTray() {
     game.cardrpg.openTray(this.document);
+  }
+
+  static #onTune() {
+    openTuner(this.document);
   }
 
   static async #onToggleMotivation(event, target) {

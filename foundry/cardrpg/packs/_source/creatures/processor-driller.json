@@ -24,7 +24,13 @@
       "siege"
     ],
     "tactics": [],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "processor",
+      "tunings": [
+        "Processor Driller"
+      ]
+    }
   },
   "items": [
     {

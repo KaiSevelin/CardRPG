@@ -26,7 +26,13 @@
     "tactics": [
       "commander"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "five-legs",
+      "tunings": [
+        "Five Legs Adjutant"
+      ]
+    }
   },
   "items": [
     {

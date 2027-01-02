@@ -28,7 +28,13 @@
       "brute",
       "ambusher"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "mole-beast",
+      "tunings": [
+        "Mole Beast Tusker"
+      ]
+    }
   },
   "items": [
     {

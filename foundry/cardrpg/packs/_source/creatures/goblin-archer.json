@@ -27,7 +27,13 @@
       "packTactics",
       "sniper"
     ],
-    "targetPriority": "caster"
+    "targetPriority": "caster",
+    "tuned": {
+      "base": "goblin",
+      "tunings": [
+        "Goblin Archer"
+      ]
+    }
   },
   "items": [
     {

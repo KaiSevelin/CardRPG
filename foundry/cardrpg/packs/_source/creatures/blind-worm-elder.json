@@ -27,7 +27,13 @@
       "ambusher",
       "grappler"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "blind-worm",
+      "tunings": [
+        "Blind Worm Elder"
+      ]
+    }
   },
   "items": [
     {

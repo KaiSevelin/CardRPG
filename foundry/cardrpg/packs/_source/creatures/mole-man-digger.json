@@ -26,7 +26,13 @@
     "tactics": [
       "ambusher"
     ],
-    "targetPriority": "weakest"
+    "targetPriority": "weakest",
+    "tuned": {
+      "base": "mole-man",
+      "tunings": [
+        "Mole Man Digger"
+      ]
+    }
   },
   "items": [
     {

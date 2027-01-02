@@ -33,6 +33,12 @@
       "condition": "poisoned",
       "intensity": 1,
       "duration": 2
+    },
+    "tuned": {
+      "base": "slitherer",
+      "tunings": [
+        "Slitherer Brood"
+      ]
     }
   },
   "items": [

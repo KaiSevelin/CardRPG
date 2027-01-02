@@ -31,7 +31,13 @@
       "brute",
       "skirmisher"
     ],
-    "targetPriority": "caster"
+    "targetPriority": "caster",
+    "tuned": {
+      "base": "flagellant",
+      "tunings": [
+        "Ecstatic"
+      ]
+    }
   },
   "items": [
     {

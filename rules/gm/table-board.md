@@ -58,6 +58,20 @@ An automated attack turns the active owner’s board to the save, where they pla
 
 On an NPC sheet choose the deck profile, Focus and hand size. A typical creature has seven Focus, draws to three and has no tokens. Use tokens only for exceptional creatures. A creature without a player automatically chooses the strongest margin in its hand. A player controlling a summoned creature makes that choice. Elite creatures gain a save bonus, normally one.
 
+## Tune a creature
+
+To make a fight harder or easier, tune the creatures in it. Open a creature's sheet and click **Tune…**.
+
+1. Tick the tunings you want. **Elite**, **Boss** and **Weak** fit every creature. Below them are the creature's own variants and tunings, such as the Town Guard's *Veteran*, *Green Recruit* and *Night Shift*. Tunings stack in the order listed.
+2. Read the line under the list. It says what the creature is worth in goblins before and after, how much that changed and why, for example that it lasts longer or deals more a turn. Anything the reading does not price, such as flight or a tactic, is named instead. It is a quick guide, measured against a starting hero, not a verdict.
+3. Name the result and click **Create tuned kind**. The name must be new: no other creature, yours or the system's, may have it.
+
+The tuned kind appears next to the original in the Actors sidebar. It has its own intent deck and intent card, and shares its base's Fate deck. Untuned creatures are unchanged, so both can fight side by side. Open **Tune…** on a tuned kind to change its tunings in place.
+
+**Make your own tuning** with **New tuning…** in the same dialog. Give it a name the creature does not already have, say whether it is a boost or a weakening, and change Health, armour or speed, capabilities, tactics, gear or the creature's own condition. Each list offers what fits the creature first. Everything else is still there under **Outside its nature**: a guard can have wings if you want one to. The tuned creature's sheet then shows you what is outside its nature, as a reminder that it was a choice. Players never see it. Your own tunings are kept in the world, and **Forget** removes one.
+
+**Rebuild world content** rebuilds every tuned kind from its base and its tunings, so a correction to a base reaches every kind tuned from it.
+
 ## Existing worlds
 
 Back up a campaign before updating the system. Fresh characters start with twelve Focus and one token. Levelling adds tokens. Adjust the base under the system’s rules settings if needed.

@@ -27,7 +27,13 @@
       "packTactics",
       "commander"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "goblin",
+      "tunings": [
+        "Goblin Chief"
+      ]
+    }
   },
   "items": [
     {

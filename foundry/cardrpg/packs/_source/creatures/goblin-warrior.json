@@ -27,7 +27,13 @@
       "packTactics",
       "shieldWall"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "goblin",
+      "tunings": [
+        "Goblin Warrior"
+      ]
+    }
   },
   "items": [
     {

@@ -23,7 +23,13 @@
       "summon"
     ],
     "tactics": [],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "burrower",
+      "tunings": [
+        "Burrower Brood Mother"
+      ]
+    }
   },
   "items": [
     {

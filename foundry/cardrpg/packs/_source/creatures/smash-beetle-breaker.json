@@ -27,7 +27,13 @@
     "tactics": [
       "brute"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "smash-beetle",
+      "tunings": [
+        "Smash Beetle Breaker"
+      ]
+    }
   },
   "items": [
     {

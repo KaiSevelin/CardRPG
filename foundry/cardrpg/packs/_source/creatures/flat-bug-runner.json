@@ -27,7 +27,13 @@
       "packTactics",
       "skirmisher"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "flat-bug",
+      "tunings": [
+        "Flat Bug Runner"
+      ]
+    }
   },
   "items": [
     {

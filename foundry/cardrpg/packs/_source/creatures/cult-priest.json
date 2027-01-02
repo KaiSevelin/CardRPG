@@ -27,7 +27,13 @@
     "tactics": [
       "packTactics"
     ],
-    "targetPriority": "weakest"
+    "targetPriority": "weakest",
+    "tuned": {
+      "base": "cultist",
+      "tunings": [
+        "Cult Priest"
+      ]
+    }
   },
   "items": [
     {

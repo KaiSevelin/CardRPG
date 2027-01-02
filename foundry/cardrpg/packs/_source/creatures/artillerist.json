@@ -27,7 +27,13 @@
     "tactics": [
       "sniper"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "guild-engineer",
+      "tunings": [
+        "Artillerist"
+      ]
+    }
   },
   "items": [
     {

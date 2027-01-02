@@ -33,7 +33,13 @@
       "ambusher",
       "sniper"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "grey-assassin",
+      "tunings": [
+        "The Purple"
+      ]
+    }
   },
   "items": [
     {

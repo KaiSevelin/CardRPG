@@ -29,7 +29,13 @@
       "packTactics",
       "commander"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "town-guard",
+      "tunings": [
+        "Watch Sergeant"
+      ]
+    }
   },
   "items": [
     {

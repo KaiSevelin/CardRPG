@@ -28,7 +28,13 @@
       "skirmisher",
       "packTactics"
     ],
-    "targetPriority": "weakest"
+    "targetPriority": "weakest",
+    "tuned": {
+      "base": "rush-spider",
+      "tunings": [
+        "Rush Spider Rider"
+      ]
+    }
   },
   "items": [
     {

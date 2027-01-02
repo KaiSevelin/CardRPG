@@ -56,6 +56,7 @@ import { registerItemFolders, fileItems } from "./module/item-folders.mjs";
 import { registerEnrichers, registerEnricherClicks } from "./module/enrichers.mjs";
 import { registerTwistClicks } from "./module/twist-costs.mjs";
 import { LevelUpPane } from "./module/levelup.mjs";
+import { registerTuningSettings, openTuner, createTuned, retune, saveTuning, forgetTuning, refreshTuned, impactFor, baseOf, tunedSummary } from "./module/tune.mjs";
 import { CreationGuide } from "./module/creation.mjs";
 import { applyRulesNumbers, rulesNumbersMenu, editRulesNumbers } from "./module/rules-numbers.mjs";
 import * as decks from "./module/decks.mjs";
@@ -328,6 +329,9 @@ function registerSettings() {
     restricted: true
   });
 
+  /* [RULED 2027-01-02] The GM's own tunings, kept for each kind (tune.mjs). */
+  registerTuningSettings();
+
   game.settings.register("cardrpg", "showFateSwing", {
     name: "CARDRPG.Settings.ShowFateSwing.Name",
     hint: "CARDRPG.Settings.ShowFateSwing.Hint",
@@ -479,6 +483,13 @@ Hooks.once("ready", async () => {
      * so the rest arrive when a GM asks for one by name, with the deck its capabilities earn.
      */
     buildMonster,
+    /*
+     * **[RULED 2027-01-02] Tune a kind harder or easier**, from a macro as from the sheet's Tune
+     * button: the dialog, making and retuning a tuned kind, the world's own tunings, the worth hint,
+     * and rebuilding every tuned kind from its base.
+     */
+    tuning: { open: openTuner, create: createTuned, retune, save: saveTuning, forget: forgetTuning,
+      refresh: refreshTuned, impact: (actor, names) => impactFor(baseOf(actor), names), summary: tunedSummary },
     buildThirdLanding,
     buildThirdLandingTrial,
     openThirdLanding,

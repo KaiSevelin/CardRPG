@@ -32,6 +32,12 @@
     "signature": {
       "condition": "cursed",
       "duration": 2
+    },
+    "tuned": {
+      "base": "mole-man",
+      "tunings": [
+        "Mole Man Priest"
+      ]
     }
   },
   "items": [

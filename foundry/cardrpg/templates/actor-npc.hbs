@@ -15,6 +15,16 @@
           that is not on the map. --}}
     <button type="button" data-action="openTray"
             data-tooltip="Its intent card, its weapons and its conditions, with a button on each.">Open HUD</button>
+    {{#if isGM}}
+    {{!-- [RULED 2027-01-02] Tune: a harder or an easier kind, made beside this one or retuned in
+          place, with a quick reading of what it is worth in goblins. --}}
+    <button type="button" data-action="tune"
+            data-tooltip="Make a harder or an easier kind of this creature, and see what it is worth in goblins.">Tune…</button>
+    {{/if}}
+    {{#if tuning}}
+    <p class="cr-note cr-tuned" data-tuned>Tuned from <strong>{{tuning.base}}</strong>{{#if tuning.tunings}}: {{tuning.tunings}}{{/if}}.
+      {{#if tuning.outside}}<span class="cr-tuned__outside" data-outside>Outside its nature: {{tuning.outside}}.</span>{{/if}}</p>
+    {{/if}}
   </header>
 
   <div class="cr-sheet__body">

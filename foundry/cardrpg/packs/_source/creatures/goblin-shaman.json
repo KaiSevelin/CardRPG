@@ -33,6 +33,12 @@
     "signature": {
       "condition": "cursed",
       "duration": 2
+    },
+    "tuned": {
+      "base": "goblin",
+      "tunings": [
+        "Goblin Shaman"
+      ]
     }
   },
   "items": [

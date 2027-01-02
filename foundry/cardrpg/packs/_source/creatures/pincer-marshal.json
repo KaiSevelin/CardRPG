@@ -29,7 +29,13 @@
       "commander",
       "grappler"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "pincer",
+      "tunings": [
+        "Pincer Marshal"
+      ]
+    }
   },
   "items": [
     {

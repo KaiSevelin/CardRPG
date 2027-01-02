@@ -25781,6 +25781,122 @@ async function probes(page) {
     ];
   });
 
+  /*
+   * **[RULED 2027-01-02] A GM tunes a kind.** Through the dialog as a GM would: tick two tunings,
+   * read the hint and the outside-its-nature warning, name it, create it. Then what it made -- its
+   * own kind and intent deck, its base's Fate deck, its recipe -- and the two name refusals, a
+   * retune in place, and the rebuild pass that carries a base's corrections to it.
+   */
+  await probe("a GM tunes a kind: a new kind beside it, named, marked and read in goblins", async () => {
+    return page.evaluate(async () => {
+      const { STACK_TAG } = await import("/systems/cardrpg/module/decks/folders.mjs");
+      const T = game.cardrpg.tuning;
+      const made = [];
+      const settingWas = foundry.utils.deepClone(game.settings.get("cardrpg", "tunings"));
+      const guardExisted = !!game.actors.getName("Town Guard");
+      const guard = game.actors.getName("Town Guard") ?? await game.cardrpg.buildMonster("Town Guard");
+      if (!guardExisted) made.push(guard.id);
+      const rows = [];
+      try {
+        /* The editor, as a GM fills it in: a name, one more Health, and wings from the second group. */
+        const { editTuning } = await import("/systems/cardrpg/module/tune.mjs");
+        const editing = editTuning(guard);
+        if (!await LIVE.until(() => !!document.querySelector(".cr-tune--edit [data-impact]")?.textContent, { tries: 100 }))
+          throw new Error("the tuning editor never showed its hint");
+        const editor = document.querySelector(".cr-tune--edit");
+        const fits = [...editor.querySelectorAll('select[name=addCaps] optgroup[label="Fits"] option')].map(o => o.value);
+        const outside = [...editor.querySelectorAll('select[name=addCaps] optgroup[label="Outside its nature"] option')].map(o => o.value);
+        rows.push(["the editor offers what fits a guard first", fits.includes("commander") && !fits.includes("flight"), true],
+          ["and wings under Outside its nature", outside.includes("flight"), true]);
+        editor.querySelector("input[name=name]").value = "Winged Watch";
+        editor.querySelector("input[name=health]").value = "1";
+        editor.querySelector('select[name=addCaps] option[value="flight"]').selected = true;
+        editor.querySelector("select[name=addCaps]").dispatchEvent(new Event("change", { bubbles: true }));
+        await LIVE.until(() => /Flight/.test(editor.querySelector("[data-outside]").textContent));
+        rows.push(["the editor warns as the wings are picked", editor.querySelector("[data-outside]").textContent,
+          "Outside its nature: Flight"]);
+        editor.closest(".application").querySelector('button[data-action="ok"]').click();
+        const kept = await editing;
+        rows.push(["and keeps the tuning for the guard's kind",
+          JSON.stringify(game.settings.get("cardrpg", "tunings")["town-guard"]?.find(t => t.name === "Winged Watch")),
+          JSON.stringify({ name: "Winged Watch", direction: "boost", health: 1, caps: ["+flight"] })],
+          ["as the editor returned it", kept?.name, "Winged Watch"]);
+        await LIVE.until(() => !document.querySelector(".cr-tune--edit"));
+        let refused = "";
+        try { await T.save("town-guard", { name: "veteran", direction: "boost" }); } catch (e) { refused = e.message; }
+        rows.push(["a tuning may not take a name the kind already has", /Veteran is already used/.test(refused), true]);
+
+        const opened = T.open(guard);
+        if (!await LIVE.until(() => !!document.querySelector(".cr-tune:not(.cr-tune--edit) [data-impact]")?.textContent, { tries: 100 }))
+          throw new Error("the Tune dialog never showed its hint");
+        const form = document.querySelector(".cr-tune:not(.cr-tune--edit)");
+        const listed = [...form.querySelectorAll("input[name=tuning]")].map(i => i.value);
+        rows.push(["the dialog lists the general tunings, the guard's own and the world's",
+          ["Elite", "Boss", "Weak", "Watch Sergeant", "Veteran", "Green Recruit", "Night Shift", "Winged Watch"]
+            .filter(n => !listed.includes(n)).join(", ") || "all", "all"]);
+        form.querySelector('input[name=tuning][value="Veteran"]').click();
+        form.querySelector('input[name=tuning][value="Winged Watch"]').click();
+        await LIVE.until(() => /Winged Watch/.test(form.querySelector("input[name=name]").value));
+        const hint = form.querySelector("[data-impact]").textContent;
+        rows.push(["the hint reads in goblins, with the change in percent",
+          /^≈ [\d.]+ → [\d.]+ goblins \([+-]?\d+%\)/.test(hint), true],
+          ["and names what it does not price", /not priced: Flight/.test(hint), true],
+          ["and the dialog says what is outside its nature", form.querySelector("[data-outside]").textContent,
+            "Outside its nature: Flight"],
+          ["the suggested name is the base's with its tunings", form.querySelector("input[name=name]").value,
+            "Town Guard (Veteran, Winged Watch)"]);
+        form.querySelector("input[name=name]").value = "Town Guard on the Wall";
+        form.closest(".application").querySelector('button[data-action="ok"]').click();
+        const tuned = await opened;
+        if (!tuned) throw new Error("the dialog made nothing");
+        made.push(tuned.id);
+
+        const deckNames = () => game.cards.get(tuned.system.decks.action)?.cards.map(c => c.name) ?? [];
+        rows.push(["the tuned kind is a kind of its own", tuned.system.kind, "town-guard--town-guard-on-the-wall"],
+          ["and keeps its recipe", `${tuned.system.tuned.base}: ${tuned.system.tuned.tunings.join(", ")}`,
+            "town-guard: Veteran, Winged Watch"],
+          ["its Health is the guard's with both offsets", tuned.system.health.base, 14],
+          ["it wears the veteran's mail", tuned.items.some(i => i.name === "Mail Shirt" && i.system.equipped), true],
+          ["it draws Stoop, because it can fly", deckNames().includes("Stoop"), true],
+          ["and Find the Joint, because a veteran knows where", deckNames().includes("Find the Joint"), true],
+          ["it draws from the guard line's Fate deck",
+            game.cards.get(tuned.system.decks.fate)?.getFlag("cardrpg", STACK_TAG), "town-guard.fate"],
+          ["the guard itself is untouched", guard.system.capabilities.includes("flight"), false]);
+        await LIVE.until(() => !!tuned.sheet?.element?.querySelector("[data-tuned]"));
+        rows.push(["its sheet tells the GM what it was tuned from and what is outside its nature",
+          tuned.sheet.element.querySelector("[data-tuned]")?.textContent.replace(/\s+/g, " ").trim(),
+          "Tuned from Town Guard: Veteran, Winged Watch. Outside its nature: Flight."]);
+
+        let clash = "";
+        try { await T.create(guard, ["Elite"], "town guard on the wall"); } catch (e) { clash = e.message; }
+        let roster = "";
+        try { await T.create(guard, ["Elite"], "Goblin Archer"); } catch (e) { roster = e.message; }
+        rows.push(["a second kind may not take its name", /already used/.test(clash), true],
+          ["nor the name of a creature the system has", /already used/.test(roster), true]);
+
+        const deckId = tuned.system.decks.action;
+        await T.retune(tuned, ["Veteran"]);
+        rows.push(["retuned in place, it keeps its stacks", tuned.system.decks.action, deckId],
+          ["and the wings and Stoop are gone", deckNames().includes("Stoop"), false],
+          ["and nothing is outside its nature", T.summary(tuned)?.outside, ""],
+          ["and its Health follows", tuned.system.health.base, 13]);
+        const { rebuilt, missing } = await T.refresh();
+        rows.push(["the rebuild pass rebuilds it from its recipe", rebuilt >= 1 && !missing.includes(tuned.name), true]);
+        return rows;
+      } finally {
+        for (const app of foundry.applications.instances.values()) {
+          if (app.element?.querySelector(".cr-tune")) await app.close();
+        }
+        for (const id of made) await game.actors.get(id)?.sheet?.close();
+        const stacks = made.flatMap(id => LIVE.allStacks(game.actors.get(id)))
+          .filter(st => !guardExisted ? true : !LIVE.allStacks(guard).some(g => g.id === st.id)).map(st => st.id);
+        if (made.length) await Actor.deleteDocuments(made);
+        if (stacks.length) await Cards.deleteDocuments([...new Set(stacks)]);
+        await game.settings.set("cardrpg", "tunings", settingWas);
+      }
+    });
+  });
+
   await probe("the system itself", async () => {
     const rows = await page.evaluate(() => {
       const errors = (globalThis.LIVE_ERRORS ?? []).filter(e => !/favicon|DevTools/.test(e));

@@ -27,7 +27,13 @@
       "packTactics",
       "shieldWall"
     ],
-    "targetPriority": "nearest"
+    "targetPriority": "nearest",
+    "tuned": {
+      "base": "flat-bug",
+      "tunings": [
+        "Flat Bug Shieldline"
+      ]
+    }
   },
   "items": [
     {

@@ -29,7 +29,13 @@
       "skirmisher",
       "grappler"
     ],
-    "targetPriority": "leader"
+    "targetPriority": "leader",
+    "tuned": {
+      "base": "mantiss",
+      "tunings": [
+        "Mantiss Veteran"
+      ]
+    }
   },
   "items": [
     {

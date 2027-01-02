@@ -158,7 +158,60 @@ export function expandRoster(bases, variants) {
   const out = [];
   for (const base of bases) {
     out.push(base);
-    for (const delta of variants[base.system?.kind] ?? []) out.push(applyVariant(base, delta));
+    for (const delta of variants[base.system?.kind] ?? []) {
+      const made = applyVariant(base, delta);
+      /* [RULED 2027-01-02] A variant is a tuning of its base, and says so: the Tune dialog opens a
+       * Goblin Archer as the goblin with *Goblin Archer* ticked (tuning.mjs). */
+      out.push({ ...made, system: { ...made.system,
+        tuned: { base: base.system.kind, tunings: [delta.name] } } });
+    }
   }
   return out;
+}
+
+/**
+ * **Several tunings on one base, in order.**  **[RULED 2027-01-02]**
+ *
+ * Each tuning is applied as a variant is (`applyVariant`), one on top of the last, so offsets add
+ * and a later replacement wins. Then the two things that are not offsets: a **share** of Health
+ * (Weak), taken after every offset so it scales what the creature has become, and the **Elite**
+ * and **Boss** ticks, which the sheet already knows how to read. One variant through here is that
+ * variant, which the suite holds.
+ *
+ * `gearEdit` is the form a GM's own tuning uses -- `+Crossbow`, `-Wooden Shield` -- because a GM
+ * adding a crossbow to a guard does not mean taking its spear away, and `gear` (a whole list) does.
+ *
+ * The recipe rides on the result as `system.tuned`, so the creature can be re-tuned, and rebuilt
+ * when its base changes, from what it was made of rather than from what it has become.
+ */
+export function applyTunings(base, tunings = [], { name, kind } = {}) {
+  const only = tunings.length === 1 ? tunings[0] : null;
+  const called = name ?? only?.name ?? base.name;
+  const kindOf = kind ?? only?.kind ?? base.system?.kind ?? "";
+  const edit = (list, changes) => {
+    const out = [...(list ?? [])];
+    for (const change of changes ?? []) {
+      if (change.startsWith("-")) {
+        const at = out.indexOf(change.slice(1));
+        if (at >= 0) out.splice(at, 1);
+      } else out.push(change.startsWith("+") ? change.slice(1) : change);
+    }
+    return out;
+  };
+  let out = { ...base, equipped: [...(base.equipped ?? [])] };
+  let share = 1;
+  for (const tuning of tunings) {
+    const gear = tuning.gear ?? (tuning.gearEdit?.length ? edit(out.equipped, tuning.gearEdit) : undefined);
+    out = applyVariant(out, { ...tuning, name: called, kind: kindOf, gear });
+    share *= tuning.healthShare ?? 1;
+  }
+  const system = { ...out.system, kind: kindOf };
+  if (share !== 1) {
+    const health = Math.max(1, Math.ceil(system.health.base * share));
+    system.health = { value: health, base: health };
+  }
+  if (tunings.some(t => t.elite)) system.elite = true;
+  if (tunings.some(t => t.boss)) system.boss = true;
+  system.tuned = { base: base.system?.kind ?? "", tunings: tunings.map(t => t.name) };
+  return { ...out, name: called, system };
 }

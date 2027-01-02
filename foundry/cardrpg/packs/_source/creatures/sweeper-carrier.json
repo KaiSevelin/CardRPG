@@ -27,7 +27,13 @@
       "skirmisher",
       "ambusher"
     ],
-    "targetPriority": "weakest"
+    "targetPriority": "weakest",
+    "tuned": {
+      "base": "sweeper",
+      "tunings": [
+        "Sweeper Carrier"
+      ]
+    }
   },
   "items": [
     {
