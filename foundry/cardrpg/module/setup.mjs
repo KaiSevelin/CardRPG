@@ -17,7 +17,7 @@ import {
 } from "./decks.mjs";
 /* A deck is the subset of the pool a creature's capabilities earn, and a variant is a delta from
  * its base. Both are arithmetic, and both live where the validator can ask them. */
-import { deckFor, expandRoster } from "./monsters.mjs";
+import { deckFor, expandRoster, intentKind } from "./monsters.mjs";
 import {
   fateCards, WARRIOR_DECK, ITEMS, NPC_GEAR, FEATURES, FORMULAS, WARRIOR_SKILLS,
   TWISTS, RITUAL_TWISTS, CRIT_EFFECTS, TRAP_FACES, INTENTS, NATURAL_WEAPONS, ROSTER,
@@ -808,7 +808,8 @@ export async function creatureDecks(name, system = {}, fallbackKey = "") {
   const npcBack = backOf(`npc.${kind}`) || backOf("npc");
   const art = backOf(`npc.${kind}`) ? `npc.${kind}` : "npc";
   /* The signature rides along so `capsOf` can derive the capability from it (monsters.mjs). */
-  const cards = deckFor(system.capabilities ?? [], INTENTS, kind,
+  /* A tuned kind draws the cards kept for the creature it was made from (monsters.mjs). */
+  const cards = deckFor(system.capabilities ?? [], INTENTS, intentKind({ ...system, kind }, VARIANTS),
     { signature: system.signature?.condition ?? "" })
     .map(card => npcCardData(card, { kind, creature: name, back: npcBack }));
 

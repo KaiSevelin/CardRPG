@@ -5,9 +5,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as content from "../module/content.mjs";
-import { applyTunings, applyVariant, expandRoster } from "../module/monsters.mjs";
+import { applyTunings, applyVariant, expandRoster, intentKind } from "../module/monsters.mjs";
 import { tuningsFor, latentFor, outsideNature, nameProblem, kindKey, profileOf, weigh,
-  worthInGoblins, impact, baseKindOf } from "../module/tuning.mjs";
+  worthInGoblins, impact, baseKindOf, rosterBase } from "../module/tuning.mjs";
+import { CATALOGUE } from "../module/catalogue.mjs";
 
 const roster = expandRoster(content.ROSTER, content.VARIANTS);
 const creature = name => roster.find(c => c.name === name);
@@ -71,10 +72,57 @@ test("wings on a guard are outside its nature, and allowed; taking away never is
     .system.capabilities.includes("flight"));
 });
 
-test("every written tuning keeps to its kind's nature, and every kind has a base", () => {
+test("every written tuning keeps to its kind's nature without vouching for itself, and every kind has a base", () => {
   for (const [kind, list] of Object.entries(content.TUNINGS)) {
     assert.ok(content.ROSTER.some(r => r.system.kind === kind), kind);
-    assert.deepEqual(outsideNature(kind, list), [], kind);
+    assert.deepEqual(outsideNature(kind, list, undefined, { tunings: false }), [], kind);
+  }
+});
+
+test("every kind has a latent list and a tuning each way", () => {
+  for (const base of content.ROSTER) {
+    const kind = base.system.kind;
+    assert.ok(content.LATENT[kind], `${kind} has no latent list`);
+    const ways = new Set((content.TUNINGS[kind] ?? []).map(t => t.direction));
+    assert.ok(ways.has("boost") && ways.has("weaken"), kind);
+  }
+});
+
+test("written tunings say what happened, not by how much, and every piece of gear exists", () => {
+  const names = new Set(CATALOGUE.map(e => e.definition?.name));
+  for (const [kind, list] of Object.entries(content.TUNINGS)) for (const t of list) {
+    assert.ok(t.note && !/\d/.test(t.note), `${kind}: ${t.name}`);
+    assert.ok(["boost", "weaken"].includes(t.direction), `${kind}: ${t.name}`);
+    for (const gear of [...(t.gear ?? []), ...(t.gearEdit ?? []).map(g => g.replace(/^[+-]/, ""))])
+      assert.ok(names.has(gear), `${kind}: ${t.name}: ${gear}`);
+  }
+});
+
+test("a capability that needs a tool comes with one", () => {
+  for (const [kind, list] of Object.entries(content.TUNINGS)) for (const t of list) {
+    const made = applyTunings(rosterBase(kind), [t], { name: t.name, kind: "x" });
+    /* Only what the tuning adds: a base that already has the capability answers for itself. */
+    const caps = (t.caps ?? []).filter(c => c.startsWith("+")).map(c => c.slice(1));
+    const verbs = made.equipped.map(n => CATALOGUE.find(e => e.kind === "item" && e.definition?.name === n)?.definition?.verbs ?? {});
+    if (caps.includes("ranged")) assert.ok(verbs.some(v => v.strike?.range), `${kind}: ${t.name} shoots with nothing`);
+    if (caps.includes("caster")) assert.ok(verbs.some(v => v.cast), `${kind}: ${t.name} casts through nothing`);
+    if (caps.includes("venom")) assert.ok(made.system.signature?.condition, `${kind}: ${t.name} has venom and no poison`);
+  }
+});
+
+/* No worse than its base: a creature that could strike or cast still can once tuned, so every
+ * card it gains can be played. A base that holds Strike cards and nothing to strike with is the
+ * roster's business, not the tuning's. */
+test("a written tuning never leaves its creature a card it has nothing to play with", () => {
+  const verbsOf = made => made.equipped.map(n => CATALOGUE.find(e => e.kind === "item" && e.definition?.name === n)?.definition?.verbs ?? {});
+  for (const [kind, list] of Object.entries(content.TUNINGS)) for (const t of list) {
+    const base = rosterBase(kind);
+    const made = applyTunings(base, [t], { name: t.name, kind: "tuned" });
+    const had = verbsOf(base), has = verbsOf(made);
+    for (const verb of ["strike", "cast"]) if (had.some(v => v[verb])) {
+      const uses = profileOf(made).deck.some(c => (c.sequence ?? []).some(step => step.verb === verb));
+      assert.ok(!uses || has.some(v => v[verb]), `${kind}: ${t.name} can no longer ${verb}`);
+    }
   }
 });
 
@@ -127,4 +175,19 @@ test("applyVariant is untouched: a variant is still its own delta", () => {
   const goblin = content.ROSTER.find(r => r.system.kind === "goblin");
   const archer = content.VARIANTS.goblin.find(v => v.name === "Goblin Archer");
   assert.equal(applyVariant(goblin, archer).system.kind, "goblin-archer");
+});
+
+test("a tuned kind keeps the cards kept for the creature it was made from", () => {
+  const cardsOf = made => profileOf(made).deck.map(c => c.name);
+  const queen = rosterBase("queen");
+  const tunedQueen = applyTunings(queen, [tuningsFor("queen").find(t => t.name === "Dread")],
+    { name: "Dread Queen", kind: "queen--dread-queen" });
+  assert.ok(cardsOf(tunedQueen).includes("The Hive Obeys"));
+  const bloated = tuningsFor("skaah").find(t => t.name === "Skaah Bloated");
+  const tunedBloated = applyTunings(rosterBase("skaah"), [bloated, tuningsFor("skaah").find(t => t.name === "Punctured")],
+    { name: "Sinking Skaah", kind: "skaah--sinking-skaah" });
+  assert.ok(cardsOf(tunedBloated).includes("Open the Hold"));
+  assert.equal(intentKind(tunedBloated.system, content.VARIANTS), "skaah-bloated");
+  assert.equal(intentKind(creature("Skaah Bloated").system, content.VARIANTS), "skaah-bloated");
+  assert.equal(intentKind(guard.system, content.VARIANTS), "town-guard");
 });

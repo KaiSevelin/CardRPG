@@ -19513,6 +19513,14 @@ section("tuning: a GM tunes a kind, names it, and reads its worth in goblins");
   check("the reading's bow fight is the measured one, near enough",
     (() => { const w = n => tuning.worthInGoblins(tuning.profileOf(monsters.expandRoster(content.ROSTER, content.VARIANTS)
       .find(c => c.name === n))); const f = 2 * w("Goblin") + 2 * w("Goblin Archer"); return f > 5 && f < 6; })(), true);
+  check("every kind in the roster has a latent list and a tuning each way",
+    content.ROSTER.map(r => r.system.kind).filter(k => !content.LATENT[k]
+      || !["boost", "weaken"].every(d => (content.TUNINGS[k] ?? []).some(t => t.direction === d))).join(", ") || "none", "none");
+  check("a tuned kind draws the cards kept for the creature it was made from",
+    [/intentKind\(\{ \.\.\.system, kind \}, VARIANTS\)/.test(setupSource),
+      monsters.intentKind({ kind: "queen--dread", tuned: { base: "queen", tunings: ["Dread"] } }, content.VARIANTS),
+      monsters.intentKind({ kind: "x", tuned: { base: "skaah", tunings: ["Skaah Bloated", "Punctured"] } }, content.VARIANTS)].join(","),
+    "true,queen,skaah-bloated");
   check("the GM guide says how to tune a creature",
     /## Tune a creature/.test(fs.readFileSync(path.join(root, "../../rules/gm/table-board.md"), "utf8")), true);
 }
@@ -30695,7 +30703,7 @@ check("the Queen has no variants", content.VARIANTS.queen ?? "none", "none");
 /* `buildCreature`'s own body again: `buildMonster` builds a deck the same way, and it should --
  * but a grep that either can answer is a grep about neither. */
 check("setup builds a deck from the pool",
-  /deckFor\(system\.capabilities \?\? \[\], INTENTS, kind,/.test(buildCreatureBody)
+  /deckFor\(system\.capabilities \?\? \[\], INTENTS, intentKind\(\{ \.\.\.system, kind \}, VARIANTS\),/.test(buildCreatureBody)
     ? "yes" : "no", "yes");
 /*
  * **And it hands over the signature, because a capability is derived from it.**

@@ -25797,6 +25797,7 @@ async function probes(page) {
       const guard = game.actors.getName("Town Guard") ?? await game.cardrpg.buildMonster("Town Guard");
       if (!guardExisted) made.push(guard.id);
       const rows = [];
+      let queenExisted = true;
       try {
         /* The editor, as a GM fills it in: a name, one more Health, and wings from the second group. */
         const { editTuning } = await import("/systems/cardrpg/module/tune.mjs");
@@ -25882,14 +25883,28 @@ async function probes(page) {
           ["and its Health follows", tuned.system.health.base, 13]);
         const { rebuilt, missing } = await T.refresh();
         rows.push(["the rebuild pass rebuilds it from its recipe", rebuilt >= 1 && !missing.includes(tuned.name), true]);
+
+        /* Every kind has written tunings, and a tuned kind keeps the card kept for its base: the
+         * Queen's own order went missing when the tuned kind's new key matched nothing. */
+        queenExisted = !!game.actors.getName("The Queen");
+        const queen = game.actors.getName("The Queen") ?? await game.cardrpg.buildMonster("The Queen");
+        if (!queenExisted) made.push(queen.id);
+        const dread = await T.create(queen, ["Dread"], "Live Dread Queen");
+        made.push(dread.id);
+        const dreadDeck = game.cards.get(dread.system.decks.action)?.cards.map(c => c.name) ?? [];
+        rows.push(["another kind tunes from its own written list", dread.system.tuned.tunings.join(", "), "Dread"],
+          ["and the tuned Queen still gives the hive its order", dreadDeck.includes("The Hive Obeys"), true]);
         return rows;
       } finally {
         for (const app of foundry.applications.instances.values()) {
           if (app.element?.querySelector(".cr-tune")) await app.close();
         }
         for (const id of made) await game.actors.get(id)?.sheet?.close();
+        /* A tuned kind shares its base's Fate deck, so a base that was here first keeps its stacks. */
+        const keep = [guardExisted ? guard : null, queenExisted ? game.actors.getName("The Queen") : null]
+          .filter(Boolean).flatMap(a => LIVE.allStacks(a)).map(st => st.id);
         const stacks = made.flatMap(id => LIVE.allStacks(game.actors.get(id)))
-          .filter(st => !guardExisted ? true : !LIVE.allStacks(guard).some(g => g.id === st.id)).map(st => st.id);
+          .map(st => st.id).filter(id => !keep.includes(id));
         if (made.length) await Actor.deleteDocuments(made);
         if (stacks.length) await Cards.deleteDocuments([...new Set(stacks)]);
         await game.settings.set("cardrpg", "tunings", settingWas);

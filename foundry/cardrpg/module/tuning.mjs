@@ -16,7 +16,7 @@
  * - **What it is worth, in goblins** (`worthInGoblins`, `impact`): a quick reading, not a simulation.
  */
 import { VARIANTS, TUNINGS, GENERAL_TUNINGS, LATENT, HUMAN_KINDS, ROSTER, INTENTS } from "./content.mjs";
-import { deckFor, capsOf } from "./monsters.mjs";
+import { deckFor, capsOf, intentKind } from "./monsters.mjs";
 import { CATALOGUE } from "./catalogue.mjs";
 
 /* -------------------------------------------- */
@@ -66,10 +66,12 @@ const added = changes => (changes ?? []).filter(c => !c.startsWith("-")).map(c =
  * **A kind's latent traits**: what its written list names, what its own variants and tunings add,
  * and what its base already has. People may also pick up any ordinary weapon, shield or armour.
  * The world's own tunings are NOT counted: a GM's wings on a guard do not make wings a guard's.
+ * `{ tunings: false }` leaves out the written tunings too, which is how the suite holds them to
+ * the list rather than letting each one vouch for itself.
  */
-export function latentFor(kind, base = rosterBase(kind)) {
+export function latentFor(kind, base = rosterBase(kind), { tunings = true } = {}) {
   const written = LATENT[kind] ?? {};
-  const shipped = [...(VARIANTS[kind] ?? []), ...(TUNINGS[kind] ?? [])];
+  const shipped = [...(VARIANTS[kind] ?? []), ...(tunings ? TUNINGS[kind] ?? [] : [])];
   const system = base?.system ?? {};
   const caps = new Set([...(written.caps ?? []), ...(system.capabilities ?? []),
     ...shipped.flatMap(t => added(t.caps))]);
@@ -88,8 +90,8 @@ export function latentFor(kind, base = rosterBase(kind)) {
  * **What these tunings add that is not in the kind's nature**, as `{ field, key }` pairs: a
  * capability, a tactic, a piece of gear or a signature condition. Taking away is never outside it.
  */
-export function outsideNature(kind, tunings = [], base = rosterBase(kind)) {
-  const latent = latentFor(kind, base);
+export function outsideNature(kind, tunings = [], base = rosterBase(kind), options = {}) {
+  const latent = latentFor(kind, base, options);
   const out = [];
   const note = (field, key) => {
     if (!out.some(o => o.field === field && o.key === key)) out.push({ field, key });
@@ -192,7 +194,7 @@ export function profileOf(creature, lookup = gearFromCatalogue) {
     reactions: 1 + (elite || system.boss ? 1 : 0),
     strike, cast,
     ranged: caps.includes("ranged") || caps.includes("spray"),
-    deck: deckFor(caps, INTENTS, system.kind ?? "", { signature: system.signature?.condition ?? "" }),
+    deck: deckFor(caps, INTENTS, intentKind(system, VARIANTS), { signature: system.signature?.condition ?? "" }),
     caps: [...capsOf(caps, { signature: system.signature?.condition ?? "" })],
     tactics: system.tactics ?? []
   };
@@ -214,13 +216,27 @@ function cardDamage(card, profile) {
 }
 
 /**
+ * **A card the reading leaves out of the average**: one that neither strikes, casts, nor puts
+ * anything on anybody else -- *Fade*, *Order*, *Call More*, *Go Under*, *Hold the Line*, *Take
+ * Stock*. Its worth is real and not in a blow. Counted as a turn that deals nothing, it made every
+ * capability that brings one read as a loss: a goblin taught to hide came out worth less than one
+ * that could not, and a drilled beetle less than a wild one. Left out, the capability reads as no
+ * change, and the hint names it under *not priced*.  [FIXED 2027-01-02]
+ */
+export function unpricedCard(card) {
+  return !(card.sequence ?? []).some(step => step.verb === "strike" || step.verb === "cast"
+    || step.signature || (step.condition && step.targets !== "self"));
+}
+
+/**
  * **Staying power, damage and weight** for one profile. Weight is the two multiplied, because a
  * wall that never hurts anybody is no threat and neither is a blade that dies to one blow.
  */
 export function weigh(profile) {
   const stopped = profile.armour + profile.block * WEIGH.blockShare;
   const hits = profile.health / Math.max(1, WEIGH.heroBlow - stopped);
-  const cards = profile.deck.flatMap(card => Array(card.copies ?? 1).fill(card));
+  const cards = profile.deck.filter(card => !unpricedCard(card))
+    .flatMap(card => Array(card.copies ?? 1).fill(card));
   const perTurn = cards.length ? cards.reduce((n, card) => n + cardDamage(card, profile), 0) / cards.length : 0;
   const damage = perTurn * (profile.ranged ? WEIGH.rangedUptime : 1);
   const weight = hits * damage * (1 + WEIGH.extraReaction * (profile.reactions - 1));

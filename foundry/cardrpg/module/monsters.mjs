@@ -84,6 +84,20 @@ export function isSole(card) {
   return (card?.only?.length ?? 0) > 0;
 }
 
+/**
+ * **The kind whose own cards a creature draws.** A card kept for one kind (`only`) goes to that
+ * kind. A tuned kind has a key of its own (`town-guard--veteran`), so it is read back to the
+ * creature it was made from: the variant among its tunings, if it was tuned from one, or else its
+ * base. Without this a tuned Queen lost *The Hive Obeys* and a tuned Skaah its hold. A creature
+ * that is not tuned, a shipped variant included, is its own kind.  [FIXED 2027-01-02]
+ */
+export function intentKind(system = {}, variants = {}) {
+  const base = system.tuned?.base ?? "";
+  if (!base) return system.kind ?? "";
+  const named = system.tuned.tunings ?? [];
+  return (variants[base] ?? []).find(v => named.includes(v.name))?.kind ?? base;
+}
+
 export function deckFor(caps, pool, kind = "", { signature = "" } = {}) {
   const have = capsOf(caps, { signature });
   return pool.filter(card =>

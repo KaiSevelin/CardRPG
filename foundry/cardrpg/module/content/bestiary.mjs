@@ -1653,25 +1653,7 @@ export const VARIANTS = {
  * than the result, so correcting a base corrects every kind tuned from it. Tunings stack in the
  * order they are listed.
  */
-export const TUNINGS = {
-  "town-guard": [
-    {
-      name: "Veteran", direction: "boost",
-      health: 3, caps: ["+wits"], gear: ["Spear", "Wooden Shield", "Mail Shirt", "Light Helm"],
-      note: "years on the same gate, and a mail shirt bought out of them"
-    },
-    {
-      name: "Green Recruit", direction: "weaken",
-      health: -2, caps: ["-drilled"], tactics: ["+cowardly"],
-      note: "a month in a borrowed coat, and never yet asked to stand"
-    },
-    {
-      name: "Night Shift", direction: "weaken",
-      health: -1, speed: -1, tactics: ["-packTactics"],
-      note: "the end of a long watch, and nobody looking out for anybody"
-    }
-  ]
-};
+/* The tunings written for each kind, and each kind's latent traits, are in tunings.mjs. */
 
 /**
  * **Tunings that fit every kind**, because they change how much of a creature there is rather than
@@ -1688,26 +1670,6 @@ export const GENERAL_TUNINGS = [
   { name: "Weak", direction: "weaken", healthShare: 0.75,
     note: "hurt, starved or young: a quarter of its Health gone" }
 ];
-
-/**
- * **What a kind could plausibly gain: its latent traits.**  **[RULED 2027-01-02]**
- *
- * A tuning may take anything away, and it adds from this list first: what the tuning editor offers
- * under **Fits**. Anything else is still allowed and offered under **Outside its nature**, and the
- * creature carries a GM-only mark saying so -- a guard with wings is a choice, not a slip.
- *
- * A kind's latent traits are the ones listed here, **plus whatever its own variants and tunings
- * add**, which are in its nature by being written, plus what its base already has. People can also
- * pick up any ordinary weapon, shield or armour (tuning.mjs). Shipped tunings keep to the list, and
- * the suite checks that they do.
- */
-export const LATENT = {
-  "town-guard": {
-    caps: ["commander", "ranged", "wits"],
-    tactics: ["bodyguard", "commander"],
-    signatures: []
-  }
-};
 
 /**
  * The creatures that are people.
